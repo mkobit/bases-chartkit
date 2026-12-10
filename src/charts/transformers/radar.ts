@@ -100,7 +100,10 @@ function createWideFormatRadarOption(
 
   const seriesItem: RadarSeriesOption = {
     type: 'radar',
-    data: seriesData.map(d => ({ name: d.name, value: [...d.value] })),
+    data: seriesData.map((d): { readonly name: string; readonly value: number[] } => ({
+      name: d.name,
+      value: [...d.value],
+    })),
     ...(areaStyle !== undefined ? { areaStyle } : {}),
   }
 
@@ -145,7 +148,7 @@ function createLongFormatRadarOption(
     R.unique(),
   )
 
-  const groupedData: Record<string, BasesData> = R.groupBy(data, item => {
+  const groupedData: Readonly<Record<string, BasesData>> = R.groupBy(data, item => {
     return seriesProp
       ? (() => {
           const valRaw = getNestedValue(item, seriesProp)
@@ -161,16 +164,17 @@ function createLongFormatRadarOption(
   const seriesData: readonly RadarSeriesDatum[] = uniqueSeries.map((sName): RadarSeriesDatum => {
     const items = groupedData[sName] || []
 
-    const valueMap = R.pipe(
-      items,
-      R.map(item => {
-        const indRaw = getNestedValue(item, indicatorProp)
-        const indVal = indRaw === undefined || indRaw === null ? 'Unknown' : safeToString(indRaw)
-        const val = Number(getNestedValue(item, valueProp))
-        return { indVal, val }
-      }),
-      R.indexBy(x => x.indVal),
-    )
+    const valueMap: Readonly<Record<string, { readonly indVal: string; readonly val: number }>> =
+      R.pipe(
+        items,
+        R.map((item): { readonly indVal: string; readonly val: number } => {
+          const indRaw = getNestedValue(item, indicatorProp)
+          const indVal = indRaw === undefined || indRaw === null ? 'Unknown' : safeToString(indRaw)
+          const val = Number(getNestedValue(item, valueProp))
+          return { indVal, val }
+        }),
+        R.indexBy(x => x.indVal),
+      )
 
     const values: readonly number[] = indicatorsList.map(ind => {
       const found = valueMap[ind]
@@ -197,7 +201,10 @@ function createLongFormatRadarOption(
 
   const seriesItem: RadarSeriesOption = {
     type: 'radar',
-    data: seriesData.map(d => ({ name: d.name, value: [...d.value] })),
+    data: seriesData.map((d): { readonly name: string; readonly value: number[] } => ({
+      name: d.name,
+      value: [...d.value],
+    })),
     ...(areaStyle !== undefined ? { areaStyle } : {}),
   }
 

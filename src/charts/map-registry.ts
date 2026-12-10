@@ -23,5 +23,8 @@ export function acquireMap(
 ): Promise<void> {
   return isMapRegistered(name)
     ? Promise.resolve()
-    : loadGeoJson().then(geoJson => echarts.registerMap(name, geoJson))
+    : loadGeoJson().then((geoJson): undefined => {
+        echarts.registerMap(name, geoJson)
+        return undefined
+      })
 }

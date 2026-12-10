@@ -34,7 +34,6 @@ function isCandlestickSourceRow(value: unknown): value is CandlestickSourceRow {
 function firstCandlestickSeries(option: EChartsOption): CandlestickSeriesOption {
   const series = Array.isArray(option.series) ? option.series[0] : option.series
   if (series?.type !== 'candlestick') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a candlestick series, got ${String(series?.type)}`)
   }
   return series
@@ -45,7 +44,6 @@ function firstCandlestickSeries(option: EChartsOption): CandlestickSeriesOption 
 function firstCategoryXAxis(option: EChartsOption) {
   const xAxis = Array.isArray(option.xAxis) ? option.xAxis[0] : option.xAxis
   if (xAxis?.type !== 'category') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a category xAxis, got ${String(xAxis?.type)}`)
   }
   return xAxis
@@ -158,7 +156,6 @@ describe('Transformer - Candlestick Chart', () => {
     const tooltip = Array.isArray(option.tooltip) ? option.tooltip[0] : option.tooltip
     const formatter = tooltip?.formatter
     if (typeof formatter !== 'function') {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error(`expected tooltip.formatter to be a function, got ${typeof formatter}`)
     }
     // eslint-disable-next-line no-restricted-syntax -- library callback type bridge: ECharts' TooltipFormatterCallback params are a huge CallbackDataParams union (and its return is string|HTMLElement) this test's minimal { value, marker } array can't model; see heatmap_chart.test.ts's label-formatter test for the same pattern.

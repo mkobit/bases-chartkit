@@ -17,7 +17,6 @@ function isRadarDatum(value: unknown): value is RadarDatum {
 function radarComponent(option: EChartsOption) {
   const radar = Array.isArray(option.radar) ? option.radar[0] : option.radar
   if (!radar) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error('expected a radar component')
   }
   return radar
@@ -41,7 +40,6 @@ function firstSeriesData(option: EChartsOption): readonly RadarDatum[] {
 function legendComponent(option: EChartsOption) {
   const legend = Array.isArray(option.legend) ? option.legend[0] : option.legend
   if (!legend) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error('expected a legend component')
   }
   return legend

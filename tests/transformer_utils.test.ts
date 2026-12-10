@@ -299,7 +299,6 @@ describe('Transformer Modules', () => {
         // intentionally malformed input to verify invalid-position fallback.
         const malformed: unknown = { legend: true, legendPosition: 'unknown-position' }
         if (!isBaseTransformerOptions(malformed)) {
-          // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
           throw new Error('expected an options object')
         }
         const result = getLegendOption(malformed)

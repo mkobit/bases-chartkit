@@ -47,7 +47,6 @@ function parseThemeArg(argv: readonly string[]): ViewMode {
   }
   const value = argv[flagIndex + 1]
   if (value !== 'light' && value !== 'dark') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`--theme must be "light" or "dark", got: ${String(value)}`)
   }
   return value

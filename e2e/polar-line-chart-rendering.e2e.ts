@@ -117,19 +117,16 @@ test.describe('polar-line chart rendering', () => {
       readonly dataset: readonly DatasetLike[]
     }>(await getChartOption(page))
     if (option === null) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error('expected a non-null chart option')
     }
     const server = option.series[0]?.name
     if (typeof server !== 'string') {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error('expected polar-line series[0] to have a resolved server name')
     }
 
     const sourceRows = option.dataset[0]?.source ?? []
     const firstServerRow = sourceRows.find(row => row.s === server)
     if (!firstServerRow || firstServerRow.y === null) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error(`expected at least one dataset row for server ${server}`)
     }
 
@@ -234,7 +231,6 @@ test.describe('polar-line chart rendering', () => {
       readonly series: ReadonlyArray<{ readonly stack?: string; readonly areaStyle?: unknown }>
     }>(await getChartOption(page))
     if (option === null) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error('expected a non-null chart option')
     }
     expect(option.series.length).toBe(4)

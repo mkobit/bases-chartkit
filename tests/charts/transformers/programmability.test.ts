@@ -11,7 +11,6 @@ import * as R from 'remeda'
 function valueYAxis(option: EChartsOption) {
   const yAxis = Array.isArray(option.yAxis) ? option.yAxis[0] : option.yAxis
   if (yAxis?.type !== 'value') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a value yAxis, got ${String(yAxis?.type)}`)
   }
   return yAxis
@@ -20,7 +19,6 @@ function valueYAxis(option: EChartsOption) {
 function categoryXAxis(option: EChartsOption) {
   const xAxis = Array.isArray(option.xAxis) ? option.xAxis[0] : option.xAxis
   if (xAxis?.type !== 'category') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a category xAxis, got ${String(xAxis?.type)}`)
   }
   return xAxis
@@ -44,7 +42,6 @@ describe('chart programmability and formatters', () => {
     const formatter = valueYAxis(opt).axisLabel?.formatter
     expect(formatter).toBeDefined()
     if (typeof formatter !== 'function') {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error(`expected a yAxis axisLabel formatter function, got ${typeof formatter}`)
     }
     expect(formatter(100_000, 0, undefined)).toBe('$100,000.00')
@@ -57,7 +54,6 @@ describe('chart programmability and formatters', () => {
 
     const formatter = categoryXAxis(opt).axisLabel?.formatter
     if (typeof formatter !== 'function') {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error(`expected an xAxis axisLabel formatter function, got ${typeof formatter}`)
     }
     expect(formatter('2024-01-15T00:00:00Z', 0, undefined)).toBe('2024-01-15')

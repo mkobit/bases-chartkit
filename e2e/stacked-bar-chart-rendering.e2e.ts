@@ -92,19 +92,16 @@ test.describe('stacked-bar chart rendering', () => {
       readonly dataset: readonly DatasetLike[]
     }>(await getChartOption(page))
     if (option === null) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error('expected a non-null chart option')
     }
     const region = option.series[0]?.name
     if (typeof region !== 'string') {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error('expected stacked-bar series[0] to have a resolved region name')
     }
 
     const sourceRows = option.dataset[0]?.source ?? []
     const firstRegionRow = sourceRows.find(row => row.s === region)
     if (!firstRegionRow || firstRegionRow.y === null) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error(`expected at least one dataset row for region ${region}`)
     }
 

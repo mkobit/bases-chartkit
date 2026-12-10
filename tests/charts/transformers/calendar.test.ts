@@ -37,7 +37,6 @@ function seriesList(option: EChartsOption): readonly SeriesOption[] {
 function firstHeatmapSeries(option: EChartsOption): HeatmapSeriesOption {
   const series = seriesList(option)[0]
   if (series?.type !== 'heatmap') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a heatmap series, got ${String(series?.type)}`)
   }
   return series
@@ -51,7 +50,6 @@ function heatmapCells(series: HeatmapSeriesOption): readonly CalendarCell[] {
 function firstCalendar(option: EChartsOption): CalendarComponentOption {
   const calendar = Array.isArray(option.calendar) ? option.calendar[0] : option.calendar
   if (calendar === undefined) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error('expected a calendar to be defined')
   }
   return calendar
@@ -63,7 +61,6 @@ function firstCalendar(option: EChartsOption): CalendarComponentOption {
 function firstContinuousVisualMap(option: EChartsOption): ContinuousVisualMapComponentOption {
   const visualMap = Array.isArray(option.visualMap) ? option.visualMap[0] : option.visualMap
   if (visualMap?.type !== 'continuous') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a continuous visualMap, got ${String(visualMap?.type)}`)
   }
   return visualMap

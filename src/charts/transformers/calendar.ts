@@ -3,7 +3,6 @@ import type {
   CalendarComponentOption,
   HeatmapSeriesOption,
   VisualMapComponentOption,
-  TooltipComponentFormatterCallbackParams,
 } from 'echarts'
 import * as R from 'remeda'
 import type { BaseTransformerOptions, BasesData } from './base'
@@ -28,6 +27,16 @@ interface CalendarPoint {
 // `ignoreTypePattern`).
 type MutableCalendarHeatmapValueOption = (string | number)[]
 
+interface TooltipItem {
+  readonly value?: unknown
+}
+
+function isTooltipItemArray(
+  params: TooltipItem | readonly TooltipItem[],
+): params is readonly TooltipItem[] {
+  return Array.isArray(params)
+}
+
 export function createCalendarChartOption(
   data: BasesData,
   dateProp: string,
@@ -37,13 +46,13 @@ export function createCalendarChartOption(
 
   const calendarData: ReadonlyArray<CalendarPoint> = R.pipe(
     data,
-    R.map(item => {
+    R.map((item): CalendarPoint | null => {
       const dateRaw = getNestedValue(item, dateProp)
       const dateVal = safeToString(dateRaw)
 
       return !dateVal
         ? null
-        : (() => {
+        : ((): CalendarPoint => {
             const val = valueProp ? Number(getNestedValue(item, valueProp)) : Number.NaN
             const finalVal = Number.isNaN(val) ? 0 : val
             return { date: dateVal, value: finalVal }
@@ -53,22 +62,25 @@ export function createCalendarChartOption(
   )
 
   return calendarData.length === 0
-    ? (() => {
+    ? ((): EChartsOption => {
         const minDate = Temporal.Now.plainDateISO().toString()
         return {
           calendar: { range: [minDate, minDate] },
           series: [],
         }
       })()
-    : (() => {
+    : ((): EChartsOption => {
         const sortedData: ReadonlyArray<CalendarPoint> = R.sortBy(calendarData, d => d.date)
         // @ts-expect-error - suppress strictNullChecks/type errors
         const minDate = sortedData[0].date
         // @ts-expect-error - suppress strictNullChecks/type errors
         const maxDate = sortedData[sortedData.length - 1].date
 
-        const range = sortedData.reduce(
-          (acc, d) => ({
+        const range: { readonly min: number; readonly max: number } = sortedData.reduce(
+          (
+            acc: { readonly min: number; readonly max: number },
+            d,
+          ): { readonly min: number; readonly max: number } => ({
             min: Math.min(acc.min, d.value),
             max: Math.max(acc.max, d.value),
           }),
@@ -140,9 +152,9 @@ export function createCalendarChartOption(
         return {
           tooltip: {
             position: 'top',
-            formatter: (params: TooltipComponentFormatterCallbackParams) => {
-              const item = Array.isArray(params) ? params[0] : params
-              const val = item?.value
+            formatter: (params: TooltipItem | readonly TooltipItem[]) => {
+              const item: TooltipItem | undefined = isTooltipItemArray(params) ? params[0] : params
+              const val: unknown = item?.value
               return !val || !Array.isArray(val) ? '' : `${String(val[0])} : ${String(val[1])}`
             },
           },

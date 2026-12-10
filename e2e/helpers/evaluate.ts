@@ -1062,7 +1062,6 @@ export async function hoverChartDataPointAndGetTooltip(
 
   const target = await getSeriesItemScreenPosition(page, args)
   if (!target) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(
       `no rendered graphic element for seriesIndex=${args.seriesIndex} dataIndex=${args.dataIndex} even after polling succeeded`,
     )
@@ -1073,7 +1072,6 @@ export async function hoverChartDataPointAndGetTooltip(
 
   const text = await getTooltipText(page)
   if (text === null) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error('tooltip text was null immediately after a poll confirmed it was non-null')
   }
   return text
@@ -1107,7 +1105,6 @@ export function findIsolatedScatterTarget<TRow extends ScatterDatasetRowLike>(
       typeof row.x === 'number' && row.y !== null,
   )
   if (numericRows.length === 0) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error('expected at least one numeric scatter row')
   }
   const xs = numericRows.map(r => r.x)
@@ -1130,7 +1127,6 @@ export function findIsolatedScatterTarget<TRow extends ScatterDatasetRowLike>(
   const best = candidates.reduce((acc, cur) => (cur.minSqDist > acc.minSqDist ? cur : acc))
   const seriesIndex = series.findIndex(s => s.name === best.row.s)
   if (seriesIndex < 0) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a series named ${best.row.s}`)
   }
   const dataIndex = sourceRows.filter(r => r.s === best.row.s).indexOf(best.row)

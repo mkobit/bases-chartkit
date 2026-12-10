@@ -166,7 +166,6 @@ test.describe('treemap chart rendering', () => {
       await getChartOption(page),
     )
     if (option === null) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error('expected a non-null chart option')
     }
     const treemapSeries = option.series.find(s => s.type === 'treemap')
@@ -220,7 +219,6 @@ test.describe('treemap chart rendering', () => {
 
     const leafNode = await findHierarchyLeaf(page)
     if (leafNode === null) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error('no leaf node found in the treemap series after polling succeeded')
     }
 

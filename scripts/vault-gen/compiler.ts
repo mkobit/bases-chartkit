@@ -105,7 +105,6 @@ export async function writeChartTypeDirectory(
     )
     const failures = writeErrors.filter((err): err is Error => err instanceof Error)
     if (failures.length > 0) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error(
         `Failed to write ${failures.length} note(s) for ${spec.chartType}: ${failures.map(e => e.message).join('; ')}`,
       )

@@ -17,7 +17,6 @@ function asPlainDate(
   date: Temporal.PlainDate | Temporal.ZonedDateTime | undefined,
 ): Temporal.PlainDate {
   if (!(date instanceof Temporal.PlainDate)) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a PlainDate, got ${String(date)}`)
   }
   return date
@@ -59,7 +58,6 @@ describe('Chart Data Generators', () => {
           const t1 = current.date
           const t2 = next.date
           if (!(t1 instanceof Temporal.ZonedDateTime) || !(t2 instanceof Temporal.ZonedDateTime)) {
-            // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
             throw new Error(`expected ZonedDateTime dates, got ${String(t1)} and ${String(t2)}`)
           }
           expect(Temporal.ZonedDateTime.compare(t1, t2)).toBeLessThanOrEqual(0)
@@ -125,7 +123,6 @@ describe('Obsidian File Builder', () => {
     expect(created).toBeInstanceOf(Temporal.PlainDate)
     // Real runtime narrowing (instanceof) instead of an unverified cast.
     if (!(created instanceof Temporal.PlainDate)) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error(`expected a PlainDate, got ${String(created)}`)
     }
     expect(created.year).toBe(2023)

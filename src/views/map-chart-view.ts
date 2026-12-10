@@ -42,7 +42,6 @@ export class MapChartView extends BaseChartView {
         await acquireMap(mapFile, async () => {
           const adapter = this.plugin.app.vault.adapter
           if (!(await adapter.exists(mapFile))) {
-            // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
             throw new Error(t('views.map.file_not_found', { file: mapFile }))
           }
           const content = await adapter.read(mapFile)

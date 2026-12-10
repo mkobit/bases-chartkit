@@ -13,7 +13,6 @@ import type {
 function scatterSeriesAt(option: EChartsOption, index: number): ScatterSeriesOption {
   const series = Array.isArray(option.series) ? option.series[index] : option.series
   if (series?.type !== 'scatter') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a scatter series, got ${String(series?.type)}`)
   }
   return series
@@ -26,7 +25,6 @@ function scatterSeriesAt(option: EChartsOption, index: number): ScatterSeriesOpt
 function firstCategoryAngleAxis(option: EChartsOption) {
   const angleAxis = Array.isArray(option.angleAxis) ? option.angleAxis[0] : option.angleAxis
   if (angleAxis?.type !== 'category') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a category angleAxis, got ${String(angleAxis?.type)}`)
   }
   return angleAxis
@@ -35,7 +33,6 @@ function firstCategoryAngleAxis(option: EChartsOption) {
 function firstValueRadiusAxis(option: EChartsOption) {
   const radiusAxis = Array.isArray(option.radiusAxis) ? option.radiusAxis[0] : option.radiusAxis
   if (radiusAxis?.type !== 'value') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a value radiusAxis, got ${String(radiusAxis?.type)}`)
   }
   return radiusAxis
@@ -47,7 +44,6 @@ function firstValueRadiusAxis(option: EChartsOption) {
 function firstContinuousVisualMap(option: EChartsOption): ContinuousVisualMapComponentOption {
   const visualMap = Array.isArray(option.visualMap) ? option.visualMap[0] : option.visualMap
   if (visualMap?.type !== 'continuous') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a continuous visualMap, got ${String(visualMap?.type)}`)
   }
   return visualMap

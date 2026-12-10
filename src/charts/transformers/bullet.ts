@@ -149,8 +149,22 @@ export function createBulletChartOption(
     encode: flipAxis ? { x: 't', y: 'x' } : { x: 'x', y: 't' },
     z: 3,
     color: targetColor,
-    renderItem: (params, api) => {
-      const encode = params.encode
+    renderItem: (
+      params: Readonly<{
+        readonly encode?: Readonly<Record<string, readonly number[]>>
+      }>,
+      api,
+    ): Readonly<{
+      readonly type: 'rect'
+      readonly shape: Readonly<{
+        readonly x: number
+        readonly y: number
+        readonly width: number
+        readonly height: number
+      }>
+      readonly style: Readonly<{ readonly fill: string }>
+    }> | null => {
+      const encode: Readonly<Record<string, readonly number[]>> | undefined = params.encode
       const xDim = encode?.x?.[0] ?? 0
       const yDim = encode?.y?.[0] ?? 1
       const xVal = api.value(xDim)
@@ -160,9 +174,11 @@ export function createBulletChartOption(
         return null
       }
       const [cx = 0, cy = 0] = api.coord([xVal, yVal])
-      const bandSize = api.size?.(flipAxis ? [0, 1] : [1, 0])
+      const bandSize: number | readonly number[] | undefined = api.size?.(
+        flipAxis ? [0, 1] : [1, 0],
+      )
       const bandWidth =
-        (Array.isArray(bandSize) ? (flipAxis ? bandSize[1] : bandSize[0]) : bandSize) ?? 0
+        (typeof bandSize === 'number' ? bandSize : flipAxis ? bandSize?.[1] : bandSize?.[0]) ?? 0
       const span = bandWidth * targetSpanRatio
       return {
         type: 'rect',
@@ -201,7 +217,16 @@ export function createBulletChartOption(
     },
   )
 
-  const categoryAxisOption = {
+  const categoryAxisOption: Readonly<{
+    readonly type: 'category'
+    readonly data: string[]
+    readonly name: string
+    readonly axisLabel: Readonly<{
+      readonly rotate: number | undefined
+      readonly interval: number | 'auto' | undefined
+      readonly hideOverlap: boolean | undefined
+    }>
+  }> = {
     type: 'category' as const,
     data: [...categories],
     name: xAxisLabel,
@@ -212,13 +237,21 @@ export function createBulletChartOption(
     },
   }
 
-  const hiddenCategoryAxisOption = {
+  const hiddenCategoryAxisOption: Readonly<{
+    readonly type: 'category'
+    readonly data: string[]
+    readonly show: false
+  }> = {
     type: 'category' as const,
     data: [...categories],
     show: false,
   }
 
-  const valueAxisOption = {
+  const valueAxisOption: Readonly<{
+    readonly type: 'value'
+    readonly name: string
+    readonly axisLabel?: Readonly<{ readonly hideOverlap: boolean | undefined }>
+  }> = {
     type: 'value' as const,
     name: yAxisLabel,
     ...(flipAxis ? { axisLabel: { hideOverlap: xAxisHideOverlap } } : {}),

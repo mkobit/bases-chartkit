@@ -95,19 +95,16 @@ test.describe('candlestick chart rendering', () => {
       await getChartOption(page),
     )
     if (option === null) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error('expected a non-null chart option')
     }
     const sourceRows = option.dataset[0]?.source ?? []
     const lastRow = sourceRows.at(-1)
     if (!lastRow) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error('expected at least one candlestick dataset row')
     }
 
     const filteredCount = await getSeriesDataCount(page, { seriesIndex: 0 })
     if (filteredCount === 0) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error('expected at least one candlestick row inside the dataZoom window')
     }
 

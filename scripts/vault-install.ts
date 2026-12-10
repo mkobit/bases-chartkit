@@ -10,7 +10,6 @@ const CACHE_DIR = path.join(ROOT_DIR, '.obsidian-cache')
 const DEFAULT_EXAMPLE_DATA = {
   upColor: '#14b143',
   downColor: '#ef232a',
-  mySetting: 'default',
   defaultHeight: '100%',
   customThemes: [
     {

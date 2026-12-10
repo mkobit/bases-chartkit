@@ -32,7 +32,7 @@ export function createWordCloudChartOption(
 ): EChartsOption {
   const normalizedData: ReadonlyArray<WordCloudDataPoint> = R.pipe(
     data,
-    R.map((item, index) => {
+    R.map((item, index): WordCloudDataPoint => {
       const name = safeToString(getNestedValue(item, nameProp))
       const value = Number(getNestedValue(item, valueProp))
       const meta = extractRowMetadata(item, index)
@@ -46,7 +46,28 @@ export function createWordCloudChartOption(
     R.filter(item => item.value > 0),
   )
 
-  const seriesItem = {
+  const seriesItem: {
+    readonly type: 'wordCloud'
+    readonly gridSize: number
+    readonly sizeRange: readonly [number, number]
+    readonly rotationRange: readonly [number, number]
+    readonly rotationStep: number
+    readonly shape: WordCloudTransformerOptions['shape']
+    readonly drawOutOfBound: boolean
+    readonly textStyle: {
+      readonly fontFamily: string
+      readonly fontWeight: string
+      readonly color: (params: unknown) => string
+    }
+    readonly emphasis: {
+      readonly focus: string
+      readonly textStyle: {
+        readonly shadowBlur: number
+        readonly shadowColor: string
+      }
+    }
+    readonly data: readonly WordCloudDataPoint[]
+  } = {
     type: 'wordCloud' as const,
     gridSize: options?.gridSize ?? 2,
     sizeRange: [options?.sizeRangeMin ?? 12, options?.sizeRangeMax ?? 60],

@@ -102,12 +102,10 @@ test.describe('polar-scatter chart rendering', () => {
       readonly dataset: readonly DatasetLike[]
     }>(await getChartOption(page))
     if (option === null) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error('expected a non-null chart option')
     }
     const target = findIsolatedScatterTarget(option.series, option.dataset[0]?.source ?? [])
     if (target.row.size === undefined) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error(`expected a resolved size for continent ${target.row.s}`)
     }
     const tooltipText = await hoverChartDataPointAndGetTooltip(page, {

@@ -19,7 +19,6 @@ function lineSeriesList(option: EChartsOption): readonly LineSeriesOption[] {
 function firstCategoryAngleAxis(option: EChartsOption) {
   const angleAxis = Array.isArray(option.angleAxis) ? option.angleAxis[0] : option.angleAxis
   if (angleAxis?.type !== 'category') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a category angleAxis, got ${String(angleAxis?.type)}`)
   }
   return angleAxis
@@ -30,7 +29,6 @@ function firstCategoryAngleAxis(option: EChartsOption) {
 function firstRadiusAxis(option: EChartsOption) {
   const radiusAxis = Array.isArray(option.radiusAxis) ? option.radiusAxis[0] : option.radiusAxis
   if (radiusAxis === undefined) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error('expected a radiusAxis to be defined')
   }
   return radiusAxis
@@ -39,7 +37,6 @@ function firstRadiusAxis(option: EChartsOption) {
 function firstTitle(option: EChartsOption) {
   const title = Array.isArray(option.title) ? option.title[0] : option.title
   if (title === undefined) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error('expected a title to be defined')
   }
   return title

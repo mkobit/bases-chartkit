@@ -103,7 +103,7 @@ export function createCandlestickChartOption(
 
   const normalizedData: ReadonlyArray<CandlestickRow> = R.pipe(
     data,
-    R.map((item, index) => {
+    R.map((item, index): CandlestickRow | null => {
       const xValRaw = getNestedValue(item, xProp)
 
       const openRaw = getNestedValue(item, openProp)
@@ -123,7 +123,7 @@ export function createCandlestickChartOption(
       const meta = extractRowMetadata(item, index)
 
       return rawValuesValid
-        ? (() => {
+        ? ((): CandlestickRow | null => {
             const openVal = Number(openRaw)
             const closeVal = Number(closeRaw)
             const lowVal = Number(lowRaw)

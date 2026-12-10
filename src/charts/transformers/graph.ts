@@ -68,7 +68,7 @@ function computeNodeSymbolSizes(
   const hasWeights = links.some(l => l.value !== undefined)
   return !hasWeights
     ? R.fromKeys(nodeNames, _name => DEFAULT_NODE_SYMBOL_SIZE)
-    : (() => {
+    : ((): Readonly<Record<string, number>> => {
         const weightsByNode: Readonly<Record<string, number>> = R.fromKeys(nodeNames, name =>
           R.sumBy(
             links.filter(l => l.source === name || l.target === name),
@@ -110,7 +110,7 @@ export function createGraphChartOption(
         sourceRaw !== undefined &&
         targetRaw !== null &&
         targetRaw !== undefined
-        ? (() => {
+        ? ((): GraphLinkRow => {
             const source = safeToString(sourceRaw)
             const target = safeToString(targetRaw)
 
@@ -141,7 +141,7 @@ export function createGraphChartOption(
     category: undefined,
   })) // Target categories unknown from this link unless it appears as source elsewhere
 
-  const groupedNodes = R.pipe(
+  const groupedNodes: Readonly<Record<string, readonly GraphNodeRef[]>> = R.pipe(
     [...sources, ...targets],
     R.groupBy(x => x.name),
   )

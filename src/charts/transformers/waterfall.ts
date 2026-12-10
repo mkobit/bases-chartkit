@@ -58,33 +58,49 @@ export function createWaterfallChartOption(
 
   const validData: readonly WaterfallDataPoint[] = R.pipe(
     data,
-    R.map(item => {
-      const xVal = getNestedValue(item, xProp)
-      const yVal = getNestedValue(item, yProp)
-      // Bases hands property values back as Value wrappers, not raw JS
-      // primitives, so a boolean checkbox property is not `=== true`. Coerce
-      // through safeToString (which renders a wrapper via its toString) and
-      // compare the text -- covers a raw boolean, the string "true", and a
-      // wrapped boolean Value alike.
-      const totalRaw = totalProp ? getNestedValue(item, totalProp) : undefined
-      const isTotal = safeToString(totalRaw).trim().toLowerCase() === 'true'
+    R.map(
+      (
+        item,
+      ): Readonly<{
+        readonly xVal: unknown
+        readonly yVal: unknown
+        readonly isTotal: boolean
+      }> | null => {
+        const xVal = getNestedValue(item, xProp)
+        const yVal = getNestedValue(item, yProp)
+        // Bases hands property values back as Value wrappers, not raw JS
+        // primitives, so a boolean checkbox property is not `=== true`. Coerce
+        // through safeToString (which renders a wrapper via its toString) and
+        // compare the text -- covers a raw boolean, the string "true", and a
+        // wrapped boolean Value alike.
+        const totalRaw = totalProp ? getNestedValue(item, totalProp) : undefined
+        const isTotal = safeToString(totalRaw).trim().toLowerCase() === 'true'
 
-      return xVal === null ||
-        xVal === undefined ||
-        yVal === null ||
-        yVal === undefined ||
-        yVal === ''
-        ? null
-        : { xVal, yVal, isTotal }
-    }),
-    R.map(item => {
-      if (item === null) {
-        return null
-      }
-      const name = safeToString(item.xVal)
-      const val = Number(item.yVal)
-      return !name || Number.isNaN(val) ? null : { name, value: val, isTotal: item.isTotal }
-    }),
+        return xVal === null ||
+          xVal === undefined ||
+          yVal === null ||
+          yVal === undefined ||
+          yVal === ''
+          ? null
+          : { xVal, yVal, isTotal }
+      },
+    ),
+    R.map(
+      (
+        item: Readonly<{
+          readonly xVal: unknown
+          readonly yVal: unknown
+          readonly isTotal: boolean
+        }> | null,
+      ): WaterfallDataPoint | null => {
+        if (item === null) {
+          return null
+        }
+        const name = safeToString(item.xVal)
+        const val = Number(item.yVal)
+        return !name || Number.isNaN(val) ? null : { name, value: val, isTotal: item.isTotal }
+      },
+    ),
     R.filter((x): x is WaterfallDataPoint => x !== null),
   )
 
@@ -101,7 +117,7 @@ export function createWaterfallChartOption(
   }
 
   const result: Accumulator = validData.reduce<Accumulator>(
-    (acc, point) => {
+    (acc: Accumulator, point): Accumulator => {
       const { value, name, isTotal } = point
       const prevSum = acc.currentSum
 
@@ -146,10 +162,12 @@ export function createWaterfallChartOption(
   // axis (ECharts resolves a number on a category axis to its data index).
   // Typed off BarSeriesOption's own markLine.data so the paired-endpoint tuple
   // form is checked structurally without a cast.
-  type ConnectorPair = NonNullable<NonNullable<BarSeriesOption['markLine']>['data']>[number]
-  const connectorData: ReadonlyArray<ConnectorPair> = sums
+  type MutableConnectorPairOption = NonNullable<
+    NonNullable<BarSeriesOption['markLine']>['data']
+  >[number]
+  const connectorData: ReadonlyArray<MutableConnectorPairOption> = sums
     .slice(0, -1)
-    .map((sum, i): ConnectorPair => [{ coord: [i, sum] }, { coord: [i + 1, sum] }])
+    .map((sum, i): MutableConnectorPairOption => [{ coord: [i, sum] }, { coord: [i + 1, sum] }])
 
   const baseSeries: BarSeriesOption = {
     name: '_base',
@@ -194,14 +212,19 @@ export function createWaterfallChartOption(
     containerWidth,
   })
 
-  const insideBarLabel: Pick<BarSeriesOption, 'label' | 'labelLayout'> = {
+  const insideBarLabel: Readonly<Pick<BarSeriesOption, 'label' | 'labelLayout'>> = {
     label: {
       show: true,
       position: 'inside',
     },
     // Suppress inside labels when a bar is shorter or narrower than the text
     // so small deltas (e.g. -8 or -2) do not overlap thin bars and connectors.
-    labelLayout: (params): Readonly<{ readonly fontSize?: number }> =>
+    labelLayout: (
+      params: Readonly<{
+        readonly rect: Readonly<{ readonly height: number; readonly width: number }>
+        readonly labelRect: Readonly<{ readonly height: number; readonly width: number }>
+      }>,
+    ): Readonly<{ readonly fontSize?: number }> =>
       params.rect.height < params.labelRect.height + 4 || params.rect.width < params.labelRect.width
         ? { fontSize: 0 }
         : {},

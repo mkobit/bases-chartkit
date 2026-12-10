@@ -21,7 +21,7 @@ function buildLinks(
 ): readonly SankeyLink[] {
   return R.pipe(
     data,
-    R.map(item => {
+    R.map((item): SankeyLink | null => {
       const sourceRaw = getNestedValue(item, sourceProp)
       const targetRaw = getNestedValue(item, targetProp)
 
@@ -29,7 +29,7 @@ function buildLinks(
         sourceRaw !== undefined &&
         targetRaw !== null &&
         targetRaw !== undefined
-        ? (() => {
+        ? ((): SankeyLink => {
             const source = safeToString(sourceRaw)
             const target = safeToString(targetRaw)
 
@@ -146,7 +146,7 @@ export function createSankeyChartOption(
     links,
     R.flatMap((l): readonly string[] => [l.source, l.target]),
     R.unique(),
-    R.map(name => ({ name })),
+    R.map((name): { readonly name: string } => ({ name })),
   )
 
   const seriesItem: SankeySeriesOption = {

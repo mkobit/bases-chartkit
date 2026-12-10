@@ -117,7 +117,6 @@ test.describe('gantt chart rendering', () => {
     const option = asOptionLike<GanttOptionLike>(await getChartOption(page)) ?? {}
     const target = findGanttTarget(option)
     if (target === null) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error(
         'no real (non-_start, non-placeholder) gantt bar found after polling succeeded',
       )

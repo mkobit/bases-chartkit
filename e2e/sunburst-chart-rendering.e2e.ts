@@ -185,7 +185,6 @@ test.describe('sunburst chart rendering', () => {
     // matches just confirmed above make this read exactly as safe.
     const leafNode = await findHierarchyLeaf(page)
     if (leafNode === null) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error('no leaf node found in the sunburst series after polling succeeded')
     }
 

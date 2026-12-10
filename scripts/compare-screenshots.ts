@@ -101,7 +101,6 @@ function reconstructByte(
     case 4:
       return x + paethPredictor(a, b, c)
     default:
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- plain `new Error(...)`; pre-existing false positive, see e2e/fixtures/obsidian.ts.
       throw new Error(`unsupported PNG filter type ${filterType} at row ${row}`)
   }
 }
@@ -120,7 +119,6 @@ function unfilter(inflated: Buffer, width: number, height: number, bpp: number):
     const srcOffset = row * (stride + 1)
     const filterType = inflated[srcOffset]
     if (filterType === undefined) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- plain `new Error(...)`; pre-existing false positive, see e2e/fixtures/obsidian.ts.
       throw new Error(`truncated PNG data at row ${row}`)
     }
     const rowStart = row * stride
@@ -129,7 +127,6 @@ function unfilter(inflated: Buffer, width: number, height: number, bpp: number):
     for (const i of columnIndices) {
       const x = inflated[srcOffset + 1 + i]
       if (x === undefined) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error -- plain `new Error(...)`; pre-existing false positive, see e2e/fixtures/obsidian.ts.
         throw new Error(`truncated PNG data at row ${row}, byte ${i}`)
       }
       const a = i >= bpp ? (out[rowStart + i - bpp] ?? 0) : 0
@@ -195,27 +192,22 @@ function parseChunks(buf: Buffer, offset: number, state: ChunkParseState): Chunk
 async function decodePng(filePath: string): Promise<DecodedPng> {
   const buf = await fs.readFile(filePath)
   if (!buf.subarray(0, 8).equals(PNG_SIGNATURE)) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- plain `new Error(...)`; pre-existing false positive, see e2e/fixtures/obsidian.ts.
     throw new Error(`${filePath}: not a PNG (bad signature)`)
   }
 
   const { ihdr, idatChunks } = parseChunks(buf, 8, { idatChunks: [], done: false })
   if (ihdr === undefined) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- plain `new Error(...)`; pre-existing false positive, see e2e/fixtures/obsidian.ts.
     throw new Error(`${filePath}: missing IHDR`)
   }
   if (ihdr.bitDepth !== 8) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- plain `new Error(...)`; pre-existing false positive, see e2e/fixtures/obsidian.ts.
     throw new Error(
       `${filePath}: unsupported bit depth ${ihdr.bitDepth} (only 8-bit PNGs are supported)`,
     )
   }
   if (ihdr.interlace !== 0) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- plain `new Error(...)`; pre-existing false positive, see e2e/fixtures/obsidian.ts.
     throw new Error(`${filePath}: interlaced PNGs are not supported`)
   }
   if (ihdr.colorType !== 2 && ihdr.colorType !== 6) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- plain `new Error(...)`; pre-existing false positive, see e2e/fixtures/obsidian.ts.
     throw new Error(
       `${filePath}: unsupported color type ${ihdr.colorType} (only truecolor/truecolor+alpha are supported)`,
     )
@@ -237,7 +229,6 @@ interface CompareResult {
 
 function comparePixels(a: DecodedPng, b: DecodedPng, threshold: number): CompareResult {
   if (a.width !== b.width || a.height !== b.height) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- plain `new Error(...)`; pre-existing false positive, see e2e/fixtures/obsidian.ts.
     throw new Error(`dimension mismatch: ${a.width}x${a.height} vs ${b.width}x${b.height}`)
   }
   const totalPixels = a.width * a.height

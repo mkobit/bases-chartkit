@@ -41,7 +41,7 @@ export function createParallelChartOption(
           text: 'No dimensions specified',
         },
       }
-    : (() => {
+    : ((): EChartsOption => {
         const seriesProp = options?.seriesProp
         const layout: 'horizontal' | 'vertical' | undefined =
           options?.layout ??
@@ -70,7 +70,7 @@ export function createParallelChartOption(
                   name,
                   type: 'value' as const,
                 }
-              : (() => {
+              : ((): ParallelAxisSpec => {
                   const uniqueVals: readonly string[] = R.pipe(
                     nonNullValues,
                     R.map(safeToString),
@@ -86,7 +86,7 @@ export function createParallelChartOption(
           },
         )
 
-        const seriesDataMap = R.pipe(
+        const seriesDataMap: Readonly<Record<string, ReadonlyArray<ParallelRow>>> = R.pipe(
           data,
           R.groupBy(item => {
             return seriesProp
@@ -171,10 +171,19 @@ export function createParallelChartOption(
           },
           // ECharts wants fresh mutable axis (and per-axis data) arrays, same
           // boundary rule as the series `data` build below.
-          parallelAxis: parallelAxis.map(axis => ({
-            ...axis,
-            data: axis.data ? [...axis.data] : undefined,
-          })),
+          parallelAxis: parallelAxis.map(
+            (
+              axis,
+            ): Readonly<{
+              readonly dim: number
+              readonly name: string
+              readonly type: 'value' | 'category'
+              readonly data?: string[]
+            }> => ({
+              ...axis,
+              data: axis.data ? [...axis.data] : undefined,
+            }),
+          ),
           series: [...series],
           tooltip: {
             trigger: 'item',

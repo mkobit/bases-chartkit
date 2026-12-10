@@ -29,9 +29,6 @@ export class SettingTab extends PluginSettingTab {
     if (key === 'selectedTheme') {
       return this.plugin.settings.selectedTheme
     }
-    if (key === 'mySetting') {
-      return this.plugin.settings.mySetting
-    }
     return undefined
   }
 
@@ -52,10 +49,6 @@ export class SettingTab extends PluginSettingTab {
         }
         case 'selectedTheme': {
           this.plugin.settings = { ...this.plugin.settings, selectedTheme: value }
-          break
-        }
-        case 'mySetting': {
-          this.plugin.settings = { ...this.plugin.settings, mySetting: value }
           break
         }
         default: {

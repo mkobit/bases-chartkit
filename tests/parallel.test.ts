@@ -8,7 +8,6 @@ function parallelAxisAt(option: EChartsOption, index: number) {
   const axes = option.parallelAxis
   const axis = Array.isArray(axes) ? axes[index] : axes
   if (!axis) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a parallelAxis at ${index}`)
   }
   return axis
@@ -19,7 +18,6 @@ function parallelAxisAt(option: EChartsOption, index: number) {
 function parallelSeriesArray(option: EChartsOption): readonly ParallelSeriesOption[] {
   const all = option.series
   if (!Array.isArray(all)) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a series array, got ${typeof all}`)
   }
   return all.flatMap(s => (s.type === 'parallel' ? [s] : []))
@@ -79,7 +77,6 @@ describe('createParallelChartOption', () => {
     expect(nameAxis.type).toBe('category')
     // Only the 'category' member of the ParallelAxisOption union has `.data`.
     if (nameAxis.type !== 'category') {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error(`expected a category parallelAxis, got ${String(nameAxis.type)}`)
     }
     expect(nameAxis.data).toEqual(expect.arrayContaining(['A', 'B']))

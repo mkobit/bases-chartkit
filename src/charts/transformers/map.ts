@@ -73,7 +73,7 @@ export function createMapChartOption(
 
   const isVertical = options?.visualMapOrient === 'vertical'
   const isPiecewise = options?.visualMapType === 'piecewise'
-  const inRangeColor =
+  const inRangeColor: Readonly<{ readonly color: readonly string[] }> | undefined =
     options?.visualMapColor && options.visualMapColor.length > 0
       ? { color: [...options.visualMapColor] }
       : undefined
@@ -93,7 +93,7 @@ export function createMapChartOption(
         // treats `endsText` as suppressing `showLabel` and hides piece ranges.
         formatter: (value: unknown, value2?: unknown) =>
           formatPiecewiseVisualMapLabel(value, value2, valueFormat),
-        inRange: inRangeColor,
+        inRange: inRangeColor ? { color: [...inRangeColor.color] } : undefined,
         ...(options?.visualMapSplitNumber !== undefined
           ? { splitNumber: options.visualMapSplitNumber }
           : {}),
@@ -112,7 +112,7 @@ export function createMapChartOption(
         bottom: options?.visualMapTop !== undefined || isVertical ? undefined : '5%',
         text: ['High', 'Low'],
         formatter: formatCompactVisualMapLabel,
-        inRange: inRangeColor,
+        inRange: inRangeColor ? { color: [...inRangeColor.color] } : undefined,
       }
 
   const hasTitle = Boolean(options?.title || options?.xAxisLabel)

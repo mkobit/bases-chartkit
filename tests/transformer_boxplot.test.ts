@@ -7,7 +7,6 @@ import type { EChartsOption, BoxplotSeriesOption } from 'echarts'
 function firstBoxplotSeries(option: EChartsOption): BoxplotSeriesOption {
   const series = Array.isArray(option.series) ? option.series[0] : option.series
   if (series?.type !== 'boxplot') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a boxplot series, got ${String(series?.type)}`)
   }
   return series

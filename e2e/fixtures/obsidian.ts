@@ -80,7 +80,6 @@ export function isLocator(value: unknown): value is Locator {
 }
 
 function fail(message: string): never {
-  // eslint-disable-next-line @typescript-eslint/only-throw-error -- standard Error instance
   throw new Error(message)
 }
 
