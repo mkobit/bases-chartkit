@@ -58,7 +58,6 @@ test.describe('bullet chart rendering', () => {
       await getChartOption(page),
     )
     if (option === null) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error('expected a non-null chart option')
     }
     const rangeSeries = option.series.filter(s => s.type === 'bar' && s.stack === 'range')
@@ -111,7 +110,6 @@ test.describe('bullet chart rendering', () => {
       await getChartOption(page),
     )
     if (option === null) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error('expected a non-null chart option')
     }
     const valueSeriesIndex = option.series.findIndex(s => s.type === 'bar' && s.stack !== 'range')

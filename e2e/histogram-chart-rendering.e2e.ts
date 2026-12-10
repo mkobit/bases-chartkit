@@ -74,7 +74,6 @@ test.describe('histogram chart rendering', () => {
       readonly xAxis: CategoryAxisLike | readonly CategoryAxisLike[]
     }>(await getChartOption(page))
     if (option === null) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error('expected a non-null chart option')
     }
     const seriesIndex = option.series.findIndex(s => s.type === 'bar')
@@ -89,7 +88,6 @@ test.describe('histogram chart rendering', () => {
     const binLabel = xAxis?.data?.[dataIndex]
     const count = counts[dataIndex]
     if (!binLabel || count === undefined) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error(`expected a resolved bin label and count at dataIndex ${dataIndex}`)
     }
 

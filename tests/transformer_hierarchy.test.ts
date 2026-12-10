@@ -21,7 +21,6 @@ function isHierarchyNode(value: unknown): value is HierarchyNode {
 function firstSunburstSeries(option: EChartsOption): SunburstSeriesOption {
   const series = Array.isArray(option.series) ? option.series[0] : option.series
   if (series?.type !== 'sunburst') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a sunburst series, got ${String(series?.type)}`)
   }
   return series
@@ -30,7 +29,6 @@ function firstSunburstSeries(option: EChartsOption): SunburstSeriesOption {
 function firstTreeSeries(option: EChartsOption): TreeSeriesOption {
   const series = Array.isArray(option.series) ? option.series[0] : option.series
   if (series?.type !== 'tree') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a tree series, got ${String(series?.type)}`)
   }
   return series

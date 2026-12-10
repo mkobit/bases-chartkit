@@ -24,7 +24,6 @@ function mapSeriesList(option: EChartsOption): readonly MapSeriesOption[] {
 function firstContinuousVisualMap(option: EChartsOption): ContinuousVisualMapComponentOption {
   const visualMap = Array.isArray(option.visualMap) ? option.visualMap[0] : option.visualMap
   if (visualMap?.type !== 'continuous') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a continuous visualMap, got ${String(visualMap?.type)}`)
   }
   return visualMap

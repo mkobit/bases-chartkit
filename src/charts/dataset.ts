@@ -1,5 +1,5 @@
 import type { EChartsOption } from 'echarts'
-import type { BasesPropertyId } from 'obsidian'
+import type { BasesPropertyId, Value } from 'obsidian'
 import * as R from 'remeda'
 import { isRecord } from './transformers/bases-values'
 import { parseDateToEpochMs } from './transformers/dates'
@@ -59,17 +59,28 @@ function isErrorValueLike(val: Record<string, unknown>): boolean {
   )
 }
 
+function isValueWithToString(val: Record<string, unknown>): val is Record<string, unknown> & Value {
+  return typeof val.toString === 'function'
+}
+
+function safeValueToString(val: Record<string, unknown>): string {
+  return isValueWithToString(val) ? val.toString() : ''
+}
+
 function isNullValueLike(val: Record<string, unknown>): boolean {
   const staticType = getValueStaticType(val)
   return val.constructor.name === 'NullValue' || staticType === 'null'
     ? true
-    : typeof val.toString === 'function' &&
-        val.toString() === 'null' &&
+    : safeValueToString(val) === 'null' &&
         !('data' in val) &&
         !('date' in val) &&
         typeof val.length !== 'function' &&
         staticType !== 'string' &&
         val.constructor.name !== 'StringValue'
+}
+
+function isTruthyValueLike(val: Record<string, unknown>): val is Record<string, unknown> & Value {
+  return typeof val.isTruthy === 'function'
 }
 
 interface ListValueLike {
@@ -133,14 +144,14 @@ export function unwrapBasesValue(val: unknown): BasesDatasetValue {
         : isListValueLike(val)
           ? R.range(0, val.length()).map(index => unwrapBasesValue(val.get(index)))
           : isBooleanValueLike(val)
-            ? typeof val.isTruthy === 'function'
+            ? isTruthyValueLike(val)
               ? val.isTruthy()
               : Boolean(val.data)
             : isNumberValueLike(val)
-              ? unwrapNumberString(val.toString())
+              ? unwrapNumberString(safeValueToString(val))
               : isDateValueLike(val)
-                ? parseDateToEpochMs(val.toString())
-                : val.toString()
+                ? parseDateToEpochMs(safeValueToString(val))
+                : safeValueToString(val)
 }
 
 /**

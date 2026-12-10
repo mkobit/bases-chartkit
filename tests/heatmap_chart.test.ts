@@ -42,7 +42,6 @@ function heatmapSource(option: EChartsOption): readonly HeatmapSourceItem[] {
 function firstCategoryXAxis(option: EChartsOption) {
   const xAxis = Array.isArray(option.xAxis) ? option.xAxis[0] : option.xAxis
   if (xAxis?.type !== 'category') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a category xAxis, got ${String(xAxis?.type)}`)
   }
   return xAxis
@@ -51,7 +50,6 @@ function firstCategoryXAxis(option: EChartsOption) {
 function firstCategoryYAxis(option: EChartsOption) {
   const yAxis = Array.isArray(option.yAxis) ? option.yAxis[0] : option.yAxis
   if (yAxis?.type !== 'category') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a category yAxis, got ${String(yAxis?.type)}`)
   }
   return yAxis
@@ -62,7 +60,6 @@ function firstCategoryYAxis(option: EChartsOption) {
 function firstHeatmapSeries(option: EChartsOption): HeatmapSeriesOption {
   const series = Array.isArray(option.series) ? option.series[0] : option.series
   if (series?.type !== 'heatmap') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a heatmap series, got ${String(series?.type)}`)
   }
   return series
@@ -74,7 +71,6 @@ function firstHeatmapSeries(option: EChartsOption): HeatmapSeriesOption {
 function firstContinuousVisualMap(option: EChartsOption): ContinuousVisualMapComponentOption {
   const visualMap = Array.isArray(option.visualMap) ? option.visualMap[0] : option.visualMap
   if (visualMap?.type !== 'continuous') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a continuous visualMap, got ${String(visualMap?.type)}`)
   }
   return visualMap
@@ -152,7 +148,6 @@ describe('Heatmap Transformer', () => {
     const series = firstHeatmapSeries(option)
     const formatter = series.label?.formatter
     if (typeof formatter !== 'function') {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error('expected series.label.formatter to be a function')
     }
 
@@ -208,7 +203,6 @@ describe('Heatmap Transformer', () => {
     // Light low end, dark high end -- the sequential invariant.
     const colors = visualMap.inRange?.color
     if (!Array.isArray(colors)) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error('expected visualMap.inRange.color to be an array')
     }
     expect(colors[0]).toBe('#cde2fb')

@@ -16,7 +16,6 @@ function waterfallSeries(option: EChartsOption): readonly BarSeriesOption[] {
 function seriesNamed(series: readonly BarSeriesOption[], name: string): BarSeriesOption {
   const found = series.find(s => s.name === name)
   if (found === undefined) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a "${name}" series`)
   }
   return found
@@ -39,7 +38,6 @@ describe('createWaterfallChartOption', () => {
     expect(option.xAxis).toBeDefined()
     const xAxis = Array.isArray(option.xAxis) ? option.xAxis[0] : option.xAxis
     if (xAxis?.type !== 'category') {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error(`expected a category xAxis, got ${String(xAxis?.type)}`)
     }
     expect(xAxis).toBeDefined()
@@ -86,7 +84,6 @@ describe('createWaterfallChartOption', () => {
     expect(option.xAxis).toBeDefined()
     const xAxis = Array.isArray(option.xAxis) ? option.xAxis[0] : option.xAxis
     if (xAxis?.type !== 'category') {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error(`expected a category xAxis, got ${String(xAxis?.type)}`)
     }
     expect(xAxis).toBeDefined()

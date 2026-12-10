@@ -8,7 +8,6 @@ import { formatCompactVisualMapLabel } from '../../../src/charts/transformers/vi
 function firstXAxis(option: EChartsOption): XAXisComponentOption {
   const xAxis = Array.isArray(option.xAxis) ? option.xAxis[0] : option.xAxis
   if (xAxis === undefined) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error('expected an xAxis')
   }
   return xAxis
@@ -17,7 +16,6 @@ function firstXAxis(option: EChartsOption): XAXisComponentOption {
 function firstVisualMap(option: EChartsOption): VisualMapComponentOption {
   const visualMap = Array.isArray(option.visualMap) ? option.visualMap[0] : option.visualMap
   if (visualMap === undefined) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error('expected a visualMap')
   }
   return visualMap

@@ -23,7 +23,7 @@ export function createParetoChartOption(
 
   const normalizedData: ReadonlyArray<{ readonly name: string; readonly value: number }> = R.pipe(
     data,
-    R.map(item => ({
+    R.map((item): { readonly name: string; readonly value: number } => ({
       name: safeToString(getNestedValue(item, xProp)),
       value: Number(getNestedValue(item, yProp)),
     })),
@@ -46,7 +46,7 @@ export function createParetoChartOption(
 
   const finalData = R.pipe(
     normalizedData,
-    R.reduce((acc: ParetoAccumulator, item) => {
+    R.reduce((acc: ParetoAccumulator, item): ParetoAccumulator => {
       const currentSum = acc.sum + item.value
       const cumulativePercentage = totalValue === 0 ? 0 : (currentSum / totalValue) * 100
       return {
@@ -91,8 +91,8 @@ export function createParetoChartOption(
     symbolSize: 6,
     encode: { x: 'name', y: 'cumulative' },
     tooltip: {
-      valueFormatter: value => {
-        const val = Array.isArray(value) ? value[0] : value
+      valueFormatter: (value: unknown) => {
+        const val: unknown = Array.isArray(value) ? value[0] : value
         return (typeof val === 'number' ? val.toFixed(1) : String(val)) + ' %'
       },
     },

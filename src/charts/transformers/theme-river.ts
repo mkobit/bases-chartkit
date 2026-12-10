@@ -31,13 +31,18 @@ interface ThemeRiverItem {
   readonly theme: string
 }
 
+// ECharts' ThemeRiverSeriesOption['data'] expects mutable [date, value, id] tuples.
+// The `Mutable` prefix opts this out of `type-declaration-immutability`; the
+// `Option` suffix opts it out of `prefer-immutable-types`.
+type MutableThemeRiverDataItemOption = NonNullable<ThemeRiverSeriesOption['data']>[number]
+
 // Build the [date, value, id] tuples ECharts' ThemeRiver expects at the
 // series-data boundary, keeping the mutable tuple shape out of the typed
 // pipeline above.
-function asThemeRiverData(items: readonly ThemeRiverItem[]): ThemeRiverSeriesOption['data'] {
-  // ECharts' ThemerRiverDataItem is a mutable [date, value, name] tuple, so this is a genuine mutable boundary.
-  // eslint-disable-next-line functional/prefer-immutable-types -- see comment above; can't be satisfied without gaming the tuple's typing.
-  return items.map(d => [d.date, d.value, d.theme])
+function asThemeRiverData(
+  items: readonly ThemeRiverItem[],
+): readonly MutableThemeRiverDataItemOption[] {
+  return items.map((d): MutableThemeRiverDataItemOption => [d.date, d.value, d.theme])
 }
 
 interface Point2D {
@@ -121,9 +126,12 @@ interface EpochValue {
 }
 
 // ECharts' CustomSeriesOption['data'] expects mutable [epochMs, value] tuples.
-function asCustomSeriesData(rows: readonly EpochValue[]): CustomSeriesOption['data'] {
-  // eslint-disable-next-line functional/prefer-immutable-types -- ECharts CustomSeriesOption['data'] requires mutable tuple arrays at the assignment boundary.
-  return rows.map(({ epochMs, value }) => [epochMs, value])
+type MutableCustomSeriesDataItemOption = [number, number]
+
+function asCustomSeriesData(
+  rows: readonly EpochValue[],
+): readonly MutableCustomSeriesDataItemOption[] {
+  return rows.map(({ epochMs, value }): MutableCustomSeriesDataItemOption => [epochMs, value])
 }
 
 // ECharts 6's built-in `themeRiver` series hardcodes horizontal x/y coordinates
@@ -143,7 +151,7 @@ function buildVerticalThemeRiverSeries(
   )
   const themes: readonly string[] = R.unique(riverData.map(d => d.theme))
 
-  const valueByKey = R.pipe(
+  const valueByKey: Readonly<Record<string, number>> = R.pipe(
     riverData,
     R.groupBy(d => `${d.date}\0${d.theme}`),
     R.mapValues((items: readonly ThemeRiverItem[]) => R.sumBy(items, x => x.value)),
@@ -159,7 +167,10 @@ function buildVerticalThemeRiverSeries(
     const baseline = (maxTotal - total) / 2
     return R.reduce(
       themes,
-      (acc: { readonly offset: number; readonly slices: readonly NormalizedSlice[] }, theme) => {
+      (
+        acc: { readonly offset: number; readonly slices: readonly NormalizedSlice[] },
+        theme,
+      ): { readonly offset: number; readonly slices: readonly NormalizedSlice[] } => {
         const val = valueByKey[`${date}\0${theme}`] ?? 0
         const left = maxTotal > 0 ? (baseline + acc.offset) / maxTotal : 0.5
         const right = maxTotal > 0 ? (baseline + acc.offset + val) / maxTotal : 0.5
@@ -177,19 +188,45 @@ function buildVerticalThemeRiverSeries(
     type: 'custom',
     coordinateSystem: 'singleAxis',
     encode: { single: 0, value: 1 },
-    data: asCustomSeriesData(
-      dates.map((date, k): EpochValue => ({
-        epochMs: dateEpochs[k] ?? 0,
-        value: valueByKey[`${date}\0${theme}`] ?? 0,
-      })),
-    ),
-    renderItem: (params, api) => {
+    data: [
+      ...asCustomSeriesData(
+        dates.map((date, k): EpochValue => ({
+          epochMs: dateEpochs[k] ?? 0,
+          value: valueByKey[`${date}\0${theme}`] ?? 0,
+        })),
+      ),
+    ],
+    renderItem: (
+      params: { readonly dataIndex: number; readonly coordSys: unknown },
+      api,
+    ): {
+      readonly type: 'path'
+      readonly shape: { readonly pathData: string }
+      readonly style: { readonly fill: string | undefined }
+      readonly emphasis: {
+        readonly style: {
+          readonly shadowBlur: number
+          readonly shadowColor: string
+        }
+      }
+      readonly textContent: {
+        readonly type: 'text'
+        readonly style: {
+          readonly text: string
+          readonly fill: string
+          readonly stroke: string
+          readonly lineWidth: number
+          readonly fontSize: number
+        }
+      }
+      readonly textConfig: { readonly position: 'inside' }
+    } | null => {
       if (params.dataIndex !== 0 || !hasRectBounds(params.coordSys)) {
         return null
       }
       const plotX = params.coordSys.x
       const plotWidth = params.coordSys.width
-      const leftPoints: readonly Point2D[] = dateEpochs.map((epochMs, k) => {
+      const leftPoints: readonly Point2D[] = dateEpochs.map((epochMs, k): Point2D => {
         const y = api.coord([epochMs])[1] ?? 0
         const slice = slicesByDate[k]?.[themeIdx]
         return {
@@ -197,7 +234,7 @@ function buildVerticalThemeRiverSeries(
           y,
         }
       })
-      const rightPoints: readonly Point2D[] = dateEpochs.map((epochMs, k) => {
+      const rightPoints: readonly Point2D[] = dateEpochs.map((epochMs, k): Point2D => {
         const y = api.coord([epochMs])[1] ?? 0
         const slice = slicesByDate[k]?.[themeIdx]
         return {
@@ -209,7 +246,7 @@ function buildVerticalThemeRiverSeries(
       if (!pathData) {
         return null
       }
-      const fill = api.visual('color')
+      const fill: unknown = api.visual('color')
       return {
         type: 'path',
         shape: { pathData },
@@ -298,12 +335,12 @@ export function createThemeRiverChartOption(
     ...(flip ? { left: 60, right: 60, position: 'left', inverse: true } : {}),
   }
 
-  const series: EChartsOption['series'] = flip
+  const series: readonly (ThemeRiverSeriesOption | CustomSeriesOption)[] = flip
     ? [...buildVerticalThemeRiverSeries(riverData)]
     : [
         {
           type: 'themeRiver',
-          data: asThemeRiverData(riverData),
+          data: [...asThemeRiverData(riverData)],
           // Direct-label each band with its topic name so identity never rests on
           // the legend swatch alone -- the river bands are wide enough to carry a
           // short label, and it reads without cross-referencing the legend.
@@ -331,7 +368,7 @@ export function createThemeRiverChartOption(
       },
     },
     singleAxis,
-    series,
+    series: [...series],
     ...(getLegendOption(options) ? { legend: getLegendOption(options) } : {}),
   }
 }

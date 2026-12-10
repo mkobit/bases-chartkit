@@ -57,12 +57,9 @@ test.describe('funnel chart rendering', () => {
       readonly series: ReadonlyArray<{ readonly data: readonly FunnelDataPointLike[] }>
     }>(await getChartOption(page))
     if (option === null) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error('expected a non-null chart option')
     }
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- verified with `tsc --noEmit` directly: removing this produces TS2532 'Object is possibly undefined' under noUncheckedIndexedAccess. The lint rule's own type analysis disagrees with tsc here.
     const funnelSeries = option.series[0]!
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- see above.
     const topStage = funnelSeries.data[0]!
 
     const tooltipText = await hoverChartDataPointAndGetTooltip(page, {

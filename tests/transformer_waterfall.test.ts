@@ -7,7 +7,6 @@ import type { EChartsOption, BarSeriesOption } from 'echarts'
 function barSeriesAt(option: EChartsOption, index: number): BarSeriesOption {
   const series = Array.isArray(option.series) ? option.series[index] : option.series
   if (series?.type !== 'bar') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a bar series at index ${index}, got ${String(series?.type)}`)
   }
   return series
@@ -160,7 +159,6 @@ describe('Transformer: Waterfall', () => {
     // @ts-expect-error - suppress strictNullChecks in tests
     const formatter = option.tooltip.formatter
     if (!isTooltipFormatter(formatter)) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error('expected a tooltip formatter function')
     }
 

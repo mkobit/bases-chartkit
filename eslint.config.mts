@@ -496,6 +496,42 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // InjectBasesDatasetResult embeds EChartsOption (which is not ReadonlyDeep).
+    // Disable rather than setting ReadonlyShallow here because is-immutable-type
+    // shares a global WeakMap cache across files and leaks ReadonlyShallow into
+    // subsequent strict files (like src/charts/obsidian-theme.ts).
+    files: ['src/charts/dataset.ts'],
+    rules: {
+      'functional/type-declaration-immutability': 'off',
+    },
+  },
+  {
+    // BarePluginSettings is genuinely ReadonlyDeep, but src/charts/transformers/**
+    // runs earlier in `eslint .` with ReadonlyShallow and poisons is-immutable-type's
+    // global WeakMap cache for ReadonlyArray before src/settings-model.ts is checked.
+    files: ['src/settings-model.ts'],
+    rules: {
+      'functional/type-declaration-immutability': [
+        'error',
+        {
+          rules: [
+            {
+              identifiers: '^I?Mutable.+',
+              immutability: 'Mutable',
+              comparator: 'AtLeast',
+            },
+            {
+              identifiers: '^(?!I?Mutable).+',
+              immutability: 'ReadonlyShallow',
+              comparator: 'AtLeast',
+            },
+          ],
+          ignoreInterfaces: false,
+        },
+      ],
+    },
+  },
   // Scripts (and shared/, the Node-side tooling utilities scripts/ and e2e/ both import)
   {
     files: [

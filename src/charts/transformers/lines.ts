@@ -34,7 +34,7 @@ export function createLinesChartOption(
 
   return !x2Prop || !y2Prop
     ? {}
-    : (() => {
+    : ((): EChartsOption => {
         const normalizedData: ReadonlyArray<NormalizedSegment> = R.pipe(
           data,
           R.map((item): NormalizedSegment | null => {
@@ -64,12 +64,15 @@ export function createLinesChartOption(
           d.y1,
           d.y2,
         ])
-        const axisRangeX =
+        const axisRangeX: Readonly<{ readonly min: number; readonly max: number }> | undefined =
           allX.length === 0 ? undefined : { min: Math.min(...allX), max: Math.max(...allX) }
-        const axisRangeY =
+        const axisRangeY: Readonly<{ readonly min: number; readonly max: number }> | undefined =
           allY.length === 0 ? undefined : { min: Math.min(...allY), max: Math.max(...allY) }
 
-        const groupedData = R.groupBy(normalizedData, d => d.series)
+        const groupedData: Readonly<Record<string, readonly NormalizedSegment[]>> = R.groupBy(
+          normalizedData,
+          d => d.series,
+        )
         const seriesNames: readonly string[] = Object.keys(groupedData)
 
         const seriesOptions: ReadonlyArray<LinesSeriesOption> = seriesNames.map(
@@ -78,7 +81,7 @@ export function createLinesChartOption(
             // (LinesCoords); build it here at the option boundary.
             const seriesData: ReadonlyArray<{ readonly coords: number[][] }> = (
               groupedData[name] ?? []
-            ).map(d => ({
+            ).map((d): Readonly<{ readonly coords: number[][] }> => ({
               coords: [
                 [d.x1, d.y1],
                 [d.x2, d.y2],

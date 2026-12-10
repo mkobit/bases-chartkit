@@ -1,3 +1,5 @@
+import type { Value } from 'obsidian'
+
 // Obsidian's BasesNote#get() returns a `Value` wrapper (e.g.
 // `{ icon: 'lucide-calendar', date: Date, time: false }` or
 // `{ icon: 'lucide-binary', data: 3503 }`), not the raw property value.
@@ -5,10 +7,8 @@
 // Obsidian to paint the value into the DOM) whose `toString()` produces the
 // correctly formatted display text — unlike JSON.stringify, which dumps the
 // wrapper's internal shape verbatim.
-function isRenderableValue(
-  o: Record<string, unknown>,
-): o is Record<string, unknown> & { readonly toString: () => string } {
-  return typeof o.renderTo === 'function'
+function isRenderableValue(o: unknown): o is Value {
+  return isRecord(o) && typeof o.renderTo === 'function'
 }
 
 export function safeToString(val: unknown): string {
@@ -21,7 +21,7 @@ export function safeToString(val: unknown): string {
   if (typeof val === 'number' || typeof val === 'boolean') {
     return String(val)
   }
-  if (isRecord(val) && isRenderableValue(val)) {
+  if (isRenderableValue(val)) {
     const rendered = val.toString()
     // A note that matches the base's filter but was never given this
     // property surfaces as Obsidian's `NullValue` sentinel -- a Value wrapper

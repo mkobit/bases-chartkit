@@ -16,7 +16,6 @@ function isFunnelDatum(value: unknown): value is FunnelDatum {
 function firstFunnelSeries(option: EChartsOption): FunnelSeriesOption {
   const series = Array.isArray(option.series) ? option.series[0] : option.series
   if (series?.type !== 'funnel') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a funnel series, got ${String(series?.type)}`)
   }
   return series

@@ -142,7 +142,7 @@ export function createHeatmapChartOption(
       color: COLOR_TOKENS.chrome.labelInk,
       textBorderColor: COLOR_TOKENS.chrome.labelHalo,
       textBorderWidth: STYLE_TOKENS.strokeWidth.medium,
-      formatter: params => {
+      formatter: (params: Readonly<{ readonly value?: unknown }>) => {
         const val = isHeatmapCell(params.value) ? params.value.value : undefined
         return val === undefined || Number.isNaN(val) ? '' : safeToString(val)
       },

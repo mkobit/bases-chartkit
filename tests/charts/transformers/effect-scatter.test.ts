@@ -13,7 +13,6 @@ function effectScatterSeriesAt(option: EChartsOption, index: number): EffectScat
   const all = option.series
   const series = Array.isArray(all) ? all[index] : all
   if (series?.type !== 'effectScatter') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected an effectScatter series at ${index}, got ${String(series?.type)}`)
   }
   return series
@@ -24,7 +23,6 @@ function effectScatterSeriesAt(option: EChartsOption, index: number): EffectScat
 function firstCategoryXAxis(option: EChartsOption) {
   const xAxis = Array.isArray(option.xAxis) ? option.xAxis[0] : option.xAxis
   if (xAxis?.type !== 'category') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a category xAxis, got ${String(xAxis?.type)}`)
   }
   return xAxis
@@ -33,7 +31,6 @@ function firstCategoryXAxis(option: EChartsOption) {
 function firstValueYAxis(option: EChartsOption) {
   const yAxis = Array.isArray(option.yAxis) ? option.yAxis[0] : option.yAxis
   if (yAxis?.type !== 'value') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a value yAxis, got ${String(yAxis?.type)}`)
   }
   return yAxis
@@ -44,7 +41,6 @@ function firstValueYAxis(option: EChartsOption) {
 function firstContinuousVisualMap(option: EChartsOption): ContinuousVisualMapComponentOption {
   const visualMap = Array.isArray(option.visualMap) ? option.visualMap[0] : option.visualMap
   if (visualMap?.type !== 'continuous') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a continuous visualMap, got ${String(visualMap?.type)}`)
   }
   return visualMap

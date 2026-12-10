@@ -54,7 +54,6 @@ function isSuiteName(val: string): val is SuiteName | 'all' {
 
 function parseSuiteValue(value: string | undefined): SuiteName | 'all' {
   if (value === undefined || !isSuiteName(value)) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain new Error(...); pre-existing false positive, see e2e/fixtures/obsidian.ts.
     throw new Error(`--suite must be "standard", "light", "dark", or "all", got: ${String(value)}`)
   }
   return value
@@ -62,7 +61,6 @@ function parseSuiteValue(value: string | undefined): SuiteName | 'all' {
 
 function parseThemeValue(value: string | undefined): SuiteName {
   if (value !== 'light' && value !== 'dark') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain new Error(...); pre-existing false positive, see e2e/fixtures/obsidian.ts.
     throw new Error(`--theme must be "light" or "dark", got: ${String(value)}`)
   }
   return value
@@ -268,17 +266,14 @@ export async function waitForCdpReady(
 
   const poll = async (): Promise<void> => {
     if (proc.exitCode !== null) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain new Error(...); pre-existing false positive, see e2e/fixtures/obsidian.ts.
       throw new Error(`Obsidian process exited early with code ${proc.exitCode}`)
     }
     if (proc.signalCode !== null) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain new Error(...); pre-existing false positive, see e2e/fixtures/obsidian.ts.
       throw new Error(`Obsidian process exited early with signal ${proc.signalCode}`)
     }
 
     const now = Temporal.Now.instant().epochMilliseconds
     if (now >= deadline) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain new Error(...); pre-existing false positive, see e2e/fixtures/obsidian.ts.
       throw new Error(
         `Timed out waiting for Obsidian CDP endpoint on port ${port} after ${timeoutMs}ms`,
       )

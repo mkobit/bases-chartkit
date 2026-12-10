@@ -14,7 +14,7 @@ export interface BoxplotTransformerOptions extends BaseTransformerOptions {
 type BoxplotRow = Readonly<Record<string, unknown>>
 
 interface BoxplotResult {
-  boxData: number[][]
+  readonly boxData: number[][]
 }
 
 function isBoxplotResult(data: unknown): data is BoxplotResult {
@@ -40,7 +40,7 @@ export function createBoxplotChartOption(
     R.unique(),
   )
 
-  const seriesMap = R.pipe(
+  const seriesMap: Readonly<Record<string, Readonly<Record<string, readonly number[]>>>> = R.pipe(
     data,
     R.groupBy(item => {
       return !seriesProp
@@ -50,7 +50,7 @@ export function createBoxplotChartOption(
             return sRaw === undefined || sRaw === null ? 'Unknown' : safeToString(sRaw)
           })()
     }),
-    R.mapValues((items: readonly BoxplotRow[]) => {
+    R.mapValues((items: readonly BoxplotRow[]): Readonly<Record<string, readonly number[]>> => {
       return R.pipe(
         items,
         R.groupBy(item => {
@@ -70,7 +70,7 @@ export function createBoxplotChartOption(
 
   const seriesOptions: ReadonlyArray<BoxplotSeriesOption> = R.pipe(
     R.keys(seriesMap),
-    R.map(sName => {
+    R.map((sName): BoxplotSeriesOption => {
       const catMap: Readonly<Record<string, readonly number[]>> = seriesMap[sName] ?? {}
       const rawData: readonly (readonly number[])[] = xAxisData.map(
         (xVal): readonly number[] => catMap[xVal] || [],
@@ -85,7 +85,9 @@ export function createBoxplotChartOption(
       // palette-colored outline as the only visible box style, which reads
       // correctly in both light and dark themes without duplicating the
       // white block on a near-black background.
-      const itemStyle = { color: COLOR_TOKENS.chrome.transparent }
+      const itemStyle: { readonly color: string } = {
+        color: COLOR_TOKENS.chrome.transparent,
+      }
 
       return !isBoxplotResult(result)
         ? {

@@ -65,7 +65,6 @@ test.describe('waterfall chart rendering', () => {
       readonly xAxis: CategoryAxisLike | readonly CategoryAxisLike[]
     }>(await getChartOption(page))
     if (option === null) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error('expected a non-null chart option')
     }
     const seriesIndex = option.series.findIndex(s => s.name === 'Increase')
@@ -76,7 +75,6 @@ test.describe('waterfall chart rendering', () => {
     const stepName = xAxis?.data?.[dataIndex]
     const riseValue = increaseSeries?.data?.[dataIndex]
     if (dataIndex < 0 || !stepName || typeof riseValue !== 'number') {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error('expected at least one rising step with a numeric Increase value')
     }
 
@@ -130,7 +128,6 @@ test.describe('waterfall chart rendering', () => {
       readonly xAxis: CategoryAxisLike | readonly CategoryAxisLike[]
     }>(await getChartOption(page))
     if (option === null) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error('expected a non-null chart option')
     }
     const seriesIndex = option.series.findIndex(s => s.name === 'Total')
@@ -141,7 +138,6 @@ test.describe('waterfall chart rendering', () => {
     const stepName = xAxis?.data?.[dataIndex]
     const totalValue = totalSeries?.data?.[dataIndex]
     if (dataIndex < 0 || !stepName || typeof totalValue !== 'number') {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error('expected at least one absolute-total bar with a numeric value')
     }
 
@@ -196,7 +192,6 @@ test.describe('waterfall chart rendering', () => {
       await getChartOption(page),
     )
     if (option === null) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error('expected a non-null chart option')
     }
     expect(option.series.find(s => s.name === 'Total')).toBeUndefined()

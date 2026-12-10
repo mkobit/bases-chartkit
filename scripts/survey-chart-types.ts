@@ -180,7 +180,6 @@ export const PER_VIEW_TIMEOUT_MS = 45_000
 export const CANVAS_MOUNT_TIMEOUT_MS = 30_000
 
 function fail(message: string): never {
-  // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain new Error(...); pre-existing false positive, see e2e/fixtures/obsidian.ts.
   throw new Error(message)
 }
 

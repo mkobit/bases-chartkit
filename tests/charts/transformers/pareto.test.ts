@@ -48,7 +48,6 @@ function paretoYAxes(option: EChartsOption): readonly YAXisComponentOption[] {
 function paretoXAxis(option: EChartsOption): XAXisComponentOption {
   const xAxis = Array.isArray(option.xAxis) ? option.xAxis[0] : option.xAxis
   if (xAxis === undefined) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error('expected an xAxis')
   }
   return xAxis
@@ -135,7 +134,6 @@ describe('createParetoChartOption', () => {
 
     const barSeries = series[0]
     if (barSeries?.type !== 'bar') {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error(`expected a bar series, got ${String(barSeries?.type)}`)
     }
     expect(barSeries.type).toBe('bar')
@@ -144,7 +142,6 @@ describe('createParetoChartOption', () => {
 
     const lineSeries = series[1]
     if (lineSeries?.type !== 'line') {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error(`expected a line series, got ${String(lineSeries?.type)}`)
     }
     expect(lineSeries.type).toBe('line')

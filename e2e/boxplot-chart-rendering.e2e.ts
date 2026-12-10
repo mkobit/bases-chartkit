@@ -62,7 +62,6 @@ test.describe('boxplot chart rendering', () => {
       await getChartOption(page),
     )
     if (option === null) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error('expected a non-null chart option')
     }
     const boxplotSeries = option.series.find(s => s.type === 'boxplot')
@@ -132,7 +131,6 @@ test.describe('boxplot chart rendering', () => {
       await getChartOption(page),
     )
     if (seriesOption === null) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error('expected a non-null chart option')
     }
     const seriesIndex = seriesOption.series.findIndex(s => s.type === 'boxplot')
@@ -145,7 +143,6 @@ test.describe('boxplot chart rendering', () => {
       readonly xAxis: CategoryAxisLike | readonly CategoryAxisLike[]
     }>(await getChartOption(page))
     if (option === null) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error('expected a non-null chart option')
     }
     const boxplotSeries = option.series[seriesIndex]
@@ -154,7 +151,6 @@ test.describe('boxplot chart rendering', () => {
     const categoryName = xAxis?.data?.[dataIndex]
     const boxTuple = boxplotSeries?.data?.[dataIndex]
     if (!categoryName || !boxTuple) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error('expected a resolved category name and boxData tuple at dataIndex 0')
     }
     const [min, q1, median, q3, max] = boxTuple

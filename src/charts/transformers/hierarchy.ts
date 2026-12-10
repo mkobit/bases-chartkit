@@ -25,14 +25,18 @@ interface PathItem {
   readonly filePath?: string
 }
 
-function asSunburstData(data: readonly HierarchyNode[]): SunburstSeriesOption['data'] {
+function asSunburstData(
+  data: readonly HierarchyNode[],
+): readonly NonNullable<SunburstSeriesOption['data']>[number][] {
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions, no-restricted-syntax -- our HierarchyNode tree shape structurally matches ECharts' sunburst data nodes; bridge past the wide OptionDataValue union.
-  return data as unknown as SunburstSeriesOption['data']
+  return data as unknown as readonly NonNullable<SunburstSeriesOption['data']>[number][]
 }
 
-function asTreeData(data: readonly HierarchyNode[]): TreeSeriesOption['data'] {
+function asTreeData(
+  data: readonly HierarchyNode[],
+): readonly NonNullable<TreeSeriesOption['data']>[number][] {
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions, no-restricted-syntax -- our HierarchyNode tree shape structurally matches ECharts' tree data nodes; bridge past the wide OptionDataValue union.
-  return data as unknown as TreeSeriesOption['data']
+  return data as unknown as readonly NonNullable<TreeSeriesOption['data']>[number][]
 }
 
 /**
@@ -45,7 +49,7 @@ export function buildHierarchy(
 ): readonly HierarchyNode[] {
   const paths: readonly PathItem[] = R.pipe(
     data,
-    R.map((item, index) => {
+    R.map((item, index): PathItem | null => {
       const meta = extractRowMetadata(item, index)
       const pathRaw = getNestedValue(item, pathProp)
       // `pathRaw` is typically a Bases `Value` wrapper (from `.get()`), not a
@@ -54,11 +58,11 @@ export function buildHierarchy(
       const pathStr = pathRaw === undefined || pathRaw === null ? '' : safeToString(pathRaw)
       return !pathStr
         ? null
-        : (() => {
+        : ((): PathItem | null => {
             const parts: readonly string[] = pathStr.split('/').filter(p => p.length > 0)
             return parts.length === 0
               ? null
-              : (() => {
+              : ((): PathItem => {
                   const valNum = valueProp ? Number(getNestedValue(item, valueProp)) : Number.NaN
                   const value = Number.isNaN(valNum) ? undefined : valNum
 
@@ -78,7 +82,10 @@ export function buildHierarchy(
     // Group by current level name. Iterate over keys + index lookup rather than
     // R.entries()' [key, group] tuples, which this eslint version reports as
     // mutable.
-    const grouped = R.groupBy(items, item => item.parts[0])
+    const grouped: Readonly<Record<string, readonly PathItem[]>> = R.groupBy(
+      items,
+      item => item.parts[0],
+    )
     return R.pipe(
       R.keys(grouped),
       R.map((name): HierarchyNode => {
@@ -89,7 +96,7 @@ export function buildHierarchy(
 
         const childrenItems: readonly PathItem[] = group
           .filter(item => item.parts.length > 1)
-          .map(item => ({
+          .map((item): PathItem => ({
             parts: item.parts.slice(1),
             value: item.value,
             rowIndex: item.rowIndex,
@@ -138,7 +145,7 @@ export function createSunburstChartOption(
 
   const seriesItem: SunburstSeriesOption = {
     type: 'sunburst',
-    data: asSunburstData(hierarchyData),
+    data: [...asSunburstData(hierarchyData)],
     colorBy: 'data',
     center: circularLayout.center,
     radius: [0, circularLayout.radius],
@@ -173,7 +180,7 @@ export function createTreeChartOption(
 
   const seriesItem: TreeSeriesOption = {
     type: 'tree',
-    data: asTreeData(hierarchyData),
+    data: [...asTreeData(hierarchyData)],
     top: '10%',
     bottom: '10%',
     layout: 'orthogonal',

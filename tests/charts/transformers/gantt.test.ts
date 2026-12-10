@@ -31,7 +31,6 @@ function barSeriesList(option: EChartsOption): readonly BarSeriesOption[] {
 function valueXAxis(option: EChartsOption) {
   const xAxis = Array.isArray(option.xAxis) ? option.xAxis[0] : option.xAxis
   if (xAxis?.type !== 'value') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a value xAxis, got ${String(xAxis?.type)}`)
   }
   return xAxis
@@ -40,7 +39,6 @@ function valueXAxis(option: EChartsOption) {
 function categoryYAxis(option: EChartsOption) {
   const yAxis = Array.isArray(option.yAxis) ? option.yAxis[0] : option.yAxis
   if (yAxis?.type !== 'category') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a category yAxis, got ${String(yAxis?.type)}`)
   }
   return yAxis
@@ -51,7 +49,6 @@ function categoryYAxis(option: EChartsOption) {
 function xAxisFormatter(option: EChartsOption) {
   const formatter = valueXAxis(option).axisLabel?.formatter
   if (typeof formatter !== 'function') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected an xAxis axisLabel formatter function, got ${typeof formatter}`)
   }
   return formatter
@@ -60,7 +57,6 @@ function xAxisFormatter(option: EChartsOption) {
 function legendComponent(option: EChartsOption) {
   const legend = Array.isArray(option.legend) ? option.legend[0] : option.legend
   if (!legend) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error('expected a legend component')
   }
   return legend

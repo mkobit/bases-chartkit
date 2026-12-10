@@ -8,7 +8,6 @@ import { parseColorBands, type GaugeTransformerOptions } from '../src/charts/tra
 function firstGaugeSeries(option: EChartsOption): GaugeSeriesOption {
   const series = Array.isArray(option.series) ? option.series[0] : option.series
   if (series?.type !== 'gauge') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a gauge series, got ${String(series?.type)}`)
   }
   return series

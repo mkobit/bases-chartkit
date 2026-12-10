@@ -60,7 +60,6 @@ export function createPollMatcher<T>(
                 options?.message !== undefined
                   ? `${options.message}\nPoll timed out after ${timeoutMs}ms: ${failureReason}`
                   : `Poll timed out after ${timeoutMs}ms: ${failureReason}`
-              // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain new Error(...); pre-existing false positive, see e2e/fixtures/obsidian.ts.
               throw new Error(timeoutMessage)
             }
 
@@ -79,7 +78,6 @@ export function createPollMatcher<T>(
               const matcherCandidate: unknown = Reflect.get(targetMatcher, prop)
 
               if (typeof matcherCandidate !== 'function') {
-                // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain new Error(...); pre-existing false positive, see e2e/fixtures/obsidian.ts.
                 throw new Error(`Unknown expectation matcher: ${prop}`)
               }
 

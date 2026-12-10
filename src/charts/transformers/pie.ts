@@ -60,7 +60,7 @@ export function formatTooltip(param: PieTooltipParam, valueFormat?: string): str
 function resolveRadius(
   options?: PieTransformerOptions,
   circularRadius?: string,
-): PieSeriesOption['radius'] {
+): string | number | readonly (string | number)[] {
   if (options?.radius !== undefined) {
     if (typeof options.radius === 'string' || typeof options.radius === 'number') {
       return options.radius
@@ -119,6 +119,8 @@ export function createPieChartOption(
   const hasChrome =
     Boolean(options?.legend) || Boolean(options?.title) || Boolean(options?.description)
 
+  const resolvedRadius = resolveRadius(options, circularLayout.radius)
+
   const seriesItem: PieSeriesOption = {
     type: 'pie',
     datasetIndex: 0,
@@ -127,7 +129,10 @@ export function createPieChartOption(
       value: 'value',
     },
     ...(hasChrome ? { center: circularLayout.center } : {}),
-    radius: resolveRadius(options, circularLayout.radius),
+    radius:
+      typeof resolvedRadius === 'string' || typeof resolvedRadius === 'number'
+        ? resolvedRadius
+        : [...resolvedRadius],
     ...(options?.roseType ? { roseType: options.roseType } : {}),
     ...(options?.padAngle !== undefined ? { padAngle: options.padAngle } : {}),
     ...(options?.borderRadius !== undefined

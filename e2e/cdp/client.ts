@@ -146,7 +146,6 @@ export class CdpClientSession implements CdpClient {
     if (response.exceptionDetails !== undefined) {
       const description = response.exceptionDetails.exception?.description
       const message = description ?? response.exceptionDetails.text ?? 'Script evaluation failed'
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain new Error(...); pre-existing false positive, see e2e/fixtures/obsidian.ts.
       throw new Error(message)
     }
 
@@ -247,13 +246,11 @@ export async function fetchCdpTargets(
     signal: AbortSignal.timeout(timeoutMs),
   })
   if (!response.ok) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain new Error(...); pre-existing false positive, see e2e/fixtures/obsidian.ts.
     throw new Error(`Failed to fetch CDP targets from port ${port}: ${response.statusText}`)
   }
 
   const raw: unknown = await response.json()
   if (!Array.isArray(raw)) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain new Error(...); pre-existing false positive, see e2e/fixtures/obsidian.ts.
     throw new Error(`Invalid CDP response from port ${port}: expected array`)
   }
 
@@ -285,7 +282,6 @@ export async function connectCdp(target: string | number): Promise<CdpClient> {
           const targets = await fetchCdpTargets(target)
           const page = findPageTarget(targets)
           if (page === undefined) {
-            // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain new Error(...); pre-existing false positive, see e2e/fixtures/obsidian.ts.
             throw new Error(`No page target found on CDP port ${target}`)
           }
           return page.webSocketDebuggerUrl

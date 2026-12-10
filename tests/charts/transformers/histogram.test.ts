@@ -9,7 +9,6 @@ import type { BarSeriesOption, EChartsOption } from 'echarts'
 function firstBarSeries(option: EChartsOption): BarSeriesOption | undefined {
   const series = Array.isArray(option.series) ? option.series[0] : option.series
   if (series !== undefined && series.type !== 'bar') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a bar series, got ${String(series.type)}`)
   }
   return series

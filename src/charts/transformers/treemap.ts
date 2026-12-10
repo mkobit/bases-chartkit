@@ -5,9 +5,11 @@ import { COLOR_TOKENS, STYLE_TOKENS } from './tokens'
 
 export type TreemapTransformerOptions = BaseTransformerOptions
 
-function asTreemapData(data: readonly HierarchyNode[]): TreemapSeriesOption['data'] {
+function asTreemapData(
+  data: readonly HierarchyNode[],
+): readonly NonNullable<TreemapSeriesOption['data']>[number][] {
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions, no-restricted-syntax -- our HierarchyNode tree shape structurally matches ECharts' treemap data nodes; bridge past the wide OptionDataValue union.
-  return data as unknown as TreemapSeriesOption['data']
+  return data as unknown as readonly NonNullable<TreemapSeriesOption['data']>[number][]
 }
 
 export function createTreemapChartOption(
@@ -31,7 +33,7 @@ export function createTreemapChartOption(
 
   const seriesItem: TreemapSeriesOption = {
     type: 'treemap',
-    data: asTreemapData(hierarchyData),
+    data: [...asTreemapData(hierarchyData)],
     left: '3%',
     right: '3%',
     top,

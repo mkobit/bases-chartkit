@@ -11,7 +11,6 @@ function pictorialBarSeriesAt(option: EChartsOption, index: number): PictorialBa
   const all = option.series
   const series = Array.isArray(all) ? all[index] : all
   if (series?.type !== 'pictorialBar') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a pictorialBar series at ${index}, got ${String(series?.type)}`)
   }
   return series
@@ -23,7 +22,6 @@ function pictorialBarSeriesAt(option: EChartsOption, index: number): PictorialBa
 function firstCategoryYAxis(option: EChartsOption) {
   const yAxis = Array.isArray(option.yAxis) ? option.yAxis[0] : option.yAxis
   if (yAxis?.type !== 'category') {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
     throw new Error(`expected a category yAxis, got ${String(yAxis?.type)}`)
   }
   return yAxis

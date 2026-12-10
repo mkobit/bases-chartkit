@@ -192,34 +192,33 @@ function applyTitleOption(
     return rawOption
   }
 
-  const existingTitle = rawOption.title
-  if (!existingTitle) {
+  if (!rawOption.title) {
     return {
       ...rawOption,
       title: titleOpt,
     }
   }
 
-  if (Array.isArray(existingTitle)) {
+  if (Array.isArray(rawOption.title)) {
     return {
       ...rawOption,
-      title: [...existingTitle, titleOpt],
+      title: [...rawOption.title, titleOpt],
     }
   }
 
-  if (isRecord(existingTitle)) {
+  if (isRecord(rawOption.title)) {
     return {
       ...rawOption,
       title: {
         ...titleOpt,
-        ...existingTitle,
+        ...rawOption.title,
         text:
-          typeof existingTitle.text === 'string' && existingTitle.text.length > 0
-            ? existingTitle.text
+          typeof rawOption.title.text === 'string' && rawOption.title.text.length > 0
+            ? rawOption.title.text
             : titleOpt.text,
         subtext:
-          typeof existingTitle.subtext === 'string' && existingTitle.subtext.length > 0
-            ? existingTitle.subtext
+          typeof rawOption.title.subtext === 'string' && rawOption.title.subtext.length > 0
+            ? rawOption.title.subtext
             : titleOpt.subtext,
       },
     }
@@ -277,12 +276,12 @@ export function transformDataToChartOption(
 ): EChartsOption {
   const transformer = transformerMap[chartType]
 
-  const rawOption = transformer
+  const rawOption: EChartsOption = transformer
     ? transformer(data, xProp, yProp, options)
     : createCartesianChartOption(data, xProp, yProp, 'bar', asOptions(options))
 
   const titleOpt = getTitleOption(options)
-  const optionWithTitle = applyTitleOption(rawOption, titleOpt)
+  const optionWithTitle: EChartsOption = applyTitleOption(rawOption, titleOpt)
   return applyTopLegendGridOffset(optionWithTitle, options)
 }
 

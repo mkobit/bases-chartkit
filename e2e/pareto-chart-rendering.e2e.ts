@@ -68,7 +68,6 @@ test.describe('pareto chart rendering', () => {
       readonly dataset: readonly DatasetLike[]
     }>(await getChartOption(page))
     if (option === null) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error('expected a non-null chart option')
     }
     const seriesIndex = option.series.findIndex(s => s.type === 'bar')
@@ -78,7 +77,6 @@ test.describe('pareto chart rendering', () => {
     const dataIndex = 0
     const row = dataset?.source?.[dataIndex]
     if (!row) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- this is a plain `new Error(...)`; see the identical disable in e2e/fixtures/obsidian.ts for the same pre-existing false positive.
       throw new Error(`expected a resolved dataset row at dataIndex ${dataIndex}`)
     }
 
