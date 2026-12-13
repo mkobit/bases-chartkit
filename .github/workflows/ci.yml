@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Setup Environment
-        uses: ./.github/actions/setup-env
+        uses: $/.github/actions/setup-env
 
       # Report-only: writes advisories to the run's job summary on every
       # PR/push without blocking. `bun audit` exits nonzero when it finds
@@ -42,7 +42,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
       - name: Setup Environment
         id: setup
-        uses: ./.github/actions/setup-env
+        uses: $/.github/actions/setup-env
 
       - name: Set Artifact Name
         id: set-artifact-name
@@ -104,7 +104,7 @@ jobs:
 
       - name: Setup Environment
         id: setup
-        uses: ./.github/actions/setup-env
+        uses: $/.github/actions/setup-env
 
       - name: Download Build Artifacts
         uses: actions/download-artifact@v8.0.2
