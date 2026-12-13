@@ -1,0 +1,48 @@
+name: E2E (Obsidian latest)
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  e2e-latest:
+    name: E2E against Obsidian latest
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Setup Environment
+        uses: $/.github/actions/setup-env
+
+      - name: Build
+        run: bun run build
+
+      - name: Run E2E Tests (Obsidian latest)
+        env:
+          OBSIDIAN_APP_VERSION: latest
+          OBSIDIAN_INSTALLER_VERSION: latest
+        run: bun run test:e2e:headless
+
+      - name: Upload Failure Screenshots
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: e2e-latest-failure-screenshots
+          path: test-results/
+          if-no-files-found: ignore
+
+      - name: Write failure note
+        if: failure()
+        shell: bash
+        run: |
+          {
+            echo '## Upstream Obsidian `latest` compatibility check failed'
+            echo ''
+            echo 'This scheduled workflow tests against `OBSIDIAN_APP_VERSION=latest` and `OBSIDIAN_INSTALLER_VERSION=latest`.'
+            echo 'It is a non-blocking upstream compatibility check and does not block PRs.'
+          } >> "$GITHUB_STEP_SUMMARY"
