@@ -17,8 +17,8 @@ export const ROOT_DIR = path.resolve(import.meta.dirname, '..')
 export const VAULT_PATH = path.join(ROOT_DIR, 'bases-chartkit-example-vault')
 export const CACHE_DIR = path.join(ROOT_DIR, '.obsidian-cache')
 
-export const DEFAULT_OBSIDIAN_APP_VERSION = process.env.OBSIDIAN_APP_VERSION ?? '1.13.4'
-export const DEFAULT_OBSIDIAN_INSTALLER_VERSION = process.env.OBSIDIAN_INSTALLER_VERSION ?? '1.13.4'
+export const DEFAULT_OBSIDIAN_APP_VERSION = process.env.OBSIDIAN_APP_VERSION ?? '1.15.1'
+export const DEFAULT_OBSIDIAN_INSTALLER_VERSION = process.env.OBSIDIAN_INSTALLER_VERSION ?? '1.15.1'
 
 export const SIGTERM_GRACE_PERIOD_MS = 5_000
 export const DEFAULT_CDP_TIMEOUT_MS = 60_000

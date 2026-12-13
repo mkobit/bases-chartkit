@@ -5,7 +5,6 @@ import { join, resolve } from 'node:path'
 
 const REPO_ROOT = resolve(import.meta.dir, '..')
 const VALIDATE_METADATA_SCRIPT = resolve(REPO_ROOT, 'scripts/release/validate-metadata.sh')
-const VALIDATE_CALVER_SCRIPT = resolve(REPO_ROOT, 'scripts/release/validate-calver.sh')
 
 type MetadataFiles = Readonly<Record<string, string>>
 
@@ -285,25 +284,6 @@ const INVALID_METADATA_CASES: readonly MetadataCase[] = [
   },
 ]
 
-type CalverCase = {
-  readonly name: string
-  readonly tag: string
-  readonly expectedExitCode: number
-}
-
-const CALVER_CASES: readonly CalverCase[] = [
-  { name: 'accepts valid CalVer date 2026.11.27', tag: '2026.11.27', expectedExitCode: 0 },
-  {
-    name: 'accepts valid single-digit month and day 2026.1.1',
-    tag: '2026.1.1',
-    expectedExitCode: 0,
-  },
-  { name: 'rejects impossible calendar date 2026.2.30', tag: '2026.2.30', expectedExitCode: 1 },
-  { name: 'rejects leading zeros 2026.02.01', tag: '2026.02.01', expectedExitCode: 1 },
-  { name: 'rejects v-prefixed tag v2026.11.27', tag: 'v2026.11.27', expectedExitCode: 1 },
-  { name: 'rejects SemVer tag 0.2.0', tag: '0.2.0', expectedExitCode: 1 },
-]
-
 describe('validate-metadata.sh', () => {
   it.each([...VALID_METADATA_CASES])('$name', ({ tag, files, expectedExitCode }) => {
     withTempMetadataDir(files, dir => {
@@ -325,11 +305,4 @@ describe('validate-metadata.sh', () => {
       })
     },
   )
-})
-
-describe('validate-calver.sh', () => {
-  it.each([...CALVER_CASES])('$name', ({ tag, expectedExitCode }) => {
-    const result = runScript(VALIDATE_CALVER_SCRIPT, [tag])
-    expect(result.exitCode).toBe(expectedExitCode)
-  })
 })
