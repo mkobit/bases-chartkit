@@ -2,16 +2,29 @@ import type { App } from 'obsidian'
 import { Modal } from 'obsidian'
 import * as echarts from 'echarts'
 import type { EChartsOption } from 'echarts'
+import { t } from '../lang/text'
+import {
+  applyChartAccessibility,
+  buildDefaultChartAccessibilityText,
+  type ChartAccessibilityText,
+} from './chart-accessibility'
 
 export class ChartModal extends Modal {
   private chart: echarts.ECharts | null = null
   private readonly option: EChartsOption
   private readonly theme?: string
+  private readonly accessibility?: ChartAccessibilityText
 
-  constructor(app: App, option: EChartsOption, theme?: string) {
+  constructor(
+    app: App,
+    option: EChartsOption,
+    theme?: string,
+    accessibility?: ChartAccessibilityText,
+  ) {
     super(app)
     this.option = option
     this.theme = theme
+    this.accessibility = accessibility
   }
 
   onOpen() {
@@ -22,6 +35,14 @@ export class ChartModal extends Modal {
 
     const chartContainer = contentEl.createDiv({ cls: 'bases-echarts-container' })
     const chartEl = chartContainer.createDiv({ cls: 'bases-echarts' })
+    const summaryEl = chartContainer.createDiv({ cls: 'bases-chart-sr-only' })
+    const accessibility =
+      this.accessibility ??
+      buildDefaultChartAccessibilityText({
+        option: this.option,
+        fallbackName: t('views.common.chart_name_default'),
+      })
+    applyChartAccessibility(chartEl, summaryEl, accessibility)
 
     // Wait for layout paint
     window.requestAnimationFrame(() => {
@@ -48,9 +69,10 @@ export function openChartFullscreenModal(
   app: App,
   option: EChartsOption | null,
   theme: string | undefined,
+  accessibility?: ChartAccessibilityText,
 ): void {
   if (!option) {
     return
   }
-  new ChartModal(app, option, theme).open()
+  new ChartModal(app, option, theme, accessibility).open()
 }

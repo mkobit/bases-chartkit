@@ -36,7 +36,8 @@
       "copy_png": "Copy chart as PNG",
       "copy_png_success": "Chart copied to clipboard as PNG",
       "copy_png_unavailable": "No chart available to copy",
-      "copy_png_error": "Failed to copy chart to clipboard"
+      "copy_png_error": "Failed to copy chart to clipboard",
+      "chart_name_default": "Chart"
     },
     "axis": {
       "x_label": "X-axis label",
@@ -77,7 +78,12 @@
       "value_prop_placeholder": "Select value property"
     },
     "bar": {
-      "name": "Bar chart"
+      "name": "Bar chart",
+      "aria_summary_with_axes_singular": "Bar chart of {{yAxis}} by {{xAxis}}, 1 category.",
+      "aria_summary_with_axes_plural": "Bar chart of {{yAxis}} by {{xAxis}}, {{count}} categories.",
+      "aria_summary_with_count_singular": "Bar chart, 1 category.",
+      "aria_summary_with_count_plural": "Bar chart, {{count}} categories.",
+      "aria_summary_empty": "Bar chart with no data."
     },
     "line": {
       "name": "Line chart",
