@@ -235,16 +235,40 @@ export class CdpClientSession implements CdpClient {
   }
 }
 
-/**
- * Fetches Chrome DevTools Protocol targets from the specified HTTP port.
- */
-export async function fetchCdpTargets(
+export interface FetchCdpTargetsOptions {
+  readonly host?: string
+}
+
+type FetchAttemptResult =
+  | { readonly ok: true; readonly response: Response }
+  | { readonly ok: false; readonly error: unknown }
+
+function formatUrlHost(host: string): string {
+  if (host.includes(':') && !host.startsWith('[')) {
+    return `[${host}]`
+  }
+  return host
+}
+
+function buildCdpListUrl(host: string, port: number): string {
+  return `http://${formatUrlHost(host)}:${port}/json/list`
+}
+
+async function tryFetch(url: string, timeoutMs: number): Promise<FetchAttemptResult> {
+  try {
+    const response = await fetch(url, {
+      signal: AbortSignal.timeout(timeoutMs),
+    })
+    return { ok: true, response }
+  } catch (error: unknown) {
+    return { ok: false, error }
+  }
+}
+
+async function parseCdpTargetsResponse(
+  response: Response,
   port: number,
-  timeoutMs: number = 1_000,
 ): Promise<readonly CdpTarget[]> {
-  const response = await fetch(`http://127.0.0.1:${port}/json/list`, {
-    signal: AbortSignal.timeout(timeoutMs),
-  })
   if (!response.ok) {
     throw new Error(`Failed to fetch CDP targets from port ${port}: ${response.statusText}`)
   }
@@ -265,6 +289,43 @@ export async function fetchCdpTargets(
 }
 
 /**
+ * Fetches Chrome DevTools Protocol targets from the specified HTTP port.
+ * Uses `options.host` when provided; otherwise tries `127.0.0.1` and falls back to `::1` on connection failure.
+ */
+export async function fetchCdpTargets(
+  port: number,
+  timeoutMs: number = 1_000,
+  options?: FetchCdpTargetsOptions,
+): Promise<readonly CdpTarget[]> {
+  const configuredHost = options?.host?.trim()
+  if (configuredHost !== undefined && configuredHost !== '') {
+    const attempt = await tryFetch(buildCdpListUrl(configuredHost, port), timeoutMs)
+    if (!attempt.ok) {
+      throw attempt.error
+    }
+    return parseCdpTargetsResponse(attempt.response, port)
+  }
+
+  const deadline = Temporal.Now.instant().epochMilliseconds + timeoutMs
+  const ipv4Attempt = await tryFetch(buildCdpListUrl('127.0.0.1', port), timeoutMs)
+  if (ipv4Attempt.ok) {
+    return parseCdpTargetsResponse(ipv4Attempt.response, port)
+  }
+
+  const remainingMs = deadline - Temporal.Now.instant().epochMilliseconds
+  if (remainingMs <= 0) {
+    throw ipv4Attempt.error
+  }
+
+  const ipv6Attempt = await tryFetch(buildCdpListUrl('::1', port), remainingMs)
+  if (ipv6Attempt.ok) {
+    return parseCdpTargetsResponse(ipv6Attempt.response, port)
+  }
+
+  throw ipv6Attempt.error
+}
+
+/**
  * Finds the page target representing the primary Obsidian window.
  */
 export function findPageTarget(targets: readonly CdpTarget[]): CdpTarget | undefined {
@@ -275,11 +336,14 @@ export function findPageTarget(targets: readonly CdpTarget[]): CdpTarget | undef
  * Connects to a Chrome DevTools Protocol endpoint.
  * Accepts either a numeric debugging port or a WebSocket URL string.
  */
-export async function connectCdp(target: string | number): Promise<CdpClient> {
+export async function connectCdp(
+  target: string | number,
+  options?: FetchCdpTargetsOptions,
+): Promise<CdpClient> {
   const wsUrl =
     typeof target === 'number'
       ? await (async () => {
-          const targets = await fetchCdpTargets(target)
+          const targets = await fetchCdpTargets(target, undefined, options)
           const page = findPageTarget(targets)
           if (page === undefined) {
             throw new Error(`No page target found on CDP port ${target}`)

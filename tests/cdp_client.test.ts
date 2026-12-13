@@ -135,6 +135,95 @@ describe('Chrome DevTools Protocol target resolution', () => {
       await server.stop(true)
     }
   })
+
+  test('falls back to IPv6 loopback ::1 when 127.0.0.1 is unavailable', async () => {
+    const mockTargets: readonly CdpTarget[] = [
+      {
+        id: 'ipv6-1',
+        title: 'IPv6 Target',
+        type: 'page',
+        url: 'app://obsidian.md/index.html',
+        webSocketDebuggerUrl: 'ws://[::1]:9222/devtools/page/ipv6-1',
+      },
+    ]
+
+    const server = Bun.serve({
+      hostname: '::1',
+      port: 0,
+      fetch(req) {
+        const url = new URL(req.url)
+        if (url.pathname === '/json/list') {
+          return Response.json(mockTargets)
+        }
+        return new Response('Not found', { status: 404 })
+      },
+    })
+
+    const port = server.port ?? 0
+    try {
+      const targets = await fetchCdpTargets(port)
+      expect(targets).toHaveLength(1)
+      expect(targets[0]?.id).toBe('ipv6-1')
+    } finally {
+      await server.stop(true)
+    }
+  })
+
+  test('fetches targets from configured IPv6 host (unbracketed and bracketed)', async () => {
+    const mockTargets: readonly CdpTarget[] = [
+      {
+        id: 'ipv6-explicit',
+        title: 'IPv6 Explicit Target',
+        type: 'page',
+        url: 'app://obsidian.md/index.html',
+        webSocketDebuggerUrl: 'ws://[::1]:9222/devtools/page/ipv6-explicit',
+      },
+    ]
+
+    const server = Bun.serve({
+      hostname: '::1',
+      port: 0,
+      fetch(req) {
+        const url = new URL(req.url)
+        if (url.pathname === '/json/list') {
+          return Response.json(mockTargets)
+        }
+        return new Response('Not found', { status: 404 })
+      },
+    })
+
+    const port = server.port ?? 0
+    try {
+      const unbracketedTargets = await fetchCdpTargets(port, 1_000, { host: '::1' })
+      expect(unbracketedTargets).toHaveLength(1)
+      expect(unbracketedTargets[0]?.id).toBe('ipv6-explicit')
+
+      const bracketedTargets = await fetchCdpTargets(port, 1_000, { host: '[::1]' })
+      expect(bracketedTargets).toHaveLength(1)
+      expect(bracketedTargets[0]?.id).toBe('ipv6-explicit')
+    } finally {
+      await server.stop(true)
+    }
+  })
+
+  test('does not fall back to ::1 when host is explicitly configured', async () => {
+    const server = Bun.serve({
+      hostname: '::1',
+      port: 0,
+      fetch() {
+        return Response.json([])
+      },
+    })
+
+    const port = server.port ?? 0
+    try {
+      await Promise.resolve(
+        expect(fetchCdpTargets(port, 1_000, { host: '127.0.0.1' })).rejects.toThrow(),
+      )
+    } finally {
+      await server.stop(true)
+    }
+  })
 })
 
 describe('Chrome DevTools Protocol client session', () => {
