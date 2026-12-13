@@ -113,7 +113,7 @@ describe('Test polling helper', () => {
       })
       .toBe(999)
 
-    expect(promise).rejects.toThrow('Poll timed out after 50ms')
+    await Promise.resolve(expect(promise).rejects.toThrow('Poll timed out after 50ms'))
   })
 
   test('includes custom failure message in timeout error', async () => {
@@ -125,6 +125,6 @@ describe('Test polling helper', () => {
       })
       .toBe(true)
 
-    expect(promise).rejects.toThrow('Chart element did not render in time')
+    await Promise.resolve(expect(promise).rejects.toThrow('Chart element did not render in time'))
   })
 })

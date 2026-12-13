@@ -227,7 +227,9 @@ describe('Chrome DevTools Protocol readiness wait', () => {
     })
 
     const attempt = waitForCdpReady(9_999, proc, { timeoutMs: 1_000, pollIntervalMs: 20 })
-    expect(attempt).rejects.toThrow('Obsidian process exited early with code 0')
+    await Promise.resolve(
+      expect(attempt).rejects.toThrow('Obsidian process exited early with code 0'),
+    )
   })
 
   test('rejects with timeout error when CDP endpoint does not respond', async () => {
@@ -236,7 +238,9 @@ describe('Chrome DevTools Protocol readiness wait', () => {
     })
     try {
       const attempt = waitForCdpReady(9_999, proc, { timeoutMs: 50, pollIntervalMs: 10 })
-      expect(attempt).rejects.toThrow('Timed out waiting for Obsidian CDP endpoint on port 9999')
+      await Promise.resolve(
+        expect(attempt).rejects.toThrow('Timed out waiting for Obsidian CDP endpoint on port 9999'),
+      )
     } finally {
       if (proc.pid !== undefined) {
         try {
