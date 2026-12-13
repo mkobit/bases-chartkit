@@ -219,90 +219,115 @@ export function createGanttChartOption(
 
   const groupedData = R.groupBy(validData, d => d.seriesName ?? 'Default')
 
-  const seriesOptions: ReadonlyArray<BarSeriesOption> = R.pipe(
-    Object.entries(groupedData),
-    R.flatMap(([sName, sData]): ReadonlyArray<BarSeriesOption> => {
-      const dataMap = R.indexBy(sData, d => d.task)
+  // Repeated intervals for the same (task, seriesName) cannot share a stack ID
+  // because ECharts sums stacked values at the same category index; giving each
+  // occurrence index its own (_start, seriesName) stack pair places repeated
+  // intervals into parallel sub-lanes within the same task row while retaining
+  // legend toggling and cross-series grouping.
+  const groupedLanes = Object.entries(groupedData).map(([sName, sData], groupIndex) => {
+    const byTask = R.pipe(
+      sData,
+      R.groupBy(d => d.task),
+      R.mapValues(items =>
+        [...items].sort((a, b) => a.start - b.start || a.end - b.end || a.dataIndex - b.dataIndex),
+      ),
+    )
+    const maxLanes = Math.max(1, ...Object.values(byTask).map(items => items.length))
+    return { sName, byTask, maxLanes, groupIndex }
+  })
+  const hasRepeatedIntervals = groupedLanes.some(group => group.maxLanes > 1)
 
-      const startSeriesData = tasks.map(t => {
-        const item = dataMap[t]
-        return !item
-          ? '-'
-          : {
-              value: item.start,
-              itemStyle: { color: COLOR_TOKENS.chrome.transparent },
+  const seriesOptions: ReadonlyArray<BarSeriesOption> = groupedLanes.flatMap(
+    ({ sName, byTask, maxLanes, groupIndex }): ReadonlyArray<BarSeriesOption> => {
+      const groupColor =
+        COLOR_TOKENS.palettes.categorical[groupIndex % COLOR_TOKENS.palettes.categorical.length]
+
+      return Array.from({ length: maxLanes }, (_, laneIndex) => laneIndex).flatMap(
+        (laneIndex): ReadonlyArray<BarSeriesOption> => {
+          const startSeriesData = tasks.map(t => {
+            const item = byTask[t]?.[laneIndex]
+            return !item
+              ? '-'
+              : {
+                  value: item.start,
+                  itemStyle: { color: COLOR_TOKENS.chrome.transparent },
+                }
+          })
+
+          const durationSeriesData = tasks.map(t => {
+            const item = byTask[t]?.[laneIndex]
+            if (!item) {
+              return '-'
             }
-      })
+            const rowBars = tasksWithMultipleBars[t] ?? []
+            const hasAdjacentRightBar = rowBars.some(
+              other =>
+                other !== item &&
+                other.end > item.end &&
+                other.start <= item.end + labelClearanceMs,
+            )
+            return {
+              value: item.duration,
+              start: item.start,
+              end: item.end,
+              seriesName: sName,
+              rowIndex: item.dataIndex,
+              ...(item.filePath !== undefined ? { filePath: item.filePath } : {}),
+              ...(hasAdjacentRightBar ? { label: { show: false } } : {}),
+            }
+          })
 
-      const durationSeriesData = tasks.map(t => {
-        const item = dataMap[t]
-        if (!item) {
-          return '-'
-        }
-        const rowBars = tasksWithMultipleBars[t] ?? []
-        const hasAdjacentRightBar = rowBars.some(
-          other =>
-            other.seriesName !== item.seriesName &&
-            other.end > item.end &&
-            other.start <= item.end + labelClearanceMs,
-        )
-        return {
-          value: item.duration,
-          start: item.start,
-          end: item.end,
-          seriesName: sName,
-          rowIndex: item.dataIndex,
-          ...(item.filePath !== undefined ? { filePath: item.filePath } : {}),
-          ...(hasAdjacentRightBar ? { label: { show: false } } : {}),
-        }
-      })
+          const stackId = laneIndex === 0 ? `stack_${sName}` : `stack_${sName}_${laneIndex}`
 
-      const stackId = `stack_${sName}`
-
-      return [
-        {
-          name: '_start',
-          type: 'bar',
-          stack: stackId,
-          itemStyle: {
-            borderColor: COLOR_TOKENS.chrome.transparent,
-            color: COLOR_TOKENS.chrome.transparent,
-          },
-          emphasis: {
-            itemStyle: {
-              borderColor: COLOR_TOKENS.chrome.transparent,
-              color: COLOR_TOKENS.chrome.transparent,
+          return [
+            {
+              name: '_start',
+              type: 'bar',
+              stack: stackId,
+              itemStyle: {
+                borderColor: COLOR_TOKENS.chrome.transparent,
+                color: COLOR_TOKENS.chrome.transparent,
+              },
+              emphasis: {
+                itemStyle: {
+                  borderColor: COLOR_TOKENS.chrome.transparent,
+                  color: COLOR_TOKENS.chrome.transparent,
+                },
+              },
+              data: startSeriesData,
+              tooltip: { show: false },
+              silent: true,
             },
-          },
-          data: startSeriesData,
-          tooltip: { show: false },
-          silent: true,
+            {
+              name: sName,
+              type: 'bar',
+              stack: stackId,
+              data: durationSeriesData,
+              ...(hasRepeatedIntervals && groupColor !== undefined
+                ? { itemStyle: { color: groupColor } }
+                : {}),
+              label: {
+                show: true,
+                // 'inside' centers the label within the bar's own width -- for a
+                // narrow or near-zero-duration bar (common for milestone-style
+                // tasks) that forces the text to spill out both sides, straight
+                // into the y-axis category label at the row's start. 'right'
+                // anchors it just past the bar's end instead, so it grows into
+                // open timeline space rather than back over the axis.
+                position: 'right',
+                formatter: p => (p.seriesName === 'Task' ? '' : (p.seriesName ?? '')),
+              },
+              // Narrow bars/tightly-packed rows can't always fit their task-name
+              // label without it bleeding into a neighboring row -- hide whichever
+              // label would collide instead of rendering illegible overlapping text.
+              labelLayout: {
+                hideOverlap: true,
+              },
+            },
+          ]
         },
-        {
-          name: sName,
-          type: 'bar',
-          stack: stackId,
-          data: durationSeriesData,
-          label: {
-            show: true,
-            // 'inside' centers the label within the bar's own width -- for a
-            // narrow or near-zero-duration bar (common for milestone-style
-            // tasks) that forces the text to spill out both sides, straight
-            // into the y-axis category label at the row's start. 'right'
-            // anchors it just past the bar's end instead, so it grows into
-            // open timeline space rather than back over the axis.
-            position: 'right',
-            formatter: p => (p.seriesName === 'Task' ? '' : (p.seriesName ?? '')),
-          },
-          // Narrow bars/tightly-packed rows can't always fit their task-name
-          // label without it bleeding into a neighboring row -- hide whichever
-          // label would collide instead of rendering illegible overlapping text.
-          labelLayout: {
-            hideOverlap: true,
-          },
-        },
-      ]
-    }),
+      )
+    },
   )
 
   const legendOption = getLegendOption(options)
