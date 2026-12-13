@@ -67,6 +67,13 @@ jobs:
       - name: Check quality ratchet
         if: (success() || failure()) && steps.setup.outcome == 'success'
         run: bun run check:quality-ratchet
+      - name: Validate release metadata
+        if: success() || failure()
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(jq -er '."."' .release-please-manifest.json)
+          bash scripts/release/validate-metadata.sh "$version"
       - name: Test
         if: (success() || failure()) && steps.setup.outcome == 'success'
         run: bun run test:coverage
