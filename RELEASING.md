@@ -15,7 +15,7 @@
 ## Normal release
 
 Merge PRs to `main` using conventional commit prefixes (`feat:`, `fix:`, `deps:`, etc.).
-`Release please` opens or updates a `chore: release YYYY.M.D` PR only when the commit merged to `main` includes a valid `Release-As: YYYY.M.D` trailer.
+`Release please` keeps a `chore(main): release X.Y.Z` PR open and up to date with `CHANGELOG.md` and version bumps.
 This only maintains a pending PR — it does not publish anything by itself.
 Edit the `CHANGELOG.md` entry in that PR to customize the release notes before merging.
 Merging the release PR updates `.release-please-manifest.json`, `package.json`, `manifest.json`, and `CHANGELOG.md`, creates the git tag and draft GitHub Release, and invokes the `Release` workflow via `workflow_call`.
@@ -24,9 +24,8 @@ The release is made non-draft (and locked by GitHub's immutable-releases setting
 
 ## Versioning and changelog
 
-The plugin uses CalVer (`YYYY.M.D`) with one stable release per UTC day.
-Set release versions explicitly with a `Release-As: YYYY.M.D` trailer.
-Conventional commit prefixes organize `CHANGELOG.md` sections; hidden types are omitted:
+The plugin uses SemVer (`X.Y.Z`) with `bump-minor-pre-major: true` while on `0.x`.
+Conventional commit prefixes drive version bumps and organize `CHANGELOG.md` sections; hidden types are omitted:
 
 | Prefix | Changelog section |
 |---|---|
@@ -40,12 +39,12 @@ Conventional commit prefixes organize `CHANGELOG.md` sections; hidden types are 
 ## Forcing a specific version
 
 `main` is protected against direct `git push` (GH013).
-To trigger a release for a specific version (for example, `2026.11.27`), include `Release-As: YYYY.M.D` in the squash-merge commit message on `main` (for example, by squash-merging a PR with `Release-As: 2026.11.27` in the commit footer):
+To force a specific version (for example, `0.4.0` or `1.0.0`), include `Release-As: X.Y.Z` in the squash-merge commit message on `main`:
 
 ```text
-chore: prepare release 2026.11.27
+chore: prepare release 1.0.0
 
-Release-As: 2026.11.27
+Release-As: 1.0.0
 ```
 
 ## `versions.json` and `minAppVersion`
@@ -53,7 +52,7 @@ Release-As: 2026.11.27
 `versions.json` maps plugin versions to the minimum Obsidian app version they require.
 `release-please` does not auto-update this file.
 Add an entry only when `minAppVersion` changes.
-For example, if `2026.11.27` starts requiring Obsidian `1.12.0`, add `"2026.11.27": "1.12.0"`.
+For example, if `0.4.0` starts requiring Obsidian `1.16.0`, add `"0.4.0": "1.16.0"`.
 
 ## Manual re-trigger
 
@@ -62,32 +61,19 @@ The upload step uses `--clobber`, so re-running it is safe even if some assets a
 
 ## Tag format
 
-Tags use bare `YYYY.M.D` format (no `v` prefix and no package-name prefix) per Obsidian community-plugin convention.
+Tags use bare `X.Y.Z` format (no `v` prefix and no package-name prefix) per Obsidian community-plugin convention.
 The tag must equal `manifest.json` `.version`.
 `release-please-config.json` sets `release-type` to `simple` and `include-v-in-tag` to `false` to produce this format (`node` release-type would prepend `package.json`'s `name` to the tag, which Obsidian does not expect).
 
 ## Release validation
 
-Two scripts in `scripts/release/` validate release versions and metadata.
+`scripts/release/validate-metadata.sh` validates release metadata files.
 
-### `validate-calver.sh`
-
-Run `bash scripts/release/validate-calver.sh <version>` to validate a CalVer release version.
-The `release-please.yml` and `release.yml` workflows run this check.
-
-- Requires `<version>` in `YYYY.M.D` format (4-digit year, unpadded month and day, dot-separated).
-- Verifies that `<version>` is a valid UTC calendar date.
-- Exits `0` if valid, `1` if invalid, or non-zero if `<version>` is missing.
-
-### `validate-metadata.sh`
-
-Run `bash scripts/release/validate-metadata.sh <release-tag> [metadata-dir]` to validate release metadata files.
-`[metadata-dir]` defaults to `.`.
-The `release.yml` workflow runs this check.
+Run `bash scripts/release/validate-metadata.sh <release-tag> [metadata-dir]` (`[metadata-dir]` defaults to `.`).
+The `ci.yml` and `release.yml` workflows run this check.
 
 - Reads `manifest.json`, `package.json`, and `versions.json` from `[metadata-dir]`.
 - Verifies `<release-tag>` is bare `X.Y.Z` (three dot-separated non-negative integers without leading zeros or `v` prefix).
-  Checking `X.Y.Z` here keeps historical SemVer keys (`0.0.1`, `0.2.0`) in `versions.json` valid, while `validate-calver.sh` enforces `YYYY.M.D` for new releases in `release-please.yml` and `release.yml`.
 - Verifies `manifest.json` `.version` and `package.json` `.version` equal `<release-tag>`.
 - Verifies `manifest.json` `.minAppVersion` is a non-empty string.
 - Verifies all `versions.json` keys and values are valid.
@@ -102,5 +88,5 @@ GitHub's immutable-releases setting locks a release's assets and tag the moment 
 `Release` attaches assets to the still-draft release, then explicitly publishes it (`gh release edit --draft=false`) as its last step, so assets are always present before the release becomes immutable.
 
 > [!NOTE]
-> `bases-chartkit-0.1.0` and `0.1.1`+ are historical pre-CalVer releases.
+> `bases-chartkit-0.1.0` and `0.1.1`+ are historical releases.
 > `bases-chartkit-0.1.0` (the first release) predates this fix — it was published non-draft immediately with zero assets attached, and is permanently stuck that way. Treat it as broken; `0.1.1`+ are the first releases using the draft-then-publish flow.
