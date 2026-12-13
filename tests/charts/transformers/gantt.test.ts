@@ -4,8 +4,11 @@ import type { BarSeriesOption, EChartsOption } from 'echarts'
 
 interface GanttDurationDatum {
   readonly value: number
+  readonly start?: number
+  readonly end?: number
   readonly rowIndex?: number
   readonly filePath?: string
+  readonly label?: { readonly show?: boolean }
 }
 
 function isGanttDurationDatum(value: unknown): value is GanttDurationDatum {
@@ -433,5 +436,175 @@ describe('createGanttChartOption', () => {
       ? durationSeries.data.flatMap(d => (isGanttDurationDatum(d) ? [d] : []))
       : []
     expect(durationData).toHaveLength(2)
+  })
+
+  it('should preserve repeated intervals with the same task and series in separate sub-lanes with click metadata', () => {
+    const repeatedData = [
+      {
+        task: 'Task 1',
+        start: '2023-01-10',
+        end: '2023-01-15',
+        type: 'Dev',
+        rowIndex: 4,
+        filePath: 'notes/later.md',
+      },
+      {
+        task: 'Task 1',
+        start: '2023-01-01',
+        end: '2023-01-05',
+        type: 'Dev',
+        rowIndex: 1,
+        filePath: 'notes/earlier.md',
+      },
+    ]
+
+    const option = createGanttChartOption(repeatedData, {
+      taskProp: 'task',
+      startProp: 'start',
+      endProp: 'end',
+      seriesProp: 'type',
+      legend: true,
+    })
+
+    const yAxis = categoryYAxis(option)
+    expect(yAxis.data).toEqual(['Task 1'])
+
+    const legend = legendComponent(option)
+    expect(legend.data).toEqual(['Dev'])
+
+    const series = barSeriesList(option)
+    const devStartSeries = series.filter(s => s.name === '_start')
+    const devDurationSeries = series.filter(s => s.name === 'Dev')
+
+    expect(devStartSeries).toHaveLength(2)
+    expect(devDurationSeries).toHaveLength(2)
+
+    expect(devDurationSeries[0]?.stack).toBe(devStartSeries[0]?.stack)
+    expect(devDurationSeries[1]?.stack).toBe(devStartSeries[1]?.stack)
+    expect(devDurationSeries[0]?.stack).not.toBe(devDurationSeries[1]?.stack)
+
+    expect(devDurationSeries[0]?.itemStyle?.color).toBeDefined()
+    expect(devDurationSeries[0]?.itemStyle?.color).toBe(devDurationSeries[1]?.itemStyle?.color)
+
+    const lane0Items = Array.isArray(devDurationSeries[0]?.data)
+      ? devDurationSeries[0].data.flatMap(d => (isGanttDurationDatum(d) ? [d] : []))
+      : []
+    const lane1Items = Array.isArray(devDurationSeries[1]?.data)
+      ? devDurationSeries[1].data.flatMap(d => (isGanttDurationDatum(d) ? [d] : []))
+      : []
+
+    expect(lane0Items).toHaveLength(1)
+    expect(lane1Items).toHaveLength(1)
+
+    expect(lane0Items[0]).toMatchObject({
+      value: 4 * 24 * 60 * 60 * 1000,
+      start: Temporal.PlainDate.from('2023-01-01').toZonedDateTime('UTC').epochMilliseconds,
+      end: Temporal.PlainDate.from('2023-01-05').toZonedDateTime('UTC').epochMilliseconds,
+      rowIndex: 1,
+      filePath: 'notes/earlier.md',
+    })
+    expect(lane1Items[0]).toMatchObject({
+      value: 5 * 24 * 60 * 60 * 1000,
+      start: Temporal.PlainDate.from('2023-01-10').toZonedDateTime('UTC').epochMilliseconds,
+      end: Temporal.PlainDate.from('2023-01-15').toZonedDateTime('UTC').epochMilliseconds,
+      rowIndex: 4,
+      filePath: 'notes/later.md',
+    })
+  })
+
+  it('should preserve repeated intervals when seriesProp is omitted', () => {
+    const repeatedDefaultData = [
+      { task: 'Task 1', start: '2023-01-01', end: '2023-01-03', filePath: 'notes/first.md' },
+      { task: 'Task 1', start: '2023-01-06', end: '2023-01-10', filePath: 'notes/second.md' },
+    ]
+
+    const option = createGanttChartOption(repeatedDefaultData, {
+      taskProp: 'task',
+      startProp: 'start',
+      endProp: 'end',
+    })
+
+    expect(categoryYAxis(option).data).toEqual(['Task 1'])
+
+    const durationSeries = barSeriesList(option).filter(s => s.name === 'Task')
+    expect(durationSeries).toHaveLength(2)
+
+    const items = durationSeries.flatMap(s =>
+      Array.isArray(s.data) ? s.data.flatMap(d => (isGanttDurationDatum(d) ? [d] : [])) : [],
+    )
+    expect(items).toHaveLength(2)
+    expect(items[0]).toMatchObject({ rowIndex: 0, filePath: 'notes/first.md' })
+    expect(items[1]).toMatchObject({ rowIndex: 1, filePath: 'notes/second.md' })
+  })
+
+  it('should retain cross-series grouping alongside repeated intervals in a series', () => {
+    const mixedRepeatedData = [
+      { task: 'Task 1', start: '2023-01-01', end: '2023-01-04', type: 'Dev', filePath: 'dev1.md' },
+      { task: 'Task 1', start: '2023-01-10', end: '2023-01-14', type: 'Dev', filePath: 'dev2.md' },
+      {
+        task: 'Task 1',
+        start: '2023-01-05',
+        end: '2023-01-09',
+        type: 'Test',
+        filePath: 'test1.md',
+      },
+      { task: 'Task 2', start: '2023-01-02', end: '2023-01-07', type: 'Dev', filePath: 'dev3.md' },
+    ]
+
+    const option = createGanttChartOption(mixedRepeatedData, {
+      taskProp: 'task',
+      startProp: 'start',
+      endProp: 'end',
+      seriesProp: 'type',
+      legend: true,
+    })
+
+    expect(categoryYAxis(option).data).toEqual(['Task 1', 'Task 2'])
+    expect(legendComponent(option).data).toEqual(['Dev', 'Test'])
+
+    const xAxis = valueXAxis(option)
+    expect(xAxis.min).toBe(
+      Temporal.PlainDate.from('2023-01-01').toZonedDateTime('UTC').epochMilliseconds,
+    )
+    expect(xAxis.max).toBe(
+      Temporal.PlainDate.from('2023-01-14').toZonedDateTime('UTC').epochMilliseconds,
+    )
+
+    const series = barSeriesList(option)
+    const devSeries = series.filter(s => s.name === 'Dev')
+    const testSeries = series.filter(s => s.name === 'Test')
+
+    expect(devSeries).toHaveLength(2)
+    expect(testSeries).toHaveLength(1)
+
+    expect(devSeries[0]?.data?.[0]).toMatchObject({ filePath: 'dev1.md' })
+    expect(devSeries[0]?.data?.[1]).toMatchObject({ filePath: 'dev3.md' })
+    expect(devSeries[1]?.data?.[0]).toMatchObject({ filePath: 'dev2.md' })
+    expect(devSeries[1]?.data?.[1]).toBe('-')
+    expect(testSeries[0]?.data?.[0]).toMatchObject({ filePath: 'test1.md' })
+    expect(testSeries[0]?.data?.[1]).toBe('-')
+  })
+
+  it('should suppress right labels on repeated intervals with an adjacent right bar in the same series', () => {
+    const adjacentSameSeriesData = [
+      { task: 'Data Warehouse', start: '2024-01-01', end: '2024-02-01', phase: 'Dev' },
+      { task: 'Data Warehouse', start: '2024-02-01', end: '2024-03-01', phase: 'Dev' },
+    ]
+
+    const option = createGanttChartOption(adjacentSameSeriesData, {
+      taskProp: 'task',
+      startProp: 'start',
+      endProp: 'end',
+      seriesProp: 'phase',
+    })
+
+    const devSeries = barSeriesList(option).filter(s => s.name === 'Dev')
+    expect(devSeries).toHaveLength(2)
+
+    const firstItem = Array.isArray(devSeries[0]?.data) ? devSeries[0].data[0] : undefined
+    const secondItem = Array.isArray(devSeries[1]?.data) ? devSeries[1].data[0] : undefined
+
+    expect(isGanttDurationDatum(firstItem) ? firstItem.label : undefined).toEqual({ show: false })
+    expect(isGanttDurationDatum(secondItem) ? secondItem.label : undefined).toBeUndefined()
   })
 })
