@@ -16,6 +16,11 @@ import type {
   VisualMapOptions,
 } from '../charts/transformers/base'
 import { openChartFullscreenModal } from './chart-modal'
+import {
+  applyChartAccessibility,
+  buildDefaultChartAccessibilityText,
+  type ChartAccessibilityText,
+} from './chart-accessibility'
 import { ChartResizeController } from './chart-resize'
 import { t } from '../lang/text'
 import { applyOptionOverride } from '../charts/option-override'
@@ -44,6 +49,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
   readonly containerEl: HTMLElement
   readonly toolbarEl: HTMLElement
   readonly chartEl: HTMLElement
+  readonly summaryEl: HTMLElement
   readonly plugin: BarePlugin
   protected chart: echarts.ECharts | null = null
   private resizeController: ChartResizeController | null = null
@@ -108,6 +114,10 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
         this.openFullScreen()
       })
     this.chartEl = this.containerEl.createDiv({ cls: 'bases-echarts' })
+    this.summaryEl = this.containerEl.createDiv({ cls: 'bases-chart-sr-only' })
+    applyChartAccessibility(this.chartEl, this.summaryEl, {
+      name: this.getChartDisplayName(),
+    })
   }
 
   onload(): void {
@@ -318,8 +328,9 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     this.isFullScreenGeneration = true
     const option = this.resolveChartOption(data)
     this.isFullScreenGeneration = false
+    const accessibility = this.getChartAccessibilityText(data, option)
 
-    openChartFullscreenModal(this.app, option, this.getTheme())
+    openChartFullscreenModal(this.app, option, this.getTheme(), accessibility)
   }
 
   public async copyAsPng(): Promise<boolean> {
@@ -470,6 +481,34 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     const data = this.getBasesData()
     const option = data ? this.resolveChartOption(data) : null
     this.applyResolvedChartOption(option)
+    this.updateChartAccessibility(data, option)
+  }
+
+  protected getChartDisplayName(): string {
+    return t('views.common.chart_name_default')
+  }
+
+  protected getChartAccessibilityText(
+    _data: BasesData | undefined,
+    option: EChartsOption | null,
+  ): ChartAccessibilityText {
+    return buildDefaultChartAccessibilityText({
+      title: this.getStringOption(BaseChartView.TITLE_KEY),
+      description: this.getStringOption(BaseChartView.DESCRIPTION_KEY),
+      option,
+      fallbackName: this.getChartDisplayName(),
+    })
+  }
+
+  private updateChartAccessibility(
+    data: BasesData | undefined,
+    option: EChartsOption | null,
+  ): void {
+    applyChartAccessibility(
+      this.chartEl,
+      this.summaryEl,
+      this.getChartAccessibilityText(data, option),
+    )
   }
 
   protected ensureChart(): echarts.ECharts {
