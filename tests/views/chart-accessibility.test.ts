@@ -112,6 +112,8 @@ class MockBasesView {
     getDisplayName: (id: string) => id.replace(/^note\./, ''),
   }
 
+  allProperties: BasesPropertyId[] = []
+
   data: {
     data: readonly unknown[]
     properties: BasesPropertyId[]
@@ -133,6 +135,10 @@ class MockBasesView {
       ...this.config,
       get: getter,
     }
+  }
+
+  setAllProperties(properties: BasesPropertyId[]): void {
+    this.allProperties = properties
   }
 
   setData(data: { data: readonly unknown[]; properties: BasesPropertyId[] }): void {
