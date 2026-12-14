@@ -55,7 +55,7 @@ function isRecordWithGetValueAccessor(
   return typeof o.getValue === 'function'
 }
 
-function resolveSingleKey(o: Record<string, unknown>, key: string): unknown {
+function resolveSingleKey(o: Readonly<Record<string, unknown>>, key: string): unknown {
   const direct = key in o ? o[key] : undefined
   return direct !== undefined ? direct : isRecordWithGetAccessor(o) ? o.get(key) : undefined
 }
