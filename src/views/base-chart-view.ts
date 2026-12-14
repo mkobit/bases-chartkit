@@ -21,7 +21,11 @@ import {
   buildDefaultChartAccessibilityText,
   type ChartAccessibilityText,
 } from './chart-accessibility'
-import { ChartResizeController } from './chart-resize'
+import {
+  ChartResizeController,
+  preserveChartInteractionState,
+  shouldRecalculateLayoutOnResize,
+} from './chart-resize'
 import { t } from '../lang/text'
 import { applyOptionOverride } from '../charts/option-override'
 import {
@@ -54,6 +58,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
   readonly plugin: BarePlugin
   protected chart: echarts.ECharts | null = null
   private resizeController: ChartResizeController | null = null
+  private lastRenderedWidth: number | null = null
   private isFullScreenGeneration = false
 
   public static readonly X_AXIS_PROP_KEY = 'xAxisProp'
@@ -134,10 +139,10 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     this.registerEvent(this.app.workspace.on('css-change', this.updateChartTheme, this))
 
     this.resizeController = new ChartResizeController(this.containerEl, () => {
-      // Only resize an already-mounted chart. Don't initiate the first render
-      // from a ResizeObserver — `this.config` isn't set until Obsidian invokes
-      // the BasesView lifecycle (which calls `onDataUpdated`).
-      this.chart?.resize()
+      // Only resize/recalculate an already-mounted chart. Don't initiate the
+      // first render from a ResizeObserver — `this.config` isn't set until
+      // Obsidian invokes the BasesView lifecycle (which calls `onDataUpdated`).
+      this.handleContainerResize()
     })
   }
 
@@ -145,6 +150,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     this.plugin.unregisterChartView(this)
     this.resizeController?.disconnect()
     this.resizeController = null
+    this.lastRenderedWidth = null
     this.chart?.dispose()
     this.chart = null
     this.hoverPopover = null
@@ -285,7 +291,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
       valueFormat: this.getStringOption(BaseChartView.VALUE_FORMAT_KEY),
       xAxisLabelRotate: this.getNumberOption(BaseChartView.X_AXIS_LABEL_ROTATE_KEY),
       isMobile: Platform.isMobile,
-      containerWidth: this.containerEl ? this.containerEl.clientWidth : 0,
+      containerWidth: this.getContainerWidth(),
       upColor: this.plugin.settings.upColor,
       downColor: this.plugin.settings.downColor,
       // Tied to getTheme()'s actual resolved theme (not the raw OS-level
@@ -475,6 +481,35 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     }
   }
 
+  private getContainerWidth(): number {
+    return this.containerEl ? this.containerEl.clientWidth : 0
+  }
+
+  private handleContainerResize(): void {
+    if (!this.chart || !this.config) {
+      return
+    }
+    const currentWidth = this.getContainerWidth()
+    if (!shouldRecalculateLayoutOnResize(this.lastRenderedWidth, currentWidth)) {
+      this.chart.resize()
+      return
+    }
+    const data = this.getBasesData()
+    if (!data) {
+      this.chart.resize()
+      return
+    }
+    const rawOption = this.resolveChartOption(data)
+    if (!rawOption) {
+      this.chart.resize()
+      return
+    }
+    const option = preserveChartInteractionState(this.chart, rawOption)
+    this.applyResolvedChartOption(option)
+    this.lastRenderedWidth = currentWidth
+    this.updateChartAccessibility(data, option)
+  }
+
   protected executeRender(): void {
     const height =
       this.getStringOption(BaseChartView.HEIGHT_KEY) || this.plugin.settings.defaultHeight
@@ -484,6 +519,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     const statusMessage = this.getEmptyOrMissingConfigMessage(data)
     const option = statusMessage === null && data ? this.resolveChartOption(data) : null
     this.applyResolvedChartOption(option, statusMessage)
+    this.lastRenderedWidth = option ? this.getContainerWidth() : null
     this.updateChartAccessibility(data, option)
   }
 
