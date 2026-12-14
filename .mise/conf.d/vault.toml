@@ -1,0 +1,21 @@
+[tasks."vault:generate"]
+description = "Generate example vault contents from generators and specs"
+sources = [
+  "scripts/vault-gen/**/*",
+  "scripts/generators/**/*",
+  "scripts/generate-example-vault.ts",
+  "package.json",
+  "bun.lock"
+]
+outputs = ["bases-chartkit-example-vault/**"]
+run = "bun run vault:generate"
+
+[tasks."vault:install"]
+description = "Install built plugin into example vault"
+depends = ["build"]
+run = "bun run vault:install"
+
+[tasks."vault:dev"]
+description = "Launch sandboxed Obsidian against example vault"
+depends = ["vault:install"]
+run = "bun run vault:dev"

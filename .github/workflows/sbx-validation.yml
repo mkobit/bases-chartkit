@@ -5,14 +5,14 @@ on:
     branches: [main]
     paths:
       - '.sbx/**'
-      - 'mise.toml'
+      - '.mise/**'
       - 'package.json'
       - '.github/workflows/sbx-validation.yml'
   pull_request:
     branches: ['**']
     paths:
       - '.sbx/**'
-      - 'mise.toml'
+      - '.mise/**'
       - 'package.json'
       - '.github/workflows/sbx-validation.yml'
   schedule:

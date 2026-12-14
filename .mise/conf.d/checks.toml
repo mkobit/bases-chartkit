@@ -1,0 +1,44 @@
+[tasks.typecheck]
+description = "Typecheck TypeScript files without emitting code"
+sources = ["src/**/*", "tests/**/*", "scripts/**/*", "tsconfig.json", "package.json", "bun.lock"]
+run = "bun run typecheck"
+
+[tasks.lint]
+description = "Run ESLint checks"
+sources = ["src/**/*", "tests/**/*", "e2e/**/*", "scripts/**/*", "shared/quality-ratchet.ts", "quality-ratchet.yaml", "eslint.config.mts", "package.json", "bun.lock"]
+run = "bun run lint"
+
+[tasks.fmt]
+description = "Format source files with bun fmt"
+run = "bun run fmt"
+
+[tasks."fmt:check"]
+description = "Check source file formatting with bun fmt"
+sources = ["src/**/*", "tests/**/*", "e2e/**/*", "scripts/**/*", "shared/**/*", "*.json", "*.mjs", "*.mts", ".github/**/*", ".sbx/**/*", "bunfig.toml", ".prettierignore"]
+run = "bun run fmt:check"
+
+[tasks."check:quality-ratchet"]
+description = "Check quality ratchet exemptions for stale entries"
+sources = ["src/**/*", "tests/**/*", "e2e/**/*", "scripts/**/*", "shared/**/*", "quality-ratchet.yaml", "eslint.config.mts", "package.json", "bun.lock"]
+run = "bun run check:quality-ratchet"
+
+[tasks.validate-sbx]
+description = "Validate Docker Sandbox kit"
+sources = [".sbx/**/*"]
+run = "sbx kit validate .sbx/kit --offline"
+
+[tasks."openspec:validate"]
+description = "Validate OpenSpec specifications and changes"
+sources = ["openspec/**/*", "package.json", "bun.lock"]
+run = "bun run openspec:validate"
+
+[tasks.check]
+description = "Run all verification, linting, budget, specification, and unit test checks in parallel"
+depends = [
+  "typecheck",
+  "lint",
+  "fmt:check",
+  "check:quality-ratchet",
+  "openspec:validate",
+  "test"
+]

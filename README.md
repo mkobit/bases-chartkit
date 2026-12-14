@@ -120,7 +120,7 @@ sbx env exec .sbx/sbxenv.yaml ~/.local/share/sbx/personal/personal.sbxenv.yaml -
 
 ### Task Workflows (mise)
 
-This project uses `mise` task definitions in `mise.toml` for task DAG resolution, parallel checks, and build caching:
+This project uses `mise` task definitions in `.mise/` for task DAG resolution, parallel checks, and build caching:
 
 - `mise run check`: Runs all verification checks (typecheck, lint, budgets, specs, unit tests) in parallel.
 - `mise run build`: Builds the production artifact (`main.js`) after typecheck, with source/output caching.

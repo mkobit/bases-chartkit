@@ -1,0 +1,20 @@
+[tasks.test]
+description = "Run unit tests"
+sources = ["src/**/*", "tests/**/*", "package.json", "bun.lock"]
+run = "bun run test"
+
+[tasks."test:coverage"]
+description = "Run unit tests with coverage reporting"
+sources = ["src/**/*", "tests/**/*", "package.json", "bun.lock"]
+outputs = ["coverage/**"]
+run = "bun run test:coverage"
+
+[tasks."test:e2e"]
+description = "Run end-to-end tests interactively via Bun test and Chrome DevTools Protocol"
+depends = ["build"]
+run = "bun run test:e2e"
+
+[tasks."test:e2e:headless"]
+description = "Run end-to-end tests headlessly under Virtual Framebuffer"
+depends = ["build"]
+run = "bun run test:e2e:headless"

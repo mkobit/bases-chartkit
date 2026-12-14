@@ -1,0 +1,23 @@
+[tasks."docs:screenshots"]
+description = "Capture documentation screenshots across chart view types"
+depends = ["build"]
+run = "bun run docs:screenshots"
+
+[tasks."docs:screenshots:headless"]
+description = "Capture documentation screenshots headlessly with Virtual Framebuffer"
+depends = ["build"]
+run = "bun run docs:screenshots:headless"
+
+[tasks."docs:screenshots:compare"]
+description = "Compare two directories of PNG screenshots for pixel differences"
+run = "bun scripts/compare-screenshots.ts"
+
+[tasks."docs:screenshots:dark"]
+description = "Capture dark mode documentation screenshots across chart view types"
+depends = ["build"]
+run = "bun run docs:screenshots:dark"
+
+[tasks."docs:screenshots:dark:headless"]
+description = "Capture dark mode documentation screenshots headlessly with Virtual Framebuffer"
+depends = ["build"]
+run = "bun run docs:screenshots:dark:headless"

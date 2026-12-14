@@ -46,3 +46,8 @@ build_output.log
 .beads-credential-key
 *.gate.lock*
 
+# mise local overrides
+.mise/config.local.toml
+.mise/config.*.local.toml
+.mise/mise.local.lock
+

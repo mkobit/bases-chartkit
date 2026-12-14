@@ -1,0 +1,14 @@
+[tasks.build]
+description = "Build production artifact after passing type check"
+depends = ["typecheck"]
+sources = ["src/**/*", "tsconfig.json", "package.json", "bun.lock", "esbuild.config.mjs"]
+outputs = ["main.js"]
+run = "bun run build:bundle"
+
+[tasks.ci]
+description = "Run complete verification check suite, production build, and headless e2e tests"
+depends = ["check", "build", "test:e2e:headless"]
+
+[tasks.clean]
+description = "Clean generated build and test artifacts"
+run = "bun run clean"
