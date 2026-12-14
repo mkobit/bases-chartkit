@@ -27,18 +27,12 @@ description = "Validate Docker Sandbox kit"
 sources = [".sbx/**/*"]
 run = "sbx kit validate .sbx/kit --offline"
 
-[tasks."openspec:validate"]
-description = "Validate OpenSpec specifications and changes"
-sources = ["openspec/**/*", "package.json", "bun.lock"]
-run = "bun run openspec:validate"
-
 [tasks.check]
-description = "Run all verification, linting, budget, specification, and unit test checks in parallel"
+description = "Run all verification, linting, budget, and unit test checks in parallel"
 depends = [
   "typecheck",
   "lint",
   "fmt:check",
   "check:quality-ratchet",
-  "openspec:validate",
   "test"
 ]

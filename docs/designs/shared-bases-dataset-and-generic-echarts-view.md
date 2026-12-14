@@ -278,6 +278,6 @@ A pure, immutable, loop-free module transforms Obsidian `BasesEntry[]` and `Base
 
 ### Verification plan
 
-* **Checks and unit tests**: `mise run check` (runs `typecheck`, `lint`, `check:eslint-disable-budget`, `check:test-cast-budget`, `openspec:validate`, and `bun test` unit tests).
+* **Checks and unit tests**: `mise run check` (runs `typecheck`, `lint`, `check:eslint-disable-budget`, `check:test-cast-budget`, and `bun test` unit tests).
 * **Build**: `mise run build` (runs `typecheck` and `build:bundle`).
 * **E2E and integration**: `mise run test:e2e:headless` (verifies `'echarts'` view registration and rendering from `REGISTERED_CHART_VIEW_TYPES` in Obsidian).
