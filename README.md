@@ -83,6 +83,22 @@ In this plugin, a **theme** refers to an Apache ECharts visual theme definition 
 3. **Global default theme**: Selecting a theme under **Default global theme** in plugin settings applies it as the fallback theme across all chart views in your vault.
 4. **Per-chart view theme override**: You can set `theme: ThemeName` in a `.base` view definition (or select it from the view options dropdown in Bases UI) to apply a specific theme to an individual chart instance.
 
+## AI agent skill
+
+This repository ships a user-facing [Agent Skills](https://agentskills.io) package at [`skills/bases-chartkit/`](skills/bases-chartkit/SKILL.md) to help AI assistants choose registered chart view types, write valid `.base` view options, and structure note frontmatter.
+
+### Install or update with the Skills CLI
+
+```bash
+npx skills add mkobit/bases-chartkit
+```
+
+Re-run the same command to update to the latest skill files.
+
+### Manual installation
+
+Copy `skills/bases-chartkit/` from this repository into your agent harness's skills directory (for example, `~/.claude/skills/bases-chartkit/`, `~/.codex/skills/bases-chartkit/`, or `~/.gemini/antigravity/skills/bases-chartkit/`), or into a project-local `.claude/skills/bases-chartkit/` or `.agents/skills/bases-chartkit/` directory.
+
 ## Development
 
 This project uses [Bun](https://bun.sh/) and [mise](https://mise.jdx.dev/).
