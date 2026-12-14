@@ -55,8 +55,38 @@ function isRecordWithGetValueAccessor(
   return typeof o.getValue === 'function'
 }
 
+function resolveSingleKey(o: Readonly<Record<string, unknown>>, key: string): unknown {
+  const direct = key in o ? o[key] : undefined
+  return direct !== undefined ? direct : isRecordWithGetAccessor(o) ? o.get(key) : undefined
+}
+
+function findDotIndices(path: string, startIndex = 0): readonly number[] {
+  const dotIndex = path.indexOf('.', startIndex)
+  return dotIndex === -1 ? [] : [dotIndex, ...findDotIndices(path, dotIndex + 1)]
+}
+
+function resolvePath(current: unknown, remainingPath: string): unknown {
+  if (!isRecord(current)) {
+    return undefined
+  }
+  const literal = resolveSingleKey(current, remainingPath)
+  if (literal !== undefined) {
+    return literal
+  }
+  const dotIndices = findDotIndices(remainingPath)
+  return dotIndices.reduce<unknown>((found, dotIndex) => {
+    if (found !== undefined) {
+      return found
+    }
+    const prefix = remainingPath.slice(0, dotIndex)
+    const rest = remainingPath.slice(dotIndex + 1)
+    const next = resolveSingleKey(current, prefix)
+    return next !== undefined ? resolvePath(next, rest) : undefined
+  }, undefined)
+}
+
 export function getNestedValue(obj: unknown, path: string): unknown {
-  if (typeof obj !== 'object' || obj === null) {
+  if (!isRecord(obj)) {
     return undefined
   }
   // Bases formula results (`formula.<name>`) and file properties (`file.<prop>`)
@@ -66,18 +96,21 @@ export function getNestedValue(obj: unknown, path: string): unknown {
   // than top-level file.* fields.
   if (
     (path.startsWith('formula.') || path.startsWith('file.')) &&
-    isRecord(obj) &&
     isRecordWithGetValueAccessor(obj)
   ) {
     return obj.getValue(path)
   }
-  return path.split('.').reduce((o: unknown, key: string): unknown => {
-    if (!isRecord(o)) {
-      return undefined
-    }
-    const direct = key in o ? o[key] : undefined
-    return direct !== undefined ? direct : isRecordWithGetAccessor(o) ? o.get(key) : undefined
-  }, obj)
+  const resolved = resolvePath(obj, path)
+  if (resolved !== undefined) {
+    return resolved
+  }
+  // BasesEntry exposes note.* properties (including dotted frontmatter keys
+  // such as note.foo.bar) through getValue(propertyId) when no direct/note
+  // field matched.
+  if (path.startsWith('note.') && isRecordWithGetValueAccessor(obj)) {
+    return obj.getValue(path)
+  }
+  return undefined
 }
 
 export function extractFilePath(item: unknown): string | undefined {

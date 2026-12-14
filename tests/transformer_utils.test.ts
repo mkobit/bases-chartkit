@@ -212,6 +212,77 @@ describe('Transformer Modules', () => {
       expect(getNestedValue(entry, 'note.Date')).toBe('2024-01-01')
       expect(getValueCalled).toBe(false)
     })
+
+    it('should resolve literal dotted keys on plain objects and mixed nested paths', () => {
+      const dotted = {
+        'simple': 'top',
+        'a.b': 1,
+        'nested': {
+          'c.d': 2,
+        },
+        'e.f': {
+          g: 3,
+        },
+        'note.foo.bar': 'flattened',
+      }
+      expect(getNestedValue(dotted, 'simple')).toBe('top')
+      expect(getNestedValue(dotted, 'a.b')).toBe(1)
+      expect(getNestedValue(dotted, 'nested.c.d')).toBe(2)
+      expect(getNestedValue(dotted, 'e.f.g')).toBe(3)
+      expect(getNestedValue(dotted, 'note.foo.bar')).toBe('flattened')
+    })
+
+    it('should prefer a literal dotted key over nested traversal when both exist', () => {
+      const both = {
+        'a.b': 'literal',
+        'a': {
+          b: 'nested',
+        },
+      }
+      expect(getNestedValue(both, 'a.b')).toBe('literal')
+    })
+
+    it('should resolve literal dotted keys on .get()-backed notes', () => {
+      const basesNote = {
+        get(key: string): unknown {
+          if (key === 'foo.bar') {
+            return 'dotted-note-value'
+          }
+          if (key === 'a.b.c') {
+            return 99
+          }
+          if (key === 'Title') {
+            return 'Simple Title'
+          }
+          return undefined
+        },
+      }
+      const item = { note: basesNote }
+      expect(getNestedValue(basesNote, 'foo.bar')).toBe('dotted-note-value')
+      expect(getNestedValue(basesNote, 'Title')).toBe('Simple Title')
+      expect(getNestedValue(item, 'note.foo.bar')).toBe('dotted-note-value')
+      expect(getNestedValue(item, 'note.a.b.c')).toBe(99)
+      expect(getNestedValue(item, 'note.missing.dotted')).toBeUndefined()
+    })
+
+    it('should resolve note.*, formula.*, and file.* dotted ids via getValue on BasesEntry objects', () => {
+      const values: Record<string, unknown> = {
+        'note.Date': '2024-05-01',
+        'note.foo.bar': 'dotted-frontmatter',
+        'formula.rate.pct': 0.42,
+        'file.custom.ext': 'md',
+      }
+      const entry = {
+        getValue(id: string): unknown {
+          return id in values ? values[id] : null
+        },
+      }
+      expect(getNestedValue(entry, 'note.Date')).toBe('2024-05-01')
+      expect(getNestedValue(entry, 'note.foo.bar')).toBe('dotted-frontmatter')
+      expect(getNestedValue(entry, 'formula.rate.pct')).toBe(0.42)
+      expect(getNestedValue(entry, 'file.custom.ext')).toBe('md')
+      expect(getNestedValue(entry, 'note.absent.key')).toBeNull()
+    })
   })
 
   describe('getLegendOption', () => {
