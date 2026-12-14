@@ -222,6 +222,26 @@ function getXAxisRotate(chart: echarts.ECharts): unknown {
   return xAxis?.axisLabel?.rotate
 }
 
+function prepareViewForLifecycle(view: any): void {
+  // Another test file in the same Bun process may have loaded BaseChartView
+  // against a minimal BasesView mock without Component/app methods.
+  if (typeof view.registerDomEvent !== 'function') {
+    Reflect.set(view, 'registerDomEvent', () => undefined)
+  }
+  if (typeof view.registerEvent !== 'function') {
+    Reflect.set(view, 'registerEvent', () => undefined)
+  }
+  if (!view.app?.workspace?.on) {
+    Reflect.set(view, 'app', {
+      workspace: {
+        on: () => ({}),
+        openLinkText: () => Promise.resolve(),
+        trigger: () => undefined,
+      },
+    })
+  }
+}
+
 describe('BaseChartView pane resize recalculation', () => {
   const hadActiveDocument = 'activeDocument' in global
   const previousActiveDocument: unknown = Reflect.get(global, 'activeDocument')
@@ -267,6 +287,7 @@ describe('BaseChartView pane resize recalculation', () => {
 
     view.setConfigGetter(makeConfigMap())
     view.setData({ data: SAMPLE_DATA, properties: [] })
+    prepareViewForLifecycle(view)
     view.onload()
     view.onDataUpdated()
 
@@ -303,6 +324,7 @@ describe('BaseChartView pane resize recalculation', () => {
 
     view.setConfigGetter(makeConfigMap())
     view.setData({ data: SAMPLE_DATA, properties: [] })
+    prepareViewForLifecycle(view)
     view.onload()
     view.onDataUpdated()
 
@@ -336,6 +358,7 @@ describe('BaseChartView pane resize recalculation', () => {
 
     view.setConfigGetter(makeConfigMap())
     view.setData({ data: MEDIUM_LABEL_DATA, properties: [] })
+    prepareViewForLifecycle(view)
     view.onload()
     view.onDataUpdated()
 
@@ -363,6 +386,7 @@ describe('BaseChartView pane resize recalculation', () => {
 
     view.setConfigGetter(makeConfigMap())
     view.setData({ data: SAMPLE_DATA, properties: [] })
+    prepareViewForLifecycle(view)
     view.onload()
     view.onDataUpdated()
 
@@ -411,6 +435,7 @@ describe('BaseChartView pane resize recalculation', () => {
 
     view.setConfigGetter(makeConfigMap())
     view.setData({ data: SAMPLE_DATA, properties: [] })
+    prepareViewForLifecycle(view)
     view.onload()
     view.onDataUpdated()
 
