@@ -50,6 +50,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
   readonly toolbarEl: HTMLElement
   readonly chartEl: HTMLElement
   readonly summaryEl: HTMLElement
+  readonly statusEl: HTMLElement
   readonly plugin: BarePlugin
   protected chart: echarts.ECharts | null = null
   private resizeController: ChartResizeController | null = null
@@ -114,6 +115,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
         this.openFullScreen()
       })
     this.chartEl = this.containerEl.createDiv({ cls: 'bases-echarts' })
+    this.statusEl = this.containerEl.createDiv({ cls: 'bases-echarts-prompt bases-echarts-hidden' })
     this.summaryEl = this.containerEl.createDiv({ cls: 'bases-chart-sr-only' })
     applyChartAccessibility(this.chartEl, this.summaryEl, {
       name: this.getChartDisplayName(),
@@ -479,9 +481,14 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     this.chartEl.style.height = height
 
     const data = this.getBasesData()
-    const option = data ? this.resolveChartOption(data) : null
-    this.applyResolvedChartOption(option)
+    const statusMessage = this.getEmptyOrMissingConfigMessage(data)
+    const option = statusMessage === null && data ? this.resolveChartOption(data) : null
+    this.applyResolvedChartOption(option, statusMessage)
     this.updateChartAccessibility(data, option)
+  }
+
+  protected getEmptyOrMissingConfigMessage(_data: BasesData | undefined): string | null {
+    return null
   }
 
   protected getChartDisplayName(): string {
@@ -525,12 +532,43 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     return this.applyOptionOverride(rawOption)
   }
 
-  protected applyResolvedChartOption(option: EChartsOption | null): void {
+  protected applyResolvedChartOption(
+    option: EChartsOption | null,
+    statusMessage: string | null = null,
+  ): void {
     if (option) {
+      this.clearStatus()
       this.ensureChart().setOption(option, true)
       return
     }
     this.chart?.clear()
+    if (statusMessage !== null) {
+      this.showStatusPrompt(statusMessage)
+      return
+    }
+    this.clearStatus()
+  }
+
+  protected clearStatus(): void {
+    this.statusEl.classList.add('bases-echarts-hidden')
+    this.statusEl.classList.remove('bases-echarts-error')
+    this.statusEl.classList.add('bases-echarts-prompt')
+    this.statusEl.setText('')
+    this.chartEl.classList.remove('bases-echarts-hidden')
+  }
+
+  protected showStatusPrompt(message: string): void {
+    this.chartEl.classList.add('bases-echarts-hidden')
+    this.statusEl.classList.remove('bases-echarts-hidden', 'bases-echarts-error')
+    this.statusEl.classList.add('bases-echarts-prompt')
+    this.statusEl.setText(message)
+  }
+
+  protected showStatusError(message: string): void {
+    this.chartEl.classList.add('bases-echarts-hidden')
+    this.statusEl.classList.remove('bases-echarts-hidden', 'bases-echarts-prompt')
+    this.statusEl.classList.add('bases-echarts-error')
+    this.statusEl.setText(message)
   }
 
   private applyOptionOverride(option: EChartsOption | null): EChartsOption | null {

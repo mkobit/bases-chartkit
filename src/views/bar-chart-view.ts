@@ -8,18 +8,41 @@ import { buildBarChartAccessibilityText, type ChartAccessibilityText } from './c
 
 export class BarChartView extends BaseChartView {
   readonly type = 'bar-chart'
-  protected getChartOption(data: BasesData): EChartsOption | null {
-    const xProp = this.config.get(BaseChartView.X_AXIS_PROP_KEY)
-    const yProp = this.config.get(BaseChartView.Y_AXIS_PROP_KEY)
-    const seriesProp = this.config.get(BaseChartView.SERIES_PROP_KEY)
 
-    if (typeof xProp !== 'string' || typeof yProp !== 'string') {
+  protected override getEmptyOrMissingConfigMessage(data: BasesData | undefined): string | null {
+    const xProp = this.getStringOption(BaseChartView.X_AXIS_PROP_KEY)
+    const yProp = this.getStringOption(BaseChartView.Y_AXIS_PROP_KEY)
+    const hasX = Boolean(xProp && xProp.trim().length > 0)
+    const hasY = Boolean(yProp && yProp.trim().length > 0)
+
+    if (!hasX && !hasY) {
+      return t('views.bar.missing_axes_prompt')
+    }
+    if (!hasX) {
+      return t('views.bar.missing_x_axis_prompt')
+    }
+    if (!hasY) {
+      return t('views.bar.missing_y_axis_prompt')
+    }
+    if (!data || data.length === 0) {
+      return t('views.bar.empty_data_prompt')
+    }
+
+    return null
+  }
+
+  protected getChartOption(data: BasesData): EChartsOption | null {
+    const xProp = this.getStringOption(BaseChartView.X_AXIS_PROP_KEY)
+    const yProp = this.getStringOption(BaseChartView.Y_AXIS_PROP_KEY)
+    const seriesProp = this.getStringOption(BaseChartView.SERIES_PROP_KEY)
+
+    if (!xProp || xProp.trim().length === 0 || !yProp || yProp.trim().length === 0) {
       return null
     }
 
     return transformDataToChartOption(data, xProp, yProp, 'bar', {
       ...this.getCommonTransformerOptions(),
-      seriesProp: typeof seriesProp === 'string' ? seriesProp : undefined,
+      seriesProp: seriesProp && seriesProp.trim().length > 0 ? seriesProp : undefined,
     })
   }
 

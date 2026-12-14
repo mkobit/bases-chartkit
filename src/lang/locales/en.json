@@ -79,6 +79,10 @@
     },
     "bar": {
       "name": "Bar chart",
+      "missing_axes_prompt": "Select X-axis and Y-axis properties to render this bar chart.",
+      "missing_x_axis_prompt": "Select an X-axis property to render this bar chart.",
+      "missing_y_axis_prompt": "Select a Y-axis property to render this bar chart.",
+      "empty_data_prompt": "No matching notes found for this bar chart.",
       "aria_summary_with_axes_singular": "Bar chart of {{yAxis}} by {{xAxis}}, 1 category.",
       "aria_summary_with_axes_plural": "Bar chart of {{yAxis}} by {{xAxis}}, {{count}} categories.",
       "aria_summary_with_count_singular": "Bar chart, 1 category.",
