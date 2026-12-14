@@ -122,7 +122,6 @@ export function resolveEChartsOptionState(
 
 export class EChartsView extends BaseChartView {
   readonly type = 'echarts'
-  private readonly statusEl: HTMLElement
   private viewState: EChartsViewState = { kind: 'empty' }
 
   constructor(
@@ -131,7 +130,6 @@ export class EChartsView extends BaseChartView {
     plugin: Readonly<BarePlugin>,
   ) {
     super(controller, scrollEl, plugin)
-    this.statusEl = this.containerEl.createDiv({ cls: 'bases-echarts-prompt bases-echarts-hidden' })
   }
 
   protected override getInteractivityData(): BasesData | undefined {
@@ -160,14 +158,13 @@ export class EChartsView extends BaseChartView {
 
   protected override applyResolvedChartOption(option: EChartsOption | null): void {
     if (option) {
-      this.hideStatus()
-      this.chartEl.classList.remove('bases-echarts-hidden')
+      this.clearStatus()
       try {
         this.ensureChart().setOption(option, true)
       } catch (err: unknown) {
         this.chart?.dispose()
         this.chart = null
-        this.showError(
+        this.showStatusError(
           t('views.echarts.error_render', {
             error: formatEChartsErrorMessage(err, t('views.echarts.error_unknown')),
           }),
@@ -179,30 +176,11 @@ export class EChartsView extends BaseChartView {
     this.chart?.dispose()
     this.chart = null
     if (this.viewState.kind === 'error') {
-      this.showError(this.viewState.message)
+      this.showStatusError(this.viewState.message)
       return
     }
 
-    this.showPrompt()
-  }
-
-  private hideStatus(): void {
-    this.statusEl.classList.add('bases-echarts-hidden')
-    this.statusEl.setText('')
-  }
-
-  private showPrompt(): void {
-    this.chartEl.classList.add('bases-echarts-hidden')
-    this.statusEl.classList.remove('bases-echarts-hidden', 'bases-echarts-error')
-    this.statusEl.classList.add('bases-echarts-prompt')
-    this.statusEl.setText(t('views.echarts.empty_option_prompt'))
-  }
-
-  private showError(message: string): void {
-    this.chartEl.classList.add('bases-echarts-hidden')
-    this.statusEl.classList.remove('bases-echarts-hidden', 'bases-echarts-prompt')
-    this.statusEl.classList.add('bases-echarts-error')
-    this.statusEl.setText(message)
+    this.showStatusPrompt(t('views.echarts.empty_option_prompt'))
   }
 
   static getViewOptions(plugin?: BarePlugin): BasesOptions[] {
