@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.5.0](https://github.com/mkobit/bases-chartkit/compare/0.4.0...0.5.0) (2026-12-15)
+
+
+### Features
+
+* **views:** explain missing bar chart configuration and empty results ([#555](https://github.com/mkobit/bases-chartkit/issues/555)) ([a236fda](https://github.com/mkobit/bases-chartkit/commit/a236fdad3e04828dab2e38fabb2338877ac9b331))
+
+
+### Bug fixes
+
+* **charts:** support literal dotted keys in property lookup ([#554](https://github.com/mkobit/bases-chartkit/issues/554)) ([2429b74](https://github.com/mkobit/bases-chartkit/commit/2429b7459e91e4ef2a566e7b7a5025f2b8cd4085))
+* **views:** recalculate cartesian label layout on pane resize ([#557](https://github.com/mkobit/bases-chartkit/issues/557)) ([796bcda](https://github.com/mkobit/bases-chartkit/commit/796bcda226e2b4375c77c5e75b4d8e849ee2c55b))
+
+
+### Documentation
+
+* audit and streamline in-repo agent context files ([#559](https://github.com/mkobit/bases-chartkit/issues/559)) ([8c0c331](https://github.com/mkobit/bases-chartkit/commit/8c0c331fd08143bbcfd84bdbc7a2a1bfcb00b915))
+* **skills:** add user-facing bases-chartkit AI skill ([#553](https://github.com/mkobit/bases-chartkit/issues/553)) ([f6f9026](https://github.com/mkobit/bases-chartkit/commit/f6f9026dd2a5cc274c64bedf409ba62f734abe49))
+
 ## [0.4.0](https://github.com/mkobit/bases-chartkit/compare/0.3.0...0.4.0) (2026-12-14)
 
 
