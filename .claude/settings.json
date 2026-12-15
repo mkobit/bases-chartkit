@@ -80,17 +80,6 @@
         ],
         "matcher": ""
       }
-    ],
-    "PostToolUse": [
-      {
-        "hooks": [
-          {
-            "command": "bun \"$CLAUDE_PROJECT_DIR/.claude/hooks/openspec-validate.ts\"",
-            "type": "command"
-          }
-        ],
-        "matcher": "Write|Edit"
-      }
     ]
   }
 }

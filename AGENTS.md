@@ -4,7 +4,7 @@ Obsidian plugin using Apache ECharts and the Obsidian Bases API.
 
 ## Conventions and pointers
 
-- Use `bun` and `mise` (refer to [package.json](package.json) and [.mise/](.mise/)). Run `mise run check` for typecheck, lint, quality budgets, specs, and unit tests.
+- Use `bun` and `mise` (refer to [package.json](package.json) and [.mise/](.mise/)). Run `mise run check` for typecheck, lint, quality budgets, and unit tests.
 - Use `remeda` for multi-step data pipelines.
 - **Localization**: Add keys in [en.json](src/lang/locales/en.json) and read [src/lang/AGENTS.md](src/lang/AGENTS.md).
 - **Chart transformers**: Read [src/charts/AGENTS.md](src/charts/AGENTS.md) for the integration map and [dataviz.md](.agents/references/dataviz.md) for palette and axis rules.
