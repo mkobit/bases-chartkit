@@ -3,13 +3,12 @@ import type {
   SeriesOption,
   LineSeriesOption,
   BarSeriesOption,
-  ScatterSeriesOption,
   DataZoomComponentOption,
   YAXisComponentOption,
 } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { getAxisLabelOverlapOptions } from './axis-labels'
-import { getNestedValue, isRecord, safeToString } from './bases-values'
+import { extractFilePath, getNestedValue, safeToString, toFiniteNumber } from './bases-values'
 import { getCartesianGridOption } from './grid'
 import { getLegendOption } from './legend'
 import { asTooltipFormatter } from './tooltip'
@@ -33,7 +32,7 @@ export interface ComboTooltipParam {
   readonly seriesName?: string
   readonly marker?: string
   readonly value: unknown
-  readonly seriesType?: string
+  readonly axisValueLabel?: string
 }
 
 interface NormalizedRow {
@@ -41,24 +40,21 @@ interface NormalizedRow {
   readonly primaryY: number | null
   readonly series: string
   readonly overlayY: number | null
+  readonly filePath: string | undefined
 }
 
 function formatTooltipValue(value: unknown): string {
   if (value === null || value === undefined) {
     return '-'
   }
-  if (Array.isArray(value) && value.length > 1) {
-    const val = value[1]
-    return typeof val === 'number' ? val.toLocaleString('en-US') : safeToString(val)
-  }
-  if (isRecord(value) && 'y' in value) {
-    const val = value.y
-    return typeof val === 'number' ? val.toLocaleString('en-US') : safeToString(val)
-  }
   if (typeof value === 'number') {
     return value.toLocaleString('en-US')
   }
   return safeToString(value)
+}
+
+function escapeTooltipText(value: string): string {
+  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 }
 
 function formatComboTooltip(
@@ -70,26 +66,24 @@ function formatComboTooltip(
   if (!first) {
     return ''
   }
-  const category = ((): string => {
-    if (Array.isArray(first.value) && first.value.length > 0) {
-      return safeToString(first.value[0])
-    }
-    if (isRecord(first.value) && 'x' in first.value) {
-      return safeToString(first.value.x)
-    }
-    return ''
-  })()
+  const category = first.axisValueLabel ?? ''
 
   const lines = list
     .map(param => {
       const marker = param.marker ?? ''
-      const seriesName = param.seriesName ?? ''
-      const valText = formatTooltipValue(param.value)
+      const seriesName = escapeTooltipText(param.seriesName ?? '')
+      const valText = escapeTooltipText(formatTooltipValue(param.value))
       return `${marker}${seriesName}: ${valText}`
     })
     .join('<br/>')
 
-  return category ? `<b>${xAxisLabel}: ${category}</b><br/>${lines}` : lines
+  return category
+    ? `<b>${escapeTooltipText(xAxisLabel)}: ${escapeTooltipText(category)}</b><br/>${lines}`
+    : lines
+}
+
+function createComboPoint(value: number | null, filePath?: string) {
+  return value !== null && filePath !== undefined ? { value, filePath } : value
 }
 
 export function createComboChartOption(
@@ -115,18 +109,19 @@ export function createComboChartOption(
 
   const normalizedData: ReadonlyArray<NormalizedRow> = R.map(data, (item): NormalizedRow => {
     const xValRaw = getNestedValue(item, xProp)
-    const primaryRaw = Number(getNestedValue(item, yProp))
+    const primaryRaw = toFiniteNumber(getNestedValue(item, yProp))
     const sValRaw = seriesProp ? getNestedValue(item, seriesProp) : undefined
-    const overlayRaw = overlayProp ? Number(getNestedValue(item, overlayProp)) : null
+    const overlayRaw = overlayProp ? toFiniteNumber(getNestedValue(item, overlayProp)) : null
 
     return {
       x: xValRaw === undefined || xValRaw === null ? 'Unknown' : safeToString(xValRaw),
-      primaryY: Number.isNaN(primaryRaw) ? null : primaryRaw,
+      primaryY: primaryRaw,
       series:
         seriesProp && sValRaw !== undefined && sValRaw !== null
           ? safeToString(sValRaw)
           : yAxisLabel,
-      overlayY: overlayRaw === null || Number.isNaN(overlayRaw) ? null : overlayRaw,
+      overlayY: overlayRaw,
+      filePath: extractFilePath(item),
     }
   })
 
@@ -157,10 +152,10 @@ export function createComboChartOption(
   )
 
   const primarySeriesList: ReadonlyArray<SeriesOption> = seriesNames.map((name): SeriesOption => {
-    const seriesRows = normalizedData.filter(d => d.series === name)
-    const seriesData: readonly (number | null)[] = xAxisData.map(cat => {
-      const match = seriesRows.find(r => r.x === cat)
-      return match?.primaryY ?? null
+    const seriesRows = normalizedData.filter((d): boolean => d.series === name)
+    const seriesData = xAxisData.map(cat => {
+      const match = seriesRows.find((r): boolean => r.x === cat)
+      return createComboPoint(match?.primaryY ?? null, match?.filePath)
     })
 
     return primaryType === 'line'
@@ -183,48 +178,22 @@ export function createComboChartOption(
         }))()
   })
 
+  const overlayData = overlayProp
+    ? xAxisData.map(cat => {
+        const match = normalizedData.find((row): boolean => row.x === cat && row.overlayY !== null)
+        return createComboPoint(match?.overlayY ?? null, match?.filePath)
+      })
+    : []
   const overlaySeriesList: ReadonlyArray<SeriesOption> = overlayProp
     ? [
-        overlayType === 'bar'
-          ? ((): BarSeriesOption => {
-              const overlayData: readonly (number | null)[] = xAxisData.map(cat => {
-                const match = normalizedData.find(d => d.x === cat && d.overlayY !== null)
-                return match?.overlayY ?? null
-              })
-              return {
-                name: overlayYAxisLabel,
-                type: 'bar',
-                yAxisIndex: overlayDualAxis ? 1 : 0,
-                data: [...overlayData],
-              }
-            })()
-          : overlayType === 'scatter'
-            ? ((): ScatterSeriesOption => {
-                const overlayData: readonly (number | null)[] = xAxisData.map(cat => {
-                  const match = normalizedData.find(d => d.x === cat && d.overlayY !== null)
-                  return match?.overlayY ?? null
-                })
-                return {
-                  name: overlayYAxisLabel,
-                  type: 'scatter',
-                  yAxisIndex: overlayDualAxis ? 1 : 0,
-                  data: [...overlayData],
-                }
-              })()
-            : ((): LineSeriesOption => {
-                const overlayData: readonly (number | null)[] = xAxisData.map(cat => {
-                  const match = normalizedData.find(d => d.x === cat && d.overlayY !== null)
-                  return match?.overlayY ?? null
-                })
-                return {
-                  name: overlayYAxisLabel,
-                  type: 'line',
-                  yAxisIndex: overlayDualAxis ? 1 : 0,
-                  data: [...overlayData],
-                  ...(options?.smooth ? { smooth: true } : {}),
-                  ...(options?.showSymbol === false ? { showSymbol: false } : {}),
-                }
-              })(),
+        {
+          name: overlayYAxisLabel,
+          type: overlayType,
+          yAxisIndex: overlayDualAxis ? 1 : 0,
+          data: overlayData,
+          ...(overlayType === 'line' && options?.smooth ? { smooth: true } : {}),
+          ...(overlayType === 'line' && options?.showSymbol === false ? { showSymbol: false } : {}),
+        },
       ]
     : []
 

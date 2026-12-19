@@ -25,10 +25,9 @@ Actual revenue, sales targets, and margin rates often need to be compared at the
 * An unbounded list of series in the Bases inspector.
 * Non-Cartesian overlays such as scatter on a pie or map.
 
-## Open questions
+## Duplicate categories and source notes
 
-* When several rows share a category, should repeated primary values or conflicting overlay values be aggregated, rejected, or selected by a documented precedence rule?
-* Which source notes should chart interactions target when one displayed category represents multiple rows?
+The primary series uses the first matching row in Bases order for each category and group, even if its value is missing. The overlay uses the first row with a finite value for each category across groups. Each plotted point links to its selected row when that row has a source note.
 
 ## Critical user journeys (CUJs)
 
@@ -81,14 +80,12 @@ Reviewed against `8c0c331fd08143bbcfd84bdbc7a2a1bfcb00b915` and the [shared Base
 * The [unit tests](../../tests/charts/transformers/combo.test.ts) cover bar plus line, grouped stacked bars plus unstacked line, scatter overlay, line plus bar, both axis modes, and axis-triggered tooltip formatting. They verify generated ECharts options.
 * Property lookup delegates Bases property evaluation to the existing helpers. The preset uses per-series data arrays while the [generic view](../../src/views/echarts-view.ts) uses the typed shared dataset. Both paths fit the system design's incremental migration scope and keep Bases as the query engine.
 
+* Missing or invalid metric values render as gaps. The axis tooltip uses the ECharts axis value label and escapes text in the heading and series lines.
+
 ### Verified drifts
 
 * The archived plan calls the stack and overlay label keys `stack` and `overlayLabel`. The inspector and view use `primaryStack` and `overlayYAxisLabel`, and also expose `overlayYAxisFormat`, line smoothing, and symbol visibility. The secondary axis defaults to enabled when an overlay is configured and the toggle is unset.
-* Raw metric values pass through `Number()` before a NaN check. An absent property yielding `undefined` becomes a gap, while explicit JavaScript `null` becomes zero and can win the search for the first usable overlay in a category. The transformer also accepts infinities.
-* Tooltip formatting extracts the category only from array or object values. Combo series use scalar values, so the formatter cannot derive a category heading from a scalar parameter. The tooltip test supplies synthetic object and array values, leaving that mismatch untested. The formatter also interpolates labels into HTML without escaping them.
-* Primary values select the first row for each category and group. Overlay values select the first usable row for each category across groups. Duplicate rows are neither aggregated nor reported.
 
 ### Coverage gaps
 
-* Combo points carry scalar values without source-note metadata. The preset inherits the `dataIndex` fallback, which indexes original Bases rows. Grouped or repeated categories can make a plotted index resolve to a different note. The generic view's `_file` contract is scoped to its dataset-backed series.
 * No combo-specific scenario was found in `scripts/vault-gen/`, and the checkout has no combo rendering E2E, chart catalog entry, or screenshot. The generic registration test covers availability. Mixed-series rendering, visual tick alignment, and grouped note interactions lack runtime coverage.
