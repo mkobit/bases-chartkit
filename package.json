@@ -20,7 +20,7 @@
     "fmt:check": "bun fmt --no-script --check",
     "lint": "eslint . && bun run fmt:check",
     "test": "bun test ./tests",
-    "test:coverage": "bun test ./tests --coverage --coverage-reporter=lcov",
+    "test:coverage": "bun test ./tests --isolate --coverage --coverage-reporter=lcov",
     "test:e2e": "bun scripts/run-e2e.ts",
     "test:e2e:headless": "xvfb-run --auto-servernum --server-args='-screen 0 1920x1080x24' bun scripts/run-e2e.ts",
     "typecheck": "tsc --noEmit",
