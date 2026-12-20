@@ -8,6 +8,9 @@ interface CapturedMouseEvent {
     readonly type: string
     readonly x: number
     readonly y: number
+    readonly button?: string
+    readonly buttons?: number
+    readonly modifiers?: number
   }
 }
 
@@ -446,6 +449,23 @@ describe('Chrome DevTools Protocol client session', () => {
         expect(msg.params.x).toBe(100)
         expect(msg.params.y).toBe(200)
       }
+
+      await client.dispatchMouseEvent({
+        type: 'mousePressed',
+        x: 100,
+        y: 200,
+        button: 'middle',
+        buttons: 4,
+        modifiers: 2,
+      })
+      expect(sink.message?.params).toEqual({
+        type: 'mousePressed',
+        x: 100,
+        y: 200,
+        button: 'middle',
+        buttons: 4,
+        modifiers: 2,
+      })
 
       await client.close()
     } finally {
