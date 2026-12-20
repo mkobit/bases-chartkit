@@ -26,9 +26,34 @@ describe('Command line argument parsing', () => {
   test('parses default options when empty array provided', () => {
     const result = parseCliArgs([])
     expect(result.suite).toBeUndefined()
+    expect(result.concurrency).toBeUndefined()
     expect(result.fileFilters).toEqual([])
     expect(result.passthroughArgs).toEqual([])
     expect(result.showHelp).toBe(false)
+  })
+
+  test('parses --concurrency flag and inline assignment', () => {
+    expect(parseCliArgs(['--concurrency', '2']).concurrency).toBe(2)
+    expect(parseCliArgs(['--concurrency=3']).concurrency).toBe(3)
+    expect(parseCliArgs(['--concurrency', '1']).concurrency).toBe(1)
+  })
+
+  test('throws error on invalid concurrency value', () => {
+    expect(() => parseCliArgs(['--concurrency', '0'])).toThrow(
+      '--concurrency must be a positive integer',
+    )
+    expect(() => parseCliArgs(['--concurrency', '-1'])).toThrow(
+      '--concurrency must be a positive integer',
+    )
+    expect(() => parseCliArgs(['--concurrency', 'abc'])).toThrow(
+      '--concurrency must be a positive integer',
+    )
+    expect(() => parseCliArgs(['--concurrency', '1.5'])).toThrow(
+      '--concurrency must be a positive integer',
+    )
+    expect(() => parseCliArgs(['--concurrency'])).toThrow(
+      '--concurrency must be a positive integer',
+    )
   })
 
   test('parses --suite flag with valid suite names', () => {
@@ -404,9 +429,21 @@ describe('Bun test runner spawn helper', () => {
 
 class SuiteRecorder {
   public executedSuites: string[] = []
+  public active = 0
+  public maxActive = 0
 
   public record(suiteName: string): void {
     this.executedSuites.push(suiteName)
+  }
+
+  public enter(suiteName: string): void {
+    this.executedSuites.push(suiteName)
+    this.active += 1
+    this.maxActive = Math.max(this.maxActive, this.active)
+  }
+
+  public leave(): void {
+    this.active -= 1
   }
 }
 
@@ -527,5 +564,78 @@ describe('High-level orchestrator execution', () => {
 
     expect(exitCode).toBe(1)
     expect(recorder.executedSuites).toEqual(['standard'])
+  })
+
+  test('limits concurrent suite execution to requested --concurrency', async () => {
+    const recorder = new SuiteRecorder()
+    const exitCode = await runOrchestrator(['--concurrency', '2'], {
+      allFiles: mockFiles,
+      suiteRunner: async (suite: TestSuite): Promise<number> => {
+        recorder.enter(suite.name)
+        await Bun.sleep(25)
+        recorder.leave()
+        return 0
+      },
+    })
+
+    expect(exitCode).toBe(0)
+    expect(recorder.executedSuites).toHaveLength(3)
+    expect(recorder.maxActive).toBe(2)
+  })
+
+  test('reads concurrency from E2E_CONCURRENCY and lets CLI flag override it', async () => {
+    const envRecorder = new SuiteRecorder()
+    const envExitCode = await runOrchestrator([], {
+      allFiles: mockFiles,
+      env: { E2E_CONCURRENCY: '3' },
+      suiteRunner: async (suite: TestSuite): Promise<number> => {
+        envRecorder.enter(suite.name)
+        await Bun.sleep(25)
+        envRecorder.leave()
+        return 0
+      },
+    })
+    expect(envExitCode).toBe(0)
+    expect(envRecorder.maxActive).toBe(3)
+
+    const overrideRecorder = new SuiteRecorder()
+    const overrideExitCode = await runOrchestrator(['--concurrency', '1'], {
+      allFiles: mockFiles,
+      env: { E2E_CONCURRENCY: '3' },
+      suiteRunner: async (suite: TestSuite): Promise<number> => {
+        overrideRecorder.enter(suite.name)
+        await Bun.sleep(15)
+        overrideRecorder.leave()
+        return 0
+      },
+    })
+    expect(overrideExitCode).toBe(0)
+    expect(overrideRecorder.maxActive).toBe(1)
+  })
+
+  test('rejects invalid E2E_CONCURRENCY value', async () => {
+    const attempt = runOrchestrator([], {
+      allFiles: mockFiles,
+      env: { E2E_CONCURRENCY: '0' },
+      suiteRunner: (): Promise<number> => Promise.resolve(0),
+    })
+    await Promise.resolve(
+      expect(attempt).rejects.toThrow('E2E_CONCURRENCY must be a positive integer'),
+    )
+  })
+
+  test('stops scheduling remaining suites on failure when --bail is used concurrently', async () => {
+    const recorder = new SuiteRecorder()
+    const exitCode = await runOrchestrator(['--concurrency', '2', '--bail'], {
+      allFiles: mockFiles,
+      suiteRunner: async (suite: TestSuite): Promise<number> => {
+        recorder.record(suite.name)
+        await Bun.sleep(suite.name === 'standard' ? 10 : 30)
+        return suite.name === 'standard' ? 1 : 0
+      },
+    })
+
+    expect(exitCode).toBe(1)
+    expect(recorder.executedSuites).toEqual(['standard', 'light'])
   })
 })
