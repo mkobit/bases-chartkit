@@ -35,6 +35,7 @@ setup:
           xz-utils \
           xvfb \
           xauth \
+          ffmpeg \
           fluxbox \
           x11vnc \
           novnc \

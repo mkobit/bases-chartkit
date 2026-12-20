@@ -1004,21 +1004,10 @@ export async function isGraphLayouting(page: Page, seriesIndex = 0): Promise<boo
  * symbol. Sampling the position repeatedly and waiting for it to stop moving
  * is correct regardless of how many render/animation passes happen.
  */
-export async function hoverChartDataPointAndGetTooltip(
+export async function waitForChartDataPoint(
   page: Page,
   args: { readonly seriesIndex: number; readonly dataIndex: number; readonly vertexIndex?: number },
-  // `page.mouse.move` sends a single instantaneous mousemove by
-  // default (no intermediate events). That's sufficient to trigger every
-  // trigger:'item' and cartesian trigger:'axis' tooltip in this codebase,
-  // but polar-line's trigger:'axis' + coordinateSystem:'polar' combination
-  // (the only one of its kind here) never showed a tooltip at all from a
-  // single jump in live runs, and reliably did once the move was broken into
-  // multiple intermediate mousemove events -- polar's axis-pointer angle
-  // resolution appears to need a real, gradual pointer path rather than a
-  // teleport. Defaults to a single move (unchanged behavior for every other
-  // caller); pass a higher value only for chart types that need it.
-  moveSteps = 1,
-): Promise<string> {
+): Promise<ScreenPosition> {
   await waitForVaultIndexed(page)
 
   await expect
@@ -1066,6 +1055,25 @@ export async function hoverChartDataPointAndGetTooltip(
       `no rendered graphic element for seriesIndex=${args.seriesIndex} dataIndex=${args.dataIndex} even after polling succeeded`,
     )
   }
+  return target
+}
+
+export async function hoverChartDataPointAndGetTooltip(
+  page: Page,
+  args: { readonly seriesIndex: number; readonly dataIndex: number; readonly vertexIndex?: number },
+  // `page.mouse.move` sends a single instantaneous mousemove by
+  // default (no intermediate events). That's sufficient to trigger every
+  // trigger:'item' and cartesian trigger:'axis' tooltip in this codebase,
+  // but polar-line's trigger:'axis' + coordinateSystem:'polar' combination
+  // (the only one of its kind here) never showed a tooltip at all from a
+  // single jump in live runs, and reliably did once the move was broken into
+  // multiple intermediate mousemove events -- polar's axis-pointer angle
+  // resolution appears to need a real, gradual pointer path rather than a
+  // teleport. Defaults to a single move (unchanged behavior for every other
+  // caller); pass a higher value only for chart types that need it.
+  moveSteps = 1,
+): Promise<string> {
+  const target = await waitForChartDataPoint(page, args)
   await page.mouse.move(target.pageX, target.pageY, { steps: moveSteps })
 
   await expect.poll(() => getTooltipText(page), { timeout: 5000 }).not.toBeNull()

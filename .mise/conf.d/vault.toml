@@ -19,3 +19,11 @@ run = "bun run vault:install"
 description = "Launch sandboxed Obsidian against example vault"
 depends = ["vault:install"]
 run = "bun run vault:dev"
+
+[tasks."vault:screenshot"]
+description = "Take a screenshot of the running development vault"
+run = "bun run vault:screenshot"
+
+[tasks."vault:review:compare"]
+description = "Compare PNGs from two chart review runs"
+run = "bun scripts/compare-screenshots.ts"

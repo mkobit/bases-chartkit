@@ -1,0 +1,8 @@
+schemaVersion: '1'
+name: bases-chartkit-visual-review
+agent: codex
+kits:
+  - docker.io/sbx/codex@sha256:40c191e70292adfa0fcd30b7cd04ba9e02a26ce532d90f7fdacb2d46a9a0f9c4
+workspace:
+  path: ..
+  clone: false

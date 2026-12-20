@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+#MISE description="Build the plugin and capture a headless chart review with a PNG pair and GIF"
+#MISE depends=["build"]
+
+set -Eeuo pipefail
+
+if [[ $# -eq 0 ]]; then
+  set -- ".scratch/visual-review/$(date -u +%Y%m%dT%H%M%SZ)-$$"
+fi
+
+# The launcher creates the copied vault before it can register a signal handler.
+review_scratch=$(mktemp -d)
+trap 'rm -rf -- "$review_scratch"' EXIT
+
+TMPDIR="$review_scratch" xvfb-run --auto-servernum --server-args='-screen 0 1280x800x24' \
+  timeout --kill-after=12s "${VAULT_REVIEW_TIMEOUT:-180s}" bun scripts/vault-review.ts "$@"
