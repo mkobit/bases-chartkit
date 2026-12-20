@@ -35,6 +35,7 @@ export interface TestSuite {
 
 export interface ParsedCliArgs {
   readonly suite?: SuiteName | 'all'
+  readonly concurrency?: number
   readonly fileFilters: readonly string[]
   readonly passthroughArgs: readonly string[]
   readonly showHelp: boolean
@@ -64,6 +65,18 @@ function parseThemeValue(value: string | undefined): SuiteName {
     throw new Error(`--theme must be "light" or "dark", got: ${String(value)}`)
   }
   return value
+}
+
+function parseConcurrencyValue(value: string | undefined, source = '--concurrency'): number {
+  const trimmed = value?.trim()
+  if (trimmed === undefined || !/^\d+$/.test(trimmed)) {
+    throw new Error(`${source} must be a positive integer, got: ${String(value)}`)
+  }
+  const parsed = Number.parseInt(trimmed, 10)
+  if (!Number.isSafeInteger(parsed) || parsed < 1) {
+    throw new Error(`${source} must be a positive integer, got: ${String(value)}`)
+  }
+  return parsed
 }
 
 /**
@@ -115,6 +128,16 @@ export function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
     if (first === '--theme') {
       const suite = parseThemeValue(rest[0])
       return consume(rest.slice(1), { ...acc, suite })
+    }
+
+    if (first.startsWith('--concurrency=')) {
+      const concurrency = parseConcurrencyValue(first.slice('--concurrency='.length))
+      return consume(rest, { ...acc, concurrency })
+    }
+
+    if (first === '--concurrency') {
+      const concurrency = parseConcurrencyValue(rest[0])
+      return consume(rest.slice(1), { ...acc, concurrency })
     }
 
     if (first.startsWith('-')) {
@@ -585,6 +608,7 @@ export type OrchestratorOptions = Readonly<{
   allFiles?: readonly string[]
   launchOptions?: LaunchSuiteOptions
   cdpTimeoutMs?: number
+  env?: NodeJS.ProcessEnv
 }> &
   Readonly<{
     suiteRunner?: (suite: TestSuite, options?: RunSuiteOptions) => Promise<number>
@@ -598,12 +622,14 @@ Usage: bun scripts/run-e2e.ts [options] [files/filters...] [-- passthroughArgs]
 Options:
   --suite, -s <name>     Target suite: standard, light, dark, or all
   --theme <light|dark>   Alias to target light or dark suite
+  --concurrency <n>      Max concurrent suites (default: 1, or E2E_CONCURRENCY)
   --help, -h             Show this help message
 
 Examples:
   bun scripts/run-e2e.ts
   bun scripts/run-e2e.ts --suite standard
   bun scripts/run-e2e.ts --suite light
+  bun scripts/run-e2e.ts --concurrency 3
   bun scripts/run-e2e.ts e2e/pie-chart-rendering.e2e.ts
   bun scripts/run-e2e.ts --bail e2e/bar-chart-rendering.e2e.ts
 `.trim(),
@@ -653,40 +679,73 @@ export async function runOrchestrator(
 
   console.log(`Planned suites: ${suites.map(s => s.name).join(', ')}`)
 
-  const suiteRunner = options?.suiteRunner ?? runTestSuite
-
-  const runNext = async (
-    remainingSuites: readonly TestSuite[],
-    failureCount: number,
-  ): Promise<number> => {
-    if (remainingSuites.length === 0) {
-      return failureCount
-    }
-
-    const currentSuite = remainingSuites[0]
-    if (currentSuite === undefined) {
-      return failureCount
-    }
-
-    const exitCode = await suiteRunner(currentSuite, {
-      launchOptions: options?.launchOptions,
-      passthroughArgs: parsed.passthroughArgs,
-      cdpTimeoutMs: options?.cdpTimeoutMs,
-    })
-
-    const newFailureCount = exitCode === 0 ? failureCount : failureCount + 1
-
-    const shouldBail =
-      parsed.passthroughArgs.includes('--bail') || parsed.passthroughArgs.includes('-b')
-    if (shouldBail && exitCode !== 0) {
-      console.error(`Bailing after failure in suite: ${currentSuite.name}`)
-      return newFailureCount
-    }
-
-    return runNext(remainingSuites.slice(1), newFailureCount)
+  const env = options?.env ?? process.env
+  const envConcurrency = env.E2E_CONCURRENCY
+  const requestedConcurrency =
+    parsed.concurrency ??
+    (envConcurrency !== undefined && envConcurrency.trim() !== ''
+      ? parseConcurrencyValue(envConcurrency, 'E2E_CONCURRENCY')
+      : 1)
+  const effectiveConcurrency = Math.min(requestedConcurrency, suites.length)
+  if (effectiveConcurrency > 1) {
+    console.log(`Running up to ${effectiveConcurrency} suite(s) concurrently`)
   }
 
-  const totalFailures = await runNext(suites, 0)
+  const suiteRunner = options?.suiteRunner ?? runTestSuite
+  const shouldBail =
+    parsed.passthroughArgs.includes('--bail') || parsed.passthroughArgs.includes('-b')
+
+  interface PoolTaskResult {
+    readonly id: number
+    readonly suiteName: string
+    readonly exitCode: number
+  }
+
+  const runPool = async (
+    remaining: readonly { readonly id: number; readonly suite: TestSuite }[],
+    inFlight: readonly { readonly id: number; readonly promise: Promise<PoolTaskResult> }[],
+    failureCount: number,
+    bailed: boolean,
+  ): Promise<number> => {
+    if (inFlight.length === 0 && (bailed || remaining.length === 0)) {
+      return failureCount
+    }
+
+    if (!bailed && inFlight.length < effectiveConcurrency && remaining.length > 0) {
+      const next = remaining[0]
+      if (next === undefined) {
+        return runPool(remaining.slice(1), inFlight, failureCount, bailed)
+      }
+      const promise = suiteRunner(next.suite, {
+        launchOptions: options?.launchOptions,
+        passthroughArgs: parsed.passthroughArgs,
+        cdpTimeoutMs: options?.cdpTimeoutMs,
+      }).then(exitCode => ({
+        id: next.id,
+        suiteName: next.suite.name,
+        exitCode,
+      }))
+      return runPool(
+        remaining.slice(1),
+        [...inFlight, { id: next.id, promise }],
+        failureCount,
+        bailed,
+      )
+    }
+
+    const completed = await Promise.race(inFlight.map(item => item.promise))
+    const nextInFlight = inFlight.filter(item => item.id !== completed.id)
+    const nextFailureCount = completed.exitCode === 0 ? failureCount : failureCount + 1
+    const didFail = completed.exitCode !== 0
+    if (shouldBail && didFail) {
+      console.error(`Bailing after failure in suite: ${completed.suiteName}`)
+    }
+
+    return runPool(remaining, nextInFlight, nextFailureCount, bailed || (shouldBail && didFail))
+  }
+
+  const indexedSuites = suites.map((suite, id) => ({ id, suite }))
+  const totalFailures = await runPool(indexedSuites, [], 0, false)
   if (totalFailures > 0) {
     console.error(`E2E test run failed: ${totalFailures} suite(s) had errors.`)
     return 1
