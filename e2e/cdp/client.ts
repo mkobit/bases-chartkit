@@ -35,6 +35,7 @@ export interface MouseEventParams {
   readonly x: number
   readonly y: number
   readonly button?: MouseButton
+  readonly buttons?: number
   readonly clickCount?: number
   readonly deltaX?: number
   readonly deltaY?: number
@@ -169,6 +170,7 @@ export class CdpClientSession implements CdpClient {
       x: params.x,
       y: params.y,
       ...(params.button !== undefined ? { button: params.button } : {}),
+      ...(params.buttons !== undefined ? { buttons: params.buttons } : {}),
       ...(params.clickCount !== undefined ? { clickCount: params.clickCount } : {}),
       ...(params.deltaX !== undefined ? { deltaX: params.deltaX } : {}),
       ...(params.deltaY !== undefined ? { deltaY: params.deltaY } : {}),

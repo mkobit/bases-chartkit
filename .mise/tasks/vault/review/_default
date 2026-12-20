@@ -4,8 +4,8 @@
 
 set -Eeuo pipefail
 
-if [[ $# -eq 0 ]]; then
-  set -- ".scratch/visual-review/$(date -u +%Y%m%dT%H%M%SZ)-$$"
+if [[ $# -eq 0 || ${1:-} == --* ]]; then
+  set -- ".scratch/visual-review/$(date -u +%Y%m%dT%H%M%SZ)-$$" "$@"
 fi
 
 # The launcher creates the copied vault before it can register a signal handler.

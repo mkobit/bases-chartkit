@@ -14,6 +14,17 @@ Use a new output directory for each run. Omit the output argument to create a ti
 
 The runner starts one Obsidian instance with a copied vault and a temporary profile. It waits for the view, takes an idle PNG, then samples a hover and saves its PNG and GIF. It closes Obsidian before FFmpeg encodes the GIF. The runner uses the same process-group cleanup as the end-to-end suite on exit, SIGINT, and SIGTERM. The Mise task removes the private temporary directory even if its three-minute timeout expires during startup. Set `VAULT_REVIEW_TIMEOUT` to change the limit, for example `VAULT_REVIEW_TIMEOUT=60s`.
 
+### Choose a pointer action
+
+Use `--action` to select `hover`, `click` (left), `right-click`, `middle-click`, `mod-hover`, `mod-click`, `mod-right-click`, or `mod-middle-click`. Mod is Ctrl on Linux and Windows and Command on macOS. The runner targets the first point in the first series and names the result PNG and GIF after the action. Hover remains the default.
+
+```bash
+mise run vault:review .scratch/visual-review/before-right-click --action right-click
+mise run vault:review --action mod-middle-click
+```
+
+Use the same action for both sides of a comparison. A gesture can leave the chart unchanged. Capture includes the Obsidian renderer and its menus. Menus displayed by the OS can be outside the capture.
+
 ### Docker Sandbox
 
 Run `mise run vault:review` inside a sandbox that has the repository tools installed. To provision a dedicated sandbox with the current SBX CLI, run these commands from the checkout that owns the captures:
@@ -32,7 +43,7 @@ For an exploratory session with a display, run `mise run vault:dev` in the foreg
 
 ## Compare before and after
 
-Keep the Bases file, view, Obsidian version, screen size, and interaction the same. After you edit the plugin, capture the candidate and compare the results.
+Keep the Bases file, view, Obsidian version, screen size, and action the same. After you edit the plugin, capture the candidate and compare the results.
 
 ```bash
 mise run vault:review .scratch/visual-review/after
