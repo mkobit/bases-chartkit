@@ -152,7 +152,7 @@ describe('Command line argument parsing', () => {
 
   test('throws error on invalid suite name', () => {
     expect(() => parseCliArgs(['--suite', 'invalid'])).toThrow(
-      '--suite must be "standard", "light", "dark", or "all"',
+      '--suite must be "standard", "light", "dark", "mobile", or "all"',
     )
   })
 

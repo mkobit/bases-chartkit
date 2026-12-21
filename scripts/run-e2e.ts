@@ -25,7 +25,7 @@ export const DEFAULT_CDP_TIMEOUT_MS = 60_000
 export const DEFAULT_POLL_INTERVAL_MS = 500
 export const DEFAULT_TEST_TIMEOUT_MS = 180_000
 
-export type SuiteName = 'standard' | 'light' | 'dark'
+export type SuiteName = 'standard' | 'light' | 'dark' | 'mobile'
 
 export interface TestSuite {
   readonly name: SuiteName
@@ -50,12 +50,16 @@ const FLAGS_WITH_VALUE = new Set([
 ])
 
 function isSuiteName(val: string): val is SuiteName | 'all' {
-  return val === 'standard' || val === 'light' || val === 'dark' || val === 'all'
+  return (
+    val === 'standard' || val === 'light' || val === 'dark' || val === 'mobile' || val === 'all'
+  )
 }
 
 function parseSuiteValue(value: string | undefined): SuiteName | 'all' {
   if (value === undefined || !isSuiteName(value)) {
-    throw new Error(`--suite must be "standard", "light", "dark", or "all", got: ${String(value)}`)
+    throw new Error(
+      `--suite must be "standard", "light", "dark", "mobile", or "all", got: ${String(value)}`,
+    )
   }
   return value
 }
@@ -183,11 +187,15 @@ export function isDarkFixture(file: string): boolean {
   return file.includes('theme-fixture-dark')
 }
 
+function isMobileFixture(file: string): boolean {
+  return path.basename(file) === 'mobile-area-chart.e2e.ts'
+}
+
 /**
  * Checks if a file path is a standard end-to-end test.
  */
 export function isStandardTest(file: string): boolean {
-  return !isLightFixture(file) && !isDarkFixture(file)
+  return !isLightFixture(file) && !isDarkFixture(file) && !isMobileFixture(file)
 }
 
 /**
@@ -225,6 +233,7 @@ export function planTestSuites(
     { name: 'standard', theme: undefined, files: standardFiles },
     { name: 'light', theme: 'light', files: lightFiles },
     { name: 'dark', theme: 'dark', files: darkFiles },
+    { name: 'mobile', theme: 'light', files: files.filter(isMobileFixture) },
   ]
 
   const activeSuites = candidateSuites.filter(suite => suite.files.length > 0)
@@ -730,7 +739,7 @@ function printHelp(): void {
 Usage: bun scripts/run-e2e.ts [options] [files/filters...] [-- passthroughArgs]
 
 Options:
-  --suite, -s <name>     Target suite: standard, light, dark, or all
+  --suite, -s <name>     Target suite: standard, light, dark, mobile, or all
   --theme <light|dark>   Alias to target light or dark suite
   --concurrency <n>      Max concurrent suites (default: 1, or E2E_CONCURRENCY)
   --help, -h             Show this help message
