@@ -44,6 +44,14 @@ function extractViewConfigKeys(): readonly string[] {
 }
 
 describe('skills/bases-chartkit drift prevention', () => {
+  it('lists every registered chart view type in SKILL.md', () => {
+    const skillMd = fs.readFileSync(path.join(SKILL_DIR, 'SKILL.md'), 'utf8')
+    const missingTypes = REGISTERED_CHART_VIEW_TYPES.filter(
+      viewType => !skillMd.includes(`\`${viewType}\``),
+    )
+    expect(missingTypes).toEqual([])
+  })
+
   it('documents every registered chart view type', () => {
     const corpus = readSkillCorpus()
     const missingTypes = REGISTERED_CHART_VIEW_TYPES.filter(

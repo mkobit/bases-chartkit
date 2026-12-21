@@ -8,7 +8,7 @@ Available on most chart views (views that override options may omit `xAxisProp`,
 
 | Key | Type | Values / format | Notes |
 | :--- | :--- | :--- | :--- |
-| `theme` | string | `"default"` or custom theme name | Overrides global theme; Obsidian dark mode uses ECharts `'dark'` automatically when `"default"`. |
+| `theme` | string | `"default"` or custom theme name | Overrides the plugin theme. When `"default"`, uses `obsidian-auto` (`OBSIDIAN_AUTO_THEME_NAME`) from Obsidian CSS variables. See [Theme resolution](#theme-resolution). |
 | `height` | string | CSS length, e.g. `"500px"` | Overrides plugin Default Height. |
 | `xAxisProp` | property ID | e.g. `note.Date`, `formula.Month` | Primary X / category / path property. |
 | `yAxisProp` | property ID | e.g. `note.Revenue` | Primary Y / value property. |
@@ -56,6 +56,15 @@ Included on `calendar-chart`, `heatmap-chart`, `map-chart`, `scatter-chart`, `ef
 - **Durations**: `"duration"` or `"duration:ms"` (input in ms) and `"duration:s"` (input in seconds), formatted as `Xd Yh` / `Xh Ym` / `Xm Ys` / `Xs` / `Xms`.
 - **Dates**: `"quarter"` / `"Q"` (`Q1`–`Q4`), `"YYYY-[Q]Q"` / `"YYYY-QQ"` (`2024-Q1`), or token patterns using `YYYY`, `YY`, `MMM`, `MM`, `M`, `DD`, `dd`, `D`, `Q`.
 - **Template**: Any string containing `{value}`, e.g. `"{value} pts"`.
+
+## Theme resolution
+
+`BaseChartView` resolves the active ECharts theme in this order:
+
+1. **View-level `theme`**: Used when set to a value other than `"default"`. Custom theme names match case-insensitively.
+2. **Plugin `selectedTheme` setting**: Used when non-empty and the view uses `"default"`.
+3. **Obsidian auto theme (`obsidian-auto`)**: Registered under `OBSIDIAN_AUTO_THEME_NAME` (`"obsidian-auto"`) when Obsidian CSS variables (`--text-normal`, `--background-primary`, or `--interactive-accent`) are available. It derives chart colors, text, backgrounds, borders, fonts, and the categorical palette from the active Obsidian light or dark theme.
+4. **Fallback theme**: Uses ECharts `"dark"` when Obsidian dark mode (`body.theme-dark`) is active and CSS variables are absent, or the default ECharts light theme otherwise.
 
 ## `echartsOption` override (any chart view)
 
