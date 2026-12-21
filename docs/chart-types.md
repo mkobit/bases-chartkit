@@ -144,6 +144,67 @@ views:
     highProp: note.High
 ```
 
+## combo
+_Screenshot pending._
+
+Shows a primary bar or line series (`primaryType`: `bar` or `line`, with optional `seriesProp` and `primaryStack`) together with an optional overlay series (`overlayProp`, with `overlayType`: `line`, `bar`, or `scatter`).
+Set `overlayDualAxis` to `true` (default) to plot the overlay on a secondary right Y-axis, and use `overlayYAxisLabel`, `overlayYAxisFormat`, `smooth`, or `showSymbol` to customize its appearance.
+```yaml
+properties:
+  note.Month:
+    displayName: Month
+  note.Revenue:
+    displayName: Revenue
+  note.Margin:
+    displayName: Margin
+  note.Region:
+    displayName: Region
+views:
+  - type: combo-chart
+    name: Revenue and margin combo
+    xAxisProp: note.Month
+    yAxisProp: note.Revenue
+    seriesProp: note.Region
+    primaryType: bar
+    primaryStack: true
+    overlayProp: note.Margin
+    overlayType: line
+    overlayDualAxis: true
+    overlayYAxisLabel: Margin (%)
+    overlayYAxisFormat: '%'
+```
+
+## echarts
+_Screenshot pending._
+
+Renders a custom Apache ECharts option written as YAML in `echartsOption`.
+Include a `dataset` entry with `id: bases` so the plugin injects the active Bases query rows (`dimensions`, `source`, and per-row `_file` for note interactivity).
+Also supports `theme` and `height`.
+```yaml
+properties:
+  note.Category:
+    displayName: Category
+  note.Value:
+    displayName: Value
+views:
+  - type: echarts
+    name: Custom ECharts bar
+    echartsOption: |
+      dataset:
+        id: bases
+      tooltip:
+        trigger: axis
+      xAxis:
+        type: category
+      yAxis:
+        type: value
+      series:
+        - type: bar
+          encode:
+            x: note.Category
+            y: note.Value
+```
+
 ## effectScatter
 ![effectScatter example](images/chart-types/effect-scatter-basic--gdp-vs-life-expectancy-effect-scatter.png)
 Displays a scatter plot with a ripple effect animation on the data points, useful for drawing attention to specific map coordinates or values.
@@ -614,4 +675,4 @@ views:
 ## Screenshot verification
 Screenshots in `images/chart-types/` are generated from example vault views with `bun run docs:screenshots`.
 Review all changed chart images visually before you commit.
-See [Screenshot review process](../AGENTS.md#screenshot-review-process) in `AGENTS.md` for guidelines and pixel comparison steps.
+See [Screenshot review](../AGENTS.md#screenshot-review) in `AGENTS.md` for guidelines and pixel comparison steps.
