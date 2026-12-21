@@ -397,6 +397,121 @@ export async function stopObsidian(
     })
 }
 
+export type CleanupFn = () => Promise<void> | void
+
+export interface SignalTarget {
+  readonly on: (signal: NodeJS.Signals, listener: (signal: NodeJS.Signals) => void) => unknown
+  readonly removeListener: (
+    signal: NodeJS.Signals,
+    listener: (signal: NodeJS.Signals) => void,
+  ) => unknown
+}
+
+export type ShutdownCoordinatorOptions = Readonly<{
+  signalTarget?: SignalTarget
+  signals?: readonly NodeJS.Signals[]
+}> &
+  Readonly<{
+    reraiseSignal?: (signal: NodeJS.Signals) => void
+  }>
+
+export interface ShutdownCoordinator {
+  readonly register: (cleanup: CleanupFn) => () => void
+  readonly activeCount: () => number
+  readonly isShuttingDown: () => boolean
+}
+
+const DEFAULT_SHUTDOWN_SIGNALS: readonly NodeJS.Signals[] = ['SIGTERM', 'SIGINT']
+
+/**
+ * Creates a shared shutdown coordinator that runs all registered cleanup
+ * callbacks concurrently on termination signals before re-raising the signal.
+ */
+export function createShutdownCoordinator(
+  options?: ShutdownCoordinatorOptions,
+): ShutdownCoordinator {
+  const signalTarget: SignalTarget = options?.signalTarget ?? process
+  const reraiseSignal =
+    options?.reraiseSignal ??
+    ((signal: NodeJS.Signals) => {
+      process.kill(process.pid, signal)
+    })
+  const signals = options?.signals ?? DEFAULT_SHUTDOWN_SIGNALS
+
+  const cleanups = new Map<symbol, CleanupFn>()
+  const state = {
+    listenersAttached: false,
+    shuttingDown: false,
+  }
+
+  function detachListeners(): void {
+    if (!state.listenersAttached) {
+      return
+    }
+    signals.forEach(signal => {
+      signalTarget.removeListener(signal, onSignal)
+    })
+    state.listenersAttached = false
+  }
+
+  async function drainCleanups(): Promise<void> {
+    const batch = [...cleanups.values()]
+    if (batch.length === 0) {
+      return
+    }
+    cleanups.clear()
+    await Promise.allSettled(
+      batch.map(async cleanup => {
+        await cleanup()
+      }),
+    )
+    return drainCleanups()
+  }
+
+  function onSignal(signal: NodeJS.Signals): void {
+    if (state.shuttingDown) {
+      return
+    }
+    state.shuttingDown = true
+
+    void drainCleanups().finally(() => {
+      detachListeners()
+      state.shuttingDown = false
+      reraiseSignal(signal)
+    })
+  }
+
+  function attachListeners(): void {
+    if (state.listenersAttached) {
+      return
+    }
+    signals.forEach(signal => {
+      signalTarget.on(signal, onSignal)
+    })
+    state.listenersAttached = true
+  }
+
+  return {
+    register: (cleanup: CleanupFn): (() => void) => {
+      const id = Symbol('shutdown-cleanup')
+      cleanups.set(id, cleanup)
+      if (!state.shuttingDown) {
+        attachListeners()
+      }
+      return () => {
+        cleanups.delete(id)
+        if (cleanups.size === 0 && !state.shuttingDown) {
+          detachListeners()
+        }
+      }
+    },
+    activeCount: () => cleanups.size,
+    isShuttingDown: () => state.shuttingDown,
+  }
+}
+
+const defaultShutdownCoordinator = createShutdownCoordinator()
+
 /**
  * Registers termination signal handlers for graceful process exit.
  */
@@ -404,20 +519,9 @@ export function terminateOnSignal(
   proc: ChildProcess,
   configDir: string,
   vault: string | undefined,
+  coordinator: ShutdownCoordinator = defaultShutdownCoordinator,
 ): () => void {
-  const onSignal = (signal: NodeJS.Signals): void => {
-    void stopObsidian(proc, configDir, vault).finally(() => {
-      process.kill(process.pid, signal)
-    })
-  }
-
-  process.once('SIGTERM', onSignal)
-  process.once('SIGINT', onSignal)
-
-  return () => {
-    process.removeListener('SIGTERM', onSignal)
-    process.removeListener('SIGINT', onSignal)
-  }
+  return coordinator.register(() => stopObsidian(proc, configDir, vault))
 }
 
 export type LauncherLike = Pick<ObsidianLauncher, 'setupVault' | 'launch'>
@@ -432,6 +536,7 @@ export type LaunchSuiteOptions = Readonly<{
 }> &
   Readonly<{
     launcher?: LauncherLike
+    shutdownCoordinator?: ShutdownCoordinator
   }>
 
 export type LaunchedObsidian = Readonly<{
@@ -497,7 +602,12 @@ export async function launchObsidianForSuite(
     })
   }
 
-  const removeSignalHandlers = terminateOnSignal(proc, configDir, vault)
+  const removeSignalHandlers = terminateOnSignal(
+    proc,
+    configDir,
+    vault,
+    options?.shutdownCoordinator,
+  )
 
   return {
     proc,
@@ -692,6 +802,8 @@ export async function runOrchestrator(
   }
 
   const suiteRunner = options?.suiteRunner ?? runTestSuite
+  const shutdownCoordinator =
+    options?.launchOptions?.shutdownCoordinator ?? defaultShutdownCoordinator
   const shouldBail =
     parsed.passthroughArgs.includes('--bail') || parsed.passthroughArgs.includes('-b')
 
@@ -707,11 +819,12 @@ export async function runOrchestrator(
     failureCount: number,
     bailed: boolean,
   ): Promise<number> => {
-    if (inFlight.length === 0 && (bailed || remaining.length === 0)) {
+    const stopScheduling = bailed || shutdownCoordinator.isShuttingDown()
+    if (inFlight.length === 0 && (stopScheduling || remaining.length === 0)) {
       return failureCount
     }
 
-    if (!bailed && inFlight.length < effectiveConcurrency && remaining.length > 0) {
+    if (!stopScheduling && inFlight.length < effectiveConcurrency && remaining.length > 0) {
       const next = remaining[0]
       if (next === undefined) {
         return runPool(remaining.slice(1), inFlight, failureCount, bailed)
