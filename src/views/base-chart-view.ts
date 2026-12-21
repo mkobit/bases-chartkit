@@ -27,7 +27,7 @@ import {
   shouldRecalculateLayoutOnResize,
 } from './chart-resize'
 import { t } from '../lang/text'
-import { applyOptionOverride } from '../charts/option-override'
+import { applyOptionOverride, type OptionOverrideError } from '../charts/option-override'
 import {
   resolveThemeContext,
   OBSIDIAN_AUTO_THEME_NAME,
@@ -60,6 +60,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
   private resizeController: ChartResizeController | null = null
   private lastRenderedWidth: number | null = null
   private isFullScreenGeneration = false
+  private lastOptionOverrideErrorMessage: string | null = null
 
   public static readonly X_AXIS_PROP_KEY = 'xAxisProp'
   public static readonly Y_AXIS_PROP_KEY = 'yAxisProp'
@@ -151,6 +152,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     this.resizeController?.disconnect()
     this.resizeController = null
     this.lastRenderedWidth = null
+    this.lastOptionOverrideErrorMessage = null
     this.chart?.dispose()
     this.chart = null
     this.hoverPopover = null
@@ -608,7 +610,24 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
   }
 
   private applyOptionOverride(option: EChartsOption | null): EChartsOption | null {
-    return applyOptionOverride(option, this.config.get(BaseChartView.ECHARTS_OPTION_KEY))
+    const result = applyOptionOverride(option, this.config.get(BaseChartView.ECHARTS_OPTION_KEY))
+    this.notifyOptionOverrideError(result.error)
+    return result.option
+  }
+
+  private notifyOptionOverrideError(error: OptionOverrideError | null): void {
+    if (!error) {
+      this.lastOptionOverrideErrorMessage = null
+      return
+    }
+    const message =
+      error.kind === 'invalid_json'
+        ? t('views.common.echarts_option_invalid_json', { error: error.message })
+        : t('views.common.echarts_option_non_object')
+    if (this.lastOptionOverrideErrorMessage !== message) {
+      new Notice(message)
+      this.lastOptionOverrideErrorMessage = message
+    }
   }
 
   protected abstract getChartOption(data: BasesData): EChartsOption | null

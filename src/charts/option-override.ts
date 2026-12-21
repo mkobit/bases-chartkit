@@ -2,26 +2,71 @@ import type { EChartsOption } from 'echarts'
 import * as R from 'remeda'
 import { isRecord } from './transformers/bases-values'
 
-function parseJsonOverride(rawOverride: unknown): unknown {
+export type OptionOverrideError =
+  { readonly kind: 'invalid_json'; readonly message: string } | { readonly kind: 'non_object' }
+
+type ParsedOverrideResult =
+  | { readonly kind: 'empty' }
+  | { readonly kind: 'ok'; readonly value: Readonly<Record<string, unknown>> }
+  | { readonly kind: 'error'; readonly error: OptionOverrideError }
+
+function parseJsonString(
+  rawOverride: string,
+):
+  | { readonly ok: true; readonly value: unknown }
+  | { readonly ok: false; readonly error: OptionOverrideError } {
   try {
-    return typeof rawOverride === 'string' ? JSON.parse(rawOverride) : rawOverride
-  } catch {
-    return null
+    return { ok: true, value: JSON.parse(rawOverride) }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err)
+    return { ok: false, error: { kind: 'invalid_json', message } }
   }
+}
+
+function toRecordResult(value: unknown): ParsedOverrideResult {
+  return isRecord(value) && !Array.isArray(value)
+    ? { kind: 'ok', value }
+    : { kind: 'error', error: { kind: 'non_object' } }
+}
+
+function parseNonEmptyStringOverride(rawOverride: string): ParsedOverrideResult {
+  const jsonResult = parseJsonString(rawOverride)
+  return jsonResult.ok
+    ? toRecordResult(jsonResult.value)
+    : { kind: 'error', error: jsonResult.error }
+}
+
+function parseStringOverride(rawOverride: string): ParsedOverrideResult {
+  return rawOverride.trim() === '' ? { kind: 'empty' } : parseNonEmptyStringOverride(rawOverride)
+}
+
+function parseOptionOverride(rawOverride: unknown): ParsedOverrideResult {
+  return rawOverride === undefined || rawOverride === null
+    ? { kind: 'empty' }
+    : typeof rawOverride === 'string'
+      ? parseStringOverride(rawOverride)
+      : toRecordResult(rawOverride)
 }
 
 /**
  * Deep-merges an optional JSON or object override into a generated EChartsOption.
  *
- * If the raw override is not provided or cannot be parsed as a record object,
- * the original option is returned unmodified. If option is null, returns null.
+ * Returns a structured result containing the resulting option and any parse or type error.
+ * If the raw override is absent or empty, `error` is null and `option` is returned unmodified.
+ * If the raw override is malformed JSON or not a plain object, `error` describes the failure
+ * and `option` is returned unmodified so rendering is not blocked.
  */
 export function applyOptionOverride(
   option: EChartsOption | null,
   rawOverride: unknown,
-): EChartsOption | null {
-  const parsed = parseJsonOverride(rawOverride)
-  const parsedOverride = isRecord(parsed) && !Array.isArray(parsed) ? parsed : null
-
-  return !option ? null : !parsedOverride ? option : R.mergeDeep(option, parsedOverride)
+): {
+  readonly option: EChartsOption | null
+  readonly error: OptionOverrideError | null
+} {
+  const parsed = parseOptionOverride(rawOverride)
+  return parsed.kind === 'error'
+    ? { option, error: parsed.error }
+    : parsed.kind === 'empty' || !option
+      ? { option, error: null }
+      : { option: R.mergeDeep(option, parsed.value), error: null }
 }
