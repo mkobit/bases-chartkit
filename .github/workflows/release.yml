@@ -36,15 +36,15 @@ jobs:
           ref: refs/tags/${{ inputs.tag }}
           persist-credentials: false
 
+      - name: Setup environment
+        uses: $/.github/actions/setup-env
+
       - name: Verify draft and version
         shell: bash
         run: |
           set -euo pipefail
-          bash scripts/release/validate-metadata.sh "$RELEASE_TAG"
+          bun scripts/release/validate-metadata.ts "$RELEASE_TAG"
           [[ $(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft) == true ]]
-
-      - name: Setup environment
-        uses: $/.github/actions/setup-env
 
       - name: Build
         run: bun run build
