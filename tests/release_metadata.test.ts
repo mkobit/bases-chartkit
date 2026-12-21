@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
 const REPO_ROOT = resolve(import.meta.dir, '..')
-const VALIDATE_METADATA_SCRIPT = resolve(REPO_ROOT, 'scripts/release/validate-metadata.sh')
+const VALIDATE_METADATA_SCRIPT = resolve(REPO_ROOT, 'scripts/release/validate-metadata.ts')
 
 type MetadataFiles = Readonly<Record<string, string>>
 
@@ -17,7 +17,7 @@ function runScript(
   readonly stderr: string
 } {
   const result = Bun.spawnSync({
-    cmd: ['bash', scriptPath, ...args],
+    cmd: ['bun', scriptPath, ...args],
     cwd: REPO_ROOT,
     stdout: 'pipe',
     stderr: 'pipe',
@@ -120,6 +120,58 @@ const VALID_METADATA_CASES: readonly MetadataCase[] = [
         '0.0.1': '1.11.4',
         '0.2.0': '1.13.4',
         '2026.12.1': '1.15.0',
+      }),
+    },
+    expectedExitCode: 0,
+  },
+  {
+    name: 'accepts exact CalVer beta match',
+    tag: '2026.12.20-beta.1',
+    files: {
+      'manifest.json': JSON.stringify({ version: '2026.12.20-beta.1', minAppVersion: '1.15.1' }),
+      'package.json': JSON.stringify({ version: '2026.12.20-beta.1' }),
+      'versions.json': JSON.stringify({
+        '0.3.0': '1.15.1',
+        '2026.12.20-beta.1': '1.15.1',
+      }),
+    },
+    expectedExitCode: 0,
+  },
+  {
+    name: 'resolves sparse versions.json for CalVer beta above SemVer entries',
+    tag: '2026.12.20-beta.1',
+    files: {
+      'manifest.json': JSON.stringify({ version: '2026.12.20-beta.1', minAppVersion: '1.15.1' }),
+      'package.json': JSON.stringify({ version: '2026.12.20-beta.1' }),
+      'versions.json': JSON.stringify({
+        '0.0.1': '1.11.4',
+        '0.3.0': '1.15.1',
+      }),
+    },
+    expectedExitCode: 0,
+  },
+  {
+    name: 'orders CalVer beta prerelease numbers numerically',
+    tag: '2026.12.20-beta.10',
+    files: {
+      'manifest.json': JSON.stringify({ version: '2026.12.20-beta.10', minAppVersion: '1.16.0' }),
+      'package.json': JSON.stringify({ version: '2026.12.20-beta.10' }),
+      'versions.json': JSON.stringify({
+        '2026.12.20-beta.2': '1.15.1',
+        '2026.12.20-beta.10': '1.16.0',
+      }),
+    },
+    expectedExitCode: 0,
+  },
+  {
+    name: 'orders CalVer beta below stable release with the same date',
+    tag: '2026.12.20-beta.1',
+    files: {
+      'manifest.json': JSON.stringify({ version: '2026.12.20-beta.1', minAppVersion: '1.15.1' }),
+      'package.json': JSON.stringify({ version: '2026.12.20-beta.1' }),
+      'versions.json': JSON.stringify({
+        '0.3.0': '1.15.1',
+        '2026.12.20': '1.16.0',
       }),
     },
     expectedExitCode: 0,
@@ -282,9 +334,53 @@ const INVALID_METADATA_CASES: readonly MetadataCase[] = [
     expectedExitCode: 1,
     expectedStderrSubstring: 'invalid minAppVersion value',
   },
+  {
+    name: 'rejects v-prefixed beta tag',
+    tag: 'v2026.12.20-beta.1',
+    files: {
+      'manifest.json': JSON.stringify({ version: 'v2026.12.20-beta.1', minAppVersion: '1.15.1' }),
+      'package.json': JSON.stringify({ version: 'v2026.12.20-beta.1' }),
+      'versions.json': JSON.stringify({ '0.3.0': '1.15.1' }),
+    },
+    expectedExitCode: 1,
+    expectedStderrSubstring: 'Invalid release tag',
+  },
+  {
+    name: 'rejects unsupported prerelease identifier',
+    tag: '2026.12.20-alpha.1',
+    files: {
+      'manifest.json': JSON.stringify({ version: '2026.12.20-alpha.1', minAppVersion: '1.15.1' }),
+      'package.json': JSON.stringify({ version: '2026.12.20-alpha.1' }),
+      'versions.json': JSON.stringify({ '0.3.0': '1.15.1' }),
+    },
+    expectedExitCode: 1,
+    expectedStderrSubstring: 'Invalid release tag',
+  },
+  {
+    name: 'rejects leading zero in beta number',
+    tag: '2026.12.20-beta.01',
+    files: {
+      'manifest.json': JSON.stringify({ version: '2026.12.20-beta.01', minAppVersion: '1.15.1' }),
+      'package.json': JSON.stringify({ version: '2026.12.20-beta.01' }),
+      'versions.json': JSON.stringify({ '0.3.0': '1.15.1' }),
+    },
+    expectedExitCode: 1,
+    expectedStderrSubstring: 'Invalid release tag',
+  },
+  {
+    name: 'rejects beta tag missing sequence number',
+    tag: '2026.12.20-beta',
+    files: {
+      'manifest.json': JSON.stringify({ version: '2026.12.20-beta', minAppVersion: '1.15.1' }),
+      'package.json': JSON.stringify({ version: '2026.12.20-beta' }),
+      'versions.json': JSON.stringify({ '0.3.0': '1.15.1' }),
+    },
+    expectedExitCode: 1,
+    expectedStderrSubstring: 'Invalid release tag',
+  },
 ]
 
-describe('validate-metadata.sh', () => {
+describe('validate-metadata.ts', () => {
   it.each([...VALID_METADATA_CASES])('$name', ({ tag, files, expectedExitCode }) => {
     withTempMetadataDir(files, dir => {
       const result = runScript(VALIDATE_METADATA_SCRIPT, [tag, dir])

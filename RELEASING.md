@@ -24,8 +24,11 @@ The release is made non-draft (and locked by GitHub's immutable-releases setting
 
 ## Versioning and changelog
 
-The plugin uses SemVer (`X.Y.Z`) with `bump-minor-pre-major: true` while on `0.x`.
-Conventional commit prefixes drive version bumps and organize `CHANGELOG.md` sections; hidden types are omitted:
+The plugin uses CalVer (`YYYY.M.D`, without leading zeros on month or day).
+Until the first stable release is declared, releases use a `-beta.N` prerelease suffix (for example, `2026.12.20-beta.1`).
+Historical `0.x` releases (`0.1.0`–`0.4.0`) used SemVer (`X.Y.Z`) with `bump-minor-pre-major: true`.
+
+Conventional commit prefixes organize `CHANGELOG.md` sections; hidden types are omitted:
 
 | Prefix | Changelog section |
 |---|---|
@@ -39,13 +42,17 @@ Conventional commit prefixes drive version bumps and organize `CHANGELOG.md` sec
 ## Forcing a specific version
 
 `main` is protected against direct `git push` (GH013).
-To force a specific version (for example, `0.4.0` or `1.0.0`), include `Release-As: X.Y.Z` in the squash-merge commit message on `main`:
+To force a specific version (for example, `2026.12.20-beta.1` or `2026.12.20`), include `Release-As: <version>` in the squash-merge commit message on `main`:
 
 ```text
-chore: prepare release 1.0.0
+chore: prepare release 2026.12.20-beta.1
 
-Release-As: 1.0.0
+Release-As: 2026.12.20-beta.1
 ```
+
+> [!NOTE]
+> Automated daily UTC CalVer strategy support in `release-please` is tracked by `bck-jxqk`.
+> Until upstream support or a forked action is adopted, use `Release-As:` to set CalVer beta versions explicitly.
 
 ## `versions.json` and `minAppVersion`
 
@@ -61,23 +68,23 @@ The upload step uses `--clobber`, so re-running it is safe even if some assets a
 
 ## Tag format
 
-Tags use bare `X.Y.Z` format (no `v` prefix and no package-name prefix) per Obsidian community-plugin convention.
+Tags use bare `YYYY.M.D` or `YYYY.M.D-beta.N` format (no `v` prefix and no package-name prefix) per Obsidian community-plugin convention.
 The tag must equal `manifest.json` `.version`.
 `release-please-config.json` sets `release-type` to `simple` and `include-v-in-tag` to `false` to produce this format (`node` release-type would prepend `package.json`'s `name` to the tag, which Obsidian does not expect).
 
 ## Release validation
 
-`scripts/release/validate-metadata.sh` validates release metadata files.
+`scripts/release/validate-metadata.ts` validates release metadata files.
 
-Run `bash scripts/release/validate-metadata.sh <release-tag> [metadata-dir]` (`[metadata-dir]` defaults to `.`).
+Run `bun scripts/release/validate-metadata.ts <release-tag> [metadata-dir]` (`[metadata-dir]` defaults to `.`).
 The `ci.yml` and `release.yml` workflows run this check.
 
 - Reads `manifest.json`, `package.json`, and `versions.json` from `[metadata-dir]`.
-- Verifies `<release-tag>` is bare `X.Y.Z` (three dot-separated non-negative integers without leading zeros or `v` prefix).
+- Verifies `<release-tag>` is bare `X.Y.Z` or `X.Y.Z-beta.N` (non-negative integers without leading zeros or `v` prefix).
 - Verifies `manifest.json` `.version` and `package.json` `.version` equal `<release-tag>`.
 - Verifies `manifest.json` `.minAppVersion` is a non-empty string.
 - Verifies all `versions.json` keys and values are valid.
-- Verifies `manifest.json` `.minAppVersion` matches the greatest `versions.json` key `<= <release-tag>`.
+- Verifies `manifest.json` `.minAppVersion` matches the greatest `versions.json` key `<= <release-tag>` (with `-beta.N` ordered below the bare `X.Y.Z` release and numerically by `N`).
 - Exits `0` if all checks pass and `1` on any error.
 
 ## Draft release + immutable-releases interaction

@@ -73,7 +73,7 @@ jobs:
         run: |
           set -euo pipefail
           version=$(jq -er '."."' .release-please-manifest.json)
-          bash scripts/release/validate-metadata.sh "$version"
+          bun scripts/release/validate-metadata.ts "$version"
       - name: Test
         if: (success() || failure()) && steps.setup.outcome == 'success'
         run: bun run test:coverage
