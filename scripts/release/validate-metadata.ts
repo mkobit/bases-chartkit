@@ -132,15 +132,23 @@ export function validateReleaseMetadata(tag: string, metadataDir = '.'): Validat
   }
 
   const entries = Object.entries(versionsResult.data)
-  const invalidErrors = entries.flatMap(([key, value]) => {
-    if (!isValidReleaseVersion(key)) {
-      return [`invalid version key "${key}"`]
+  const validEntries: {
+    readonly key: string
+    readonly value: string
+    readonly tuple: VersionTuple
+  }[] = []
+  const invalidErrors: string[] = []
+
+  for (const [key, value] of entries) {
+    const tuple = parseVersionTuple(key)
+    if (tuple === undefined) {
+      invalidErrors.push(`invalid version key "${key}"`)
+    } else if (typeof value !== 'string' || value.length === 0) {
+      invalidErrors.push(`invalid minAppVersion value for key "${key}"`)
+    } else {
+      validEntries.push({ key, value, tuple })
     }
-    if (typeof value !== 'string' || value.length === 0) {
-      return [`invalid minAppVersion value for key "${key}"`]
-    }
-    return []
-  })
+  }
 
   if (invalidErrors.length > 0) {
     return {
@@ -149,12 +157,7 @@ export function validateReleaseMetadata(tag: string, metadataDir = '.'): Validat
     }
   }
 
-  const applicableEntry = entries
-    .map(([key, value]) => ({
-      key,
-      value: value as string,
-      tuple: parseVersionTuple(key) as VersionTuple,
-    }))
+  const applicableEntry = validEntries
     .filter(entry => compareTuples(entry.tuple, targetTuple) <= 0)
     .toSorted((a, b) => compareTuples(a.tuple, b.tuple))
     .at(-1)
