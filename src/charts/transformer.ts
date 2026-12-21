@@ -62,8 +62,6 @@ import type { PolarScatterTransformerOptions } from './transformers/polar-scatte
 import { createPolarScatterChartOption } from './transformers/polar-scatter'
 import type { MapTransformerOptions } from './transformers/map'
 import { createMapChartOption } from './transformers/map'
-import type { WordCloudTransformerOptions } from './transformers/extensions/word-cloud'
-import { createWordCloudChartOption } from './transformers/extensions/word-cloud'
 import type { ComboTransformerOptions } from './transformers/combo'
 import { createComboChartOption } from './transformers/combo'
 import type { ChartType, BasesData } from './transformers/base'
@@ -96,7 +94,6 @@ export type ChartTransformerOptions =
   | RadialBarTransformerOptions
   | PolarLineTransformerOptions
   | PolarScatterTransformerOptions
-  | WordCloudTransformerOptions
   | WaterfallTransformerOptions
   | ComboTransformerOptions
 
@@ -178,8 +175,6 @@ const transformerMap: Readonly<
     const opts = asOptions<MapTransformerOptions>(options)
     return createMapChartOption(data, opts.mapName, opts)
   },
-  wordCloud: (data, xProp, yProp, options): EChartsOption =>
-    createWordCloudChartOption(data, xProp, yProp, asOptions(options)),
   combo: (data, xProp, yProp, options): EChartsOption =>
     createComboChartOption(data, xProp, yProp, asOptions(options)),
 }
@@ -321,5 +316,4 @@ export { type RadialBarTransformerOptions } from './transformers/radial-bar'
 export { type PolarLineTransformerOptions } from './transformers/polar-line'
 export { type PolarScatterTransformerOptions } from './transformers/polar-scatter'
 export { type MapTransformerOptions } from './transformers/map'
-export { type WordCloudTransformerOptions } from './transformers/extensions/word-cloud'
 export { type ComboTransformerOptions, createComboChartOption } from './transformers/combo'

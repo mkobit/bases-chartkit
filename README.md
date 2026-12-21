@@ -70,7 +70,7 @@ views:
 
 This configuration extracts the Date, Open, Close, High, and Low properties from your vault's notes that contain stock data for "AAPL" and renders a candlestick chart representing the stock analysis.
 
-Bases Chart Kit registers 37 chart view types.
+Bases Chart Kit registers 36 chart view types.
 See [Chart types reference](docs/chart-types.md) for the full list and `.base` configuration examples.
 
 <!-- TODO: screenshot -->

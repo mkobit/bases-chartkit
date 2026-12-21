@@ -5,7 +5,6 @@ Review date: 2026-12-20. Baseline commit: `539b6b03`.
 ## Summary
 
 - `echarts` in [package.json](../package.json) is already at the latest stable release (`6.1.0`). No dependency upgrade is needed.
-- `echarts-wordcloud` is already at the latest stable release (`2.1.0`).
 - `obsidian` typings in [package.json](../package.json) (`1.13.1`) lag behind `minAppVersion` in [manifest.json](../manifest.json) (`1.15.1`). The latest npm package (`1.16.0`, published 2026-12-03) is blocked by the 21-day `minimumReleaseAge` in [bunfig.toml](../bunfig.toml) until 2026-12-24.
 - The plugin already has strong agent discoverability through [skills/bases-chartkit/SKILL.md](../skills/bases-chartkit/SKILL.md), the raw `echarts` view, and `REGISTERED_CHART_VIEW_TYPES`.
 - The main opportunities are Obsidian CLI handler integration (`Plugin#registerCliHandler`), aligning the `obsidian` npm dependency with `minAppVersion`, keeping skill documentation aligned with theme resolution, and adding validation feedback for `echartsOption` overrides.
@@ -17,7 +16,6 @@ Review date: 2026-12-20. Baseline commit: `539b6b03`.
 Checked via `npm view` on 2026-12-20:
 
 - `echarts`: `latest` is `6.1.0` (published `2026-05-19T17:52:11.076Z`). `rc` is `6.1.0-rc.2`. `6.2.0` is an upcoming milestone and is not released on npm.
-- `echarts-wordcloud`: `latest` is `2.1.0`.
 - `obsidian`: `latest` is `1.16.0` (published `2026-12-03T00:55:23.696Z`, 17 days old on 2026-12-20). `1.14.4` (published `2026-10-08T22:27:35.586Z`) is eligible under `minimumReleaseAge = 1814400` (21 days), but no `1.15.x` package was published to npm.
 
 Decision: Do not modify [package.json](../package.json), `bun.lock`, or `docs/images/chart-types/`.
@@ -38,7 +36,7 @@ Relevant changes in [Apache ECharts 6.1.0](https://echarts.apache.org/en/changel
 
 ### Strengths
 
-- **Canonical view registry**: [src/charts/registered-views.ts](../src/charts/registered-views.ts) defines `REGISTERED_CHART_VIEW_TYPES` (37 registered Bases view types: 36 typed views plus `echarts`).
+- **Canonical view registry**: [src/charts/registered-views.ts](../src/charts/registered-views.ts) defines `REGISTERED_CHART_VIEW_TYPES` (36 registered Bases view types: 35 typed views plus `echarts`).
 - **Safe raw `echarts` dataset contract**: [src/charts/dataset.ts](../src/charts/dataset.ts) rejects forbidden keys (`source`, `transform`, `fromDatasetIndex`, `fromDatasetId`, `fromTransformResult`, `seriesLayoutBy`, `sourceHeader`) on the `id: 'bases'` entry and returns typed `{ ok: false; error: string }` errors. [src/views/echarts-view.ts](../src/views/echarts-view.ts) surfaces YAML parse, root-shape, dataset, and render errors in the view status container.
 - **Accessibility defaults**: [src/views/chart-accessibility.ts](../src/views/chart-accessibility.ts) sets `role="img"`, `aria-label`, and `aria-describedby` with title and summary fallbacks.
 - **Minimal plugin surface**: [src/main.ts](../src/main.ts) keeps plugin state small (`settings`, `activeCharts`) and registers two Obsidian commands via [src/views/chart-commands.ts](../src/views/chart-commands.ts) (`open-active-chart-fullscreen`, `copy-active-chart-png`).
@@ -71,4 +69,4 @@ Relevant changes in [Apache ECharts 6.1.0](https://echarts.apache.org/en/changel
 - [Apache ECharts 6.1.0 upgrade guide](https://echarts.apache.org/handbook/en/basics/release-note/v6-upgrade-guide/)
 - [CVE-2026-45249 (NVD)](https://nvd.nist.gov/vuln/detail/CVE-2026-45249)
 - [Obsidian changelog](https://obsidian.md/changelog/)
-- npm registry metadata (`npm view echarts`, `npm view echarts-wordcloud`, `npm view obsidian`) queried on 2026-12-20
+- npm registry metadata (`npm view echarts`, `npm view obsidian`) queried on 2026-12-20

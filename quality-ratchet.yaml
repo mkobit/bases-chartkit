@@ -16,7 +16,6 @@ eslint-comments/no-use:
   - src/charts/transformers/candlestick.ts
   - src/charts/transformers/cartesian.ts
   - src/charts/transformers/effect-scatter.ts
-  - src/charts/transformers/extensions/word-cloud.ts
   - src/charts/transformers/hierarchy.ts
   - src/charts/transformers/parallel.ts
   - src/charts/transformers/pareto.ts
