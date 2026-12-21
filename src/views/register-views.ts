@@ -39,7 +39,6 @@ import { ThemeRiverChartView } from './theme-river-chart-view'
 import { TreeChartView } from './tree-chart-view'
 import { TreemapChartView } from './treemap-chart-view'
 import { WaterfallChartView } from './waterfall-chart-view'
-import { WordCloudChartView } from './word-cloud-chart-view'
 
 interface ChartViewConstructor {
   new (controller: QueryController, containerEl: HTMLElement, plugin: BarePlugin): BasesView
@@ -196,7 +195,6 @@ export const CHART_VIEW_REGISTRATIONS: readonly ChartViewRegistration[] = [
     PolarScatterChartView,
   ),
   standardView('map-chart', () => t('views.map.name'), 'map', MapChartView),
-  standardView('word-cloud-chart', () => t('views.word_cloud.name'), 'cloud', WordCloudChartView),
   {
     type: 'echarts',
     getName: () => t('views.echarts.name'),

@@ -38,7 +38,6 @@ export const REGISTERED_CHART_VIEW_TYPES = [
   'tree-chart',
   'treemap-chart',
   'waterfall-chart',
-  'word-cloud-chart',
 ] as const
 
 export type RegisteredChartViewType = (typeof REGISTERED_CHART_VIEW_TYPES)[number]

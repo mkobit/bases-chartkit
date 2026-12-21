@@ -24,12 +24,7 @@
 // during the vault's post-layout indexing window, which is exactly what
 // produced bck-6gf's original "unrelated chart types with an identical diff
 // footprint" clue), came out to 60/65 screenshots byte-identical at
-// threshold=0. The 5 that still differ, and why, going forward:
-//   - word-cloud (~11-20% diff): echarts-wordcloud's own layout.js calls
-//     unseeded Math.random() for word placement order (Fisher-Yates shuffle),
-//     rotation, and (if used) color -- confirmed by reading
-//     node_modules/echarts-wordcloud/src/layout.js. Not fixable from this
-//     repo without patching/forking that dependency.
+// threshold=0. The remaining charts that can differ, and why, going forward:
 //   - graph (~4%): ECharts' force-directed layout (layout: 'force') is an
 //     iterative physics simulation with no seed control; ~510 settle
 //     iterations are float-summation-order sensitive, which can converge to

@@ -61,7 +61,6 @@
   },
   "dependencies": {
     "echarts": "6.1.0",
-    "echarts-wordcloud": "^2.1.0",
     "i18next": "^27.2.10",
     "obsidian": "1.13.1",
     "remeda": "^2.62.4",

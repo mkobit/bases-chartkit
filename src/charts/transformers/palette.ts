@@ -7,12 +7,12 @@ export type { ColorTokens, StyleTokens } from './tokens'
 /**
  * A vibrant 10-color categorical palette optimized for light and dark themes.
  * Provides default distinct colors when ECharts theme palette is not directly accessible
- * (e.g. wordcloud extension or fallback mapping).
+ * (e.g. fallback mapping).
  */
 export const DEFAULT_CATEGORICAL_PALETTE: readonly string[] = COLOR_TOKENS.palettes.categorical
 
 /**
- * Deterministic color picker for strings or keys (e.g. word cloud items, node names).
+ * Deterministic color picker for strings or keys (e.g. node names, categories).
  */
 export function getCategoricalColor(key: string | number): string {
   const str = String(key)

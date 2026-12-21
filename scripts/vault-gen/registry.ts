@@ -30,7 +30,6 @@ import { bubbleChartArbitrary } from '../generators/bubble'
 import { demographicScatterArbitrary } from '../generators/scatter'
 import { mapChartArbitrary, type MapSample } from '../generators/map'
 import { themeRiverChartArbitrary } from '../generators/theme-river'
-import { wordCloudChartArbitrary } from '../generators/word-cloud'
 import { defineChartExampleSpec, echartsExample } from './spec'
 import type { ChartExampleSpec } from './spec'
 
@@ -1981,39 +1980,6 @@ const themeRiverSpec = defineChartExampleSpec<ThemeRiverSample>({
   ],
 })
 
-interface WordCloudSample {
-  readonly data: ReadonlyArray<{ readonly word: string; readonly frequency: number }>
-}
-
-const wordCloudSpec = defineChartExampleSpec<WordCloudSample>({
-  chartType: 'word-cloud',
-  // Word cloud is an official-but-separate ECharts extension (not a
-  // built-in series type), so it has no entry in apache/echarts-examples'
-  // gallery -- this points at the extension's own verified reference demo
-  // instead (bck-i9b.6).
-  echartsExampleUrl: 'https://ecomfe.github.io/echarts-wordcloud/example/wordCloud.html',
-  description: 'Keyword frequency -- demonstrates a word cloud chart.',
-  arbitrary: wordCloudChartArbitrary,
-  notePrefix: 'Keyword',
-  toRows: sample =>
-    sample.data.map(row => ({
-      Word: row.word,
-      Frequency: row.frequency,
-    })),
-  variants: [
-    {
-      fileName: 'Basic.base',
-      viewName: 'Keyword frequency (word cloud)',
-      viewType: 'word-cloud-chart',
-      propBindings: {
-        xAxisProp: 'note.Word',
-        yAxisProp: 'note.Frequency',
-      },
-      literalOptions: { shape: 'circle' },
-    },
-  ],
-})
-
 const mapSpec = defineChartExampleSpec<MapSample>({
   chartType: 'map',
   echartsExampleUrl: echartsExample('map-usa'),
@@ -2161,6 +2127,5 @@ export const registry: readonly ChartExampleSpec[] = [
   bulletSpec,
   ganttSpec,
   themeRiverSpec,
-  wordCloudSpec,
   mapSpec,
 ]

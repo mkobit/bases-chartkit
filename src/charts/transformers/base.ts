@@ -31,7 +31,6 @@ export type ChartType =
   | 'polarLine'
   | 'polarScatter'
   | 'map'
-  | 'wordCloud'
   | 'combo'
 
 export type BasesData = ReadonlyArray<Readonly<Record<string, unknown>>>

@@ -656,22 +656,6 @@ views:
     totalProp: note.IsTotal
 ```
 
-## wordCloud
-![wordCloud example](images/chart-types/word-cloud-basic--keyword-frequency-word-cloud.png)
-Displays a collection of text data where the size of each word indicates its frequency or importance.
-```yaml
-properties:
-  note.Word:
-    displayName: Word
-  note.Weight:
-    displayName: Weight
-views:
-  - type: word-cloud-chart
-    name: Word Cloud Sample
-    xAxisProp: note.Word
-    yAxisProp: note.Weight
-```
-
 ## Screenshot verification
 Screenshots in `images/chart-types/` are generated from example vault views with `bun run docs:screenshots`.
 Review all changed chart images visually before you commit.

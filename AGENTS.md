@@ -19,7 +19,7 @@ Programmatic tests only check that the chart canvas mounts and series data loads
 2. Generate candidate images: `bun run docs:screenshots`.
 3. Inspect changed images in `docs/images/chart-types/` and check shapes, colors, layout, and label readability.
 4. Compare pixel differences: `bun run docs:screenshots:compare /tmp/chart-baseline docs/images/chart-types`.
-5. Keep deterministic chart differences under 1%. Ignore expected differences in `word-cloud` (random placement), `graph` (iterative physics), and `effect-scatter` (continuous ripple).
+5. Keep deterministic chart differences under 1%. Ignore expected differences in `graph` (iterative physics) and `effect-scatter` (continuous ripple).
 
 ## Dependency installation
 

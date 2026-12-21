@@ -60,4 +60,3 @@ views:
 - **[[tree/Basic.base|tree]]** — Company org chart -- demonstrates a tree chart over hierarchical, slash-delimited path data. ([ECharts example](https://echarts.apache.org/examples/en/editor.html?c=tree-basic))
 - **[[treemap/Basic.base|treemap]]** — Org headcount by division -- demonstrates a treemap over multi-root, slash-delimited hierarchical path data with area-proportional leaves. ([ECharts example](https://echarts.apache.org/examples/en/editor.html?c=treemap-simple))
 - **[[waterfall/Basic.base|waterfall]]** — Budget waterfall -- demonstrates a waterfall chart with connector lines and absolute-total bars. ([ECharts example](https://echarts.apache.org/examples/en/editor.html?c=bar-waterfall))
-- **[[word-cloud/Basic.base|word-cloud]]** — Keyword frequency -- demonstrates a word cloud chart. ([ECharts example](https://ecomfe.github.io/echarts-wordcloud/example/wordCloud.html))

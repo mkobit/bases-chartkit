@@ -1,6 +1,6 @@
 # Circular, polar & multivariate charts
 
-Use this reference for scatter, effect scatter, bubble, pie, rose, funnel, gauge, heatmap, radar, radial bar, polar line, polar scatter, parallel coordinates, and word cloud charts.
+Use this reference for scatter, effect scatter, bubble, pie, rose, funnel, gauge, heatmap, radar, radial bar, polar line, polar scatter, and parallel coordinates charts.
 
 See [shared-options-and-overrides.md](shared-options-and-overrides.md) for common, axis, `visualMap*`, and formatter details.
 
@@ -21,7 +21,6 @@ See [shared-options-and-overrides.md](shared-options-and-overrides.md) for commo
 | `polar-line-chart` | `xAxisProp` (angle), `valueProp` (radius) | `seriesProp`, `smooth` (bool), `areaStyle` (bool), `stack` (bool) | None |
 | `polar-scatter-chart` | `xAxisProp` (angle), `yAxisProp` (radius) | `seriesProp`, `sizeProp`, `showLegend`, `legendPosition`, `legendOrient`, `height` | VisualMap |
 | `parallel-chart` | `xProp` (comma-separated property IDs) | `seriesProp`, `smooth` (bool), `layout` (`horizontal` \| `vertical`), `lineWidth` (number), `lineOpacity` (number) | None |
-| `word-cloud-chart` | `xAxisProp` (word), `yAxisProp` (weight) | `shape` (`circle` \| `cardioid` \| `diamond` \| `triangle-forward` \| `triangle` \| `pentagon` \| `star`), `gridSize` (number), `sizeRangeMin` (number), `sizeRangeMax` (number), `rotationRangeMin` (number), `rotationRangeMax` (number), `rotationStep` (number) | None |
 
 ## Note frontmatter shapes & `.base` examples
 
