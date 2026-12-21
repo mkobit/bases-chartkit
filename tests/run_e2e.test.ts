@@ -17,6 +17,7 @@ import {
   planTestSuites,
   runBunTest,
   runOrchestrator,
+  shardTestFiles,
   stopObsidian,
   terminateOnSignal,
   toBunTestArg,
@@ -56,6 +57,20 @@ describe('Command line argument parsing', () => {
     expect(() => parseCliArgs(['--concurrency'])).toThrow(
       '--concurrency must be a positive integer',
     )
+  })
+
+  test('parses --shards flag and inline assignment', () => {
+    expect(parseCliArgs(['--shards', '2']).shards).toBe(2)
+    expect(parseCliArgs(['--shards=3']).shards).toBe(3)
+    expect(parseCliArgs(['--shards', '1']).shards).toBe(1)
+  })
+
+  test('throws error on invalid shards value', () => {
+    expect(() => parseCliArgs(['--shards', '0'])).toThrow('--shards must be a positive integer')
+    expect(() => parseCliArgs(['--shards', '-1'])).toThrow('--shards must be a positive integer')
+    expect(() => parseCliArgs(['--shards', 'abc'])).toThrow('--shards must be a positive integer')
+    expect(() => parseCliArgs(['--shards', '1.5'])).toThrow('--shards must be a positive integer')
+    expect(() => parseCliArgs(['--shards'])).toThrow('--shards must be a positive integer')
   })
 
   test('parses --suite flag with valid suite names', () => {
@@ -234,6 +249,47 @@ describe('Test file classification and suite planning', () => {
     const onlyStandard = planTestSuites(['e2e/pie-chart-rendering.e2e.ts'])
     expect(onlyStandard).toHaveLength(1)
     expect(onlyStandard[0]?.name).toBe('standard')
+  })
+
+  test('shards standard test files evenly and caps at file count', () => {
+    const fiveFiles = [
+      'e2e/a.e2e.ts',
+      'e2e/b.e2e.ts',
+      'e2e/c.e2e.ts',
+      'e2e/d.e2e.ts',
+      'e2e/e.e2e.ts',
+    ]
+    expect(shardTestFiles(fiveFiles, 1)).toEqual([fiveFiles])
+    expect(shardTestFiles(fiveFiles, 2)).toEqual([
+      ['e2e/a.e2e.ts', 'e2e/c.e2e.ts', 'e2e/e.e2e.ts'],
+      ['e2e/b.e2e.ts', 'e2e/d.e2e.ts'],
+    ])
+    expect(shardTestFiles(fiveFiles, 10)).toHaveLength(5)
+    expect(shardTestFiles([], 3)).toEqual([])
+  })
+
+  test('plans sharded standard suites with labels and preserves --suite standard selection', () => {
+    const mixedFiles = [
+      'e2e/a.e2e.ts',
+      'e2e/b.e2e.ts',
+      'e2e/c.e2e.ts',
+      'e2e/d.e2e.ts',
+      'e2e/theme-fixture-light.e2e.ts',
+      'e2e/theme-fixture-dark.e2e.ts',
+    ]
+    const allSuites = planTestSuites(mixedFiles, 'all', 2)
+    expect(allSuites.map(s => s.label ?? s.name)).toEqual([
+      'standard (1/2)',
+      'standard (2/2)',
+      'light',
+      'dark',
+    ])
+    expect(allSuites[0]?.files).toEqual(['e2e/a.e2e.ts', 'e2e/c.e2e.ts'])
+    expect(allSuites[1]?.files).toEqual(['e2e/b.e2e.ts', 'e2e/d.e2e.ts'])
+
+    const standardOnly = planTestSuites(mixedFiles, 'standard', 2)
+    expect(standardOnly).toHaveLength(2)
+    expect(standardOnly.every(s => s.name === 'standard')).toBe(true)
   })
 })
 
@@ -904,5 +960,57 @@ describe('High-level orchestrator execution', () => {
 
     cleanupGate.resolve()
     expect(await reraiseGate.promise).toBe('SIGTERM')
+  })
+
+  test('shards standard suite from --shards and E2E_SHARDS and runs shards concurrently', async () => {
+    const manyFiles = [
+      'e2e/a.e2e.ts',
+      'e2e/b.e2e.ts',
+      'e2e/c.e2e.ts',
+      'e2e/d.e2e.ts',
+      'e2e/theme-fixture-light.e2e.ts',
+      'e2e/theme-fixture-dark.e2e.ts',
+    ]
+
+    const cliRecorder = new SuiteRecorder()
+    const cliExitCode = await runOrchestrator(
+      ['--suite', 'standard', '--shards', '2', '--concurrency', '2'],
+      {
+        allFiles: manyFiles,
+        suiteRunner: async (suite: TestSuite): Promise<number> => {
+          cliRecorder.enter(suite.label ?? suite.name)
+          await Bun.sleep(25)
+          cliRecorder.leave()
+          return 0
+        },
+      },
+    )
+    expect(cliExitCode).toBe(0)
+    expect(cliRecorder.executedSuites).toEqual(['standard (1/2)', 'standard (2/2)'])
+    expect(cliRecorder.maxActive).toBe(2)
+
+    const envRecorder = new SuiteRecorder()
+    const envExitCode = await runOrchestrator(['--suite', 'standard'], {
+      allFiles: manyFiles,
+      env: { E2E_SHARDS: '2', E2E_CONCURRENCY: '2' },
+      suiteRunner: async (suite: TestSuite): Promise<number> => {
+        envRecorder.enter(suite.label ?? suite.name)
+        await Bun.sleep(25)
+        envRecorder.leave()
+        return 0
+      },
+    })
+    expect(envExitCode).toBe(0)
+    expect(envRecorder.executedSuites).toEqual(['standard (1/2)', 'standard (2/2)'])
+    expect(envRecorder.maxActive).toBe(2)
+  })
+
+  test('rejects invalid E2E_SHARDS value', async () => {
+    const attempt = runOrchestrator([], {
+      allFiles: mockFiles,
+      env: { E2E_SHARDS: '0' },
+      suiteRunner: (): Promise<number> => Promise.resolve(0),
+    })
+    await Promise.resolve(expect(attempt).rejects.toThrow('E2E_SHARDS must be a positive integer'))
   })
 })

@@ -31,11 +31,13 @@ export interface TestSuite {
   readonly name: SuiteName
   readonly theme: ViewMode | undefined
   readonly files: readonly string[]
+  readonly label?: string
 }
 
 export interface ParsedCliArgs {
   readonly suite?: SuiteName | 'all'
   readonly concurrency?: number
+  readonly shards?: number
   readonly fileFilters: readonly string[]
   readonly passthroughArgs: readonly string[]
   readonly showHelp: boolean
@@ -71,7 +73,7 @@ function parseThemeValue(value: string | undefined): SuiteName {
   return value
 }
 
-function parseConcurrencyValue(value: string | undefined, source = '--concurrency'): number {
+function parsePositiveIntValue(value: string | undefined, source: string): number {
   const trimmed = value?.trim()
   if (trimmed === undefined || !/^\d+$/.test(trimmed)) {
     throw new Error(`${source} must be a positive integer, got: ${String(value)}`)
@@ -81,6 +83,14 @@ function parseConcurrencyValue(value: string | undefined, source = '--concurrenc
     throw new Error(`${source} must be a positive integer, got: ${String(value)}`)
   }
   return parsed
+}
+
+function parseConcurrencyValue(value: string | undefined, source = '--concurrency'): number {
+  return parsePositiveIntValue(value, source)
+}
+
+function parseShardsValue(value: string | undefined, source = '--shards'): number {
+  return parsePositiveIntValue(value, source)
 }
 
 /**
@@ -142,6 +152,16 @@ export function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
     if (first === '--concurrency') {
       const concurrency = parseConcurrencyValue(rest[0])
       return consume(rest.slice(1), { ...acc, concurrency })
+    }
+
+    if (first.startsWith('--shards=')) {
+      const shards = parseShardsValue(first.slice('--shards='.length))
+      return consume(rest, { ...acc, shards })
+    }
+
+    if (first === '--shards') {
+      const shards = parseShardsValue(rest[0])
+      return consume(rest.slice(1), { ...acc, shards })
     }
 
     if (first.startsWith('-')) {
@@ -219,18 +239,52 @@ export function filterTestFiles(
 }
 
 /**
+ * Distributes files into balanced round-robin shards.
+ */
+export function shardTestFiles(
+  files: readonly string[],
+  shardCount: number,
+): readonly (readonly string[])[] {
+  const effectiveShards = Math.min(Math.max(1, shardCount), files.length)
+  if (effectiveShards <= 1) {
+    return files.length === 0 ? [] : [files]
+  }
+  const buckets: string[][] = Array.from({ length: effectiveShards }, () => [])
+  files.forEach((file, index) => {
+    buckets[index % effectiveShards]?.push(file)
+  })
+  return buckets
+}
+
+function suiteDisplayName(suite: TestSuite): string {
+  return suite.label ?? suite.name
+}
+
+/**
  * Plans the sequence of test suites to execute.
  */
 export function planTestSuites(
   files: readonly string[],
   suiteChoice?: SuiteName | 'all',
+  standardShards = 1,
 ): readonly TestSuite[] {
   const standardFiles = files.filter(isStandardTest)
   const lightFiles = files.filter(isLightFixture)
   const darkFiles = files.filter(isDarkFixture)
 
+  const shardedStandard = shardTestFiles(standardFiles, standardShards)
+  const standardSuites: readonly TestSuite[] =
+    shardedStandard.length <= 1
+      ? [{ name: 'standard', theme: undefined, files: standardFiles }]
+      : shardedStandard.map((shardFiles, index) => ({
+          name: 'standard',
+          theme: undefined,
+          files: shardFiles,
+          label: `standard (${index + 1}/${shardedStandard.length})`,
+        }))
+
   const candidateSuites: readonly TestSuite[] = [
-    { name: 'standard', theme: undefined, files: standardFiles },
+    ...standardSuites,
     { name: 'light', theme: 'light', files: lightFiles },
     { name: 'dark', theme: 'dark', files: darkFiles },
     { name: 'mobile', theme: 'light', files: files.filter(isMobileFixture) },
@@ -694,7 +748,8 @@ export type RunSuiteOptions = Readonly<{
  * Runs a single test suite with dedicated Obsidian process lifecycle.
  */
 export async function runTestSuite(suite: TestSuite, options?: RunSuiteOptions): Promise<number> {
-  console.log(`Starting test suite: ${suite.name} (${suite.files.length} test file(s))`)
+  const displayName = suiteDisplayName(suite)
+  console.log(`Starting test suite: ${displayName} (${suite.files.length} test file(s))`)
   const launched = await launchObsidianForSuite(suite, options?.launchOptions)
   try {
     console.log(`Waiting for Obsidian CDP on port ${launched.port}...`)
@@ -711,9 +766,9 @@ export async function runTestSuite(suite: TestSuite, options?: RunSuiteOptions):
     })
 
     if (exitCode === 0) {
-      console.log(`Suite ${suite.name} passed`)
+      console.log(`Suite ${displayName} passed`)
     } else {
-      console.error(`Suite ${suite.name} failed with exit code ${exitCode}`)
+      console.error(`Suite ${displayName} failed with exit code ${exitCode}`)
     }
 
     return exitCode
@@ -742,6 +797,7 @@ Options:
   --suite, -s <name>     Target suite: standard, light, dark, mobile, or all
   --theme <light|dark>   Alias to target light or dark suite
   --concurrency <n>      Max concurrent suites (default: 1, or E2E_CONCURRENCY)
+  --shards <n>           Split standard suite into N balanced shards (default: 1, or E2E_SHARDS)
   --help, -h             Show this help message
 
 Examples:
@@ -749,6 +805,7 @@ Examples:
   bun scripts/run-e2e.ts --suite standard
   bun scripts/run-e2e.ts --suite light
   bun scripts/run-e2e.ts --concurrency 3
+  bun scripts/run-e2e.ts --concurrency 3 --shards 3
   bun scripts/run-e2e.ts e2e/pie-chart-rendering.e2e.ts
   bun scripts/run-e2e.ts --bail e2e/bar-chart-rendering.e2e.ts
 `.trim(),
@@ -789,16 +846,23 @@ export async function runOrchestrator(
     parsed.fileFilters.length === 0 || matchedFiles.length > 0
       ? matchedFiles
       : await resolveExistingFiles(parsed.fileFilters)
-  const suites = planTestSuites(filteredFiles, parsed.suite)
+  const env = options?.env ?? process.env
+  const envShards = env.E2E_SHARDS
+  const requestedShards =
+    parsed.shards ??
+    (envShards !== undefined && envShards.trim() !== ''
+      ? parseShardsValue(envShards, 'E2E_SHARDS')
+      : 1)
+
+  const suites = planTestSuites(filteredFiles, parsed.suite, requestedShards)
 
   if (suites.length === 0) {
     console.error('No matching test suites found to run.')
     return 1
   }
 
-  console.log(`Planned suites: ${suites.map(s => s.name).join(', ')}`)
+  console.log(`Planned suites: ${suites.map(suiteDisplayName).join(', ')}`)
 
-  const env = options?.env ?? process.env
   const envConcurrency = env.E2E_CONCURRENCY
   const requestedConcurrency =
     parsed.concurrency ??
@@ -844,7 +908,7 @@ export async function runOrchestrator(
         cdpTimeoutMs: options?.cdpTimeoutMs,
       }).then(exitCode => ({
         id: next.id,
-        suiteName: next.suite.name,
+        suiteName: suiteDisplayName(next.suite),
         exitCode,
       }))
       return runPool(
