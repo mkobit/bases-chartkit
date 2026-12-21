@@ -87,6 +87,14 @@ class MockExtraButtonComponent {
   }
 }
 
+let noticeMessages: readonly string[] = []
+
+class MockNotice {
+  constructor(message: string) {
+    noticeMessages = [...noticeMessages, message]
+  }
+}
+
 void mock.module('obsidian', () => ({
   BasesView: MockBasesView,
   ExtraButtonComponent: MockExtraButtonComponent,
@@ -96,7 +104,7 @@ void mock.module('obsidian', () => ({
   },
   Menu: class {},
   Modal: class {},
-  Notice: class {},
+  Notice: MockNotice,
   Platform: { isMobile: false },
   parseYaml,
 }))
@@ -171,6 +179,7 @@ describe('BarChartView empty and missing configuration states', () => {
   afterEach(() => {
     initSpy?.mockRestore()
     initSpy = null
+    noticeMessages = []
   })
 
   afterAll(() => {
@@ -319,5 +328,86 @@ describe('BarChartView empty and missing configuration states', () => {
     expect(statusEl.classList.contains('bases-echarts-hidden')).toBe(true)
     expect(statusEl.getText()).toBe('')
     expect(view.chartEl.classList.contains('bases-echarts-hidden')).toBe(false)
+  })
+
+  it('surfaces a non-blocking warning notice for malformed or non-object echartsOption without blocking render', () => {
+    const setOptionMock = mock(() => undefined)
+    const mockChart: any = {
+      setOption: setOptionMock,
+      clear: () => undefined,
+      dispose: () => undefined,
+      resize: () => undefined,
+      on: () => undefined,
+    }
+    initSpy = spyOn(echarts, 'init').mockReturnValue(mockChart)
+
+    const view: any = new BarChartView(makeControllerStub(), makeScrollElStub(), makePluginStub())
+    const sampleData = {
+      data: [{ note: { category: 'Alpha', count: 10 } }],
+      properties: ['note.category', 'note.count'] as const,
+    }
+
+    // 1. Invalid JSON surfaces a warning notice and still renders the chart
+    configureBarView(
+      view,
+      {
+        xAxisProp: 'note.category',
+        yAxisProp: 'note.count',
+        echartsOption: '{ invalid json',
+      },
+      sampleData,
+    )
+    view.onDataUpdated()
+
+    expect(setOptionMock).toHaveBeenCalledTimes(1)
+    expect(noticeMessages).toHaveLength(1)
+    expect(noticeMessages[0]).toStartWith('Invalid JSON in echartsOption: ')
+
+    // 2. Re-rendering with the same invalid JSON does not repeat the notice
+    view.onDataUpdated()
+    expect(setOptionMock).toHaveBeenCalledTimes(2)
+    expect(noticeMessages).toHaveLength(1)
+
+    // 3. Switching to a non-object override surfaces the non-object warning
+    configureBarView(
+      view,
+      {
+        xAxisProp: 'note.category',
+        yAxisProp: 'note.count',
+        echartsOption: '[1, 2, 3]',
+      },
+      sampleData,
+    )
+    view.onDataUpdated()
+
+    expect(setOptionMock).toHaveBeenCalledTimes(3)
+    expect(noticeMessages).toHaveLength(2)
+    expect(noticeMessages[1]).toBe('echartsOption must be a JSON object.')
+
+    // 4. Fixing the override clears the error state so a later invalid override warns again
+    configureBarView(
+      view,
+      {
+        xAxisProp: 'note.category',
+        yAxisProp: 'note.count',
+        echartsOption: '{"title":{"text":"Custom"}}',
+      },
+      sampleData,
+    )
+    view.onDataUpdated()
+    expect(noticeMessages).toHaveLength(2)
+
+    configureBarView(
+      view,
+      {
+        xAxisProp: 'note.category',
+        yAxisProp: 'note.count',
+        echartsOption: '[1, 2, 3]',
+      },
+      sampleData,
+    )
+    view.onDataUpdated()
+    expect(noticeMessages).toHaveLength(3)
+    expect(noticeMessages[2]).toBe('echartsOption must be a JSON object.')
   })
 })

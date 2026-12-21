@@ -26,6 +26,8 @@
       "height_placeholder": "e.g., 100%, 500px, 50vh",
       "echarts_option": "ECharts option override",
       "echarts_option_placeholder": "JSON string (e.g. {\"grid\": {\"bottom\": 60}})",
+      "echarts_option_invalid_json": "Invalid JSON in echartsOption: {{error}}",
+      "echarts_option_non_object": "echartsOption must be a JSON object.",
       "value_format": "Value format",
       "value_format_placeholder": "e.g. duration, YYYY-MM-DD, currency:USD",
       "title": "Title",

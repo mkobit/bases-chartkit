@@ -19,18 +19,40 @@ describe('applyOptionOverride', () => {
     ],
   }
 
-  it('should return null if option is null', () => {
-    expect(applyOptionOverride(null, '{"title":{"text":"Override"}}')).toBeNull()
-    expect(applyOptionOverride(null, undefined)).toBeNull()
+  it('should return null option if option is null', () => {
+    expect(applyOptionOverride(null, '{"title":{"text":"Override"}}')).toEqual({
+      option: null,
+      error: null,
+    })
+    expect(applyOptionOverride(null, undefined)).toEqual({
+      option: null,
+      error: null,
+    })
+    const invalidResult = applyOptionOverride(null, '{ invalid json')
+    expect(invalidResult.option).toBeNull()
+    expect(invalidResult.error?.kind).toBe('invalid_json')
   })
 
-  it('should return option unmodified if override is empty, null, or undefined', () => {
-    expect(applyOptionOverride(baseOption, undefined)).toEqual(baseOption)
-    expect(applyOptionOverride(baseOption, null)).toEqual(baseOption)
-    expect(applyOptionOverride(baseOption, '')).toEqual(baseOption)
+  it('should return option unmodified with no error if override is empty, whitespace, null, or undefined', () => {
+    expect(applyOptionOverride(baseOption, undefined)).toEqual({
+      option: baseOption,
+      error: null,
+    })
+    expect(applyOptionOverride(baseOption, null)).toEqual({
+      option: baseOption,
+      error: null,
+    })
+    expect(applyOptionOverride(baseOption, '')).toEqual({
+      option: baseOption,
+      error: null,
+    })
+    expect(applyOptionOverride(baseOption, '   \n\t  ')).toEqual({
+      option: baseOption,
+      error: null,
+    })
   })
 
-  it('should merge valid JSON string override deeply into option', () => {
+  it('should merge valid JSON string override deeply into option with no error', () => {
     const override = JSON.stringify({
       title: {
         text: 'Overridden Title',
@@ -42,24 +64,27 @@ describe('applyOptionOverride', () => {
 
     const result = applyOptionOverride(baseOption, override)
     expect(result).toEqual({
-      title: {
-        text: 'Overridden Title',
-      },
-      grid: {
-        left: 20,
-        right: 20,
-        top: 50,
-      },
-      series: [
-        {
-          type: 'bar',
-          data: [1, 2, 3],
+      option: {
+        title: {
+          text: 'Overridden Title',
         },
-      ],
+        grid: {
+          left: 20,
+          right: 20,
+          top: 50,
+        },
+        series: [
+          {
+            type: 'bar',
+            data: [1, 2, 3],
+          },
+        ],
+      },
+      error: null,
     })
   })
 
-  it('should merge direct record object override deeply into option', () => {
+  it('should merge direct record object override deeply into option with no error', () => {
     const override = {
       tooltip: {
         show: true,
@@ -68,26 +93,67 @@ describe('applyOptionOverride', () => {
 
     const result = applyOptionOverride(baseOption, override)
     expect(result).toEqual({
-      ...baseOption,
-      tooltip: {
-        show: true,
+      option: {
+        ...baseOption,
+        tooltip: {
+          show: true,
+        },
       },
+      error: null,
     })
   })
 
-  it('should return option unmodified for non-object JSON values', () => {
-    expect(applyOptionOverride(baseOption, '123')).toEqual(baseOption)
-    expect(applyOptionOverride(baseOption, '"just a string"')).toEqual(baseOption)
-    expect(applyOptionOverride(baseOption, 'true')).toEqual(baseOption)
-    expect(applyOptionOverride(baseOption, '[1, 2, 3]')).toEqual(baseOption)
+  it('should return option unmodified and a non_object error for non-object JSON values', () => {
+    expect(applyOptionOverride(baseOption, '123')).toEqual({
+      option: baseOption,
+      error: { kind: 'non_object' },
+    })
+    expect(applyOptionOverride(baseOption, '"just a string"')).toEqual({
+      option: baseOption,
+      error: { kind: 'non_object' },
+    })
+    expect(applyOptionOverride(baseOption, 'true')).toEqual({
+      option: baseOption,
+      error: { kind: 'non_object' },
+    })
+    expect(applyOptionOverride(baseOption, 'null')).toEqual({
+      option: baseOption,
+      error: { kind: 'non_object' },
+    })
+    expect(applyOptionOverride(baseOption, '[1, 2, 3]')).toEqual({
+      option: baseOption,
+      error: { kind: 'non_object' },
+    })
   })
 
-  it('should return option unmodified for non-record objects like arrays', () => {
-    expect(applyOptionOverride(baseOption, [1, 2, 3])).toEqual(baseOption)
+  it('should return option unmodified and a non_object error for non-record direct values', () => {
+    expect(applyOptionOverride(baseOption, [1, 2, 3])).toEqual({
+      option: baseOption,
+      error: { kind: 'non_object' },
+    })
+    expect(applyOptionOverride(baseOption, 123)).toEqual({
+      option: baseOption,
+      error: { kind: 'non_object' },
+    })
+    expect(applyOptionOverride(baseOption, true)).toEqual({
+      option: baseOption,
+      error: { kind: 'non_object' },
+    })
   })
 
-  it('should return option unmodified on malformed JSON without throwing', () => {
-    expect(applyOptionOverride(baseOption, '{ invalid json')).toEqual(baseOption)
-    expect(applyOptionOverride(baseOption, '{"title":')).toEqual(baseOption)
+  it('should return option unmodified and an invalid_json error on malformed JSON without throwing', () => {
+    const first = applyOptionOverride(baseOption, '{ invalid json')
+    expect(first.option).toEqual(baseOption)
+    expect(first.error?.kind).toBe('invalid_json')
+    if (first.error?.kind === 'invalid_json') {
+      expect(first.error.message.length).toBeGreaterThan(0)
+    }
+
+    const second = applyOptionOverride(baseOption, '{"title":')
+    expect(second.option).toEqual(baseOption)
+    expect(second.error?.kind).toBe('invalid_json')
+    if (second.error?.kind === 'invalid_json') {
+      expect(second.error.message.length).toBeGreaterThan(0)
+    }
   })
 })
