@@ -1,10 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 import * as childProcess from 'node:child_process'
+import { EventEmitter } from 'node:events'
 import * as fs from 'node:fs/promises'
 import * as os from 'node:os'
 import * as path from 'node:path'
 import {
   buildBunTestArgs,
+  createShutdownCoordinator,
   DEFAULT_TEST_TIMEOUT_MS,
   filterTestFiles,
   findFreePort,
@@ -372,13 +374,244 @@ describe('Obsidian process termination and cleanup', () => {
     expect(exists).toBe(false)
   })
 
-  test('registers and removes termination signal handlers', () => {
-    const proc = childProcess.spawn('sleep', ['5'])
-    const removeHandlers = terminateOnSignal(proc, '/tmp/nonexistent-config', undefined)
+  test('registers and removes termination signal handlers without leaking listeners', () => {
+    const sigtermBefore = process.listenerCount('SIGTERM')
+    const sigintBefore = process.listenerCount('SIGINT')
+    const procA = childProcess.spawn('sleep', ['5'])
+    const procB = childProcess.spawn('sleep', ['5'])
 
-    expect(typeof removeHandlers).toBe('function')
-    removeHandlers()
-    proc.kill()
+    const removeA = terminateOnSignal(procA, '/tmp/nonexistent-config-a', undefined)
+    const removeB = terminateOnSignal(procB, '/tmp/nonexistent-config-b', undefined)
+
+    expect(typeof removeA).toBe('function')
+    expect(process.listenerCount('SIGTERM')).toBe(sigtermBefore + 1)
+    expect(process.listenerCount('SIGINT')).toBe(sigintBefore + 1)
+
+    removeA()
+    expect(process.listenerCount('SIGTERM')).toBe(sigtermBefore + 1)
+    expect(process.listenerCount('SIGINT')).toBe(sigintBefore + 1)
+
+    removeB()
+    expect(process.listenerCount('SIGTERM')).toBe(sigtermBefore)
+    expect(process.listenerCount('SIGINT')).toBe(sigintBefore)
+
+    procA.kill()
+    procB.kill()
+  })
+})
+
+class ShutdownRecorder {
+  public readonly reraised: NodeJS.Signals[] = []
+  public readonly events: string[] = []
+  public readonly started: string[] = []
+  public readonly finished: string[] = []
+  public readonly callCounts = new Map<string, number>()
+
+  public recordReraise(signal: NodeJS.Signals): void {
+    this.reraised.push(signal)
+    this.events.push(`reraise:${signal}`)
+  }
+
+  public recordEvent(event: string): void {
+    this.events.push(event)
+  }
+
+  public recordStart(name: string): void {
+    this.started.push(name)
+  }
+
+  public recordFinish(name: string): void {
+    this.finished.push(name)
+  }
+
+  public incrementCalls(name: string): void {
+    this.callCounts.set(name, (this.callCounts.get(name) ?? 0) + 1)
+  }
+}
+
+describe('Shared shutdown coordinator', () => {
+  test('awaits single-suite cleanup before re-raising signal and detaches listeners', async () => {
+    const emitter = new EventEmitter()
+    const cleanupGate = Promise.withResolvers<void>()
+    const reraiseGate = Promise.withResolvers<NodeJS.Signals>()
+    const recorder = new ShutdownRecorder()
+
+    const coordinator = createShutdownCoordinator({
+      signalTarget: emitter,
+      reraiseSignal: signal => {
+        recorder.recordReraise(signal)
+        reraiseGate.resolve(signal)
+      },
+    })
+
+    coordinator.register(async () => {
+      recorder.recordEvent('cleanup:start')
+      await cleanupGate.promise
+      recorder.recordEvent('cleanup:done')
+    })
+
+    expect(coordinator.activeCount()).toBe(1)
+    expect(emitter.listenerCount('SIGTERM')).toBe(1)
+    expect(emitter.listenerCount('SIGINT')).toBe(1)
+
+    emitter.emit('SIGTERM', 'SIGTERM')
+    await Promise.resolve()
+
+    expect(coordinator.isShuttingDown()).toBe(true)
+    expect(recorder.events).toEqual(['cleanup:start'])
+    expect(recorder.reraised).toEqual([])
+
+    cleanupGate.resolve()
+    const reraisedSignal = await reraiseGate.promise
+
+    expect(reraisedSignal).toBe('SIGTERM')
+    expect(recorder.events).toEqual(['cleanup:start', 'cleanup:done', 'reraise:SIGTERM'])
+    expect(coordinator.activeCount()).toBe(0)
+    expect(coordinator.isShuttingDown()).toBe(false)
+    expect(emitter.listenerCount('SIGTERM')).toBe(0)
+    expect(emitter.listenerCount('SIGINT')).toBe(0)
+  })
+
+  test('awaits all concurrent suite cleanups before re-raising signal even if one fails', async () => {
+    const emitter = new EventEmitter()
+    const suiteAGate = Promise.withResolvers<void>()
+    const suiteBGate = Promise.withResolvers<void>()
+    const suiteCGate = Promise.withResolvers<void>()
+    const reraiseGate = Promise.withResolvers<NodeJS.Signals>()
+    const recorder = new ShutdownRecorder()
+
+    const coordinator = createShutdownCoordinator({
+      signalTarget: emitter,
+      reraiseSignal: signal => {
+        recorder.recordReraise(signal)
+        reraiseGate.resolve(signal)
+      },
+    })
+
+    coordinator.register(async () => {
+      recorder.recordStart('suite-a')
+      await suiteAGate.promise
+      recorder.recordFinish('suite-a')
+    })
+    coordinator.register(async () => {
+      recorder.recordStart('suite-b')
+      await suiteBGate.promise
+      recorder.recordFinish('suite-b')
+    })
+    coordinator.register(async () => {
+      recorder.recordStart('suite-c')
+      await suiteCGate.promise
+      recorder.recordFinish('suite-c')
+      throw new Error('simulated cleanup failure')
+    })
+
+    expect(coordinator.activeCount()).toBe(3)
+    expect(emitter.listenerCount('SIGTERM')).toBe(1)
+    expect(emitter.listenerCount('SIGINT')).toBe(1)
+
+    emitter.emit('SIGINT', 'SIGINT')
+    await Promise.resolve()
+
+    expect(recorder.started).toEqual(['suite-a', 'suite-b', 'suite-c'])
+    expect(recorder.reraised).toEqual([])
+
+    suiteAGate.resolve()
+    suiteCGate.resolve()
+    await Bun.sleep(10)
+
+    expect(recorder.finished).toEqual(['suite-a', 'suite-c'])
+    expect(recorder.reraised).toEqual([])
+
+    suiteBGate.resolve()
+    const reraisedSignal = await reraiseGate.promise
+
+    expect(reraisedSignal).toBe('SIGINT')
+    expect(recorder.finished).toEqual(['suite-a', 'suite-c', 'suite-b'])
+    expect(recorder.reraised).toEqual(['SIGINT'])
+    expect(emitter.listenerCount('SIGTERM')).toBe(0)
+    expect(emitter.listenerCount('SIGINT')).toBe(0)
+  })
+
+  test('ignores repeated signals while shutdown cleanup is in progress', async () => {
+    const emitter = new EventEmitter()
+    const gateA = Promise.withResolvers<void>()
+    const gateB = Promise.withResolvers<void>()
+    const reraiseGate = Promise.withResolvers<NodeJS.Signals>()
+    const recorder = new ShutdownRecorder()
+
+    const coordinator = createShutdownCoordinator({
+      signalTarget: emitter,
+      reraiseSignal: signal => {
+        recorder.recordReraise(signal)
+        reraiseGate.resolve(signal)
+      },
+    })
+
+    coordinator.register(async () => {
+      recorder.incrementCalls('a')
+      await gateA.promise
+    })
+    coordinator.register(async () => {
+      recorder.incrementCalls('b')
+      await gateB.promise
+    })
+
+    emitter.emit('SIGTERM', 'SIGTERM')
+    emitter.emit('SIGTERM', 'SIGTERM')
+    emitter.emit('SIGINT', 'SIGINT')
+    await Promise.resolve()
+
+    expect(recorder.callCounts.get('a')).toBe(1)
+    expect(recorder.callCounts.get('b')).toBe(1)
+    expect(recorder.reraised).toEqual([])
+
+    gateA.resolve()
+    gateB.resolve()
+    await reraiseGate.promise
+
+    expect(recorder.callCounts.get('a')).toBe(1)
+    expect(recorder.callCounts.get('b')).toBe(1)
+    expect(recorder.reraised).toEqual(['SIGTERM'])
+    expect(emitter.listenerCount('SIGTERM')).toBe(0)
+    expect(emitter.listenerCount('SIGINT')).toBe(0)
+  })
+
+  test('removes signal listeners on normal completion and re-attaches on later runs', () => {
+    const emitter = new EventEmitter()
+    const coordinator = createShutdownCoordinator({
+      signalTarget: emitter,
+      reraiseSignal: () => {},
+    })
+
+    expect(emitter.listenerCount('SIGTERM')).toBe(0)
+    expect(emitter.listenerCount('SIGINT')).toBe(0)
+
+    const unregisterA = coordinator.register(() => {})
+    const unregisterB = coordinator.register(() => {})
+    expect(coordinator.activeCount()).toBe(2)
+    expect(emitter.listenerCount('SIGTERM')).toBe(1)
+    expect(emitter.listenerCount('SIGINT')).toBe(1)
+
+    unregisterA()
+    unregisterA()
+    expect(coordinator.activeCount()).toBe(1)
+    expect(emitter.listenerCount('SIGTERM')).toBe(1)
+    expect(emitter.listenerCount('SIGINT')).toBe(1)
+
+    unregisterB()
+    expect(coordinator.activeCount()).toBe(0)
+    expect(emitter.listenerCount('SIGTERM')).toBe(0)
+    expect(emitter.listenerCount('SIGINT')).toBe(0)
+
+    const unregisterC = coordinator.register(() => {})
+    expect(coordinator.activeCount()).toBe(1)
+    expect(emitter.listenerCount('SIGTERM')).toBe(1)
+    expect(emitter.listenerCount('SIGINT')).toBe(1)
+
+    unregisterC()
+    expect(coordinator.activeCount()).toBe(0)
+    expect(emitter.listenerCount('SIGTERM')).toBe(0)
+    expect(emitter.listenerCount('SIGINT')).toBe(0)
   })
 })
 
@@ -637,5 +870,39 @@ describe('High-level orchestrator execution', () => {
 
     expect(exitCode).toBe(1)
     expect(recorder.executedSuites).toEqual(['standard', 'light'])
+  })
+
+  test('stops scheduling remaining suites while shutdown coordinator is shutting down', async () => {
+    const emitter = new EventEmitter()
+    const cleanupGate = Promise.withResolvers<void>()
+    const reraiseGate = Promise.withResolvers<NodeJS.Signals>()
+    const coordinator = createShutdownCoordinator({
+      signalTarget: emitter,
+      reraiseSignal: signal => {
+        reraiseGate.resolve(signal)
+      },
+    })
+
+    const recorder = new SuiteRecorder()
+    const runPromise = runOrchestrator(['--concurrency', '1'], {
+      allFiles: mockFiles,
+      launchOptions: { shutdownCoordinator: coordinator },
+      suiteRunner: async (suite: TestSuite): Promise<number> => {
+        recorder.record(suite.name)
+        coordinator.register(async () => {
+          await cleanupGate.promise
+        })
+        emitter.emit('SIGTERM', 'SIGTERM')
+        await Promise.resolve()
+        return 1
+      },
+    })
+
+    const exitCode = await runPromise
+    expect(exitCode).toBe(1)
+    expect(recorder.executedSuites).toEqual(['standard'])
+
+    cleanupGate.resolve()
+    expect(await reraiseGate.promise).toBe('SIGTERM')
   })
 })
