@@ -1,7 +1,7 @@
 # Shared Bases dataset layer and generic ECharts view
 
 * **Author**: Mike Kobit
-* **Status**: Draft
+* **Status**: Implemented
 * **Date**: 2026-11-17
 
 ## Overview
@@ -257,7 +257,7 @@ A pure, immutable, loop-free module transforms Obsidian `BasesEntry[]` and `Base
 
 #### 9. `tests/charts/dataset.test.ts` (create)
 
-* **Type and scope**: Unit tests (observing `.test-cast-budget`).
+* **Type and scope**: Unit tests (observing `quality-ratchet.yaml`).
 * **Proposed changes**:
   * Test `unwrapBasesValue` across nullish, `ErrorValue`, boolean, empty/finite/non-finite number, date (`Temporal` epoch-ms), recursive list, and string/link/tag duck-typed wrappers.
   * Test `serializeBasesDataset` (`dimensions` excludes `_file`, empty `properties` produces `[]`, rows include `_file` and all property values).
@@ -278,6 +278,6 @@ A pure, immutable, loop-free module transforms Obsidian `BasesEntry[]` and `Base
 
 ### Verification plan
 
-* **Checks and unit tests**: `mise run check` (runs `typecheck`, `lint`, `check:eslint-disable-budget`, `check:test-cast-budget`, and `bun test` unit tests).
+* **Checks and unit tests**: `mise run check` (runs `typecheck`, `lint`, `fmt:check`, `check:quality-ratchet`, and `bun test` unit tests).
 * **Build**: `mise run build` (runs `typecheck` and `build:bundle`).
 * **E2E and integration**: `mise run test:e2e:headless` (verifies `'echarts'` view registration and rendering from `REGISTERED_CHART_VIEW_TYPES` in Obsidian).

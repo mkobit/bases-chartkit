@@ -26,9 +26,17 @@ By leveraging the **Obsidian Bases API** for data querying and **Apache ECharts*
 
 ## Installation (manual)
 
+### Requirements
+
+- Obsidian `1.15.1` or later.
+- The Obsidian **Bases** core plugin enabled.
+- Works on desktop and mobile (`isDesktopOnly: false`).
+
+### Install from GitHub releases
+
 - Download `main.js`, `manifest.json`, and `styles.css` from the latest GitHub release.
 - Place them in `<vault>/.obsidian/plugins/bases-chartkit/`.
-- Enable the plugin in Obsidian Settings → Community Plugins.
+- Enable the plugin in **Settings → Community plugins**.
 
 ## Usage
 
@@ -62,26 +70,59 @@ views:
 
 This configuration extracts the Date, Open, Close, High, and Low properties from your vault's notes that contain stock data for "AAPL" and renders a candlestick chart representing the stock analysis.
 
+Bases Chart Kit registers 37 chart view types.
+See [Chart types reference](docs/chart-types.md) for the full list and `.base` configuration examples.
+
 <!-- TODO: screenshot -->
+
+### Note interactivity
+
+Charts link back to the source notes in your vault:
+
+- **Mod+click** (`Cmd+click` on macOS, `Ctrl+click` on Windows and Linux) opens the linked note.
+- **Mod+hover** shows the Obsidian page preview popover.
+- **Right-click** opens the Obsidian file menu for the note. When multiple notes map to one data point, a menu lets you choose which note to open.
+
+### Commands and toolbar actions
+
+Each chart view includes a toolbar and registers two Obsidian commands for the active chart:
+
+- **Open active chart in full screen** (`open-active-chart-fullscreen`): Opens the active chart in a full-screen modal.
+- **Copy active chart as PNG** (`copy-active-chart-png`): Copies the active chart canvas to the clipboard as a PNG image.
+
+### Customizing charts with `echartsOption` and the `echarts` view
+
+- **Preset view overrides (`echartsOption`)**: Preset chart views accept a JSON string (or plain object in `.base` YAML) in `echartsOption`. The plugin deep-merges it into the generated ECharts option so you can adjust layout, tooltips, or styling without leaving the preset UI.
+- **Generic `echarts` view**: Use `type: echarts` to author a full ECharts configuration as YAML in `echartsOption`. Declare a `dataset` entry with `id: bases` so the plugin injects the active Bases query result (`dimensions`, `source`, and per-row `_file` for note interactivity).
 
 ## Configuration
 
-The plugin provides several user-configurable settings accessible in the Obsidian Settings panel:
+The plugin provides user-configurable settings in **Settings → Bases Chart Kit**:
 
-- **Default Height**: The default height for rendered charts (e.g., `500px`).
-- **Up Color**: The color to represent an upward trend or positive value (e.g., in candlestick charts).
-- **Down Color**: The color to represent a downward trend or negative value.
-- **Global Theme**: Select a default theme for all charts from the default options or your custom themes.
-- **Custom Themes**: Define and manage custom JSON-based ECharts themes.
+- **Default chart height**: Sets the default height for rendered charts (default: `100%`; accepts CSS lengths such as `500px` or `50vh`).
+- **Positive value color**: Sets the color for upward trends or positive values (for example, in candlestick charts).
+- **Negative value color**: Sets the color for downward trends or negative values.
+- **Default global theme**: Sets the fallback ECharts theme for all charts unless overridden in a view.
+- **Custom themes**: Defines and manages custom JSON-based ECharts themes.
 
-### Chart themes & visual styling
+### Chart themes and visual styling
 
-In this plugin, a **theme** refers to an Apache ECharts visual theme definition (color palettes, font styles, component backgrounds, and item styles).
+In this plugin, a **theme** is an Apache ECharts visual theme definition (color palettes, font styles, component backgrounds, and item styles).
+The plugin resolves the active theme for each chart in strict 4-level precedence:
 
-1. **Automatic dark mode**: When Obsidian is set to Dark Mode (`theme-dark`), charts automatically render using ECharts' built-in `'dark'` theme unless a custom theme is selected.
-2. **Custom ECharts themes**: You can paste theme JSON configurations generated with the official [ECharts Theme Builder](https://echarts.apache.org/theme-builder/) into **Settings → Bases Chart Kit → Custom Themes**.
-3. **Global default theme**: Selecting a theme under **Default global theme** in plugin settings applies it as the fallback theme across all chart views in your vault.
-4. **Per-chart view theme override**: You can set `theme: ThemeName` in a `.base` view definition (or select it from the view options dropdown in Bases UI) to apply a specific theme to an individual chart instance.
+1. **Per-view `theme` override**: A `theme` set in a `.base` view definition (or selected in Bases view options) when not set to `default`.
+2. **Global default theme**: The **Default global theme** setting in **Settings → Bases Chart Kit** when set.
+3. **Automatic Obsidian theme (`obsidian-auto`)**: A theme built from Obsidian CSS variables (`--text-normal`, `--background-primary`, `--interactive-accent`, and Obsidian palette colors) when available.
+4. **Fallback light or dark theme**: ECharts' built-in `'dark'` theme when Obsidian uses dark mode (`theme-dark`), or the default ECharts light theme otherwise.
+
+To add custom themes, paste theme JSON from the [ECharts Theme Builder](https://echarts.apache.org/theme-builder/) into **Settings → Bases Chart Kit → Custom themes**.
+
+## Troubleshooting and known limitations
+
+- **Malformed `echartsOption` JSON on preset views**: Preset views ignore invalid or non-object `echartsOption` overrides without an error message and render the base chart as-is. In contrast, the generic `echarts` view displays YAML parse, dataset, and render errors directly inside the view.
+- **`map-chart` GeoJSON requirement**: `map-chart` requires a valid GeoJSON file in your vault specified by `mapFile`, and region values in `regionProp` must match the feature names in that file.
+- **`sankey-chart` cycle rejection**: `sankey-chart` requires a directed acyclic graph (DAG). Self-links are dropped automatically, and cycles (such as A → B → A) prevent the chart from rendering and show an error notice.
+- **`combo-chart` duplicate categories**: When multiple rows share the same X-axis category within a series (or overlay), `combo-chart` uses the first matching row instead of aggregating values.
 
 ## AI agent skill
 
@@ -138,7 +179,7 @@ sbx env exec .sbx/sbxenv.yaml ~/.local/share/sbx/personal/personal.sbxenv.yaml -
 
 This project uses `mise` task definitions in `.mise/` for task DAG resolution, parallel checks, and build caching:
 
-- `mise run check`: Runs all verification checks (typecheck, lint, budgets, specs, unit tests) in parallel.
+- `mise run check`: Runs all verification checks (typecheck, lint, formatting, quality ratchet, and unit tests) in parallel.
 - `mise run build`: Builds the production artifact (`main.js`) after typecheck, with source/output caching.
 - `mise run test`: Runs unit tests.
 - `mise run test:coverage`: Runs unit tests with coverage reporting.
