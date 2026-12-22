@@ -1,0 +1,4 @@
+# Loaded only with MISE_ENV=sbx. CI takes its sbx version from here.
+# A default tool would replace the host sbx and can restart its daemon.
+[tools]
+"github:docker/sbx-releases" = "0.57.0"
