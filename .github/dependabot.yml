@@ -3,47 +3,67 @@ updates:
   - package-ecosystem: 'github-actions'
     directory: '/'
     schedule:
-      interval: 'weekly'
+      interval: 'monthly'
     assignees:
       - 'mkobit'
     open-pull-requests-limit: 10
+    commit-message:
+      prefix: 'ci'
+      include: 'scope'
     cooldown:
       default-days: 21
     groups:
-      github-actions:
+      actions-dependencies:
         patterns:
           - '*'
   - package-ecosystem: 'bun'
     directory: '/'
     schedule:
-      interval: 'weekly'
+      interval: 'monthly'
     assignees:
       - 'mkobit'
     open-pull-requests-limit: 10
     ignore:
       - dependency-name: 'obsidian'
+    commit-message:
+      prefix: 'build'
+      prefix-development: 'build'
+      include: 'scope'
     cooldown:
       default-days: 21
     groups:
-      typescript:
+      eslint-family:
+        patterns:
+          - 'eslint'
+          - 'eslint-*'
+          - '@eslint/*'
+          - '@eslint-community/*'
+          - 'typescript-eslint'
+        update-types:
+          - 'minor'
+          - 'patch'
+      typescript-family:
         patterns:
           - 'typescript'
-      linters:
-        patterns:
-          - 'eslint*'
-          - '@eslint*'
-          - '@stylistic*'
-          - 'typescript-eslint*'
-          - '@typescript-eslint*'
-          - '*eslint*'
-      bun-ecosystem:
-        patterns:
-          - '*'
+          - 'tslib'
+        update-types:
+          - 'minor'
+          - 'patch'
+      production-minor-patch:
+        dependency-type: 'production'
+        update-types:
+          - 'minor'
+          - 'patch'
+      development-minor-patch:
+        dependency-type: 'development'
         exclude-patterns:
+          - 'eslint'
+          - 'eslint-*'
+          - '@eslint/*'
+          - '@eslint-community/*'
+          - 'typescript-eslint'
           - 'typescript'
-          - 'eslint*'
-          - '@eslint*'
-          - '@stylistic*'
-          - 'typescript-eslint*'
-          - '@typescript-eslint*'
-          - '*eslint*'
+          - 'tslib'
+        update-types:
+          - 'minor'
+          - 'patch'
