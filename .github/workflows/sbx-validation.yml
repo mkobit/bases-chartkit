@@ -24,7 +24,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  SBX_VERSION: 'v0.50.0'
+  MISE_ENV: sbx
 
 permissions: {}
 
@@ -38,23 +38,13 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v7.0.1
 
-      - name: Cache sbx deb package
-        uses: actions/cache@v6.1.0
-        id: sbx-deb-cache
+      - name: Setup mise
+        uses: jdx/mise-action@v5.4.0
         with:
-          path: /tmp/sbx.deb
-          key: sbx-${{ env.SBX_VERSION }}-deb
+          version: v2026.11.15
 
-      - name: Download sbx CLI
-        if: steps.sbx-deb-cache.outputs.cache-hit != 'true'
-        run: gh release download "${SBX_VERSION}" --repo docker/sbx-releases --pattern "DockerSandboxes-linux-amd64-ubuntu2404.deb" --output /tmp/sbx.deb
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Start sbx daemon
+        run: sbx daemon start -d
 
-      - name: Install sbx CLI
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y /tmp/sbx.deb
-
-      - name: Validate Docker Sandbox kit
-        run: sbx kit validate .sbx/kit --offline
+      - name: Validate Docker Sandbox kit and environments
+        run: mise run validate-sbx
