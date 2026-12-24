@@ -24,9 +24,11 @@ The release is made non-draft (and locked by GitHub's immutable-releases setting
 
 ## Versioning and changelog
 
-The plugin uses CalVer (`YYYY.M.D`, without leading zeros on month or day).
-Until the first stable release is declared, releases use a `-beta.N` prerelease suffix (for example, `2026.12.20-beta.1`).
-Historical `0.x` releases (`0.1.0`–`0.4.0`) used SemVer (`X.Y.Z`) with `bump-minor-pre-major: true`.
+The plugin uses UTC CalVer (`YYYY.M.D`, without leading zeros on month or day).
+Until the first stable release is declared (`"prerelease": true` in `release-please-config.json`), releases use a `-beta.N` prerelease suffix (for example, `2026.12.24-beta.1`), incrementing `N` if multiple releases occur on the same UTC day.
+Historical `0.x` releases (`0.1.0`–`0.4.0`) used SemVer (`X.Y.Z`).
+
+`.github/workflows/release-please.yml` runs `scripts/release/run-release-please.ts`, which registers the `calver` versioning strategy (`scripts/release/calver-versioning-strategy.ts`) with `release-please`.
 
 Conventional commit prefixes organize `CHANGELOG.md` sections; hidden types are omitted:
 
@@ -51,8 +53,8 @@ Release-As: 2026.12.20-beta.1
 ```
 
 > [!NOTE]
-> Automated daily UTC CalVer strategy support in `release-please` is tracked by `bck-jxqk`.
-> Until upstream support or a forked action is adopted, use `Release-As:` to set CalVer beta versions explicitly.
+> Automated daily UTC CalVer strategy support is implemented in `scripts/release/calver-versioning-strategy.ts` and invoked by `.github/workflows/release-please.yml`.
+> Upstream `release-please` CalVer support is tracked by `bck-jxqk`.
 
 ## `versions.json` and `minAppVersion`
 
