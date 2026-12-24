@@ -409,7 +409,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     populateDisambiguationMenu(menu, filePaths, filePath => {
       void this.app.workspace.openLinkText(filePath, '', mod)
     })
-    if (rawEvent.instanceOf(MouseEvent)) {
+    if (rawEvent instanceof MouseEvent) {
       menu.showAtMouseEvent(rawEvent)
     }
   }
@@ -459,7 +459,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
       }
       const menu = new Menu()
       this.app.workspace.trigger('file-menu', menu, file, 'bases-chartkit')
-      if (rawEvent.instanceOf(MouseEvent)) {
+      if (rawEvent instanceof MouseEvent) {
         menu.showAtMouseEvent(rawEvent)
       }
       return
@@ -478,7 +478,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
       menu.addSeparator()
       this.app.workspace.trigger('files-menu', menu, files, 'bases-chartkit')
     }
-    if (rawEvent.instanceOf(MouseEvent)) {
+    if (rawEvent instanceof MouseEvent) {
       menu.showAtMouseEvent(rawEvent)
     }
   }
