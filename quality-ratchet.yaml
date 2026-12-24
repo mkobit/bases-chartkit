@@ -2,8 +2,6 @@
   - tests/fixtures/chart_data.ts
   - tests/heatmap_chart.test.ts
   - tests/transformer_candlestick.test.ts
-'@typescript-eslint/no-unsafe-assignment':
-  - src/charts/transformers/combo.ts
 '@typescript-eslint/no-unsafe-call':
   - src/charts/transformers/boxplot.ts
 eslint-comments/no-use:

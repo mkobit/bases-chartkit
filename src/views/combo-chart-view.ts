@@ -58,6 +58,10 @@ export class ComboChartView extends BaseChartView {
     })
   }
 
+  protected override getInteractivityData(): undefined {
+    return undefined
+  }
+
   static getViewOptions(): BasesOptions[] {
     return [
       ...BaseChartView.getCommonViewOptions(),

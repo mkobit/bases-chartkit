@@ -182,6 +182,26 @@ describe('createComboChartOption', () => {
     expect(overlay.data).toEqual([220, 250])
   })
 
+  it('keeps gaps and links grouped points to the rows selected by precedence', () => {
+    const rows = [
+      { quarter: 'Q1', revenue: null, target: null, region: 'East', filePath: 'first.md' },
+      { quarter: 'Q1', revenue: 10, target: Infinity, region: 'East', filePath: 'second.md' },
+      { quarter: 'Q1', revenue: 20, target: '0', region: 'West', filePath: 'west.md' },
+      { quarter: 'Q2', revenue: -Infinity, target: '', region: 'East', filePath: 'q2.md' },
+    ]
+    const option = createComboChartOption(rows, 'quarter', 'revenue', {
+      seriesProp: 'region',
+      overlayProp: 'target',
+    })
+
+    const expected = [
+      [null, null],
+      [{ value: 20, filePath: 'west.md' }, null],
+      [{ value: 0, filePath: 'west.md' }, null],
+    ]
+    expect(getSeriesList(option).map(series => series.data)).toEqual(expected)
+  })
+
   it('supports scatter overlay series', () => {
     const option = createComboChartOption(sampleData, 'quarter', 'revenue', {
       overlayProp: 'target',
@@ -219,7 +239,7 @@ describe('createComboChartOption', () => {
   it('formats tooltips with axis trigger including marker and value', () => {
     const option = createComboChartOption(sampleData, 'quarter', 'revenue', {
       overlayProp: 'target',
-      xAxisLabel: 'Period',
+      xAxisLabel: '<Period>',
     })
 
     expect(isRecord(option.tooltip)).toBe(true)
@@ -232,13 +252,13 @@ describe('createComboChartOption', () => {
     expect(isTooltipFormatter(formatter)).toBe(true)
     if (isTooltipFormatter(formatter)) {
       const mockParams = [
-        { seriesName: 'Revenue', marker: '● ', value: { x: 'Q1', y: 100 } },
-        { seriesName: 'Target', marker: '▲ ', value: ['Q1', 90] },
+        { seriesName: 'Revenue & costs', marker: '● ', value: 100, axisValueLabel: '<Q1>' },
+        { seriesName: 'Target', marker: '▲ ', value: 90, axisValueLabel: '<Q1>' },
       ]
       const rendered = formatter(mockParams)
-      expect(rendered).toContain('Period: Q1')
-      expect(rendered).toContain('Revenue: 100')
-      expect(rendered).toContain('Target: 90')
+      expect(rendered).toBe(
+        '<b>&lt;Period&gt;: &lt;Q1&gt;</b><br/>● Revenue &amp; costs: 100<br/>▲ Target: 90',
+      )
     }
   })
 })
