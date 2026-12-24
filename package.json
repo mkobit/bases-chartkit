@@ -62,7 +62,7 @@
   "dependencies": {
     "echarts": "6.1.0",
     "i18next": "^27.2.10",
-    "obsidian": "1.13.1",
+    "obsidian": "1.16.0",
     "remeda": "^2.62.4",
     "zod": "^4.6.7"
   }
