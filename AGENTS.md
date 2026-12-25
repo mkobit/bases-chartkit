@@ -32,6 +32,7 @@ Track follow-up work with `bd` in stealth mode (local-only, not tracked by Git).
 ## Git
 
 `main` is protected and rejects direct pushes (GH013). Open a pull request instead. Ask the user before you run `git push`, merge a pull request, or perform another shared-state action.
+Never merge `release-please` PRs (`release-please--branches--main` / `chore(main): release ...`) without explicit maintainer approval.
 
 ## Docker Sandbox
 
