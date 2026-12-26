@@ -33,11 +33,17 @@ run = [
   "sbx env plan .sbx/sbxenv.visual-review.yaml",
 ]
 
+[tasks."lint:workflows"]
+description = "Lint GitHub Actions workflows and Dependabot config with arbitre (offline)"
+sources = [".github/workflows/**/*", ".github/actions/**/*", ".github/dependabot.yml", ".github/dependabot.yaml"]
+run = "arbitre --no-hints --color=never"
+
 [tasks.check]
 description = "Run all verification, linting, budget, and unit test checks in parallel"
 depends = [
   "typecheck",
   "lint",
+  "lint:workflows",
   "fmt:check",
   "check:quality-ratchet",
   "test"

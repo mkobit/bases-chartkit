@@ -32,6 +32,7 @@ jobs:
   validate:
     name: Validate Docker Sandbox kit
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
