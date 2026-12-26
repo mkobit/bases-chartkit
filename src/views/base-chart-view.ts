@@ -15,6 +15,7 @@ import type {
   BaseTransformerOptions,
   VisualMapOptions,
 } from '../charts/transformers/base'
+import { isRecord } from '../charts/transformers/bases-values'
 import { openChartFullscreenModal } from './chart-modal'
 import {
   applyChartAccessibility,
@@ -319,8 +320,12 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     if (!this.data?.data) {
       return undefined
     }
-    // eslint-disable-next-line no-restricted-syntax, @typescript-eslint/consistent-type-assertions -- Obsidian's `BasesView.data.data` and our internal `BasesData` share the same name + shape but are declared in separate modules. TODO(cast-audit): rename internal type to remove the bridge.
-    return this.data.data as unknown as BasesData
+    // BasesEntry is a class (no string index signature), while BasesData accepts
+    // any record-like row (both BasesEntry instances at runtime and plain objects
+    // in unit tests). Widen to readonly unknown[] and narrow via isRecord so the
+    // original BasesEntry references pass through with zero type assertions.
+    const entries: readonly unknown[] = this.data.data
+    return entries.filter(isRecord)
   }
 
   protected getInteractivityData(): BasesData | undefined {

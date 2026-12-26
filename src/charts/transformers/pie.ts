@@ -86,8 +86,9 @@ export function createPieChartOption(
   options?: PieTransformerOptions,
 ): EChartsOption {
   // Aggregate rows that share a name so duplicate categories sum into a
-  // single slice instead of one per row.
-  const normalizedData: ReadonlyArray<PieDataPoint> = R.pipe(
+  // single slice instead of one per row. Iterate via keys + lookup rather than
+  // R.entries() tuples, which eslint-plugin-functional reports as mutable.
+  const grouped: Readonly<Record<string, readonly PieDataPoint[]>> = R.pipe(
     data,
     R.map((item): PieDataPoint => {
       const valRaw = getNestedValue(item, nameProp)
@@ -100,12 +101,13 @@ export function createPieChartOption(
       }
     }),
     R.groupBy(d => d.name),
-    R.entries(),
-    // eslint-disable-next-line functional/prefer-immutable-types -- readonly tuple destructuring isn't recognized here even when explicitly typed (bd memory: prefer-immutable-types-readonly-tuple-gap); PieDataPoint itself is all-readonly.
-    R.map(([name, items]): PieDataPoint => ({
+  )
+  const normalizedData: ReadonlyArray<PieDataPoint> = R.map(
+    R.keys(grouped),
+    (name): PieDataPoint => ({
       name,
-      value: R.sumBy(items, d => d.value),
-    })),
+      value: R.sumBy(grouped[name] ?? [], d => d.value),
+    }),
   )
 
   const dataset: DatasetComponentOption = {

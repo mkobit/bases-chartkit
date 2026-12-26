@@ -48,7 +48,6 @@ import type { GanttTransformerOptions } from './transformers/gantt'
 import { createGanttChartOption } from './transformers/gantt'
 import { createWaterfallChartOption } from './transformers/waterfall'
 import type { WaterfallTransformerOptions } from './transformers/waterfall'
-import type { ParetoTransformerOptions } from './transformers/pareto'
 import { createParetoChartOption } from './transformers/pareto'
 import type { HistogramTransformerOptions } from './transformers/histogram'
 import { createHistogramChartOption } from './transformers/histogram'
@@ -88,7 +87,6 @@ export type ChartTransformerOptions =
   | ParallelTransformerOptions
   | PictorialBarTransformerOptions
   | GanttTransformerOptions
-  | ParetoTransformerOptions
   | HistogramTransformerOptions
   | BulletTransformerOptions
   | RadialBarTransformerOptions

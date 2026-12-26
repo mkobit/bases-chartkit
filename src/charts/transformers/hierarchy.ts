@@ -1,6 +1,7 @@
 import type { EChartsOption, SunburstSeriesOption, TreeSeriesOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { extractRowMetadata, getNestedValue, safeToString } from './bases-values'
+import { asSunburstData, asTreeData } from './echarts-casts'
 import { resolveCircularLayout } from './circular-layout'
 import * as R from 'remeda'
 
@@ -23,20 +24,6 @@ interface PathItem {
   readonly value: number | undefined
   readonly rowIndex: number
   readonly filePath?: string
-}
-
-function asSunburstData(
-  data: readonly HierarchyNode[],
-): readonly NonNullable<SunburstSeriesOption['data']>[number][] {
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions, no-restricted-syntax -- our HierarchyNode tree shape structurally matches ECharts' sunburst data nodes; bridge past the wide OptionDataValue union.
-  return data as unknown as readonly NonNullable<SunburstSeriesOption['data']>[number][]
-}
-
-function asTreeData(
-  data: readonly HierarchyNode[],
-): readonly NonNullable<TreeSeriesOption['data']>[number][] {
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions, no-restricted-syntax -- our HierarchyNode tree shape structurally matches ECharts' tree data nodes; bridge past the wide OptionDataValue union.
-  return data as unknown as readonly NonNullable<TreeSeriesOption['data']>[number][]
 }
 
 /**

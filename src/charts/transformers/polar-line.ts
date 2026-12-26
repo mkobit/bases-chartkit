@@ -1,6 +1,7 @@
 import type { EChartsOption, LineSeriesOption, DatasetComponentOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { extractRowMetadata, getNestedValue, safeToString } from './bases-values'
+import { asDatasetSource } from './echarts-casts'
 import { getLegendOption } from './legend'
 import { getTitleOption } from './title'
 import { resolveCircularLayout } from './circular-layout'
@@ -68,8 +69,7 @@ export function createPolarLineChartOption(
   )
 
   const sourceDataset: DatasetComponentOption = {
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions, no-restricted-syntax -- normalizedData's row shape varies per chart; ECharts dataset.source just needs plain records.
-    source: normalizedData as unknown as Record<string, unknown>[],
+    source: asDatasetSource(normalizedData),
   }
 
   const filterDatasets: ReadonlyArray<DatasetComponentOption> = seriesProp
