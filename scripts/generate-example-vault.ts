@@ -9,6 +9,7 @@ import * as path from 'node:path'
 import * as readline from 'node:readline/promises'
 import { parseArgs } from 'node:util'
 import { registry } from './vault-gen/registry'
+import { loadRegistry } from './vault-gen/load-registry'
 import { writeChartTypeDirectory } from './vault-gen/compiler'
 import type { WriteResult } from './vault-gen/compiler'
 import { writeDirectoryIndex } from './vault-gen/directory'
@@ -16,6 +17,7 @@ import type { ChartExampleSpec } from './vault-gen/spec'
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..')
 const DEFAULT_VAULT_DIR = path.join(ROOT_DIR, 'bases-chartkit-example-vault')
+const DEFAULT_LOAD_VAULT_DIR = path.join(ROOT_DIR, 'bases-chartkit-load-test-vault')
 
 // Fixed rather than wall-clock time, so a bare `bun run vault:generate`
 // reproduces byte-for-byte the same output and gives clean `git diff`s.
@@ -26,7 +28,8 @@ interface CliOptions {
   readonly chartType?: readonly string[]
   readonly dryRun: boolean
   readonly skipConfirm: boolean
-  readonly outDir: string
+  readonly load: boolean
+  readonly outDir?: string
 }
 
 function resolveSpecs(
@@ -53,7 +56,7 @@ function printPlan(specs: readonly ChartExampleSpec[], seed: number, outDir: str
   console.log(`Chart types (${specs.length}): ${specs.map(s => s.chartType).join(', ')}`)
 }
 
-function printResults(results: readonly WriteResult[]): void {
+function printResults(results: readonly WriteResult[], durationMs: number): void {
   console.log('\nGeneration Summary:')
   for (const result of results) {
     console.log(
@@ -61,11 +64,15 @@ function printResults(results: readonly WriteResult[]): void {
     )
   }
   const totalNotes = results.reduce((sum, r) => sum + r.noteCount, 0)
-  console.log(`\nTotal: ${results.length} chart type(s), ${totalNotes} note(s)`)
+  console.log(
+    `\nTotal: ${results.length} chart type(s), ${totalNotes} note(s) in ${durationMs.toFixed(0)}ms`,
+  )
 }
 
 async function main(options: CliOptions): Promise<void> {
-  const specs = resolveSpecs(registry, options.chartType)
+  const activeRegistry = options.load ? loadRegistry : registry
+  const outDir = options.outDir ?? (options.load ? DEFAULT_LOAD_VAULT_DIR : DEFAULT_VAULT_DIR)
+  const specs = resolveSpecs(activeRegistry, options.chartType)
 
   if (specs.length === 0) {
     console.error(
@@ -74,7 +81,7 @@ async function main(options: CliOptions): Promise<void> {
     process.exit(1)
   }
 
-  printPlan(specs, options.seed, options.outDir)
+  printPlan(specs, options.seed, outDir)
 
   if (options.dryRun) {
     console.log('\n--dry-run: no files written.')
@@ -83,7 +90,7 @@ async function main(options: CliOptions): Promise<void> {
 
   if (!options.skipConfirm) {
     const confirmed = await confirmAction(
-      `This will clear and regenerate ${specs.length} chart-type director${specs.length === 1 ? 'y' : 'ies'} under ${options.outDir}. Continue?`,
+      `This will clear and regenerate ${specs.length} chart-type director${specs.length === 1 ? 'y' : 'ies'} under ${outDir}. Continue?`,
     )
     if (!confirmed) {
       console.log('Aborted.')
@@ -91,16 +98,18 @@ async function main(options: CliOptions): Promise<void> {
     }
   }
 
+  const startedAt = performance.now()
   const results = await Promise.all(
-    specs.map(spec => writeChartTypeDirectory(spec, options.seed, options.outDir)),
+    specs.map(spec => writeChartTypeDirectory(spec, options.seed, outDir)),
   )
 
-  // Always rebuilt from the full registry, independent of the --chart-type
-  // filter above, so Directory.md/.base never drift to reflect only
-  // whichever subset of chart types this particular run happened to touch.
-  await writeDirectoryIndex(registry, options.outDir)
+  // Always rebuilt from the active registry, independent of the --chart-type
+  // filter above, so Directory.md never drifts to reflect only whichever subset
+  // of chart types this particular run happened to touch.
+  await writeDirectoryIndex(activeRegistry, outDir)
+  const durationMs = performance.now() - startedAt
 
-  printResults(results)
+  printResults(results, durationMs)
 }
 
 function printHelp(): void {
@@ -113,7 +122,8 @@ Options:
   --chart-type <slug>    Restrict to one chart-type directory (repeatable)
   --dry-run              Print the plan without writing any files
   -y, --skip-confirm     Skip the confirmation prompt
-  --out-dir <path>       Override the output vault directory (default: ${DEFAULT_VAULT_DIR})
+  --load                 Generate opt-in large deterministic load-test examples
+  --out-dir <path>       Override the output vault directory (default: ${DEFAULT_VAULT_DIR}, or ${DEFAULT_LOAD_VAULT_DIR} with --load)
   -h, --help             Display help for command`)
 }
 
@@ -125,7 +135,8 @@ function parseCliOptions(argv: readonly string[]): CliOptions | undefined {
       'chart-type': { type: 'string', multiple: true },
       'dry-run': { type: 'boolean', default: false },
       'skip-confirm': { type: 'boolean', short: 'y', default: false },
-      'out-dir': { type: 'string', default: DEFAULT_VAULT_DIR },
+      'load': { type: 'boolean', default: false },
+      'out-dir': { type: 'string' },
       'help': { type: 'boolean', short: 'h', default: false },
     },
     strict: true,
@@ -146,6 +157,7 @@ function parseCliOptions(argv: readonly string[]): CliOptions | undefined {
     chartType: values['chart-type'],
     dryRun: values['dry-run'],
     skipConfirm: values['skip-confirm'],
+    load: values.load,
     outDir: values['out-dir'],
   }
 }
