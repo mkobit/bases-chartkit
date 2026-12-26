@@ -10,14 +10,13 @@ import * as readline from 'node:readline/promises'
 import { parseArgs } from 'node:util'
 import { registry } from './vault-gen/registry'
 import { loadRegistry } from './vault-gen/load-registry'
-import { writeChartTypeDirectory } from './vault-gen/compiler'
+import { writeChartTypeDirectory, writeLoadTestDirectory } from './vault-gen/compiler'
 import type { WriteResult } from './vault-gen/compiler'
 import { writeDirectoryIndex } from './vault-gen/directory'
 import type { ChartExampleSpec } from './vault-gen/spec'
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..')
 const DEFAULT_VAULT_DIR = path.join(ROOT_DIR, 'bases-chartkit-example-vault')
-const DEFAULT_LOAD_VAULT_DIR = path.join(ROOT_DIR, 'bases-chartkit-load-test-vault')
 
 // Fixed rather than wall-clock time, so a bare `bun run vault:generate`
 // reproduces byte-for-byte the same output and gives clean `git diff`s.
@@ -50,9 +49,17 @@ async function confirmAction(promptText: string): Promise<boolean> {
   return answer.trim().toLowerCase() === 'y'
 }
 
-function printPlan(specs: readonly ChartExampleSpec[], seed: number, outDir: string): void {
+function printPlan(
+  specs: readonly ChartExampleSpec[],
+  seed: number,
+  outDir: string,
+  load: boolean,
+): void {
   console.log(`Seed: ${seed}`)
   console.log(`Output directory: ${outDir}`)
+  if (load) {
+    console.log('Target layout: <chart-type>/load/{Load.base, Load.md, data/*.md}')
+  }
   console.log(`Chart types (${specs.length}): ${specs.map(s => s.chartType).join(', ')}`)
 }
 
@@ -71,7 +78,7 @@ function printResults(results: readonly WriteResult[], durationMs: number): void
 
 async function main(options: CliOptions): Promise<void> {
   const activeRegistry = options.load ? loadRegistry : registry
-  const outDir = options.outDir ?? (options.load ? DEFAULT_LOAD_VAULT_DIR : DEFAULT_VAULT_DIR)
+  const outDir = options.outDir ?? DEFAULT_VAULT_DIR
   const specs = resolveSpecs(activeRegistry, options.chartType)
 
   if (specs.length === 0) {
@@ -81,7 +88,7 @@ async function main(options: CliOptions): Promise<void> {
     process.exit(1)
   }
 
-  printPlan(specs, options.seed, outDir)
+  printPlan(specs, options.seed, outDir, options.load)
 
   if (options.dryRun) {
     console.log('\n--dry-run: no files written.')
@@ -89,8 +96,11 @@ async function main(options: CliOptions): Promise<void> {
   }
 
   if (!options.skipConfirm) {
+    const scope = options.load
+      ? `${specs.length} load-test director${specs.length === 1 ? 'y' : 'ies'} (<chart-type>/load/)`
+      : `${specs.length} chart-type director${specs.length === 1 ? 'y' : 'ies'}`
     const confirmed = await confirmAction(
-      `This will clear and regenerate ${specs.length} chart-type director${specs.length === 1 ? 'y' : 'ies'} under ${outDir}. Continue?`,
+      `This will clear and regenerate ${scope} under ${outDir}. Continue?`,
     )
     if (!confirmed) {
       console.log('Aborted.')
@@ -99,14 +109,15 @@ async function main(options: CliOptions): Promise<void> {
   }
 
   const startedAt = performance.now()
-  const results = await Promise.all(
-    specs.map(spec => writeChartTypeDirectory(spec, options.seed, outDir)),
-  )
+  const results = options.load
+    ? await Promise.all(specs.map(spec => writeLoadTestDirectory(spec, options.seed, outDir)))
+    : await Promise.all(specs.map(spec => writeChartTypeDirectory(spec, options.seed, outDir)))
 
-  // Always rebuilt from the active registry, independent of the --chart-type
-  // filter above, so Directory.md never drifts to reflect only whichever subset
-  // of chart types this particular run happened to touch.
-  await writeDirectoryIndex(activeRegistry, outDir)
+  // Only rebuild Directory.md for standard vault generation so --load never
+  // mutates the shared example vault's index or Basic examples.
+  if (!options.load) {
+    await writeDirectoryIndex(activeRegistry, outDir)
+  }
   const durationMs = performance.now() - startedAt
 
   printResults(results, durationMs)
@@ -122,8 +133,8 @@ Options:
   --chart-type <slug>    Restrict to one chart-type directory (repeatable)
   --dry-run              Print the plan without writing any files
   -y, --skip-confirm     Skip the confirmation prompt
-  --load                 Generate opt-in large deterministic load-test examples
-  --out-dir <path>       Override the output vault directory (default: ${DEFAULT_VAULT_DIR}, or ${DEFAULT_LOAD_VAULT_DIR} with --load)
+  --load                 Generate opt-in load-test examples under <chart-type>/load/
+  --out-dir <path>       Override the output vault directory (default: ${DEFAULT_VAULT_DIR})
   -h, --help             Display help for command`)
 }
 

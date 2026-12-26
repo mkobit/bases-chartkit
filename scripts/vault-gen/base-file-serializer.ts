@@ -73,7 +73,11 @@ function serializeFormulasBlock(variants: readonly ChartVariantSpec[]): readonly
   return ['formulas:', ...entries.map(([name, expression]) => `  ${name}: '${expression}'`)]
 }
 
-function serializeViewItem(chartType: string, variant: ChartVariantSpec): readonly string[] {
+function serializeViewItem(
+  chartType: string,
+  variant: ChartVariantSpec,
+  folderFilterOverride?: string,
+): readonly string[] {
   const literalLines = Object.entries(variant.literalOptions ?? {}).map(
     ([key, value]) => `    ${key}: ${serializeValue(value)}`,
   )
@@ -86,7 +90,7 @@ function serializeViewItem(chartType: string, variant: ChartVariantSpec): readon
   // note in the whole vault (confirmed empirically: an unscoped bar/
   // view showed "156 results" against the full vault instead of its own
   // 9 notes), which gets worse as more chart-type directories are added.
-  const folderFilter = `file.folder == "${chartType}/notes"`
+  const folderFilter = folderFilterOverride ?? `file.folder == "${chartType}/notes"`
   const allFilters = [folderFilter, ...(variant.filters ?? [])]
   const filterLines = ['    filters:', '      and:', ...allFilters.map(f => `        - ${f}`)]
 
@@ -102,19 +106,28 @@ function serializeViewItem(chartType: string, variant: ChartVariantSpec): readon
 function serializeViewsBlock(
   chartType: string,
   variants: readonly ChartVariantSpec[],
+  folderFilterOverride?: string,
 ): readonly string[] {
-  return ['views:', ...variants.flatMap(variant => serializeViewItem(chartType, variant))]
+  return [
+    'views:',
+    ...variants.flatMap(variant => serializeViewItem(chartType, variant, folderFilterOverride)),
+  ]
+}
+
+export interface BuildBaseFileOptions {
+  readonly folderFilter?: string
 }
 
 export function buildBaseFileYaml(
   chartType: string,
   variants: readonly ChartVariantSpec[],
+  options?: BuildBaseFileOptions,
 ): string {
   const propertyIds = collectAllPropertyIds(variants)
   const lines = [
     ...serializePropertiesBlock(propertyIds),
     ...serializeFormulasBlock(variants),
-    ...serializeViewsBlock(chartType, variants),
+    ...serializeViewsBlock(chartType, variants, options?.folderFilter),
   ]
   return `${lines.join('\n')}\n`
 }
