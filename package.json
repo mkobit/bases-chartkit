@@ -1,6 +1,6 @@
 {
   "name": "bases-chartkit",
-  "version": "0.4.0",
+  "version": "2026.12.26-beta.1",
   "description": "Advanced visualization for Obsidian via the Bases API.",
   "main": "main.js",
   "type": "module",
