@@ -5,9 +5,9 @@
 // .base file(s) that read them, so the two can never drift out of sync.
 //
 // Usage: bun run vault:generate [-- --chart-type bar --chart-type line]
-import { Command } from 'commander'
 import * as path from 'node:path'
 import * as readline from 'node:readline/promises'
+import { parseArgs } from 'node:util'
 import { registry } from './vault-gen/registry'
 import { writeChartTypeDirectory } from './vault-gen/compiler'
 import type { WriteResult } from './vault-gen/compiler'
@@ -103,46 +103,60 @@ async function main(options: CliOptions): Promise<void> {
   printResults(results)
 }
 
-const program = new Command()
-const EMPTY_CHART_TYPE_LIST: readonly string[] = []
+function printHelp(): void {
+  console.log(`Usage: generate-example-vault [options]
 
-program
-  .name('generate-example-vault')
-  .description(
-    "Regenerate the example vault's chart-type directories from scripts/vault-gen/registry.ts",
-  )
-  .option('-s, --seed <number>', 'Seed for deterministic generation', Number, DEFAULT_SEED)
-  .option(
-    '--chart-type <slug>',
-    'Restrict to one chart-type directory (repeatable)',
-    (value: string, previous: readonly string[]) => [...previous, value],
-    EMPTY_CHART_TYPE_LIST,
-  )
-  .option('--dry-run', 'Print the plan without writing any files', false)
-  .option('-y, --skip-confirm', 'Skip the confirmation prompt', false)
-  .option('--out-dir <path>', 'Override the output vault directory', DEFAULT_VAULT_DIR)
-  .action(
-    async (options: {
-      seed: number
-      chartType: readonly string[]
-      dryRun: boolean
-      skipConfirm: boolean
-      outDir: string
-    }) => {
-      await main({
-        seed: options.seed,
-        chartType: options.chartType,
-        dryRun: options.dryRun,
-        skipConfirm: options.skipConfirm,
-        outDir: options.outDir,
-      })
+Regenerate the example vault's chart-type directories from scripts/vault-gen/registry.ts
+
+Options:
+  -s, --seed <number>    Seed for deterministic generation (default: ${DEFAULT_SEED})
+  --chart-type <slug>    Restrict to one chart-type directory (repeatable)
+  --dry-run              Print the plan without writing any files
+  -y, --skip-confirm     Skip the confirmation prompt
+  --out-dir <path>       Override the output vault directory (default: ${DEFAULT_VAULT_DIR})
+  -h, --help             Display help for command`)
+}
+
+function parseCliOptions(argv: readonly string[]): CliOptions | undefined {
+  const { values } = parseArgs({
+    args: [...argv],
+    options: {
+      'seed': { type: 'string', short: 's' },
+      'chart-type': { type: 'string', multiple: true },
+      'dry-run': { type: 'boolean', default: false },
+      'skip-confirm': { type: 'boolean', short: 'y', default: false },
+      'out-dir': { type: 'string', default: DEFAULT_VAULT_DIR },
+      'help': { type: 'boolean', short: 'h', default: false },
     },
-  )
+    strict: true,
+  })
 
-program.parseAsync().catch((error: unknown) => {
-  console.error(
-    'Fatal error in generate-example-vault:',
-    error instanceof Error ? error.message : String(error),
-  )
-  process.exit(1)
-})
+  if (values.help) {
+    printHelp()
+    return undefined
+  }
+
+  const seed = values.seed === undefined ? DEFAULT_SEED : Number(values.seed)
+  if (!Number.isFinite(seed)) {
+    throw new Error(`Invalid --seed value: "${values.seed}". Expected a finite number.`)
+  }
+
+  return {
+    seed,
+    chartType: values['chart-type'],
+    dryRun: values['dry-run'],
+    skipConfirm: values['skip-confirm'],
+    outDir: values['out-dir'],
+  }
+}
+
+const options = parseCliOptions(process.argv.slice(2))
+if (options !== undefined) {
+  main(options).catch((error: unknown) => {
+    console.error(
+      'Fatal error in generate-example-vault:',
+      error instanceof Error ? error.message : String(error),
+    )
+    process.exit(1)
+  })
+}

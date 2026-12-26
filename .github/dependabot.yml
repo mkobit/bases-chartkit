@@ -45,7 +45,6 @@ updates:
       typescript-family:
         patterns:
           - 'typescript'
-          - 'tslib'
         update-types:
           - 'minor'
           - 'patch'
@@ -63,7 +62,6 @@ updates:
           - '@eslint-community/*'
           - 'typescript-eslint'
           - 'typescript'
-          - 'tslib'
         update-types:
           - 'minor'
           - 'patch'
