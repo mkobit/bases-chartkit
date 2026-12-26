@@ -36,7 +36,7 @@
     "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
     "@eslint/core": "^1.2.1",
     "@eslint/js": "^10.0.1",
-    "@eslint/json": "^2.1.1",
+    "@eslint/json": "^2.1.2",
     "@types/bun": "^1.4.5",
     "@types/node": "^26.6.11",
     "esbuild": "0.28.2",
