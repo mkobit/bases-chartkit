@@ -316,7 +316,7 @@ describe('Chrome DevTools Protocol readiness wait', () => {
   })
 
   test('rejects with timeout error when CDP endpoint does not respond', async () => {
-    const proc = childProcess.spawn('bun', ['-e', 'await new Promise(() => {})'], {
+    const proc = childProcess.spawn('bun', ['-e', 'setInterval(() => {}, 60_000)'], {
       detached: true,
     })
     try {
