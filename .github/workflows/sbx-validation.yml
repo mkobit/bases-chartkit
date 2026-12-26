@@ -47,5 +47,14 @@ jobs:
       - name: Start sbx daemon
         run: sbx daemon start -d
 
-      - name: Validate Docker Sandbox kit and environments
-        run: mise run validate-sbx
+      # `sbx kit validate .sbx/kit` requires the Docker-authenticated kit
+      # builder for v3 source kits in sbx 0.57.0 (CI runners are not logged
+      # in). Keep full kit validation in local `mise run validate-sbx`; in CI,
+      # validate the v3 descriptor YAML and plan all environment files.
+      - name: Validate Docker Sandbox kit descriptor and environments
+        run: |
+          bun -e "const s = Bun.YAML.parse(await Bun.file('.sbx/kit/spec.yaml').text()); if (String(s.schemaVersion) !== '3' || s.kind !== 'mixin' || !Array.isArray(s.capabilities) || s.capabilities.length === 0) process.exit(1);"
+          sbx env plan .sbx/sbxenv.yaml
+          sbx env plan .sbx/sbxenv.agy.yaml
+          sbx env plan .sbx/sbxenv.claude.yaml
+          sbx env plan .sbx/sbxenv.visual-review.yaml
