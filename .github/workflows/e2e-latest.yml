@@ -12,6 +12,7 @@ jobs:
   e2e-latest:
     name: E2E against Obsidian latest
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - uses: actions/checkout@v7.0.1
@@ -40,9 +41,9 @@ jobs:
         if: failure()
         shell: bash
         run: |
-          {
-            echo '## Upstream Obsidian `latest` compatibility check failed'
-            echo ''
-            echo 'This scheduled workflow tests against `OBSIDIAN_APP_VERSION=latest` and `OBSIDIAN_INSTALLER_VERSION=latest`.'
-            echo 'It is a non-blocking upstream compatibility check and does not block PRs.'
-          } >> "$GITHUB_STEP_SUMMARY"
+          cat <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          ## Upstream Obsidian `latest` compatibility check failed
+
+          This scheduled workflow tests against `OBSIDIAN_APP_VERSION=latest` and `OBSIDIAN_INSTALLER_VERSION=latest`.
+          It is a non-blocking upstream compatibility check and does not block PRs.
+          EOF

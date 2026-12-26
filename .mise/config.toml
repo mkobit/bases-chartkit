@@ -1,6 +1,7 @@
 [tools]
 bun = "1.5.0"
 "github:gastownhall/beads" = "1.4.2"
+"github:jdx/arbitre" = "3.1.0"
 
 [settings]
 locked = true

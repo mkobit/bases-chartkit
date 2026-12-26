@@ -6,9 +6,33 @@ on:
   pull_request:
     branches: ['**']
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
+  lint-workflows:
+    name: Lint workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup arbitre
+        uses: jdx/mise-action@v5.4.0
+        with:
+          version: v2026.11.15
+          install_args: github:jdx/arbitre
+      - name: Run arbitre
+        run: mise run lint:workflows
+
   audit:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@v7.0.1
@@ -26,15 +50,18 @@ jobs:
       - name: Audit dependencies
         run: |
           {
-            echo '## Dependency audit (`bun audit`)'
-            echo ''
-            echo '```'
+            cat <<'EOF'
+          ## Dependency audit (`bun audit`)
+
+          ```
+          EOF
             bun audit 2>&1 || true
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     outputs:
       artifact-name: ${{ steps.set-artifact-name.outputs.artifact-name }}
 
@@ -98,6 +125,7 @@ jobs:
   e2e:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - uses: actions/checkout@v7.0.1
