@@ -1,0 +1,27 @@
+name: Extensibility or echartsOption request
+description: Ask about custom echartsOption overrides or external integrations.
+labels:
+  - enhancement
+  - extensibility
+  - needs-triage
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to customize?
+      description: Explain the chart behavior or integration you need.
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Current echartsOption or snippet
+      description: Optional. Paste the JSON override or `.base` config you tried.
+      render: json
+  - type: textarea
+    id: blockers
+    attributes:
+      label: What stops you today?
+      description: Share any error message, missing option, or limitation you hit.
+    validations:
+      required: true
