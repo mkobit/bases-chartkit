@@ -24,10 +24,13 @@ async function runCli(
 }
 
 describe('load-test vault generator', () => {
-  it('keeps load-test chart types separate from the default registry', () => {
+  it('targets existing chart types from the standard registry with a single Load.base and multiple views', () => {
     const defaultTypes = new Set(registry.map(spec => spec.chartType))
-    const overlap = loadRegistry.filter(spec => defaultTypes.has(spec.chartType))
-    expect(overlap).toEqual([])
+    for (const spec of loadRegistry) {
+      expect(defaultTypes.has(spec.chartType)).toBe(true)
+      expect(spec.variants.length).toBeGreaterThanOrEqual(2)
+      expect(new Set(spec.variants.map(v => v.fileName))).toEqual(new Set(['Load.base']))
+    }
   })
 
   it('produces expected large row counts for bar, line, scatter, and graph specs', () => {
@@ -35,15 +38,15 @@ describe('load-test vault generator', () => {
       loadRegistry.map(spec => [spec.chartType, spec.sampleRows(TEST_SEED).length]),
     )
     expect(countsByType).toEqual({
-      'bar-load': LOAD_TEST_COUNTS.barRows,
-      'line-load': LOAD_TEST_COUNTS.lineRows,
-      'scatter-load': LOAD_TEST_COUNTS.scatterRows,
-      'graph-load': LOAD_TEST_COUNTS.graphEdges,
+      bar: LOAD_TEST_COUNTS.barRows,
+      line: LOAD_TEST_COUNTS.lineRows,
+      scatter: LOAD_TEST_COUNTS.scatterRows,
+      graph: LOAD_TEST_COUNTS.graphEdges,
     })
   })
 
   it('builds a connected graph with exact unique node and directed edge counts', () => {
-    const graphSpec = loadRegistry.find(spec => spec.chartType === 'graph-load')
+    const graphSpec = loadRegistry.find(spec => spec.chartType === 'graph')
     expect(graphSpec).toBeDefined()
     const rows = graphSpec ? graphSpec.sampleRows(TEST_SEED) : []
 
@@ -69,44 +72,70 @@ describe('load-test vault generator', () => {
     }
   })
 
-  it('keeps default --dry-run pointing at the standard example vault without load-test specs', async () => {
+  it('keeps default --dry-run pointing at the standard example vault without load layout', async () => {
     const result = await runCli(['--dry-run'])
     expect(result.exitCode).toBe(0)
     expect(result.stdout).toContain('bases-chartkit-example-vault')
-    expect(result.stdout).not.toContain('bar-load')
-    expect(result.stdout).not.toContain('graph-load')
+    expect(result.stdout).not.toContain('<chart-type>/load/')
   })
 
-  it('selects load-test vault directory and specs when --load --dry-run is passed', async () => {
+  it('targets the shared example vault with <chart-type>/load/ layout when --load --dry-run is passed', async () => {
     const result = await runCli(['--load', '--dry-run'])
     expect(result.exitCode).toBe(0)
-    expect(result.stdout).toContain('bases-chartkit-load-test-vault')
-    expect(result.stdout).toContain('bar-load')
-    expect(result.stdout).toContain('line-load')
-    expect(result.stdout).toContain('scatter-load')
-    expect(result.stdout).toContain('graph-load')
+    expect(result.stdout).toContain('bases-chartkit-example-vault')
+    expect(result.stdout).toContain('<chart-type>/load/{Load.base, Load.md, data/*.md}')
+    expect(result.stdout).toContain('Chart types (4): bar, line, scatter, graph')
   })
 
-  it('writes deterministic note files, .base files, and Directory.md into --out-dir', async () => {
+  it('writes <chart-type>/load/{Load.base, Load.md, data/} and preserves existing Basic files and Directory.md', async () => {
     const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'bases-chartkit-load-test-'))
     try {
+      const sentinelDirectory = '# Existing Directory\n'
+      const sentinelBasicBase = 'views:\n  - type: bar-chart\n    name: Existing basic\n'
+      const sentinelNote = '---\nDepartment: Sentinel\n---\n'
+
+      await fs.writeFile(path.join(tempDir, 'Directory.md'), sentinelDirectory)
+      await fs.mkdir(path.join(tempDir, 'bar', 'notes'), { recursive: true })
+      await fs.writeFile(path.join(tempDir, 'bar', 'Basic.base'), sentinelBasicBase)
+      await fs.writeFile(path.join(tempDir, 'bar', 'notes', 'Keep.md'), sentinelNote)
+
       const runResult = await runCli(['--load', '--skip-confirm', '--out-dir', tempDir])
       expect(runResult.exitCode).toBe(0)
 
-      const barNotes = await fs.readdir(path.join(tempDir, 'bar-load', 'notes'))
-      const lineNotes = await fs.readdir(path.join(tempDir, 'line-load', 'notes'))
-      const scatterNotes = await fs.readdir(path.join(tempDir, 'scatter-load', 'notes'))
-      const graphNotes = await fs.readdir(path.join(tempDir, 'graph-load', 'notes'))
-      const directoryMd = await fs.readFile(path.join(tempDir, 'Directory.md'), 'utf8')
-      const graphBase = await fs.readFile(path.join(tempDir, 'graph-load', 'Basic.base'), 'utf8')
+      // Existing Basic files and Directory.md must remain untouched.
+      expect(await fs.readFile(path.join(tempDir, 'Directory.md'), 'utf8')).toBe(sentinelDirectory)
+      expect(await fs.readFile(path.join(tempDir, 'bar', 'Basic.base'), 'utf8')).toBe(
+        sentinelBasicBase,
+      )
+      expect(await fs.readFile(path.join(tempDir, 'bar', 'notes', 'Keep.md'), 'utf8')).toBe(
+        sentinelNote,
+      )
 
-      expect(barNotes.length).toBe(LOAD_TEST_COUNTS.barRows)
-      expect(lineNotes.length).toBe(LOAD_TEST_COUNTS.lineRows)
-      expect(scatterNotes.length).toBe(LOAD_TEST_COUNTS.scatterRows)
-      expect(graphNotes.length).toBe(LOAD_TEST_COUNTS.graphEdges)
-      expect(directoryMd).toContain('graph-load/Basic.base')
-      expect(graphBase).toContain('type: graph-chart')
-      expect(graphBase).toContain('file.folder == "graph-load/notes"')
+      const expectedCounts: Readonly<Record<string, number>> = {
+        bar: LOAD_TEST_COUNTS.barRows,
+        line: LOAD_TEST_COUNTS.lineRows,
+        scatter: LOAD_TEST_COUNTS.scatterRows,
+        graph: LOAD_TEST_COUNTS.graphEdges,
+      }
+
+      for (const spec of loadRegistry) {
+        const loadDir = path.join(tempDir, spec.chartType, 'load')
+        const entries = await fs.readdir(loadDir)
+        expect(entries.toSorted()).toEqual(['Load.base', 'Load.md', 'data'])
+
+        const dataFiles = await fs.readdir(path.join(loadDir, 'data'))
+        expect(dataFiles.length).toBe(expectedCounts[spec.chartType] ?? -1)
+
+        const loadBase = await fs.readFile(path.join(loadDir, 'Load.base'), 'utf8')
+        expect(loadBase).toContain(`file.inFolder("${spec.chartType}/load/data")`)
+        expect(loadBase).not.toContain(`file.folder == "${spec.chartType}/notes"`)
+
+        const loadMd = await fs.readFile(path.join(loadDir, 'Load.md'), 'utf8')
+        for (const variant of spec.variants) {
+          expect(loadBase).toContain(`name: ${variant.viewName}`)
+          expect(loadMd).toContain(`![[Load.base#${variant.viewName}]]`)
+        }
+      }
     } finally {
       await fs.rm(tempDir, { recursive: true, force: true })
     }

@@ -31,7 +31,7 @@ function padFixed(value: number, width: number): string {
 }
 
 function sampleBarLoadRows(seed: number): readonly FrontmatterRow[] {
-  const subSeed = deriveSubSeed(seed, 'bar-load')
+  const subSeed = deriveSubSeed(seed, 'bar:load')
   return Array.from({ length: LOAD_TEST_COUNTS.barRows }, (_, index) => {
     const unit = deterministicUnit(subSeed, 1, index)
     const region = REGIONS[index % REGIONS.length] ?? 'North America'
@@ -45,7 +45,7 @@ function sampleBarLoadRows(seed: number): readonly FrontmatterRow[] {
 }
 
 function sampleLineLoadRows(seed: number): readonly FrontmatterRow[] {
-  const subSeed = deriveSubSeed(seed, 'line-load')
+  const subSeed = deriveSubSeed(seed, 'line:load')
   return Array.from({ length: LOAD_TEST_COUNTS.lineRows }, (_, index) => {
     const noise = (deterministicUnit(subSeed, 2, index) - 0.5) * 18_000
     const seasonal = Math.sin((index / 30) * Math.PI * 2) * 12_000
@@ -59,7 +59,7 @@ function sampleLineLoadRows(seed: number): readonly FrontmatterRow[] {
 }
 
 function sampleScatterLoadRows(seed: number): readonly FrontmatterRow[] {
-  const subSeed = deriveSubSeed(seed, 'scatter-load')
+  const subSeed = deriveSubSeed(seed, 'scatter:load')
   return Array.from({ length: LOAD_TEST_COUNTS.scatterRows }, (_, index) => {
     const gdpUnit = deterministicUnit(subSeed, 3, index)
     const lifeUnit = deterministicUnit(subSeed, 4, index)
@@ -129,7 +129,7 @@ function collectCrossEdgePairs(
 }
 
 function sampleGraphLoadRows(seed: number): readonly FrontmatterRow[] {
-  const subSeed = deriveSubSeed(seed, 'graph-load')
+  const subSeed = deriveSubSeed(seed, 'graph:load')
   const nodeCount = LOAD_TEST_COUNTS.graphNodes
 
   // Spanning ring guarantees every node appears and the graph is connected.
@@ -155,13 +155,13 @@ function sampleGraphLoadRows(seed: number): readonly FrontmatterRow[] {
 }
 
 const barLoadSpec: ChartExampleSpec = {
-  chartType: 'bar-load',
+  chartType: 'bar',
   description: `Deterministic load-test bar chart with ${LOAD_TEST_COUNTS.barRows} categories.`,
   notePrefix: 'Dept-Load',
   sampleRows: sampleBarLoadRows,
   variants: [
     {
-      fileName: 'Basic.base',
+      fileName: 'Load.base',
       viewName: `Department spend (${LOAD_TEST_COUNTS.barRows} rows)`,
       viewType: 'bar-chart',
       propBindings: {
@@ -171,7 +171,7 @@ const barLoadSpec: ChartExampleSpec = {
       literalOptions: { showLegend: true },
     },
     {
-      fileName: 'RotatedLabels.base',
+      fileName: 'Load.base',
       viewName: `Department spend rotated (${LOAD_TEST_COUNTS.barRows} rows)`,
       viewType: 'bar-chart',
       propBindings: {
@@ -180,17 +180,27 @@ const barLoadSpec: ChartExampleSpec = {
       },
       literalOptions: { showLegend: true, xAxisLabelRotate: 45 },
     },
+    {
+      fileName: 'Load.base',
+      viewName: `Department spend flipped (${LOAD_TEST_COUNTS.barRows} rows)`,
+      viewType: 'bar-chart',
+      propBindings: {
+        xAxisProp: 'note.Department',
+        yAxisProp: 'note.Spend',
+      },
+      literalOptions: { showLegend: true, flipAxis: true },
+    },
   ],
 }
 
 const lineLoadSpec: ChartExampleSpec = {
-  chartType: 'line-load',
+  chartType: 'line',
   description: `Deterministic load-test line chart with ${LOAD_TEST_COUNTS.lineRows} daily points.`,
   notePrefix: 'Revenue-Load',
   sampleRows: sampleLineLoadRows,
   variants: [
     {
-      fileName: 'Basic.base',
+      fileName: 'Load.base',
       viewName: `Daily revenue (${LOAD_TEST_COUNTS.lineRows} rows)`,
       viewType: 'line-chart',
       propBindings: {
@@ -200,7 +210,7 @@ const lineLoadSpec: ChartExampleSpec = {
       literalOptions: { showLegend: true, showSymbol: false },
     },
     {
-      fileName: 'Smoothed.base',
+      fileName: 'Load.base',
       viewName: `Daily revenue smoothed (${LOAD_TEST_COUNTS.lineRows} rows)`,
       viewType: 'line-chart',
       propBindings: {
@@ -213,13 +223,13 @@ const lineLoadSpec: ChartExampleSpec = {
 }
 
 const scatterLoadSpec: ChartExampleSpec = {
-  chartType: 'scatter-load',
+  chartType: 'scatter',
   description: `Deterministic load-test scatter chart with ${LOAD_TEST_COUNTS.scatterRows} points.`,
   notePrefix: 'Point-Load',
   sampleRows: sampleScatterLoadRows,
   variants: [
     {
-      fileName: 'Basic.base',
+      fileName: 'Load.base',
       viewName: `GDP vs life expectancy (${LOAD_TEST_COUNTS.scatterRows} rows)`,
       viewType: 'scatter-chart',
       propBindings: {
@@ -229,17 +239,28 @@ const scatterLoadSpec: ChartExampleSpec = {
       },
       literalOptions: { showLegend: true },
     },
+    {
+      fileName: 'Load.base',
+      viewName: `GDP vs life expectancy vintage (${LOAD_TEST_COUNTS.scatterRows} rows)`,
+      viewType: 'scatter-chart',
+      propBindings: {
+        xAxisProp: 'note.GDP',
+        yAxisProp: 'note.LifeExpectancy',
+        seriesProp: 'note.Continent',
+      },
+      literalOptions: { showLegend: true, theme: 'Vintage' },
+    },
   ],
 }
 
 const graphLoadSpec: ChartExampleSpec = {
-  chartType: 'graph-load',
+  chartType: 'graph',
   description: `Deterministic load-test graph with ${LOAD_TEST_COUNTS.graphNodes} nodes and ${LOAD_TEST_COUNTS.graphEdges} edges.`,
   notePrefix: 'Network-Edge-Load',
   sampleRows: sampleGraphLoadRows,
   variants: [
     {
-      fileName: 'Basic.base',
+      fileName: 'Load.base',
       viewName: `Service topology (${LOAD_TEST_COUNTS.graphNodes} nodes, ${LOAD_TEST_COUNTS.graphEdges} edges)`,
       viewType: 'graph-chart',
       propBindings: {
@@ -249,6 +270,18 @@ const graphLoadSpec: ChartExampleSpec = {
         categoryProp: 'note.Zone',
       },
       literalOptions: { showLegend: true },
+    },
+    {
+      fileName: 'Load.base',
+      viewName: `Service topology vintage (${LOAD_TEST_COUNTS.graphNodes} nodes, ${LOAD_TEST_COUNTS.graphEdges} edges)`,
+      viewType: 'graph-chart',
+      propBindings: {
+        sourceProp: 'note.Source',
+        targetProp: 'note.Target',
+        valueProp: 'note.Amount',
+        categoryProp: 'note.Zone',
+      },
+      literalOptions: { showLegend: true, theme: 'Vintage' },
     },
   ],
 }

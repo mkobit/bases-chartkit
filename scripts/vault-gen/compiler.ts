@@ -149,3 +149,107 @@ export async function writeAllChartTypeDirectories(
 ): Promise<readonly WriteResult[]> {
   return Promise.all(specs.map(spec => writeChartTypeDirectory(spec, seed, vaultRoot)))
 }
+
+function buildLoadTestMarkdown(spec: ChartExampleSpec, noteCount: number): string {
+  const sections = spec.variants.flatMap(variant => [
+    `## ${variant.viewName}`,
+    '',
+    `![[Load.base#${variant.viewName}]]`,
+    '',
+  ])
+
+  return [
+    `# ${spec.chartType} load test`,
+    '',
+    spec.description,
+    '',
+    `- Notes in \`${spec.chartType}/load/data/\`: ${noteCount}`,
+    `- Views in \`Load.base\`: ${spec.variants.length}`,
+    '',
+    ...sections,
+  ].join('\n')
+}
+
+async function swapStagedDirectory(
+  stagingDir: string,
+  targetDir: string,
+  backupDir: string,
+): Promise<void> {
+  const existingEntries = await readExistingEntries(targetDir)
+  if (existingEntries === undefined) {
+    await fs.mkdir(path.dirname(targetDir), { recursive: true })
+    await fs.rename(stagingDir, targetDir)
+    return
+  }
+
+  await fs.rename(targetDir, backupDir)
+  try {
+    await fs.rename(stagingDir, targetDir)
+  } catch (error) {
+    await fs.rm(targetDir, { recursive: true, force: true }).catch(() => undefined)
+    await fs.rename(backupDir, targetDir).catch(() => undefined)
+    throw error
+  }
+
+  await fs.rm(backupDir, { recursive: true, force: true })
+}
+
+// Writes ONLY `<chart-type>/load/` containing `Load.base`, `Load.md`, and
+// `data/*.md`, leaving sibling Basic files (`Basic.base`, `notes/`, `assets/`)
+// and the vault-level `Directory.md` untouched.
+export async function writeLoadTestDirectory(
+  spec: ChartExampleSpec,
+  seed: number,
+  vaultRoot: string,
+): Promise<WriteResult> {
+  const rows = spec.sampleRows(seed)
+  const dataRelDir = path.join(spec.chartType, 'load', 'data')
+  const notes = rows.map((frontmatter, index) =>
+    createNote(
+      path.join(dataRelDir, `${spec.notePrefix}-${padIndex(index, rows.length)}.md`),
+      frontmatter,
+    ),
+  )
+
+  const loadFolder = `${spec.chartType}/load/data`
+  const baseYaml = buildBaseFileYaml(spec.chartType, spec.variants, {
+    folderFilter: `file.inFolder("${loadFolder}")`,
+  })
+  const loadMarkdown = buildLoadTestMarkdown(spec, notes.length)
+
+  await fs.mkdir(vaultRoot, { recursive: true })
+  const stagingVaultRoot = await fs.mkdtemp(
+    path.join(vaultRoot, `.vault-gen-load-staging-${spec.chartType.replaceAll('/', '-')}-`),
+  )
+
+  try {
+    const writeErrors = await Promise.all(
+      notes.map(note => writeNoteToVault(stagingVaultRoot, note)),
+    )
+    const failures = writeErrors.filter((err): err is Error => err instanceof Error)
+    if (failures.length > 0) {
+      throw new Error(
+        `Failed to write ${failures.length} load-test note(s) for ${spec.chartType}: ${failures.map(e => e.message).join('; ')}`,
+      )
+    }
+
+    const stagingLoadDir = path.join(stagingVaultRoot, spec.chartType, 'load')
+    await fs.mkdir(stagingLoadDir, { recursive: true })
+    await Promise.all([
+      fs.writeFile(path.join(stagingLoadDir, 'Load.base'), baseYaml),
+      fs.writeFile(path.join(stagingLoadDir, 'Load.md'), loadMarkdown),
+    ])
+
+    const targetLoadDir = path.join(vaultRoot, spec.chartType, 'load')
+    const backupDir = `${stagingVaultRoot}-backup`
+    await swapStagedDirectory(stagingLoadDir, targetLoadDir, backupDir)
+
+    return {
+      chartType: spec.chartType,
+      noteCount: notes.length,
+      baseFileCount: 1,
+    }
+  } finally {
+    await fs.rm(stagingVaultRoot, { recursive: true, force: true })
+  }
+}
