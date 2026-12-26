@@ -13,11 +13,13 @@ Obsidian plugin using Apache ECharts and the Obsidian Bases API.
 
 ## Screenshot review
 
-Programmatic tests only check that the chart canvas mounts and series data loads. They do not catch visual defects such as solid fills, missing links, unscaled symbols, or overlapping labels. Before you commit changes to documentation screenshots:
+Programmatic tests only verify that the chart canvas mounts and series data loads.
+They do not catch visual defects such as solid fills, missing links, unscaled symbols, or overlapping labels.
+Before you commit changes to documentation screenshots:
 
 1. Save baseline images: `cp -r docs/images/chart-types /tmp/chart-baseline`.
 2. Generate candidate images: `bun run docs:screenshots`.
-3. Inspect changed images in `docs/images/chart-types/` and check shapes, colors, layout, and label readability.
+3. Inspect changed images in `docs/images/chart-types/` for shapes, colors, layout, and label readability.
 4. Compare pixel differences: `bun run docs:screenshots:compare /tmp/chart-baseline docs/images/chart-types`.
 5. Keep deterministic chart differences under 1%. Ignore expected differences in `graph` (iterative physics) and `effect-scatter` (continuous ripple).
 
@@ -34,7 +36,7 @@ Track follow-up work with `bd` in stealth mode (local-only, not tracked by Git).
 `main` is protected and rejects direct pushes (GH013). Open a pull request instead. Ask the user before you run `git push`, merge a pull request, or perform another shared-state action.
 Never merge `release-please` PRs (`release-please--branches--main` / `chore(main): release ...`) without explicit maintainer approval.
 
-## Docker Sandbox
+## Docker sandbox
 
 Run checks inside the Docker Sandbox with the explicit environment file:
 
