@@ -4,17 +4,11 @@
 // vault using Bun.YAML directly, and screenshots each one for use in
 // docs/chart-types.md.
 //
-// Run via `bun run docs:screenshots` / `bun run docs:screenshots:headless`
-// for the light-mode set docs/chart-types.md embeds, or
-// `bun run docs:screenshots:dark` / `:dark:headless` for a dark-mode pass.
-// BaseChartView picks its ECharts theme from Obsidian's own dark/light mode
-// (src/views/base-chart-view.ts's isDarkMode()/getTheme()), so chart
-// appearance is genuinely theme-dependent, not just a CSS pass-through --
-// the dark pass is a real, separate rendering of every chart type, not a
-// filter over the same screenshots. Written to .test-output/ rather than
-// docs/images/ since docs/chart-types.md currently embeds only one image per
-// chart type (light) -- these are for manual visual review, not doc
-// embedding, until/unless that changes.
+// Run via `bun run docs:screenshots:docs` / `bun run docs:screenshots:docs:headless`
+// to capture only the `.webp` views embedded in `docs/chart-types.md` and `README.md`
+// into `docs/images/chart-types/`. Full sweeps (`bun run docs:screenshots` /
+// `bun run docs:screenshots:dark`) write to `.test-output/chart-types-light/` and
+// `.test-output/chart-types-dark/` so they never dirty tracked docs screenshots.
 import * as fs from 'node:fs'
 import * as fsp from 'node:fs/promises'
 import * as path from 'node:path'
@@ -52,27 +46,82 @@ export interface ResolvedSurveyTheme {
   readonly warning?: string
 }
 
+export type ScreenshotFormat = 'png' | 'webp'
+
+export const DEFAULT_SCREENSHOT_FORMAT: ScreenshotFormat = 'webp'
+export const DEFAULT_WEBP_QUALITY = 90
+
 // SURVEY_THEME=dark switches both the launched Obsidian instance's color
 // scheme and the output directory -- set by the docs:screenshots:dark(:headless)
 // npm scripts, unset (light) by the plain docs:screenshots(:headless) ones.
+// Full surveys always write under .test-output/; --docs-only targets
+// docs/images/chart-types directly.
 export function resolveSurveyTheme(
   rawSurveyTheme: string | undefined = process.env.SURVEY_THEME,
   rootDir: string = ROOT_DIR,
+  docsOnly = false,
 ): ResolvedSurveyTheme {
   const warning =
-    rawSurveyTheme !== undefined && rawSurveyTheme !== 'dark'
+    !docsOnly && rawSurveyTheme !== undefined && rawSurveyTheme !== 'dark'
       ? `[survey-chart-types] SURVEY_THEME=${rawSurveyTheme} is not "dark"; falling back to light mode\n`
       : undefined
-  const theme: ViewMode | undefined = rawSurveyTheme === 'dark' ? 'dark' : undefined
-  const outputDir =
-    theme === 'dark'
+  const theme: ViewMode | undefined = !docsOnly && rawSurveyTheme === 'dark' ? 'dark' : undefined
+  const outputDir = docsOnly
+    ? path.join(rootDir, 'docs', 'images', 'chart-types')
+    : theme === 'dark'
       ? path.join(rootDir, '.test-output', 'chart-types-dark')
-      : path.join(rootDir, 'docs', 'images', 'chart-types')
+      : path.join(rootDir, '.test-output', 'chart-types-light')
   return {
     theme,
     outputDir,
     ...(warning !== undefined ? { warning } : {}),
   }
+}
+
+const DOC_IMAGE_PATTERN = /images\/chart-types\/([a-z0-9-]+)\.(?:webp|png)/g
+
+/**
+ * Extracts the unique set of chart screenshot stems (without extension)
+ * embedded in markdown doc files such as `docs/chart-types.md` and `README.md`.
+ */
+export function extractDocImageStems(docContents: ReadonlyArray<string>): ReadonlySet<string> {
+  const stems = docContents.flatMap(content =>
+    Array.from(content.matchAll(DOC_IMAGE_PATTERN), match => match[1]).filter(
+      (stem): stem is string => stem !== undefined,
+    ),
+  )
+  return new Set(stems)
+}
+
+/**
+ * Reads `docs/chart-types.md` and `README.md` under `rootDir` and returns the
+ * unique set of chart screenshot stems referenced by those docs.
+ */
+export function collectDocImageStems(rootDir: string = ROOT_DIR): ReadonlySet<string> {
+  const docPaths = [path.join(rootDir, 'docs', 'chart-types.md'), path.join(rootDir, 'README.md')]
+  const contents = docPaths
+    .filter(docPath => fs.existsSync(docPath))
+    .map(docPath => fs.readFileSync(docPath, 'utf8'))
+  return extractDocImageStems(contents)
+}
+
+/**
+ * Filters chart views to those whose filename stem appears in `docStems`, and
+ * reports any referenced stems that have no matching vault view.
+ */
+export function filterDocsViews(
+  entries: ReadonlyArray<ChartViewEntry>,
+  docStems: ReadonlySet<string>,
+): {
+  readonly matched: ReadonlyArray<ChartViewEntry>
+  readonly missingStems: ReadonlyArray<string>
+} {
+  const matched = entries.filter(entry => docStems.has(screenshotFileStem(entry)))
+  const matchedStems = new Set(matched.map(screenshotFileStem))
+  const missingStems = Array.from(docStems)
+    .filter(stem => !matchedStems.has(stem))
+    .toSorted((a, b) => a.localeCompare(b))
+  return { matched, missingStems }
 }
 
 // fs.readdirSync's recursive:true overload types its result as
@@ -157,11 +206,16 @@ export const baseFileSlug = (baseFile: string): string => {
   return kebabSlug(first === last ? first : `${first}-${last}`)
 }
 
-export const screenshotFileName = (entry: ChartViewEntry): string => {
+export const screenshotFileStem = (entry: ChartViewEntry): string => {
   const baseSlug = baseFileSlug(entry.baseFile)
   const viewSlug = kebabSlug(entry.viewName)
-  return `${baseSlug}--${viewSlug}.png`
+  return `${baseSlug}--${viewSlug}`
 }
+
+export const screenshotFileName = (
+  entry: ChartViewEntry,
+  format: ScreenshotFormat = DEFAULT_SCREENSHOT_FORMAT,
+): string => `${screenshotFileStem(entry)}.${format}`
 
 export interface CaptureResult {
   readonly entry: ChartViewEntry
@@ -220,9 +274,14 @@ interface CanvasBounds {
 
 /**
  * Queries the bounding rectangle of the first `.bases-echarts canvas` element
- * and captures a clipped PNG screenshot via CDP.
+ * and captures a clipped screenshot via CDP (WebP quality 90 by default).
  */
-export async function captureCanvasScreenshot(page: SurveyPage, outputPath: string): Promise<void> {
+export async function captureCanvasScreenshot(
+  page: SurveyPage,
+  outputPath: string,
+  format: ScreenshotFormat = DEFAULT_SCREENSHOT_FORMAT,
+  quality: number = DEFAULT_WEBP_QUALITY,
+): Promise<void> {
   const bounds = await page.evaluate<CanvasBounds | null>(() => {
     const el = document.querySelector('.bases-echarts canvas')
     if (!el) {
@@ -245,7 +304,8 @@ export async function captureCanvasScreenshot(page: SurveyPage, outputPath: stri
   }
 
   const buffer = await page.screenshot({
-    format: 'png',
+    format,
+    ...(format === 'webp' ? { quality } : {}),
     clip: {
       x: bounds.x,
       y: bounds.y,
@@ -268,8 +328,9 @@ export async function captureView(
   entry: ChartViewEntry,
   outputDir: string,
   perViewTimeoutMs: number = PER_VIEW_TIMEOUT_MS,
+  format: ScreenshotFormat = DEFAULT_SCREENSHOT_FORMAT,
 ): Promise<CaptureResult> {
-  const fileName = screenshotFileName(entry)
+  const fileName = screenshotFileName(entry, format)
   try {
     await Promise.race([
       (async () => {
@@ -298,7 +359,7 @@ export async function captureView(
         // between runs (see waitForChartFinished's doc comment).
         await waitForChartFinished(page)
 
-        await captureCanvasScreenshot(page, path.join(outputDir, fileName))
+        await captureCanvasScreenshot(page, path.join(outputDir, fileName), format)
       })(),
       timeoutAfter(perViewTimeoutMs, `${entry.baseFile} :: ${entry.viewName}`),
     ])
@@ -315,12 +376,17 @@ export async function captureView(
   }
 }
 
-export interface SurveyRunDeps {
-  readonly resolveTheme?: () => ResolvedSurveyTheme
-  readonly collectViews?: () => ReadonlyArray<ChartViewEntry>
-  readonly captureEntry?: (entry: ChartViewEntry, outputDir: string) => Promise<CaptureResult>
-  readonly writeStderr?: (message: string) => void
-}
+export type SurveyRunDeps = Readonly<{
+  docsOnly?: boolean
+  format?: ScreenshotFormat
+}> &
+  Readonly<{
+    resolveTheme?: () => ResolvedSurveyTheme
+    collectViews?: () => ReadonlyArray<ChartViewEntry>
+    collectDocStems?: () => ReadonlySet<string>
+    captureEntry?: (entry: ChartViewEntry, outputDir: string) => Promise<CaptureResult>
+    writeStderr?: (message: string) => void
+  }>
 
 /**
  * Clears any pre-existing files in `outputDir` and recreates the directory so
@@ -351,6 +417,7 @@ async function captureAllWithObsidian(
   entries: ReadonlyArray<ChartViewEntry>,
   outputDir: string,
   theme: ViewMode | undefined,
+  format: ScreenshotFormat,
 ): Promise<ReadonlyArray<CaptureResult>> {
   const launched = await launchObsidianForSuite({
     name: theme === 'dark' ? 'dark' : 'standard',
@@ -382,7 +449,7 @@ async function captureAllWithObsidian(
       await waitForVaultIndexed(page)
 
       return await captureAllSequential(entries, outputDir, (entry, dir) =>
-        captureView(page, entry, dir),
+        captureView(page, entry, dir, PER_VIEW_TIMEOUT_MS, format),
       )
     } finally {
       await client.close()
@@ -400,12 +467,29 @@ async function captureAllWithObsidian(
  */
 export async function runSurvey(deps: SurveyRunDeps = {}): Promise<number> {
   const writeStderr = deps.writeStderr ?? (message => process.stderr.write(message))
-  const { theme, outputDir, warning } = (deps.resolveTheme ?? resolveSurveyTheme)()
+  const docsOnly = deps.docsOnly ?? false
+  const format = deps.format ?? DEFAULT_SCREENSHOT_FORMAT
+  const { theme, outputDir, warning } = (
+    deps.resolveTheme ?? (() => resolveSurveyTheme(process.env.SURVEY_THEME, ROOT_DIR, docsOnly))
+  )()
   if (warning !== undefined) {
     writeStderr(warning)
   }
 
-  const entries = (deps.collectViews ?? collectChartViews)()
+  const allEntries = (deps.collectViews ?? collectChartViews)()
+  const entries = docsOnly
+    ? (() => {
+        const docStems = (deps.collectDocStems ?? collectDocImageStems)()
+        const { matched, missingStems } = filterDocsViews(allEntries, docStems)
+        if (missingStems.length > 0) {
+          writeStderr(
+            `[survey-chart-types] warning: doc image stems without matching vault views: ${missingStems.join(', ')}\n`,
+          )
+        }
+        return matched
+      })()
+    : allEntries
+
   prepareOutputDir(outputDir)
 
   if (entries.length === 0) {
@@ -416,7 +500,7 @@ export async function runSurvey(deps: SurveyRunDeps = {}): Promise<number> {
   const results =
     deps.captureEntry !== undefined
       ? await captureAllSequential(entries, outputDir, deps.captureEntry)
-      : await captureAllWithObsidian(entries, outputDir, theme)
+      : await captureAllWithObsidian(entries, outputDir, theme, format)
 
   const succeeded = results.filter(r => r.ok && fs.existsSync(path.join(outputDir, r.fileName)))
   const failed = results.filter(r => !r.ok || !fs.existsSync(path.join(outputDir, r.fileName)))
@@ -435,7 +519,8 @@ export async function runSurvey(deps: SurveyRunDeps = {}): Promise<number> {
 }
 
 async function main(): Promise<void> {
-  const exitCode = await runSurvey()
+  const docsOnly = process.argv.slice(2).includes('--docs-only')
+  const exitCode = await runSurvey({ docsOnly })
   process.exit(exitCode)
 }
 

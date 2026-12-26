@@ -76,7 +76,7 @@ This configuration extracts the Date, Open, Close, High, and Low properties from
 Bases Chart Kit registers 36 chart view types.
 See [Chart types reference](docs/chart-types.md) for the full list and `.base` configuration examples.
 
-![AAPL stock analysis candlestick chart](docs/images/chart-types/candlestick-basic--aapl-stock-analysis.png)
+![AAPL stock analysis candlestick chart](docs/images/chart-types/candlestick-basic--aapl-stock-analysis.webp)
 
 ### Note interactivity
 
