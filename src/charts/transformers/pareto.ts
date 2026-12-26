@@ -6,8 +6,7 @@ import { getCartesianGridOption } from './grid'
 import { getLegendOption } from './legend'
 import * as R from 'remeda'
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- named alias kept for API consistency with other transformer options types, even though pareto adds no fields today
-export interface ParetoTransformerOptions extends BaseTransformerOptions {}
+export type ParetoTransformerOptions = BaseTransformerOptions
 
 export function createParetoChartOption(
   data: BasesData,

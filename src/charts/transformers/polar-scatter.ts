@@ -14,6 +14,7 @@ import {
   toFiniteNumber,
 } from './bases-values'
 import { getLegendOption } from './legend'
+import { asDatasetSource, asDimensionName } from './echarts-casts'
 import { asTooltipFormatter } from './tooltip'
 import { formatCompactVisualMapLabel } from './visual-map'
 import { resolveCircularLayout } from './circular-layout'
@@ -71,11 +72,6 @@ function formatTooltip(
   return `${header}${xLabel}: ${xText}<br/>${yLabel}: ${yText}${sizeLine}`
 }
 
-function getDimension(dimName: string): number {
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions, no-restricted-syntax -- ECharts types claim dimension must be number (index), but string (name) works for object datasets. Isolate this lie.
-  return dimName as unknown as number
-}
-
 export function createPolarScatterChartOption(
   data: BasesData,
   xProp: string,
@@ -129,8 +125,7 @@ export function createPolarScatterChartOption(
   )
 
   const sourceDataset: DatasetComponentOption = {
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions, no-restricted-syntax -- normalizedData's row shape varies per chart; ECharts dataset.source just needs plain records.
-    source: normalizedData as unknown as Record<string, unknown>[],
+    source: asDatasetSource(normalizedData),
   }
 
   const filterDatasets: ReadonlyArray<DatasetComponentOption> = seriesNames.map(
@@ -171,7 +166,7 @@ export function createPolarScatterChartOption(
             top: options?.visualMapTop,
             type: options?.visualMapType ?? 'continuous',
             formatter: formatCompactVisualMapLabel,
-            dimension: sizeProp ? getDimension('size') : undefined,
+            dimension: sizeProp ? asDimensionName('size') : undefined,
             inRange: {
               ...(options?.visualMapColor ? { color: [...options.visualMapColor] } : {}),
               ...(sizeProp ? { symbolSize: [10, 50] } : {}),

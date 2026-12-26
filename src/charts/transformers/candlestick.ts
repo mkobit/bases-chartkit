@@ -2,6 +2,7 @@ import type { EChartsOption, CandlestickSeriesOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { getAxisLabelOverlapOptions } from './axis-labels'
 import { extractRowMetadata, getNestedValue, isRecord, safeToString } from './bases-values'
+import { asDatasetSource } from './echarts-casts'
 import { asTooltipFormatter } from './tooltip'
 import { COLOR_TOKENS } from './tokens'
 import * as R from 'remeda'
@@ -194,8 +195,7 @@ export function createCandlestickChartOption(
   const opt: EChartsOption = {
     dataset: [
       {
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions, no-restricted-syntax -- normalizedData's row shape varies per chart; ECharts dataset.source just needs plain records.
-        source: normalizedData as unknown as Record<string, unknown>[],
+        source: asDatasetSource(normalizedData),
       },
     ],
     tooltip: {
