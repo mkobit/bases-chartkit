@@ -9,6 +9,9 @@ import {
   captureCanvasScreenshot,
   captureView,
   collectChartViews,
+  DEFAULT_WEBP_QUALITY,
+  extractDocImageStems,
+  filterDocsViews,
   kebabSlug,
   prepareOutputDir,
   resolveSurveyTheme,
@@ -31,20 +34,37 @@ describe('kebabSlug and screenshotFileName', () => {
     expect(baseFileSlug('pie.base')).toBe('pie')
   })
 
-  test('formats screenshotFileName as <baseSlug>--<viewSlug>.png', () => {
+  test('formats screenshotFileName as <baseSlug>--<viewSlug>.webp by default', () => {
     expect(
       screenshotFileName({
         baseFile: 'bar/Basic.base',
         viewName: 'Department Spend',
         chartType: 'echarts-bar',
       }),
+    ).toBe('bar-basic--department-spend.webp')
+    expect(
+      screenshotFileName(
+        {
+          baseFile: 'bar/Basic.base',
+          viewName: 'Department Spend',
+          chartType: 'echarts-bar',
+        },
+        'png',
+      ),
     ).toBe('bar-basic--department-spend.png')
   })
 })
 
 describe('resolveSurveyTheme', () => {
-  test('defaults to undefined theme and docs/images/chart-types output directory when SURVEY_THEME is unset', () => {
+  test('defaults to undefined theme and .test-output/chart-types-light when SURVEY_THEME is unset', () => {
     const resolved = resolveSurveyTheme(undefined, '/repo')
+    expect(resolved.theme).toBeUndefined()
+    expect(resolved.outputDir).toBe('/repo/.test-output/chart-types-light')
+    expect(resolved.warning).toBeUndefined()
+  })
+
+  test('resolves docs/images/chart-types in light mode when docsOnly is true', () => {
+    const resolved = resolveSurveyTheme('dark', '/repo', true)
     expect(resolved.theme).toBeUndefined()
     expect(resolved.outputDir).toBe('/repo/docs/images/chart-types')
     expect(resolved.warning).toBeUndefined()
@@ -60,10 +80,41 @@ describe('resolveSurveyTheme', () => {
   test('warns and falls back to light mode when SURVEY_THEME has an unrecognized value', () => {
     const resolved = resolveSurveyTheme('sepia', '/repo')
     expect(resolved.theme).toBeUndefined()
-    expect(resolved.outputDir).toBe('/repo/docs/images/chart-types')
+    expect(resolved.outputDir).toBe('/repo/.test-output/chart-types-light')
     expect(resolved.warning).toContain(
       'SURVEY_THEME=sepia is not "dark"; falling back to light mode',
     )
+  })
+})
+
+describe('extractDocImageStems and filterDocsViews', () => {
+  test('extracts unique stems for both .webp and .png doc embeds', () => {
+    const stems = extractDocImageStems([
+      '![bar](images/chart-types/bar-basic--department-spend.webp)\n![candlestick](images/chart-types/candlestick-basic--aapl-stock-analysis.png)',
+      '![candlestick](docs/images/chart-types/candlestick-basic--aapl-stock-analysis.webp)',
+    ])
+    expect(Array.from(stems).toSorted()).toEqual([
+      'bar-basic--department-spend',
+      'candlestick-basic--aapl-stock-analysis',
+    ])
+  })
+
+  test('filters vault views to matched doc stems and reports missing stems', () => {
+    const bar: ChartViewEntry = {
+      baseFile: 'bar/Basic.base',
+      viewName: 'Department Spend',
+      chartType: 'bar-chart',
+    }
+    const vintage: ChartViewEntry = {
+      baseFile: 'bar/CustomTheme.base',
+      viewName: 'Vintage',
+      chartType: 'bar-chart',
+    }
+    const docStems = new Set(['bar-basic--department-spend', 'missing-basic--nope'])
+    const { matched, missingStems } = filterDocsViews([bar, vintage], docStems)
+
+    expect(matched).toEqual([bar])
+    expect(missingStems).toEqual(['missing-basic--nope'])
   })
 })
 
@@ -179,14 +230,15 @@ describe('captureCanvasScreenshot and captureView', () => {
     const page = createObsidianPage(client)
 
     try {
-      const outPath = path.join(tempOut, 'canvas.png')
+      const outPath = path.join(tempOut, 'canvas.webp')
       await captureCanvasScreenshot(page, outPath)
 
       const content = await fs.readFile(outPath, 'utf8')
       expect(content).toBe('png-canvas-bytes')
       expect(capturedParams).toEqual([
         {
-          format: 'png',
+          format: 'webp',
+          quality: DEFAULT_WEBP_QUALITY,
           clip: { x: 12, y: 34, width: 668, height: 501, scale: 1 },
         },
       ])
@@ -207,7 +259,7 @@ describe('captureCanvasScreenshot and captureView', () => {
           viewName: 'Department Spend',
           chartType: 'echarts-bar',
         },
-        fileName: 'bar-basic--department-spend.png',
+        fileName: 'bar-basic--department-spend.webp',
         ok: true,
       })
     } finally {
@@ -264,7 +316,7 @@ describe('captureCanvasScreenshot and captureView', () => {
         5_000,
       )
       expect(result.ok).toBe(false)
-      expect(result.fileName).toBe('bar-basic--broken-view.png')
+      expect(result.fileName).toBe('bar-basic--broken-view.webp')
       expect(result.error).toContain('Simulated renderer error')
     } finally {
       await client.close()
@@ -367,7 +419,7 @@ describe('prepareOutputDir and runSurvey completeness', () => {
 
       expect(exitCode).toBe(0)
       const files = (await fs.readdir(tempOut)).toSorted()
-      const expectedFiles = sampleEntries.map(screenshotFileName).toSorted()
+      const expectedFiles = sampleEntries.map(entry => screenshotFileName(entry)).toSorted()
       expect(files).toEqual(expectedFiles)
       expect(stderrOutput).toContain('captured 3/3 screenshots')
     } finally {
@@ -416,6 +468,34 @@ describe('prepareOutputDir and runSurvey completeness', () => {
 
       expect(exitCode).toBe(1)
       expect(stderrOutput).toContain('missing output file')
+    } finally {
+      await fs.rm(tempOut, { recursive: true, force: true })
+    }
+  })
+
+  test('runSurvey with docsOnly captures only views matching doc stems and warns about missing stems', async () => {
+    const tempOut = await fs.mkdtemp(path.join(os.tmpdir(), 'bck-survey-docs-only-'))
+    try {
+      let stderrOutput = ''
+      const exitCode = await runSurvey({
+        docsOnly: true,
+        resolveTheme: () => ({ theme: undefined, outputDir: tempOut }),
+        collectViews: () => sampleEntries,
+        collectDocStems: () => new Set(['bar-basic--department-spend', 'missing--gone']),
+        writeStderr: message => {
+          stderrOutput += message
+        },
+        captureEntry: async (entry, outputDir) => {
+          const fileName = screenshotFileName(entry)
+          await fs.writeFile(path.join(outputDir, fileName), `fresh-${entry.chartType}`)
+          return { entry, fileName, ok: true }
+        },
+      })
+
+      expect(exitCode).toBe(0)
+      expect(await fs.readdir(tempOut)).toEqual(['bar-basic--department-spend.webp'])
+      expect(stderrOutput).toContain('missing--gone')
+      expect(stderrOutput).toContain('captured 1/1 screenshots')
     } finally {
       await fs.rm(tempOut, { recursive: true, force: true })
     }

@@ -14,6 +14,8 @@
     "docs:screenshots:compare": "bun scripts/compare-screenshots.ts",
     "docs:screenshots:dark": "SURVEY_THEME=dark bun scripts/survey-chart-types.ts",
     "docs:screenshots:dark:headless": "SURVEY_THEME=dark xvfb-run --auto-servernum --server-args='-screen 0 1920x1080x24' bun scripts/survey-chart-types.ts",
+    "docs:screenshots:docs": "bun scripts/survey-chart-types.ts --docs-only",
+    "docs:screenshots:docs:headless": "xvfb-run --auto-servernum --server-args='-screen 0 1920x1080x24' bun scripts/survey-chart-types.ts --docs-only",
     "docs:screenshots:headless": "xvfb-run --auto-servernum --server-args='-screen 0 1920x1080x24' bun scripts/survey-chart-types.ts",
     "fmt": "bun fmt --no-script",
     "fmt:check": "bun fmt --no-script --check",

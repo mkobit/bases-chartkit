@@ -22,7 +22,7 @@ export interface ViewportClip {
 }
 
 export interface ScreenshotOptions {
-  readonly format?: 'png' | 'jpeg'
+  readonly format?: 'png' | 'jpeg' | 'webp'
   readonly quality?: number
   readonly clip?: ViewportClip
 }
