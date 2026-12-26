@@ -4,9 +4,9 @@ This directory contains deterministic generator scripts for `bases-chartkit-exam
 
 ## Layout rules
 
-- Put one primary `.base` file in each chart type directory (for example, `bar/Basic.base`) with multiple views in `views:`.
+- Put one primary `.base` file in each chart type directory (for example, `bar/Basic.base`) with multiple entries under `views:`.
 - Create a separate `.base` file (for example, `bar/CustomData.base`) only when a variant needs a different note schema or dataset.
-- Put backing notes under `<chartType>/notes/` (for example, `bar/notes/Dept-Spend-0.md`).
+- Put backing notes in `<chartType>/notes/` (for example, `bar/notes/Dept-Spend-0.md`).
 
 ## Demo data rules
 
@@ -14,7 +14,7 @@ This directory contains deterministic generator scripts for `bases-chartkit-exam
 - Use multi-color palettes, `itemStyle` gradients, or category groupings instead of monotone defaults.
 - Include natural variance such as peaks, valleys, non-monotonic trends, and negative values where applicable.
 - Use realistic dates across weeks, months, or quarters instead of consecutive days.
-- Read [dataviz.md](../../.agents/references/dataviz.md) when you choose palettes, gradients, or axis intervals.
+- Read [dataviz.md](../../.agents/references/dataviz.md) when you select palettes, gradients, or axis intervals.
 
 ## Standard view set
 
