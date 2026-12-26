@@ -1,3 +1,6 @@
+# The guest can read and change this checkout, including ignored files such as .env.
+# Start the guest from a fresh clone, not from your working checkout.
+# This environment supplies no AGY login. Do not copy or mount a host login.
 schemaVersion: '1'
 name: bases-chartkit-agy
 agent: antigravity
@@ -7,9 +10,3 @@ workspace:
 kits:
   - 'git+https://github.com/docker/sbx-kits-contrib.git#ref=21e1928b5fe0036163307ea8047e48390f2d6fec&dir=antigravity'
   - ./kit
-args:
-  hostGeminiDir:
-    default: /home/mkobit/.gemini/antigravity-cli
-additionalWorkspaces:
-  - path: ${{ env.args.hostGeminiDir }}
-    readOnly: true

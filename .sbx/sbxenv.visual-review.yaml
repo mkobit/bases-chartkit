@@ -1,3 +1,5 @@
+# The guest can read and change this checkout, including ignored files such as .env.
+# Start the guest from a fresh clone, not from your working checkout.
 schemaVersion: '1'
 name: bases-chartkit-visual-review
 agent: codex

@@ -160,7 +160,7 @@ bun install
 
 ### Docker Sandboxes Setup (Optional)
 
-To work within the Docker Sandbox environment, you can run commands directly using the tracked environment files. For example:
+The sandbox mounts the checkout, including ignored files, so start it from a fresh clone. To work within the Docker Sandbox environment, you can run commands directly using the tracked environment files. For example:
 
 ```sh
 sbx env exec .sbx/sbxenv.yaml -- mise run check
@@ -173,7 +173,6 @@ sbx env run .sbx/sbxenv.yaml
 sbx env run .sbx/sbxenv.yaml ~/.local/share/sbx/personal/personal.sbxenv.yaml
 sbx env exec .sbx/sbxenv.yaml ~/.local/share/sbx/personal/personal.sbxenv.yaml -- mise run check
 ```
-*For AGY, substitute `.sbx/sbxenv.agy.yaml`.*
 
 ### Task Workflows (mise)
 
