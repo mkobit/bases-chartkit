@@ -5,7 +5,7 @@ import { isRecord } from './transformers/bases-values'
 export type OptionOverrideError =
   { readonly kind: 'invalid_json'; readonly message: string } | { readonly kind: 'non_object' }
 
-type ParsedOverrideResult =
+export type ParsedOverrideResult =
   | { readonly kind: 'empty' }
   | { readonly kind: 'ok'; readonly value: Readonly<Record<string, unknown>> }
   | { readonly kind: 'error'; readonly error: OptionOverrideError }
@@ -40,7 +40,7 @@ function parseStringOverride(rawOverride: string): ParsedOverrideResult {
   return rawOverride.trim() === '' ? { kind: 'empty' } : parseNonEmptyStringOverride(rawOverride)
 }
 
-function parseOptionOverride(rawOverride: unknown): ParsedOverrideResult {
+export function parseOptionOverride(rawOverride: unknown): ParsedOverrideResult {
   return rawOverride === undefined || rawOverride === null
     ? { kind: 'empty' }
     : typeof rawOverride === 'string'

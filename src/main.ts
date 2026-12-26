@@ -6,6 +6,7 @@ import { initializeI18n } from './lang/i18n'
 import { t } from './lang/text'
 import { partitionCustomThemes } from './charts/obsidian-theme'
 import type { BaseChartView } from './views/base-chart-view'
+import { registerChartCliHandlers } from './views/cli-handlers'
 import { ActiveChartRegistry, registerChartCommands } from './views/chart-commands'
 import { registerChartViews } from './views/register-views'
 
@@ -39,6 +40,7 @@ export default class BarePlugin extends Plugin {
     })
 
     registerChartCommands(this)
+    registerChartCliHandlers(this)
     registerChartViews(this)
 
     this.addSettingTab(new SettingTab(this.app, this))
