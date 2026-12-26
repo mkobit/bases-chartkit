@@ -4,7 +4,8 @@ This directory contains ECharts option builders and chart transformers.
 
 ## Chart integration map
 
-Adding a chart type can affect every layer below. Updating an option or style can affect only a transformer and its tests.
+Adding a chart type can affect every layer below.
+Updating an option or style can affect only a transformer and its tests.
 
 - **Transformer types and dispatch**: [transformer.ts](transformer.ts) (`ChartTransformerOptions`, `transformDataToOption`), [base.ts](transformers/base.ts), and builders in `src/charts/transformers/`.
 - **View type registry**: [registered-views.ts](registered-views.ts) (`REGISTERED_CHART_VIEW_TYPES`).

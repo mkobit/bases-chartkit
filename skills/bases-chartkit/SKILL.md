@@ -7,7 +7,7 @@ description: Configure Bases Chart Kit views in Obsidian .base files and structu
 
 Author `.base` chart views and compatible note frontmatter for the **Bases Chart Kit** Obsidian plugin.
 
-## Scope & boundaries
+## Scope and boundaries
 
 - **This skill owns**: Bases Chart Kit's 36 registered `type` IDs, chart view YAML config keys, expected note frontmatter shapes, value/axis formatters, `echartsOption` overrides, and the raw `echarts` view dataset contract.
 - **Assume `obsidian-bases`** for general `.base` YAML (`filters`, `formulas`, `properties`, `summaries`, `sort`, `limit`, `groupBy`) and built-in views (`table`, `cards`, `list`, `map`, `kanban`).
@@ -26,7 +26,7 @@ Author `.base` chart views and compatible note frontmatter for the **Bases Chart
    - Add `echartsOption` (JSON string or YAML mapping) to any chart view to deep-merge custom ECharts options.
    - Use `type: echarts` for full custom ECharts specs; its `dataset` must include an entry with `id: "bases"` and must not set `source` or `transform` on that entry.
 
-## Choose a chart family & open its reference
+## Choose a chart family and open its reference
 
 | Visualization goal | Registered `type` IDs | Reference to open |
 | :--- | :--- | :--- |

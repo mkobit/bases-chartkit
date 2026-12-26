@@ -35,13 +35,11 @@
   "license": "MIT",
   "devDependencies": {
     "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
-    "@eslint/compat": "^2.1.1",
     "@eslint/core": "^1.2.1",
     "@eslint/js": "^10.0.1",
     "@eslint/json": "^2.1.1",
     "@types/bun": "^1.4.5",
     "@types/node": "^26.6.11",
-    "commander": "^15.1.0",
     "esbuild": "0.28.2",
     "eslint": "^10",
     "eslint-plugin-functional": "^10.0.1",
@@ -55,7 +53,6 @@
     "obsidian-launcher": "^3.5.0",
     "release-please": "^17.12.0",
     "temporal-spec": "^1.0.1",
-    "tslib": "2.9.1",
     "typescript": "^6.0.3",
     "typescript-eslint": "8.74.0",
     "yaml": "^2.9.1"

@@ -1,6 +1,8 @@
 # End-to-end testing
 
-[scripts/run-e2e.ts](../scripts/run-e2e.ts) starts one Obsidian instance per suite (`standard`, `light`, `dark`) and runs `bun test` over `e2e/*.e2e.ts` through the Chrome DevTools Protocol fixture in [obsidian.ts](fixtures/obsidian.ts). Use `bun run test:e2e:headless` for `xvfb-run` execution.
+[scripts/run-e2e.ts](../scripts/run-e2e.ts) starts one Obsidian instance per suite (`standard`, `light`, `dark`, `mobile`).
+It runs `bun test` over `e2e/*.e2e.ts` through the Chrome DevTools Protocol fixture in [obsidian.ts](fixtures/obsidian.ts).
+Use `bun run test:e2e:headless` for `xvfb-run` execution.
 
 ## Use the internal Obsidian API
 
@@ -8,7 +10,9 @@ Use `evaluateObsidian` to inspect or change Obsidian state through the internal 
 
 ## Context isolation
 
-`evaluateObsidian` serializes the callback with `.toString()` and runs it in the Obsidian renderer. Variables from the test scope are not available inside the callback. Pass all inputs explicitly in the third argument:
+`evaluateObsidian` serializes the callback with `.toString()` and runs it in the Obsidian renderer.
+Test-scope variables are not available inside the callback.
+Pass all inputs in the third argument:
 
 ```typescript
 await evaluateObsidian(page, async (app, args: { filename: string }) => {

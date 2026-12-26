@@ -7,9 +7,6 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Bun](https://img.shields.io/badge/Bun-%23000000.svg?style=flat&logo=bun&logoColor=white)](https://bun.sh)
 
-> [!WARNING]
-> **Work in Progress** as of 2026-04-10. This plugin is under active development.
-
 ## Project summary
 
 Bases Chart Kit is a visualization-heavy plugin for Obsidian that bridges the gap between your vault's data and powerful, interactive charts.
@@ -24,19 +21,25 @@ By leveraging the **Obsidian Bases API** for data querying and **Apache ECharts*
 - **Performance**: Ensure high performance and responsiveness, even with large datasets, by using optimized data structures and chart rendering techniques.
 - **Extensibility**: Lay the groundwork for future integrations, such as Mermaid diagrams or custom chart types.
 
-## Installation (manual)
+## Installation
 
 ### Requirements
 
 - Obsidian `1.15.1` or later.
 - The Obsidian **Bases** core plugin enabled.
-- Works on desktop and mobile (`isDesktopOnly: false`).
+- Desktop and mobile support (`isDesktopOnly: false`).
 
-### Install from GitHub releases
+### Install beta releases with BRAT
 
-- Download `main.js`, `manifest.json`, and `styles.css` from the latest GitHub release.
-- Place them in `<vault>/.obsidian/plugins/bases-chartkit/`.
-- Enable the plugin in **Settings → Community plugins**.
+1. Install the [BRAT](https://github.com/TfTHacker/obsidian42-brat) community plugin in Obsidian.
+2. Add `mkobit/bases-chartkit` as a beta plugin in BRAT settings.
+3. Enable **Bases Chart Kit** in **Settings → Community plugins**.
+
+### Install manually from GitHub releases
+
+1. Download `main.js`, `manifest.json`, and `styles.css` from the latest GitHub release.
+2. Copy them to `<vault>/.obsidian/plugins/bases-chartkit/`.
+3. Enable **Bases Chart Kit** in **Settings → Community plugins**.
 
 ## Usage
 
@@ -73,7 +76,7 @@ This configuration extracts the Date, Open, Close, High, and Low properties from
 Bases Chart Kit registers 36 chart view types.
 See [Chart types reference](docs/chart-types.md) for the full list and `.base` configuration examples.
 
-<!-- TODO: screenshot -->
+![AAPL stock analysis candlestick chart](docs/images/chart-types/candlestick-basic--aapl-stock-analysis.png)
 
 ### Note interactivity
 
@@ -119,7 +122,7 @@ To add custom themes, paste theme JSON from the [ECharts Theme Builder](https://
 
 ## Troubleshooting and known limitations
 
-- **Malformed `echartsOption` JSON on preset views**: Preset views ignore invalid or non-object `echartsOption` overrides without an error message and render the base chart as-is. In contrast, the generic `echarts` view displays YAML parse, dataset, and render errors directly inside the view.
+- **Malformed `echartsOption` on preset views**: Preset views show an Obsidian notice for invalid JSON or non-object `echartsOption` values. The chart still renders with the base option so the view stays usable. The generic `echarts` view shows YAML parse, dataset, and render errors directly inside the view.
 - **`map-chart` GeoJSON requirement**: `map-chart` requires a valid GeoJSON file in your vault specified by `mapFile`, and region values in `regionProp` must match the feature names in that file.
 - **`sankey-chart` cycle rejection**: `sankey-chart` requires a directed acyclic graph (DAG). Self-links are dropped automatically, and cycles (such as A → B → A) prevent the chart from rendering and show an error notice.
 - **`combo-chart` duplicate categories**: When multiple rows share the same X-axis category within a series (or overlay), `combo-chart` uses the first matching row instead of aggregating values.
@@ -158,15 +161,16 @@ Install dependencies:
 bun install
 ```
 
-### Docker Sandboxes Setup (Optional)
+### Docker sandbox setup (optional)
 
-The sandbox mounts the checkout, including ignored files, so start it from a fresh clone. To work within the Docker Sandbox environment, you can run commands directly using the tracked environment files. For example:
+The sandbox mounts the checkout, including ignored files, so start it from a fresh clone.
+To run commands inside the Docker Sandbox, pass the environment file:
 
 ```sh
 sbx env exec .sbx/sbxenv.yaml -- mise run check
 ```
 
-You may append a personal, untracked host configuration layer (e.g., `~/.local/share/sbx/personal/personal.sbxenv.yaml`):
+To add a personal host layer (for example, `~/.local/share/sbx/personal/personal.sbxenv.yaml`):
 
 ```sh
 sbx env run .sbx/sbxenv.yaml
@@ -174,7 +178,7 @@ sbx env run .sbx/sbxenv.yaml ~/.local/share/sbx/personal/personal.sbxenv.yaml
 sbx env exec .sbx/sbxenv.yaml ~/.local/share/sbx/personal/personal.sbxenv.yaml -- mise run check
 ```
 
-### Task Workflows (mise)
+### Task workflows (mise)
 
 This project uses `mise` task definitions in `.mise/` for task DAG resolution, parallel checks, and build caching:
 
@@ -246,19 +250,13 @@ MIT License
 
 ## Release policy
 
-Stable plugin releases use unprefixed UTC Calendar Versioning in the form `YYYY.M.D`, for example `2026.11.5`.
-Unpadded month and day values fit the three-number version format Obsidian requires.
-Sort by the numeric fields to put releases in date order.
-Publish one stable release per UTC day.
-The Obsidian release workflow accepts stable versions only.
+Plugin releases use unprefixed UTC Calendar Versioning in the form `YYYY.M.D` (for example, `2026.12.24`).
+Unpadded month and day values fit the numeric version format that Obsidian requires.
+Until the first stable release (`"prerelease": true` in `release-please-config.json`), releases use a `-beta.N` suffix (for example, `2026.12.24-beta.1`).
+`N` increases when multiple beta releases publish on the same UTC day.
+`.github/workflows/release-please.yml` automates daily UTC CalVer versioning with `scripts/release/run-release-please.ts` and `scripts/release/calver-versioning-strategy.ts`.
+`scripts/release/validate-metadata.ts` validates both `YYYY.M.D` and `YYYY.M.D-beta.N` tags.
 
-1. Squash merge a PR with a `Release-As: 2026.11.5` trailer in the resulting commit message, using the planned UTC release date.
-2. Review the release PR from Release Please and check that the version in `manifest.json` matches the planned release tag.
-3. If the minimum Obsidian version changes, update `versions.json` in the release PR.
-4. Merge the release PR after CI passes.
-   The workflow builds the plugin, attaches its assets to a draft, and then publishes the release.
-
-If the asset upload fails, run the Release workflow with the existing draft's tag.
-Existing releases keep their current tags.
+See [RELEASING.md](RELEASING.md) for the full release procedure and `Release-As:` overrides.
 
 [Obsidian release requirements](https://docs.obsidian.md/Plugins/Releasing/Submit%20your%20plugin) · [Release Please version overrides](https://github.com/googleapis/release-please#how-do-i-change-the-version-number)

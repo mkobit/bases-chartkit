@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Plugin documentation
+    url: https://github.com/mkobit/bases-chartkit#readme
+    about: Read installation instructions, chart examples, and configuration options.
+  - name: Chart types guide
+    url: https://github.com/mkobit/bases-chartkit/blob/main/docs/chart-types.md
+    about: Check supported chart types and their options before opening a request.
