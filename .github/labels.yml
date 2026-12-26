@@ -1,0 +1,62 @@
+# Declarative GitHub label taxonomy for bases-chartkit.
+# Sync to GitHub with: bun scripts/sync-labels.ts (add --dry-run to preview)
+
+labels:
+  # Type
+  - name: bug
+    color: 'd73a4a'
+    description: Something is not working as expected.
+  - name: enhancement
+    color: 'a2eeef'
+    description: New feature or improvement request.
+  - name: usability
+    color: 'fbca04'
+    description: Chart readability, layout, or mobile user experience feedback.
+  - name: documentation
+    color: '0075ca'
+    description: Improvements or additions to documentation.
+
+  # Platform
+  - name: mobile
+    color: 'c5def5'
+    description: Issue or request specific to Obsidian mobile.
+  - name: desktop
+    color: 'bfdadc'
+    description: Issue or request specific to Obsidian desktop.
+
+  # Product area
+  - name: chart-types
+    color: '5319e7'
+    description: Specific chart type rendering, options, or data mapping.
+  - name: bases-api
+    color: '1d76db'
+    description: Integration with the Obsidian Bases API or .base files.
+  - name: theming
+    color: 'd876e3'
+    description: Light mode, dark mode, colors, or Obsidian theme styling.
+  - name: extensibility
+    color: '0e8a16'
+    description: Custom echartsOption overrides or external integrations.
+  - name: performance
+    color: 'e99695'
+    description: Rendering speed, bundle size, or large dataset handling.
+  - name: accessibility
+    color: '006b75'
+    description: Contrast, keyboard navigation, or screen reader support.
+
+  # Triage
+  - name: needs-triage
+    color: 'ededed'
+    description: Waiting for initial review and labeling.
+  - name: needs-repro
+    color: 'f9d0c4'
+    description: Needs steps or a sample .base file to reproduce.
+  - name: good-first-issue
+    color: '7057ff'
+    description: Good starting task for new contributors.
+  - name: help-wanted
+    color: '008672'
+    description: Open for community contributions.
+  - name: blocked
+    color: 'b60205'
+    description: Blocked on an upstream issue or another task.

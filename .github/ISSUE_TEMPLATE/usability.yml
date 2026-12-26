@@ -1,0 +1,38 @@
+name: Usability and layout feedback
+description: Report chart readability, label overlap, theming, or mobile layout issues.
+labels:
+  - usability
+  - needs-triage
+body:
+  - type: input
+    id: chart-type
+    attributes:
+      label: Chart type
+      description: Which chart view has the readability or layout issue?
+      placeholder: 'bar, line, pie, sankey, ...'
+    validations:
+      required: true
+  - type: textarea
+    id: feedback
+    attributes:
+      label: What looks hard to read or use?
+      description: Describe the overlap, spacing, theme contrast, or interaction issue.
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Platform and theme
+      options:
+        - Desktop — light theme
+        - Desktop — dark theme
+        - Mobile — light theme
+        - Mobile — dark theme
+        - Multiple platforms or themes
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or sample config
+      description: Optional. Attach a screenshot or paste the `.base` view config.
