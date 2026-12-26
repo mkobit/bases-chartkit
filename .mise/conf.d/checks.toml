@@ -26,7 +26,7 @@ run = "bun run check:quality-ratchet"
 description = "Validate the Docker Sandbox kit and environment files"
 sources = [".sbx/**/*"]
 run = [
-  "sbx kit validate .sbx/kit --offline",
+  "sbx kit validate .sbx/kit",
   "sbx env plan .sbx/sbxenv.yaml",
   "sbx env plan .sbx/sbxenv.agy.yaml",
   "sbx env plan .sbx/sbxenv.claude.yaml",
