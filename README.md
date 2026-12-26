@@ -163,6 +163,7 @@ bun install
 
 ### Docker sandbox setup (optional)
 
+The sandbox mounts the checkout, including ignored files, so start it from a fresh clone.
 To run commands inside the Docker Sandbox, pass the environment file:
 
 ```sh
@@ -176,8 +177,6 @@ sbx env run .sbx/sbxenv.yaml
 sbx env run .sbx/sbxenv.yaml ~/.local/share/sbx/personal/personal.sbxenv.yaml
 sbx env exec .sbx/sbxenv.yaml ~/.local/share/sbx/personal/personal.sbxenv.yaml -- mise run check
 ```
-
-*For AGY, substitute `.sbx/sbxenv.agy.yaml`.*
 
 ### Task workflows (mise)
 
