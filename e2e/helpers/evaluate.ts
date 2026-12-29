@@ -975,6 +975,100 @@ export async function isGraphLayouting(page: Page, seriesIndex = 0): Promise<boo
 }
 
 /**
+ * Shows the tooltip of one data item through ECharts' public `showTip` action
+ * and returns the tooltip text.
+ *
+ * Use this instead of `hoverChartDataPointAndGetTooltip` when the position of
+ * a data item is random, such as a node in a force layout. A pointer hits the
+ * topmost shape at a pixel, and the label of a different node can be on top of
+ * the target node. `showTip` addresses the data item directly, so the layout
+ * has no effect on the result.
+ *
+ * The action and the read run in one renderer task, so no re-render or pointer
+ * event can occur between them. This does not test pointer hit detection.
+ * Only item-triggered tooltips are supported: see
+ * `hoverChartDataPointAndGetTooltip` for the limit on axis-triggered tooltips.
+ */
+export async function showDataItemTooltip(
+  page: Page,
+  args: { readonly seriesIndex: number; readonly dataIndex: number },
+): Promise<string | null> {
+  return evaluateObsidian(
+    page,
+    (app, a) => {
+      interface ChartLike {
+        readonly chart: {
+          readonly dispatchAction: (payload: {
+            readonly type: string
+            readonly seriesIndex: number
+            readonly dataIndex: number
+          }) => void
+          readonly getDom: () => HTMLElement
+        } | null
+      }
+
+      const isChartView = (obj: unknown): obj is ChartLike => {
+        if (obj === null || typeof obj !== 'object') {
+          return false
+        }
+        if (!('getChartOption' in obj) || !('chart' in obj)) {
+          return false
+        }
+        return typeof obj.getChartOption === 'function' && obj.chart !== undefined
+      }
+
+      const findChartView = (
+        obj: unknown,
+        depth: number,
+        visited: readonly unknown[],
+      ): ChartLike | undefined => {
+        if (obj === null || (typeof obj !== 'object' && typeof obj !== 'function')) {
+          return undefined
+        }
+        if (depth > 8 || visited.includes(obj)) {
+          return undefined
+        }
+        if (isChartView(obj)) {
+          return obj
+        }
+        const nextVisited = [...visited, obj]
+        const values: readonly unknown[] = Object.values(obj)
+        return values.reduce<ChartLike | undefined>(
+          (found, value) => found ?? findChartView(value, depth + 1, nextVisited),
+          undefined,
+        )
+      }
+
+      const isZrOwnedDiv = (el: Element): boolean =>
+        'domBelongToZr' in el && el.domBelongToZr === true
+
+      const leaves = [app.workspace.getLeaf(false), ...app.workspace.getLeavesOfType('bases')]
+
+      const chartView = leaves.reduce<ChartLike | undefined>(
+        (found, leaf) => found ?? (leaf ? findChartView(leaf.view, 0, []) : undefined),
+        undefined,
+      )
+
+      const chart = chartView?.chart
+      if (!chart) {
+        return null
+      }
+      chart.dispatchAction({
+        type: 'showTip',
+        seriesIndex: a.seriesIndex,
+        dataIndex: a.dataIndex,
+      })
+      const text = Array.from(chart.getDom().querySelectorAll('div'))
+        .filter(isZrOwnedDiv)
+        .map(el => el.textContent ?? '')
+        .join(' ')
+      return text.length > 0 ? text : null
+    },
+    args,
+  )
+}
+
+/**
  * Moves the real (OS-level) mouse over a specific data point's rendered
  * shape and returns the tooltip text that appears.
  *
