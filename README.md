@@ -3,6 +3,7 @@
 [![Obsidian Badge](https://img.shields.io/badge/obsidian-plugin-7a3ee8?logo=obsidian)](https://obsidian.md/)
 [![CI](https://github.com/mkobit/bases-chartkit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mkobit/bases-chartkit/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/mkobit/bases-chartkit)](https://github.com/mkobit/bases-chartkit/releases)
+[![CalVer](https://img.shields.io/badge/CalVer-YYYY.M.D-blue)](RELEASING.md#versioning-and-changelog)
 [![Changelog](https://img.shields.io/badge/changelog-view-blue)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Bun](https://img.shields.io/badge/Bun-%23000000.svg?style=flat&logo=bun&logoColor=white)](https://bun.sh)
