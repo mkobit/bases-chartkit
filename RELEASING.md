@@ -26,7 +26,7 @@ The release is made non-draft (and locked by GitHub's immutable-releases setting
 
 ## Versioning and changelog
 
-The plugin uses UTC CalVer (`YYYY.M.D`, without leading zeros on month or day).
+The plugin uses UTC [CalVer](https://calver.org/) (`YYYY.M.D`, without leading zeros on month or day).
 Until the first stable release is declared (`"prerelease": true` in `release-please-config.json`), releases use a `-beta.N` prerelease suffix (for example, `2026.12.24-beta.1`), incrementing `N` if multiple releases occur on the same UTC day.
 Historical `0.x` releases (`0.1.0`–`0.4.0`) used SemVer (`X.Y.Z`).
 
