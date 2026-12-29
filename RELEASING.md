@@ -3,7 +3,9 @@
 ## One-time setup
 
 1. **`RELEASE_PLEASE_TOKEN` secret** — create a fine-grained PAT or GitHub App token with `contents: write` and `pull-requests: write` on this repo.
-   Add it under Settings → Secrets and variables → Actions as `RELEASE_PLEASE_TOKEN`.
+   Add it under Settings → Environments → `release-please` as the environment secret `RELEASE_PLEASE_TOKEN`.
+   Permit only the `main` branch to deploy to that environment.
+   Do not add it as a repository secret, because a workflow on any pushed branch can read a repository secret.
    Without this, the `Release please` workflow fails with `Input required and not supplied: token`.
    (Using the default `GITHUB_TOKEN` would work but PRs it creates do not trigger CI checks.)
 
