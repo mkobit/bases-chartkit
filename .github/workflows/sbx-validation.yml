@@ -66,6 +66,6 @@ jobs:
         continue-on-error: true
         run: |
           ls -l /dev/kvm; sudo chmod 666 /dev/kvm
-          sbx settings list 2>&1 | head -40 || true
-          time sbx env create .sbx/sbxenv.yaml
-          sbx env exec .sbx/sbxenv.yaml -- bash -lc 'id; bun --version; mise --version'
+          sbx diagnose || true
+          time sbx env create --force .sbx/sbxenv.yaml
+          sbx env exec .sbx/sbxenv.yaml -- bash -lc 'id; bun --version; mise --version; mise run dev:check'
