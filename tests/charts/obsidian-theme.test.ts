@@ -224,7 +224,7 @@ describe('obsidian-theme', () => {
 
     function renderStyles(
       option: EChartsOption,
-    ): readonly { readonly text: string; readonly fill: string }[] {
+    ): readonly { readonly text: string; readonly fill: string; readonly stroke: string }[] {
       registerTheme('dark-colors-test', buildEChartsThemeFromObsidian(tokens))
       const chart = init(null, 'dark-colors-test', {
         renderer: 'svg',
@@ -241,6 +241,7 @@ describe('obsidian-theme', () => {
           .map(({ style }) => ({
             text: String(style['text'] ?? ''),
             fill: String(style['fill'] ?? ''),
+            stroke: String(style['stroke'] ?? ''),
           }))
       } finally {
         chart.dispose()
@@ -275,6 +276,21 @@ describe('obsidian-theme', () => {
         visualMap: { type: 'piecewise', min: 0, max: 10, inRange: { symbolSize: [4, 20] } },
       }).map(({ fill }) => fill)
       expect(fills).toContain(tokens.palette[0] ?? 'no palette')
+    })
+
+    it('separates sunburst segments with the Obsidian background color', () => {
+      const strokes = renderStyles({
+        series: [{ type: 'sunburst', data: [{ name: 'Build', value: 2 }] }],
+      }).map(({ stroke }) => stroke)
+      expect(strokes).toContain(tokens.backgroundPrimary)
+      expect(strokes).not.toContain('white')
+    })
+
+    it('draws tree branches in the faint Obsidian text color', () => {
+      const strokes = renderStyles({
+        series: [{ type: 'tree', data: [{ name: 'Site', children: [{ name: 'Build' }] }] }],
+      }).map(({ stroke }) => stroke)
+      expect(strokes).toContain(tokens.textFaint)
     })
   })
 
@@ -334,8 +350,23 @@ describe('obsidian-theme', () => {
         { name: 'bad-json', json: '{not-valid' },
         { name: 'not-object', json: '[1, 2, 3]' },
       ])
-      expect(result.valid).toEqual([{ name: 'valid-theme', theme: { color: ['#111111'] } }])
+      expect(result.valid).toMatchObject([{ name: 'valid-theme', theme: { color: ['#111111'] } }])
       expect(result.invalidNames).toEqual(['bad-json', 'not-object'])
+    })
+
+    it.each([
+      ['uses the first theme color for a size scale', {}, '#111111'],
+      ['keeps the size scale color of the theme', { contentColor: '#222222' }, '#222222'],
+    ])('%s', (_name, visualMap, contentColor) => {
+      const { valid } = partitionCustomThemes([
+        { name: 'brand', json: JSON.stringify({ color: ['#111111', '#333333'], visualMap }) },
+      ])
+      expect(valid).toMatchObject([{ theme: { visualMap: { contentColor } } }])
+    })
+
+    it('accepts a theme without colors', () => {
+      const { valid } = partitionCustomThemes([{ name: 'plain', json: '{"darkMode":true}' }])
+      expect(valid).toEqual([{ name: 'plain', theme: { darkMode: true } }])
     })
   })
 })
