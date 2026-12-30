@@ -49,6 +49,12 @@ function isUserEvent(value: unknown): value is UserEvent {
   return typeof value === 'object' && value !== null
 }
 
+// Each window has its own `MouseEvent` and `HTMLElement`. Before Obsidian 1.16,
+// `instanceof` is false for the events and elements of a popout window.
+function isMouseEvent(event: UserEvent): event is MouseEvent {
+  return event.instanceOf(MouseEvent)
+}
+
 export function formatEChartsErrorMessage(err: unknown, fallback: string): string {
   if (err instanceof Error && err.message.trim().length > 0) {
     return err.message
@@ -448,7 +454,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     if (filePaths.length === 0) {
       return
     }
-    if (rawEvent instanceof MouseEvent) {
+    if (isMouseEvent(rawEvent)) {
       rawEvent.preventDefault()
     }
     const singlePath = filePaths[0]
@@ -460,7 +466,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     populateDisambiguationMenu(menu, filePaths, filePath => {
       void this.app.workspace.openLinkText(filePath, '', mod)
     })
-    if (rawEvent instanceof MouseEvent) {
+    if (isMouseEvent(rawEvent)) {
       menu.showAtMouseEvent(rawEvent)
     }
   }
@@ -478,7 +484,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
       return
     }
     const targetEl =
-      (rawEvent instanceof MouseEvent && rawEvent.target instanceof HTMLElement
+      (isMouseEvent(rawEvent) && rawEvent.targetNode?.instanceOf(HTMLElement)
         ? rawEvent.target
         : undefined) ?? this.chartEl
     this.app.workspace.trigger('hover-link', {
@@ -501,7 +507,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     if (filePaths.length === 0) {
       return
     }
-    if (rawEvent instanceof MouseEvent) {
+    if (isMouseEvent(rawEvent)) {
       rawEvent.preventDefault()
     }
     const singlePath = filePaths[0]
@@ -512,7 +518,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
       }
       const menu = new Menu()
       this.app.workspace.trigger('file-menu', menu, file, 'bases-chartkit')
-      if (rawEvent instanceof MouseEvent) {
+      if (isMouseEvent(rawEvent)) {
         menu.showAtMouseEvent(rawEvent)
       }
       return
@@ -531,7 +537,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
       menu.addSeparator()
       this.app.workspace.trigger('files-menu', menu, files, 'bases-chartkit')
     }
-    if (rawEvent instanceof MouseEvent) {
+    if (isMouseEvent(rawEvent)) {
       menu.showAtMouseEvent(rawEvent)
     }
   }
