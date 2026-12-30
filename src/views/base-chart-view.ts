@@ -38,7 +38,6 @@ import { copyChartAsPng, resolveExportBackgroundColor } from '../charts/export-p
 import * as R from 'remeda'
 import { DEFAULT_MAX_CHART_ROWS } from '../constants'
 import {
-  extractTargetFilePath,
   extractTargetFilePaths,
   extractRawMouseEvent,
   resolveSourceNoteFile,
@@ -471,8 +470,10 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
       return
     }
     const data = this.getInteractivityData()
-    const filePath = extractTargetFilePath(params, data)
-    if (!filePath) {
+    const filePaths = extractTargetFilePaths(params, data)
+    const filePath = filePaths[0]
+    // A preview shows one note, so an item with more notes gets no preview.
+    if (filePath === undefined || filePaths.length > 1) {
       return
     }
     const targetEl =
