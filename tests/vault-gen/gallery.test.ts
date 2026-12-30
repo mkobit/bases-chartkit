@@ -2,6 +2,9 @@ import { describe, expect, test } from 'bun:test'
 import * as fs from 'node:fs/promises'
 import * as os from 'node:os'
 import * as path from 'node:path'
+import * as fc from 'fast-check'
+import { writeChartTypeDirectory } from '../../scripts/vault-gen/compiler'
+import { defineGalleryRecipe } from '../../scripts/vault-gen/gallery/recipe'
 import { galleryRecipes } from '../../scripts/vault-gen/gallery/recipes'
 import { collectChartViews, screenshotFileName } from '../../scripts/survey-chart-types'
 
@@ -135,6 +138,43 @@ describe('gallery vault generation', () => {
           },
         ],
       })
+    })
+  })
+})
+
+describe('gallery recipe assets', () => {
+  test('writes the assets of a recipe, and a second run gives the same files', async () => {
+    const recipe = defineGalleryRecipe({
+      id: 'asset-example',
+      sourceIds: ['map-usa'],
+      categories: ['map'],
+      description: 'Recipe with a region file',
+      notePrefix: 'Region',
+      view: {
+        viewName: 'Regions',
+        viewType: 'map',
+        propBindings: { regionProp: 'note.region' },
+        literalOptions: { mapFile: 'gallery/asset-example/assets/regions.geo.json' },
+      },
+      assets: { 'regions.geo.json': '{"type":"FeatureCollection","features":[]}' },
+      arbitrary: fc.constant('North'),
+      toRows: region => [{ region }],
+    })
+
+    await withTempDir(async dir => {
+      await writeChartTypeDirectory(recipe.spec, 1, dir)
+      const first = await readTree(dir)
+      await writeChartTypeDirectory(recipe.spec, 1, dir)
+
+      expect(Object.keys(first)).toEqual([
+        'gallery/asset-example/asset-example.base',
+        'gallery/asset-example/assets/regions.geo.json',
+        'gallery/asset-example/notes/Region-0.md',
+      ])
+      expect(first['gallery/asset-example/assets/regions.geo.json']).toBe(
+        '{"type":"FeatureCollection","features":[]}',
+      )
+      expect(await readTree(dir)).toEqual(first)
     })
   })
 })

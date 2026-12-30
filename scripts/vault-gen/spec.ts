@@ -43,6 +43,11 @@ export type ChartExampleSpec = Readonly<{
   // the comment on `echartsExample` below for why this is never derived
   // from `chartType` automatically.
   echartsExampleUrl?: string
+  // Text files to write under `<chartType>/assets/`, keyed by path relative to
+  // that directory, for example a GeoJSON region file for a map. When this is
+  // set, it is the full content of `assets/`. When it is omitted, the generator
+  // keeps an `assets/` directory that is already in the vault.
+  assets?: Readonly<Record<string, string>>
 }> &
   Readonly<{
     sampleRows: (seed: number) => readonly FrontmatterRow[]
@@ -54,6 +59,7 @@ export type ChartExampleSpecConfig<T> = Readonly<{
   notePrefix: string
   variants: readonly ChartVariantSpec[]
   echartsExampleUrl?: string
+  assets?: ChartExampleSpec['assets']
 }> &
   Readonly<{
     arbitrary: fc.Arbitrary<T>
@@ -89,6 +95,7 @@ export function defineChartExampleSpec<T>(config: ChartExampleSpecConfig<T>): Ch
     ...(config.echartsExampleUrl !== undefined
       ? { echartsExampleUrl: config.echartsExampleUrl }
       : {}),
+    ...(config.assets !== undefined ? { assets: config.assets } : {}),
     sampleRows: seed => {
       const subSeed = deriveSubSeed(seed, config.chartType)
       const sample = getDeterministicSample(config.arbitrary, subSeed)

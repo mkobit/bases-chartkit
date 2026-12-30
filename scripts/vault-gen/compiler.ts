@@ -48,14 +48,15 @@ async function readExistingEntries(targetDir: string): Promise<readonly Dirent[]
 // `assets/` subfolder -- swapping the whole tree (rather than picking off
 // notes/ and top-level .base files individually) is what actually cleans up a
 // variant's slugged subdirectory if a prior generation left one behind under a
-// name the current spec no longer uses. `assets/` is excluded because it holds
-// static, hand-authored files with no fast-check arbitrary to regenerate them
-// from (e.g. map-chart's GeoJSON) -- wiping it on every run would silently
-// delete data this script can't recreate.
+// name the current spec no longer uses. `assets/` is excluded when the spec has
+// no `assets` of its own, because it then holds static, hand-authored files
+// that nothing regenerates (e.g. map-chart's GeoJSON) -- wiping it on every run
+// would silently delete data this script can't recreate.
 async function swapStagedChartDirectory(
   stagingChartDir: string,
   targetDir: string,
   backupDir: string,
+  keepExistingAssets: boolean,
 ): Promise<void> {
   const existingEntries = await readExistingEntries(targetDir)
   if (existingEntries === undefined) {
@@ -67,7 +68,7 @@ async function swapStagedChartDirectory(
   await fs.rename(targetDir, backupDir)
   try {
     await fs.rename(stagingChartDir, targetDir)
-    if (existingEntries.some(entry => entry.name === 'assets')) {
+    if (keepExistingAssets && existingEntries.some(entry => entry.name === 'assets')) {
       await fs.rename(path.join(backupDir, 'assets'), path.join(targetDir, 'assets'))
     }
   } catch (error) {
@@ -77,6 +78,19 @@ async function swapStagedChartDirectory(
   }
 
   await fs.rm(backupDir, { recursive: true, force: true })
+}
+
+async function writeAssets(
+  assetsDir: string,
+  assets: Readonly<Record<string, string>>,
+): Promise<void> {
+  await Promise.all(
+    Object.entries(assets).map(async ([relativePath, content]) => {
+      const filePath = path.join(assetsDir, relativePath)
+      await fs.mkdir(path.dirname(filePath), { recursive: true })
+      await fs.writeFile(filePath, content)
+    }),
+  )
 }
 
 export interface WriteResult {
@@ -127,10 +141,11 @@ export async function writeChartTypeDirectory(
 
     const stagingChartDir = path.join(stagingVaultRoot, spec.chartType)
     await fs.mkdir(stagingChartDir, { recursive: true })
+    await writeAssets(path.join(stagingChartDir, 'assets'), spec.assets ?? {})
 
     const targetDir = path.join(vaultRoot, spec.chartType)
     const backupDir = `${stagingVaultRoot}-backup`
-    await swapStagedChartDirectory(stagingChartDir, targetDir, backupDir)
+    await swapStagedChartDirectory(stagingChartDir, targetDir, backupDir, spec.assets === undefined)
 
     return {
       chartType: spec.chartType,

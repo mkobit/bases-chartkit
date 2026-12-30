@@ -135,6 +135,25 @@ describe('writeChartTypeDirectory', () => {
     })
   })
 
+  test('replaces existing assets with the assets of the spec', async () => {
+    await withTempVault(async vaultRoot => {
+      await seedExistingChartDirectory(vaultRoot, 'bar')
+
+      await writeChartTypeDirectory(
+        makeSpec({ assets: { 'regions/north.geo.json': '{"features":[]}' } }),
+        42,
+        vaultRoot,
+      )
+
+      const assetsDir = path.join(vaultRoot, 'bar', 'assets')
+      expect(await fs.readdir(assetsDir)).toEqual(['regions'])
+      expect(await fs.readFile(path.join(assetsDir, 'regions', 'north.geo.json'), 'utf-8')).toBe(
+        '{"features":[]}',
+      )
+      expect(await fs.readdir(vaultRoot)).toEqual(['bar'])
+    })
+  })
+
   test('preserves previous chart files and assets when sampleRows throws', async () => {
     await withTempVault(async vaultRoot => {
       await seedExistingChartDirectory(vaultRoot, 'bar')
