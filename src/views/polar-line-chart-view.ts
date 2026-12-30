@@ -1,18 +1,9 @@
-import type { BasesOptions } from 'obsidian'
 import { BaseChartView } from './base-chart-view'
 import type { EChartsOption } from 'echarts'
 import { transformDataToChartOption } from '../charts/transformer'
 import type { BasesData } from '../charts/transformers/base'
-import { t } from '../lang/text'
 
 export class PolarLineChartView extends BaseChartView {
-  protected override getRequiredChartOptions(): Readonly<Record<string, string>> {
-    return {
-      [BaseChartView.X_AXIS_PROP_KEY]: t('views.polar.angle_prop'),
-      [BaseChartView.VALUE_PROP_KEY]: t('views.polar.radius_prop'),
-    }
-  }
-
   readonly type = 'polar-line-chart'
 
   protected getChartOption(data: BasesData): EChartsOption | null {
@@ -40,46 +31,5 @@ export class PolarLineChartView extends BaseChartView {
       areaStyle: hasAreaStyle,
       stack: isStacked,
     })
-  }
-
-  static getViewOptions(): BasesOptions[] {
-    return [
-      {
-        key: BaseChartView.X_AXIS_PROP_KEY,
-        displayName: t('views.polar.angle_prop'),
-        type: 'property',
-      },
-      {
-        key: BaseChartView.VALUE_PROP_KEY,
-        displayName: t('views.polar.radius_prop'),
-        type: 'property',
-      },
-      {
-        key: BaseChartView.SERIES_PROP_KEY,
-        displayName: t('views.polar.series_prop'),
-        type: 'property',
-      },
-      {
-        key: 'smooth',
-        displayName: t('views.polar.smooth'),
-        type: 'toggle',
-      },
-      {
-        key: 'areaStyle',
-        displayName: t('views.polar.area_style'),
-        type: 'toggle',
-      },
-      {
-        key: 'stack',
-        displayName: t('views.polar.stack'),
-        type: 'toggle',
-      },
-      ...BaseChartView.getLegendViewOptions(),
-      ...BaseChartView.getStyleViewOptions(),
-      ...BaseChartView.getAxisViewOptions().filter(
-        ({ key }) =>
-          key === BaseChartView.X_AXIS_LABEL_KEY || key === BaseChartView.Y_AXIS_LABEL_KEY,
-      ),
-    ]
   }
 }

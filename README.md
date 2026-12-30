@@ -115,7 +115,8 @@ For example, in Visual Studio Code, install the [YAML extension](https://marketp
 }
 ```
 
-The schema does not report unknown keys, because Obsidian and other plugins add their own keys.
+The schema reports missing required options and incorrect values.
+It does not report unknown keys, because Obsidian and other plugins add their own keys.
 
 ### Note interactivity
 

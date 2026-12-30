@@ -465,7 +465,7 @@ describe('Chart accessibility', () => {
       initSpy = spyOn(echarts, 'init').mockReturnValue(makeMockChart())
 
       class GenericTestChartView extends BaseChartView {
-        readonly type = 'generic-test-chart'
+        readonly type = 'line-chart'
         protected getChartOption(): EChartsOption {
           return { series: [{ type: 'line', data: [1, 2] }] }
         }

@@ -1,17 +1,9 @@
-import type { BasesOptions } from 'obsidian'
 import { BaseChartView } from './base-chart-view'
 import { transformDataToChartOption } from '../charts/transformer'
 import type { EChartsOption } from 'echarts'
 import type { BasesData } from '../charts/transformers/base'
-import { t } from '../lang/text'
 
 export class TreeChartView extends BaseChartView {
-  protected override getRequiredChartOptions(): Readonly<Record<string, string>> {
-    return {
-      [BaseChartView.X_AXIS_PROP_KEY]: t('views.tree.path_prop'),
-    }
-  }
-
   readonly type = 'tree-chart'
   getViewType(): string {
     return 'tree-chart'
@@ -23,18 +15,6 @@ export class TreeChartView extends BaseChartView {
 
   getIcon(): string {
     return 'network'
-  }
-
-  static getViewOptions(): BasesOptions[] {
-    return [
-      {
-        displayName: t('views.tree.path_prop'),
-        type: 'property',
-        key: BaseChartView.X_AXIS_PROP_KEY,
-        placeholder: t('views.tree.path_placeholder'),
-      },
-      ...BaseChartView.getStyleViewOptions(),
-    ]
   }
 
   protected getChartOption(data: BasesData): EChartsOption | null {

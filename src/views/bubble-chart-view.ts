@@ -1,9 +1,7 @@
-import type { BasesOptions } from 'obsidian'
 import { BaseChartView } from './base-chart-view'
 import { transformDataToChartOption } from '../charts/transformer'
 import type { EChartsOption } from 'echarts'
 import type { BasesData } from '../charts/transformers/base'
-import { t } from '../lang/text'
 
 export class BubbleChartView extends BaseChartView {
   readonly type = 'bubble-chart'
@@ -23,18 +21,5 @@ export class BubbleChartView extends BaseChartView {
       sizeProp: typeof sizeProp === 'string' ? sizeProp : undefined,
       sizeLabel: this.getPropDisplayName(BaseChartView.SIZE_PROP_KEY),
     })
-  }
-
-  static getViewOptions(): BasesOptions[] {
-    return [
-      ...BaseChartView.getCommonViewOptions(),
-      ...BaseChartView.getAxisViewOptions().filter(opt => opt.key !== BaseChartView.FLIP_AXIS_KEY),
-      {
-        displayName: t('views.bubble.size_prop'),
-        type: 'property',
-        key: BaseChartView.SIZE_PROP_KEY,
-        placeholder: t('views.bubble.size_prop_placeholder'),
-      },
-    ]
   }
 }

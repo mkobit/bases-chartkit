@@ -452,11 +452,5 @@ series:
       expect(statusEl.classList.contains('bases-echarts-error')).toBe(true)
       expect(statusEl.getText()).toContain('Failed to render ECharts option:')
     })
-
-    it('exposes echartsOption and host options in getViewOptions', () => {
-      const options = EChartsView.getViewOptions(makePluginStub())
-      const keys = options.map(opt => opt.key)
-      expect(keys).toEqual(['echartsOption', 'theme', 'height'])
-    })
   })
 })

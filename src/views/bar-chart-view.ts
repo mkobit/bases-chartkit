@@ -1,4 +1,3 @@
-import type { BasesOptions } from 'obsidian'
 import { BaseChartView } from './base-chart-view'
 import { transformDataToChartOption } from '../charts/transformer'
 import type { EChartsOption } from 'echarts'
@@ -66,9 +65,5 @@ export class BarChartView extends BaseChartView {
       option,
       fallbackName: this.getChartDisplayName(),
     })
-  }
-
-  static getViewOptions(): BasesOptions[] {
-    return [...BaseChartView.getCommonViewOptions(), ...BaseChartView.getAxisViewOptions()]
   }
 }

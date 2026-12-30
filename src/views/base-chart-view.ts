@@ -1,7 +1,6 @@
 import type {
   BasesPropertyId,
   QueryController,
-  BasesOptions,
   HoverParent,
   HoverPopover,
   UserEvent,
@@ -16,7 +15,16 @@ import type {
   VisualMapOptions,
 } from '../charts/transformers/base'
 import { isRecord } from '../charts/transformers/bases-values'
+import type { RegisteredChartViewType } from '../charts/registered-views'
 import { openChartFullscreenModal } from './chart-modal'
+import {
+  LEGEND_ORIENT,
+  LEGEND_POSITION,
+  VISUAL_MAP_ORIENT,
+  VISUAL_MAP_TYPE,
+} from './options/common-options'
+import { readOption, type ViewOption } from './options/view-option'
+import { VIEW_OPTIONS } from './options/view-options'
 import { formatErrorMessage } from './error-message'
 import {
   applyChartAccessibility,
@@ -61,6 +69,7 @@ function isMouseEvent(event: UserEvent): event is MouseEvent {
 const BUILT_IN_THEME_NAMES: readonly string[] = ['default', 'dark']
 
 export abstract class BaseChartView extends BasesView implements HoverParent {
+  abstract override readonly type: RegisteredChartViewType
   public hoverPopover: HoverPopover | null = null
   readonly scrollEl: HTMLElement
   readonly containerEl: HTMLElement
@@ -84,8 +93,6 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
   public static readonly Y_AXIS_PROP_KEY = 'yAxisProp'
   public static readonly SERIES_PROP_KEY = 'seriesProp'
   public static readonly LEGEND_KEY = 'showLegend'
-  public static readonly LEGEND_POSITION_KEY = 'legendPosition'
-  public static readonly LEGEND_ORIENT_KEY = 'legendOrient'
   public static readonly HEIGHT_KEY = 'height'
   public static readonly THEME_KEY = 'theme'
   public static readonly ECHARTS_OPTION_KEY = 'echartsOption'
@@ -109,8 +116,6 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
   public static readonly VISUAL_MAP_MIN_KEY = 'visualMapMin'
   public static readonly VISUAL_MAP_MAX_KEY = 'visualMapMax'
   public static readonly VISUAL_MAP_COLOR_KEY = 'visualMapColor'
-  public static readonly VISUAL_MAP_ORIENT_KEY = 'visualMapOrient'
-  public static readonly VISUAL_MAP_TYPE_KEY = 'visualMapType'
 
   constructor(
     controller: Readonly<QueryController>,
@@ -247,14 +252,9 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     return undefined
   }
 
-  // Bases dropdown values are stored as arbitrary user-editable YAML (the
-  // `.base` file), not validated against the dropdown's own `options` map --
-  // narrows to one of the caller's allowed literals, falling back to
-  // `undefined` (same "invalid -> absent" contract as getStringOption above)
-  // instead of trusting an unchecked cast from `unknown`.
-  protected getLiteralOption<T extends string>(key: string, allowed: readonly T[]): T | undefined {
-    const val = this.config.get(key)
-    return typeof val === 'string' ? allowed.find(a => a === val) : undefined
+  // Anyone can edit the `.base` file, so an incorrect value is the same as no value.
+  protected readOption<Value>(option: ViewOption<string, Value>): Value | undefined {
+    return readOption(this.config, option)
   }
 
   // Falls back to undefined (not the raw property path) so callers can chain
@@ -288,14 +288,8 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
       ?.split(',')
       .map(s => s.trim())
       .filter(Boolean)
-    const visualMapOrient = this.getLiteralOption(BaseChartView.VISUAL_MAP_ORIENT_KEY, [
-      'horizontal',
-      'vertical',
-    ] as const)
-    const visualMapType = this.getLiteralOption(BaseChartView.VISUAL_MAP_TYPE_KEY, [
-      'continuous',
-      'piecewise',
-    ] as const)
+    const visualMapOrient = this.readOption(VISUAL_MAP_ORIENT)
+    const visualMapType = this.readOption(VISUAL_MAP_TYPE)
 
     return {
       visualMapMin: this.getNumberOption(BaseChartView.VISUAL_MAP_MIN_KEY),
@@ -313,16 +307,8 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
       title: this.getStringOption(BaseChartView.TITLE_KEY),
       description: this.getStringOption(BaseChartView.DESCRIPTION_KEY),
       legend: this.getBooleanOption(BaseChartView.LEGEND_KEY),
-      legendPosition: this.getLiteralOption(BaseChartView.LEGEND_POSITION_KEY, [
-        'top',
-        'bottom',
-        'left',
-        'right',
-      ] as const),
-      legendOrient: this.getLiteralOption(BaseChartView.LEGEND_ORIENT_KEY, [
-        'horizontal',
-        'vertical',
-      ] as const),
+      legendPosition: this.readOption(LEGEND_POSITION),
+      legendOrient: this.readOption(LEGEND_ORIENT),
       flipAxis: this.getBooleanOption(BaseChartView.FLIP_AXIS_KEY),
       xAxisLabel:
         this.getStringOption(BaseChartView.X_AXIS_LABEL_KEY) ??
@@ -625,11 +611,13 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     this.truncationEl.setText('')
   }
 
+  /** The label of each option that the chart needs, by the key of the option. */
   protected getRequiredChartOptions(): Readonly<Record<string, string>> {
-    return {
-      [BaseChartView.X_AXIS_PROP_KEY]: t('views.common.x_axis_prop'),
-      [BaseChartView.Y_AXIS_PROP_KEY]: t('views.common.y_axis_prop'),
-    }
+    return Object.fromEntries(
+      VIEW_OPTIONS[this.type]
+        .filter(({ isRequired }) => isRequired)
+        .map(option => [option.key, option.toControl().displayName]),
+    )
   }
 
   protected getEmptyOrMissingConfigMessage(data: BasesData | undefined): string | null {
@@ -792,207 +780,5 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
 
   private getTheme(): string | undefined {
     return this.getThemeContext().theme
-  }
-
-  static getHostViewOptions(plugin?: BarePlugin): BasesOptions[] {
-    const themeOptions: Record<string, string> = {
-      default: t('views.common.theme_default'),
-    }
-
-    if (plugin) {
-      plugin.settings.customThemes.forEach(t => {
-        themeOptions[t.name] = t.name
-      })
-    }
-
-    return [
-      {
-        displayName: t('views.common.theme'),
-        type: 'dropdown',
-        key: BaseChartView.THEME_KEY,
-        options: themeOptions,
-      },
-      {
-        displayName: t('views.common.height'),
-        type: 'text',
-        key: BaseChartView.HEIGHT_KEY,
-        placeholder: t('views.common.height_placeholder'),
-      },
-    ]
-  }
-
-  /** The options of a chart that has the common x, y, and series properties. */
-  static getCommonViewOptions(): BasesOptions[] {
-    return [
-      {
-        displayName: t('views.common.x_axis_prop'),
-        type: 'property',
-        key: BaseChartView.X_AXIS_PROP_KEY,
-        placeholder: t('views.common.x_axis_prop_placeholder'),
-      },
-      {
-        displayName: t('views.common.y_axis_prop'),
-        type: 'property',
-        key: BaseChartView.Y_AXIS_PROP_KEY,
-        placeholder: t('views.common.y_axis_prop_placeholder'),
-      },
-      {
-        displayName: t('views.common.series_prop'),
-        type: 'property',
-        key: BaseChartView.SERIES_PROP_KEY,
-        placeholder: t('views.common.series_prop_placeholder'),
-      },
-      ...BaseChartView.getLegendViewOptions(),
-      ...BaseChartView.getStyleViewOptions(),
-    ]
-  }
-
-  /** The common options without the data properties and the legend. */
-  static getStyleViewOptions(plugin?: BarePlugin): BasesOptions[] {
-    return [
-      ...BaseChartView.getHostViewOptions(plugin),
-      {
-        displayName: t('views.common.value_format'),
-        type: 'text',
-        key: BaseChartView.VALUE_FORMAT_KEY,
-        placeholder: t('views.common.value_format_placeholder'),
-      },
-      ...BaseChartView.getTextViewOptions(),
-    ]
-  }
-
-  static getLegendViewOptions(): BasesOptions[] {
-    return [
-      {
-        displayName: t('views.common.show_legend'),
-        type: 'toggle',
-        key: BaseChartView.LEGEND_KEY,
-      },
-      {
-        displayName: t('views.common.legend_position'),
-        type: 'dropdown',
-        key: BaseChartView.LEGEND_POSITION_KEY,
-        options: {
-          top: t('views.common.legend_position_options.top'),
-          bottom: t('views.common.legend_position_options.bottom'),
-          left: t('views.common.legend_position_options.left'),
-          right: t('views.common.legend_position_options.right'),
-        },
-      },
-      {
-        displayName: t('views.common.legend_orient'),
-        type: 'dropdown',
-        key: BaseChartView.LEGEND_ORIENT_KEY,
-        options: {
-          horizontal: t('views.common.legend_orient_options.horizontal'),
-          vertical: t('views.common.legend_orient_options.vertical'),
-        },
-      },
-    ]
-  }
-
-  /** The title, description, and ECharts override, which each preset chart has. */
-  static getTextViewOptions(): BasesOptions[] {
-    return [
-      {
-        displayName: t('views.common.title'),
-        type: 'text',
-        key: BaseChartView.TITLE_KEY,
-        placeholder: t('views.common.title_placeholder'),
-      },
-      {
-        displayName: t('views.common.description'),
-        type: 'text',
-        key: BaseChartView.DESCRIPTION_KEY,
-        placeholder: t('views.common.description_placeholder'),
-      },
-      {
-        displayName: t('views.common.echarts_option'),
-        type: 'text',
-        key: BaseChartView.ECHARTS_OPTION_KEY,
-        placeholder: t('views.common.echarts_option_placeholder'),
-      },
-    ]
-  }
-
-  static getAxisViewOptions(): BasesOptions[] {
-    return [
-      {
-        displayName: t('views.axis.x_label'),
-        type: 'text',
-        key: BaseChartView.X_AXIS_LABEL_KEY,
-        placeholder: t('views.axis.x_label_placeholder'),
-      },
-      {
-        displayName: t('views.axis.y_label'),
-        type: 'text',
-        key: BaseChartView.Y_AXIS_LABEL_KEY,
-        placeholder: t('views.axis.y_label_placeholder'),
-      },
-      {
-        displayName: t('views.axis.x_format'),
-        type: 'text',
-        key: BaseChartView.X_AXIS_FORMAT_KEY,
-        placeholder: t('views.axis.x_format_placeholder'),
-      },
-      {
-        displayName: t('views.axis.y_format'),
-        type: 'text',
-        key: BaseChartView.Y_AXIS_FORMAT_KEY,
-        placeholder: t('views.axis.y_format_placeholder'),
-      },
-      {
-        displayName: t('views.axis.x_rotate'),
-        type: 'text',
-        key: BaseChartView.X_AXIS_LABEL_ROTATE_KEY,
-        placeholder: t('views.axis.x_rotate_placeholder'),
-      },
-      {
-        displayName: t('views.axis.flip'),
-        type: 'toggle',
-        key: BaseChartView.FLIP_AXIS_KEY,
-      },
-    ]
-  }
-
-  static getVisualMapViewOptions(): BasesOptions[] {
-    return [
-      {
-        displayName: t('views.visual_map.min'),
-        type: 'text',
-        key: BaseChartView.VISUAL_MAP_MIN_KEY,
-        placeholder: t('views.visual_map.min_placeholder'),
-      },
-      {
-        displayName: t('views.visual_map.max'),
-        type: 'text',
-        key: BaseChartView.VISUAL_MAP_MAX_KEY,
-        placeholder: t('views.visual_map.max_placeholder'),
-      },
-      {
-        displayName: t('views.visual_map.colors'),
-        type: 'text',
-        key: BaseChartView.VISUAL_MAP_COLOR_KEY,
-        placeholder: t('views.visual_map.colors_placeholder'),
-      },
-      {
-        displayName: t('views.visual_map.orient'),
-        type: 'dropdown',
-        key: BaseChartView.VISUAL_MAP_ORIENT_KEY,
-        options: {
-          horizontal: t('views.visual_map.orient_options.horizontal'),
-          vertical: t('views.visual_map.orient_options.vertical'),
-        },
-      },
-      {
-        displayName: t('views.visual_map.type'),
-        type: 'dropdown',
-        key: BaseChartView.VISUAL_MAP_TYPE_KEY,
-        options: {
-          continuous: t('views.visual_map.type_options.continuous'),
-          piecewise: t('views.visual_map.type_options.piecewise'),
-        },
-      },
-    ]
   }
 }

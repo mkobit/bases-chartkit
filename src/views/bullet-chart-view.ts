@@ -1,24 +1,16 @@
 import { BaseChartView } from './base-chart-view'
 import type { BasesData } from '../charts/transformers/base'
 import { transformDataToChartOption } from '../charts/transformer'
-import type { BasesOptions } from 'obsidian'
 import type { EChartsOption } from 'echarts'
 import { t } from '../lang/text'
 
 export class BulletChartView extends BaseChartView {
-  protected override getRequiredChartOptions(): Readonly<Record<string, string>> {
-    return {
-      [BaseChartView.X_AXIS_PROP_KEY]: t('views.bullet.category_prop'),
-      [BaseChartView.VALUE_PROP_KEY]: t('views.bullet.value_prop'),
-    }
-  }
-
   public static readonly TARGET_PROP_KEY = 'targetProp'
   public static readonly RANGE_LOW_PROP_KEY = 'rangeLowProp'
   public static readonly RANGE_MID_PROP_KEY = 'rangeMidProp'
   public static readonly RANGE_HIGH_PROP_KEY = 'rangeHighProp'
 
-  type = 'bullet'
+  readonly type = 'bullet-chart'
 
   protected getChartOption(data: BasesData): EChartsOption | null {
     const categoryProp = this.getStringOption(BaseChartView.X_AXIS_PROP_KEY)
@@ -46,49 +38,5 @@ export class BulletChartView extends BaseChartView {
       rangeMidProp,
       rangeHighProp,
     })
-  }
-
-  static getViewOptions(): BasesOptions[] {
-    return [
-      {
-        displayName: t('views.bullet.category_prop'),
-        type: 'property',
-        key: BaseChartView.X_AXIS_PROP_KEY,
-        placeholder: t('views.bullet.category_placeholder'),
-      },
-      {
-        displayName: t('views.bullet.value_prop'),
-        type: 'property',
-        key: BaseChartView.VALUE_PROP_KEY,
-        placeholder: t('views.bullet.value_placeholder'),
-      },
-      {
-        displayName: t('views.bullet.target_prop'),
-        type: 'property',
-        key: BulletChartView.TARGET_PROP_KEY,
-        placeholder: t('views.bullet.target_placeholder'),
-      },
-      {
-        displayName: t('views.bullet.range_low_prop'),
-        type: 'property',
-        key: BulletChartView.RANGE_LOW_PROP_KEY,
-        placeholder: t('views.bullet.range_low_placeholder'),
-      },
-      {
-        displayName: t('views.bullet.range_mid_prop'),
-        type: 'property',
-        key: BulletChartView.RANGE_MID_PROP_KEY,
-        placeholder: t('views.bullet.range_mid_placeholder'),
-      },
-      {
-        displayName: t('views.bullet.range_high_prop'),
-        type: 'property',
-        key: BulletChartView.RANGE_HIGH_PROP_KEY,
-        placeholder: t('views.bullet.range_high_placeholder'),
-      },
-      ...BaseChartView.getLegendViewOptions(),
-      ...BaseChartView.getStyleViewOptions(),
-      ...BaseChartView.getAxisViewOptions(),
-    ]
   }
 }

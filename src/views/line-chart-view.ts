@@ -1,9 +1,7 @@
-import type { BasesOptions } from 'obsidian'
 import { BaseChartView } from './base-chart-view'
 import { transformDataToChartOption } from '../charts/transformer'
 import type { EChartsOption } from 'echarts'
 import type { BasesData } from '../charts/transformers/base'
-import { t } from '../lang/text'
 
 export class LineChartView extends BaseChartView {
   readonly type = 'line-chart'
@@ -27,27 +25,5 @@ export class LineChartView extends BaseChartView {
       areaStyle,
       seriesProp,
     })
-  }
-
-  static getViewOptions(): BasesOptions[] {
-    return [
-      ...BaseChartView.getCommonViewOptions(),
-      ...BaseChartView.getAxisViewOptions(),
-      {
-        displayName: t('views.line.smooth'),
-        type: 'toggle',
-        key: 'smooth',
-      },
-      {
-        displayName: t('views.line.show_symbol'),
-        type: 'toggle',
-        key: 'showSymbol',
-      },
-      {
-        displayName: t('views.line.area_style'),
-        type: 'toggle',
-        key: 'areaStyle',
-      },
-    ]
   }
 }

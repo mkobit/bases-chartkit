@@ -1,5 +1,5 @@
 import { parseYaml } from 'obsidian'
-import type { BasesOptions, BasesPropertyId, QueryController } from 'obsidian'
+import type { BasesPropertyId, QueryController } from 'obsidian'
 import type { EChartsOption } from 'echarts'
 import * as R from 'remeda'
 import type BarePlugin from '../main'
@@ -210,17 +210,5 @@ export class EChartsView extends BaseChartView {
     this.chart = null
     this.showStatusPrompt(t('views.echarts.empty_option_prompt'))
     return false
-  }
-
-  static getViewOptions(plugin?: BarePlugin): BasesOptions[] {
-    return [
-      {
-        displayName: t('views.echarts.option_label'),
-        type: 'text',
-        key: BaseChartView.ECHARTS_OPTION_KEY,
-        placeholder: t('views.echarts.option_placeholder'),
-      },
-      ...BaseChartView.getHostViewOptions(plugin),
-    ]
   }
 }

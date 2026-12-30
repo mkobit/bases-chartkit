@@ -1,20 +1,9 @@
-import type { BasesOptions } from 'obsidian'
 import { BaseChartView } from './base-chart-view'
 import { transformDataToChartOption } from '../charts/transformer'
 import type { EChartsOption } from 'echarts'
 import type { BasesData } from '../charts/transformers/base'
-import { t } from '../lang/text'
 
 export class LinesChartView extends BaseChartView {
-  protected override getRequiredChartOptions(): Readonly<Record<string, string>> {
-    return {
-      [BaseChartView.X_AXIS_PROP_KEY]: t('views.lines.start_x_prop'),
-      [BaseChartView.Y_AXIS_PROP_KEY]: t('views.lines.start_y_prop'),
-      [LinesChartView.END_X_PROP_KEY]: t('views.lines.end_x_prop'),
-      [LinesChartView.END_Y_PROP_KEY]: t('views.lines.end_y_prop'),
-    }
-  }
-
   readonly type = 'lines-chart'
 
   static readonly END_X_PROP_KEY = 'end_x_prop'
@@ -41,46 +30,5 @@ export class LinesChartView extends BaseChartView {
       y2Prop,
       seriesProp: typeof seriesProp === 'string' ? seriesProp : undefined,
     })
-  }
-
-  static getViewOptions(): BasesOptions[] {
-    return [
-      {
-        key: BaseChartView.X_AXIS_PROP_KEY,
-        type: 'property',
-        displayName: t('views.lines.start_x_prop'),
-        placeholder: t('views.lines.start_x_prop_placeholder'),
-      },
-      {
-        key: BaseChartView.Y_AXIS_PROP_KEY,
-        type: 'property',
-        displayName: t('views.lines.start_y_prop'),
-        placeholder: t('views.lines.start_y_prop_placeholder'),
-      },
-      {
-        key: LinesChartView.END_X_PROP_KEY,
-        type: 'property',
-        displayName: t('views.lines.end_x_prop'),
-        placeholder: t('views.lines.end_x_prop_placeholder'),
-      },
-      {
-        key: LinesChartView.END_Y_PROP_KEY,
-        type: 'property',
-        displayName: t('views.lines.end_y_prop'),
-        placeholder: t('views.lines.end_y_prop_placeholder'),
-      },
-      {
-        key: BaseChartView.SERIES_PROP_KEY,
-        type: 'property',
-        displayName: t('views.lines.series_prop'),
-        placeholder: t('views.lines.series_prop_placeholder'),
-      },
-      ...BaseChartView.getLegendViewOptions(),
-      ...BaseChartView.getStyleViewOptions(),
-      ...BaseChartView.getAxisViewOptions().filter(
-        ({ key }) =>
-          key !== BaseChartView.FLIP_AXIS_KEY && key !== BaseChartView.X_AXIS_LABEL_ROTATE_KEY,
-      ),
-    ]
   }
 }

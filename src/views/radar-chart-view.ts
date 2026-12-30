@@ -1,5 +1,5 @@
-import type { BasesOptions } from 'obsidian'
 import { BaseChartView } from './base-chart-view'
+import { RADAR_SHAPE } from './options/other-chart-options'
 import { transformDataToChartOption } from '../charts/transformer'
 import type { EChartsOption } from 'echarts'
 import type { BasesData } from '../charts/transformers/base'
@@ -7,7 +7,6 @@ import { t } from '../lang/text'
 
 export class RadarChartView extends BaseChartView {
   public static readonly METRIC_PROPS_KEY = 'metricProps'
-  public static readonly SHAPE_KEY = 'shape'
   public static readonly AREA_STYLE_KEY = 'areaStyle'
   public static readonly FILL_AREA_KEY = 'fillArea'
   public static readonly AREA_OPACITY_KEY = 'areaOpacity'
@@ -39,7 +38,7 @@ export class RadarChartView extends BaseChartView {
       return null
     }
 
-    const shape = this.getLiteralOption(RadarChartView.SHAPE_KEY, ['polygon', 'circle'] as const)
+    const shape = this.readOption(RADAR_SHAPE)
     const areaStyle = this.getBooleanOption(RadarChartView.AREA_STYLE_KEY)
     const fillArea = this.getBooleanOption(RadarChartView.FILL_AREA_KEY)
     const areaOpacity = this.getNumberOption(RadarChartView.AREA_OPACITY_KEY)
@@ -81,49 +80,5 @@ export class RadarChartView extends BaseChartView {
           ...styleOptions,
           seriesProp: typeof seriesProp === 'string' ? seriesProp : undefined,
         })
-  }
-
-  static getViewOptions(): BasesOptions[] {
-    // Clone options to avoid side effects on other charts
-    const commonOptions = BaseChartView.getCommonViewOptions().map(opt => {
-      const isXAxis = 'key' in opt && opt.key === BaseChartView.X_AXIS_PROP_KEY
-      return isXAxis
-        ? {
-            ...opt,
-            displayName: t('views.radar.indicator_prop'),
-            placeholder: t('views.radar.indicator_prop_placeholder'),
-          }
-        : { ...opt }
-    })
-
-    return [
-      ...commonOptions,
-      {
-        displayName: t('views.radar.metric_props'),
-        type: 'text',
-        key: RadarChartView.METRIC_PROPS_KEY,
-        placeholder: t('views.radar.metric_props_placeholder'),
-      },
-      {
-        displayName: t('views.radar.shape'),
-        key: RadarChartView.SHAPE_KEY,
-        type: 'dropdown',
-        options: {
-          polygon: t('views.radar.polygon'),
-          circle: t('views.radar.circle'),
-        },
-      },
-      {
-        displayName: t('views.radar.fill_area'),
-        key: RadarChartView.AREA_STYLE_KEY,
-        type: 'toggle',
-      },
-      {
-        displayName: t('views.radar.area_opacity'),
-        key: RadarChartView.AREA_OPACITY_KEY,
-        type: 'text',
-        placeholder: t('views.common.opacity_placeholder'),
-      },
-    ]
   }
 }

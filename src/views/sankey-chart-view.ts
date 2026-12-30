@@ -1,4 +1,3 @@
-import type { BasesOptions } from 'obsidian'
 import { BaseChartView } from './base-chart-view'
 import type { ChartType } from '../charts/transformer'
 import { transformDataToChartOption } from '../charts/transformer'
@@ -8,7 +7,7 @@ import type { BasesData } from '../charts/transformers/base'
 import { t } from '../lang/text'
 
 export class SankeyChartView extends BaseChartView {
-  readonly type = 'sankey'
+  readonly type = 'sankey-chart'
   private hasCycle = false
 
   getChartType(): ChartType {
@@ -45,20 +44,5 @@ export class SankeyChartView extends BaseChartView {
       return false
     }
     return super.applyResolvedChartOption(option, statusMessage)
-  }
-
-  static getViewOptions(): BasesOptions[] {
-    return [
-      ...BaseChartView.getCommonViewOptions().filter(
-        o => o.key === BaseChartView.X_AXIS_PROP_KEY || o.key === BaseChartView.Y_AXIS_PROP_KEY,
-      ),
-      {
-        displayName: t('views.sankey.value_prop'),
-        key: BaseChartView.VALUE_PROP_KEY,
-        type: 'property',
-        placeholder: t('views.sankey.value_placeholder'),
-      },
-      ...BaseChartView.getStyleViewOptions(),
-    ]
   }
 }

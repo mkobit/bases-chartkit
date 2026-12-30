@@ -1,19 +1,10 @@
-import type { BasesOptions } from 'obsidian'
 import { BaseChartView } from './base-chart-view'
 import type { BasesData } from '../charts/transformers/base'
 import type { EChartsOption } from 'echarts'
 import { transformDataToChartOption } from '../charts/transformer'
-import { t } from '../lang/text'
 
 export class PolarScatterChartView extends BaseChartView {
-  protected override getRequiredChartOptions(): Readonly<Record<string, string>> {
-    return {
-      [BaseChartView.X_AXIS_PROP_KEY]: t('views.polar.angle_prop'),
-      [BaseChartView.Y_AXIS_PROP_KEY]: t('views.polar.radius_prop'),
-    }
-  }
-
-  type = 'polar-scatter-chart'
+  readonly type = 'polar-scatter-chart'
 
   getChartOption(data: BasesData): EChartsOption {
     return transformDataToChartOption(
@@ -34,33 +25,5 @@ export class PolarScatterChartView extends BaseChartView {
         ...this.getVisualMapTransformerOptions(),
       },
     )
-  }
-
-  public static getViewOptions(): BasesOptions[] {
-    return [
-      {
-        displayName: t('views.polar.angle_prop'),
-        key: BaseChartView.X_AXIS_PROP_KEY,
-        type: 'property',
-      },
-      {
-        displayName: t('views.polar.radius_prop'),
-        key: BaseChartView.Y_AXIS_PROP_KEY,
-        type: 'property',
-      },
-      {
-        displayName: t('views.polar.series_prop'),
-        key: BaseChartView.SERIES_PROP_KEY,
-        type: 'property',
-      },
-      {
-        displayName: t('views.polar.size_prop'),
-        key: BaseChartView.SIZE_PROP_KEY,
-        type: 'property',
-      },
-      ...BaseChartView.getLegendViewOptions(),
-      ...BaseChartView.getVisualMapViewOptions(),
-      ...BaseChartView.getStyleViewOptions(),
-    ]
   }
 }

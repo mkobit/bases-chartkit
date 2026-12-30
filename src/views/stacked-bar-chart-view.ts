@@ -1,4 +1,3 @@
-import type { BasesOptions } from 'obsidian'
 import { BaseChartView } from './base-chart-view'
 import { transformDataToChartOption } from '../charts/transformer'
 import type { EChartsOption } from 'echarts'
@@ -20,9 +19,5 @@ export class StackedBarChartView extends BaseChartView {
       stack: true,
       seriesProp: typeof seriesProp === 'string' ? seriesProp : undefined,
     })
-  }
-
-  static getViewOptions(): BasesOptions[] {
-    return [...BaseChartView.getCommonViewOptions(), ...BaseChartView.getAxisViewOptions()]
   }
 }
