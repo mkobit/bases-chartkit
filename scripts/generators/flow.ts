@@ -33,6 +33,37 @@ export const sankeyChartArbitrary = fc.constant(null).map(() => {
   }
 })
 
+const SUPPORT_HANDOFFS = [
+  { from: 'Billing', to: 'Accounts', tickets: 42 },
+  { from: 'Accounts', to: 'Billing', tickets: 31 },
+  { from: 'Technical', to: 'Billing', tickets: 18 },
+  { from: 'Billing', to: 'Technical', tickets: 12 },
+  { from: 'Technical', to: 'Engineering', tickets: 64 },
+  { from: 'Engineering', to: 'Technical', tickets: 47 },
+  { from: 'Onboarding', to: 'Technical', tickets: 35 },
+  { from: 'Technical', to: 'Onboarding', tickets: 9 },
+  { from: 'Onboarding', to: 'Accounts', tickets: 27 },
+  { from: 'Accounts', to: 'Onboarding', tickets: 21 },
+  { from: 'Returns', to: 'Billing', tickets: 38 },
+  { from: 'Billing', to: 'Returns', tickets: 16 },
+  { from: 'Returns', to: 'Accounts', tickets: 11 },
+  { from: 'Accounts', to: 'Engineering', tickets: 8 },
+  { from: 'Engineering', to: 'Onboarding', tickets: 14 },
+] as const
+
+export interface ChordSample {
+  readonly data: ReadonlyArray<{
+    readonly from: string
+    readonly to: string
+    readonly tickets: number
+  }>
+}
+
+/** Ticket handoffs between support teams. Most pairs have a flow in both directions. */
+export const chordChartArbitrary: fc.Arbitrary<ChordSample> = fc.constant({
+  data: SUPPORT_HANDOFFS,
+})
+
 /**
  * Arbitrary for Lines chart data.
  * Generates coordinate pairs.

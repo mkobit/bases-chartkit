@@ -14,6 +14,7 @@ export type ChartType =
   | 'treemap'
   | 'boxplot'
   | 'sankey'
+  | 'chord'
   | 'graph'
   | 'sunburst'
   | 'tree'

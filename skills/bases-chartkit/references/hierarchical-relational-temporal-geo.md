@@ -13,6 +13,7 @@ See [shared-options-and-overrides.md](shared-options-and-overrides.md) for commo
 | `sunburst-chart` | `xAxisProp` (slash-delimited path) | `valueProp`, common options (no `yAxisProp` or `seriesProp`) | No |
 | `graph-chart` | `sourceProp`, `targetProp` | `valueProp` (edge weight), `categoryProp` (node group), common options | No |
 | `sankey-chart` | `xAxisProp` (source), `yAxisProp` (target) | `valueProp` (flow weight, defaults to `1`), common options | No |
+| `chord-chart` | `sourceProp`, `targetProp` | `valueProp` (flow size, defaults to `1`), common options | No |
 | `lines-chart` | `xAxisProp` (start X), `yAxisProp` (start Y), `end_x_prop` (end X), `end_y_prop` (end Y) | `seriesProp`, common options | No |
 | `gantt-chart` | `taskProp`, `startProp`, `endProp` | `seriesProp` (group/swimlane), common options (no `xAxisProp`/`yAxisProp`) | No |
 | `calendar-chart` | `xAxisProp` (date) | `valueProp`, common options (no `yAxisProp`/`seriesProp`) | Yes |
@@ -40,7 +41,7 @@ views:
     valueProp: note.Value
 ```
 
-### Relational (`graph-chart`, `sankey-chart`, `lines-chart`)
+### Relational (`graph-chart`, `sankey-chart`, `chord-chart`, `lines-chart`)
 
 Each note represents **one directed edge or route** (not one node):
 
@@ -66,6 +67,7 @@ views:
     showLegend: true
 ```
 
+- `chord-chart` uses `sourceProp`, `targetProp`, and an optional `valueProp`. Use it instead of `sankey-chart` when flows go in both directions, because it accepts cycles.
 - `sankey-chart` uses `xAxisProp` (source) and `yAxisProp` (target) instead of `sourceProp`/`targetProp`. Self-loops (`source === target`) are dropped, and links must form a directed acyclic graph (cycles are rejected).
 
 ```yaml

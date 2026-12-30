@@ -26,6 +26,8 @@ import type { TreemapTransformerOptions } from './transformers/treemap'
 import { createTreemapChartOption } from './transformers/treemap'
 import type { BoxplotTransformerOptions } from './transformers/boxplot'
 import { createBoxplotChartOption } from './transformers/boxplot'
+import type { ChordTransformerOptions } from './transformers/chord'
+import { createChordChartOption } from './transformers/chord'
 import type { SankeyTransformerOptions } from './transformers/sankey'
 import { createSankeyChartOption } from './transformers/sankey'
 import type { GraphTransformerOptions } from './transformers/graph'
@@ -80,6 +82,7 @@ export type ChartTransformerOptions =
   | TreemapTransformerOptions
   | BoxplotTransformerOptions
   | SankeyTransformerOptions
+  | ChordTransformerOptions
   | GraphTransformerOptions
   | SunburstTransformerOptions
   | ThemeRiverTransformerOptions
@@ -140,6 +143,8 @@ const transformerMap: Readonly<
     createBoxplotChartOption(data, xProp, yProp, asOptions(options)),
   sankey: (data, xProp, yProp, options): EChartsOption =>
     createSankeyChartOption(data, xProp, yProp, asOptions(options)),
+  chord: (data, xProp, yProp, options): EChartsOption =>
+    createChordChartOption(data, xProp, yProp, asOptions(options)),
   graph: (data, xProp, yProp, options): EChartsOption =>
     createGraphChartOption(data, xProp, yProp, asOptions(options)),
   sunburst: (data, xProp, _, options): EChartsOption =>
@@ -299,6 +304,7 @@ export { type CandlestickTransformerOptions } from './transformers/candlestick'
 export { type TreemapTransformerOptions } from './transformers/treemap'
 export { type BoxplotTransformerOptions } from './transformers/boxplot'
 export { type SankeyTransformerOptions } from './transformers/sankey'
+export { type ChordTransformerOptions } from './transformers/chord'
 export { type GraphTransformerOptions } from './transformers/graph'
 export {
   type SunburstTransformerOptions,

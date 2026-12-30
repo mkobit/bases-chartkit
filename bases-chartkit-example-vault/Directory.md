@@ -33,6 +33,7 @@ views:
 - **[[bullet/Basic.base|bullet]]** — KPI metrics against targets and range bands -- demonstrates a bullet chart.
 - **[[calendar/Basic.base|calendar]]** — Daily mood journal (1..5) -- demonstrates a calendar chart mapping a full year of daily values onto a sequential ramp. ([ECharts example](https://echarts.apache.org/examples/en/editor.html?c=calendar-heatmap))
 - **[[candlestick/Basic.base|candlestick]]** — AAPL stock analysis -- demonstrates a candlestick chart. ([ECharts example](https://echarts.apache.org/examples/en/editor.html?c=candlestick-simple))
+- **[[chord/Basic.base|chord]]** — Support ticket handoffs between teams -- demonstrates a chord chart with flows in both directions. ([ECharts example](https://echarts.apache.org/examples/en/editor.html?c=chord-simple))
 - **[[effect-scatter/Basic.base|effect-scatter]]** — GDP vs life expectancy by continent -- demonstrates an effect-scatter chart. Ships a second, intentionally-broken sizeProp variant preserving the bck-ma9 regression trigger. ([ECharts example](https://echarts.apache.org/examples/en/editor.html?c=scatter-effect))
 - **[[funnel/Basic.base|funnel]]** — User journey funnel -- demonstrates a funnel chart with decreasing stage values. ([ECharts example](https://echarts.apache.org/examples/en/editor.html?c=funnel))
 - **[[gantt/Basic.base|gantt]]** — Product delivery timeline -- each deliverable runs through Plan/Develop/Test/Release phases, demonstrating a multi-color phased gantt chart. ([ECharts example](https://echarts.apache.org/examples/en/editor.html?c=custom-gantt-flight))
