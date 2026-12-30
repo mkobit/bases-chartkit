@@ -1,0 +1,26 @@
+properties:
+  note.BudgetVariance:
+    displayName: Budget Variance
+  note.Category:
+    displayName: Category
+  note.Cost:
+    displayName: Cost
+  note.Month:
+    displayName: Month
+views:
+  - type: combo-chart
+    name: Monthly costs and budget variance
+    xAxisProp: note.Month
+    yAxisProp: note.Cost
+    seriesProp: note.Category
+    overlayProp: note.BudgetVariance
+    showLegend: true
+    primaryType: "bar"
+    primaryStack: true
+    overlayType: "line"
+    overlayDualAxis: true
+    yAxisLabel: "Cost ($)"
+    overlayYAxisLabel: "Budget variance ($)"
+    filters:
+      and:
+        - file.folder == "gallery/monthly-costs/notes"

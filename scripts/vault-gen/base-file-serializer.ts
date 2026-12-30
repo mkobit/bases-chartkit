@@ -51,8 +51,15 @@ function serializePropertiesBlock(propertyIds: readonly string[]): readonly stri
   ]
 }
 
-function serializeValue(value: string | number | boolean): string {
-  return typeof value === 'string' ? `"${value}"` : String(value)
+// A multi-line string (an `echartsOption`) becomes a YAML literal block, so it
+// stays readable in the .base file and needs no quote escaping.
+function serializeLiteralOption(key: string, value: string | number | boolean): readonly string[] {
+  if (typeof value !== 'string') {
+    return [`    ${key}: ${value}`]
+  }
+  return value.includes('\n')
+    ? [`    ${key}: |-`, ...value.split('\n').map(line => `      ${line}`)]
+    : [`    ${key}: "${value}"`]
 }
 
 // Merge every variant's `formulas` into one file-level block. A Bases file
@@ -78,8 +85,8 @@ function serializeViewItem(
   variant: ChartVariantSpec,
   folderFilterOverride?: string,
 ): readonly string[] {
-  const literalLines = Object.entries(variant.literalOptions ?? {}).map(
-    ([key, value]) => `    ${key}: ${serializeValue(value)}`,
+  const literalLines = Object.entries(variant.literalOptions ?? {}).flatMap(([key, value]) =>
+    serializeLiteralOption(key, value),
   )
   const bindingLines = Object.entries(variant.propBindings).map(
     ([key, value]) => `    ${key}: ${value}`,

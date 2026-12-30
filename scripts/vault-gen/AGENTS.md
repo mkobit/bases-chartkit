@@ -7,6 +7,7 @@ This directory contains deterministic generator scripts for `bases-chartkit-exam
 - Put one primary `.base` file in each chart type directory (for example, `bar/Basic.base`) with multiple entries under `views:`.
 - Create a separate `.base` file (for example, `bar/CustomData.base`) only when a variant needs a different note schema or dataset.
 - Put backing notes in `<chartType>/notes/` (for example, `bar/notes/Dept-Spend-0.md`).
+- Put examples from the Apache ECharts gallery in [gallery/recipes.ts](gallery/recipes.ts), not in `registry.ts`. Each recipe writes to `gallery/<recipe-id>/`. Read [echarts-gallery-coverage.md](../../docs/designs/echarts-gallery-coverage.md) for the workflow.
 
 ## Demo data rules
 

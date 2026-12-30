@@ -1,0 +1,45 @@
+views:
+  - type: echarts
+    name: Reading by format
+    echartsOption: |-
+      dataset:
+        - id: bases
+        - id: print
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config: { dimension: note.Format, '=': Print }
+        - id: audiobook
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config: { dimension: note.Format, '=': Audiobook }
+      legend: {}
+      tooltip:
+        trigger: axis
+      grid: { containLabel: true }
+      xAxis:
+        type: category
+        name: Month
+        nameLocation: middle
+        nameGap: 30
+      yAxis:
+        type: value
+        name: Hours
+      series:
+        - type: line
+          name: Print
+          datasetId: print
+          symbol: circle
+          symbolSize: 8
+          encode: { x: note.Month, y: note.Hours, tooltip: note.Hours }
+        - type: line
+          name: Audiobook
+          datasetId: audiobook
+          symbol: triangle
+          symbolSize: 9
+          lineStyle: { type: dashed }
+          encode: { x: note.Month, y: note.Hours, tooltip: note.Hours }
+    filters:
+      and:
+        - file.folder == "gallery/reading-by-format/notes"
