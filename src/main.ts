@@ -11,7 +11,7 @@ import { ActiveChartRegistry, registerChartCommands } from './views/chart-comman
 import { registerChartViews } from './views/register-views'
 
 export default class BarePlugin extends Plugin {
-  public settings: BarePluginSettings = DEFAULT_SETTINGS
+  public override settings: BarePluginSettings = DEFAULT_SETTINGS
   public readonly activeCharts = new ActiveChartRegistry()
 
   public registerChartView(view: BaseChartView): void {
@@ -30,7 +30,7 @@ export default class BarePlugin extends Plugin {
     return this.activeCharts.getActive(this.app)
   }
 
-  async onload() {
+  override async onload() {
     await this.loadSettings()
     this.applyTheme()
     await initializeI18n()
@@ -46,7 +46,7 @@ export default class BarePlugin extends Plugin {
     this.addSettingTab(new SettingTab(this.app, this))
   }
 
-  onunload() {}
+  override onunload() {}
 
   async loadSettings() {
     // Obsidian's loadData() is typed Promise<any> -- no cast needed to feed it
