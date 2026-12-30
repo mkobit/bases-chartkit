@@ -185,6 +185,14 @@ describe('createParallelChartOption', () => {
       expect(parallelComponent(unflippedOption)?.layout).toBe('horizontal')
     })
 
+    it('draws lines with enough opacity to stand out by default', () => {
+      const option = createParallelChartOption([{ a: 1, b: 2 }], 'a, b')
+      const series = Array.isArray(option.series) ? option.series[0] : option.series
+      expect(series?.type === 'parallel' ? series.lineStyle?.opacity : undefined).toBeGreaterThan(
+        0.7,
+      )
+    })
+
     it('should support lineOpacity and lineWidth on series lineStyle', () => {
       const data = [{ a: 1, b: 2 }]
       const option = createParallelChartOption(data, 'a, b', { lineOpacity: 0.4, lineWidth: 3 })

@@ -86,6 +86,11 @@ function isStyleContextView(view: unknown): view is StyleContextView {
   )
 }
 
+interface SplitAreaTheme {
+  readonly show: boolean
+  readonly areaStyle: { readonly color: readonly string[] }
+}
+
 interface MatrixCellTheme {
   readonly label: { readonly color: string }
   readonly itemStyle: { readonly borderColor: string }
@@ -124,31 +129,37 @@ export interface ObsidianEChartsTheme {
     readonly axisTick: { readonly lineStyle: { readonly color: string } }
     readonly axisLabel: { readonly color: string }
     readonly splitLine: { readonly lineStyle: { readonly color: string } }
-    readonly splitArea: { readonly show: boolean }
+    readonly splitArea: SplitAreaTheme
   }
   readonly valueAxis: {
     readonly axisLine: { readonly lineStyle: { readonly color: string } }
     readonly axisTick: { readonly lineStyle: { readonly color: string } }
     readonly axisLabel: { readonly color: string }
     readonly splitLine: { readonly lineStyle: { readonly color: string } }
-    readonly splitArea: { readonly show: boolean }
+    readonly splitArea: SplitAreaTheme
   }
   readonly timeAxis: {
     readonly axisLine: { readonly lineStyle: { readonly color: string } }
     readonly axisTick: { readonly lineStyle: { readonly color: string } }
     readonly axisLabel: { readonly color: string }
     readonly splitLine: { readonly lineStyle: { readonly color: string } }
-    readonly splitArea: { readonly show: boolean }
+    readonly splitArea: SplitAreaTheme
   }
   readonly logAxis: {
     readonly axisLine: { readonly lineStyle: { readonly color: string } }
     readonly axisTick: { readonly lineStyle: { readonly color: string } }
     readonly axisLabel: { readonly color: string }
     readonly splitLine: { readonly lineStyle: { readonly color: string } }
-    readonly splitArea: { readonly show: boolean }
+    readonly splitArea: SplitAreaTheme
   }
   readonly grid: {
     readonly borderColor: string
+  }
+  readonly radar: {
+    readonly axisName: { readonly color: string }
+    readonly axisLine: { readonly lineStyle: { readonly color: string } }
+    readonly splitLine: { readonly lineStyle: { readonly color: string } }
+    readonly splitArea: { readonly areaStyle: { readonly color: readonly string[] } }
   }
   readonly matrix: {
     readonly x: MatrixHeaderTheme
@@ -329,6 +340,11 @@ export function buildEChartsThemeFromObsidian(tokens: ObsidianCssTokens): Obsidi
     ...(fontFamily ? { fontFamily } : {}),
   }
 
+  // Without a color, ECharts draws the bands of its light theme.
+  const splitAreaStyle = {
+    color: [backgroundSecondary, 'transparent'],
+  }
+
   const axisCommon = {
     axisLine: {
       lineStyle: {
@@ -350,6 +366,7 @@ export function buildEChartsThemeFromObsidian(tokens: ObsidianCssTokens): Obsidi
     },
     splitArea: {
       show: false,
+      areaStyle: splitAreaStyle,
     },
   }
 
@@ -406,6 +423,16 @@ export function buildEChartsThemeFromObsidian(tokens: ObsidianCssTokens): Obsidi
     logAxis: axisCommon,
     grid: {
       borderColor: backgroundModifierBorder,
+    },
+    radar: {
+      axisName: {
+        color: textMuted,
+      },
+      axisLine: axisCommon.axisLine,
+      splitLine: axisCommon.splitLine,
+      splitArea: {
+        areaStyle: splitAreaStyle,
+      },
     },
     matrix: {
       x: matrixHeader,

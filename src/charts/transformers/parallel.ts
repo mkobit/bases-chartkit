@@ -6,6 +6,9 @@ import { getLegendOption } from './legend'
 import { STYLE_TOKENS } from './tokens'
 import * as R from 'remeda'
 
+// The ECharts default of 0.45 makes the lines faint on a dark background.
+const DEFAULT_LINE_OPACITY = 0.8
+
 export interface ParallelTransformerOptions extends BaseTransformerOptions {
   readonly seriesProp?: string | undefined
   readonly dimensionLabels?: Readonly<Record<string, string>>
@@ -129,7 +132,7 @@ export function createParallelChartOption(
               ...(options?.smooth ? { smooth: true } : {}),
               lineStyle: {
                 width: options?.lineWidth ?? STYLE_TOKENS.strokeWidth.medium,
-                ...(options?.lineOpacity !== undefined ? { opacity: options.lineOpacity } : {}),
+                opacity: options?.lineOpacity ?? DEFAULT_LINE_OPACITY,
                 ...(options?.smooth ? { smooth: true } : {}),
               },
               // ECharts wants a fresh mutable row array per line; build it here
