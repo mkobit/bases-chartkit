@@ -7,13 +7,11 @@ import type { ChartExampleSpec, ChartVariantSpec, FrontmatterRow } from '../spec
 // regenerated without touching another.
 export const GALLERY_DIR = 'gallery'
 
-// apache/echarts-examples commit that the recipes were reviewed against. The
-// live gallery can change, so review a recipe again before you move this pin.
-export const GALLERY_SOURCE_REVISION = 'd28faadbb524af6bc9c267f1ef34479e35fd273f'
-
 export interface GalleryRecipe {
   readonly id: string
   // Gallery example IDs (the `c=` slug), most relevant first.
+  // Reviewed as public/examples/ts/<id>.ts in apache/echarts-examples at commit
+  // d28faadbb524af6bc9c267f1ef34479e35fd273f.
   readonly sourceIds: readonly [string, ...string[]]
   // Gallery category IDs from the survey manifest, for example `line`.
   readonly categories: readonly string[]
@@ -32,10 +30,6 @@ export type GalleryRecipeConfig<T> = Readonly<{
   Readonly<{
     toRows: (sample: T) => readonly FrontmatterRow[]
   }>
-
-export function gallerySourceUrl(sourceId: string): string {
-  return `https://github.com/apache/echarts-examples/blob/${GALLERY_SOURCE_REVISION}/public/examples/ts/${sourceId}.ts`
-}
 
 export function defineGalleryRecipe<T>(config: GalleryRecipeConfig<T>): GalleryRecipe {
   return {

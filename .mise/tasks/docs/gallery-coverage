@@ -1,3 +1,0 @@
-#!/bin/sh
-#MISE description="Report which Apache ECharts gallery examples have vault recipes"
-exec bun scripts/report-gallery-coverage.ts "$@"

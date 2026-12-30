@@ -23,10 +23,10 @@ The manifest lists any thumbnails that fail to load.
 ## Add a gallery example to the vault
 
 A recipe connects one or more gallery source IDs to one Bases view and its notes.
-Recipes are in [recipes.ts](../../scripts/vault-gen/gallery/recipes.ts). The generator does not read the live gallery.
+Each recipe has its own file in [recipes](../../scripts/vault-gen/gallery/recipes). The generator does not read the live gallery.
 
 1. Review the example source at the revision in [recipe.ts](../../scripts/vault-gen/gallery/recipe.ts).
-2. Add a recipe with the source IDs, gallery category IDs, note data, and view options. If the example cannot be a recipe now, add a status and a reason to [decisions.ts](../../scripts/vault-gen/gallery/decisions.ts).
+2. Add a file in `scripts/vault-gen/gallery/recipes/` with the source IDs, gallery category IDs, note data, and view options. Add the recipe to [recipes.ts](../../scripts/vault-gen/gallery/recipes.ts).
 3. Generate the recipe, or all recipes in a category, into a temporary vault.
 
    ```sh
@@ -47,16 +47,6 @@ Recipes are in [recipes.ts](../../scripts/vault-gen/gallery/recipes.ts). The gen
 
 Each recipe has the stable path `gallery/<recipe-id>/<recipe-id>.base`. Its screenshot is `gallery-<recipe-id>--<view-name>.webp`.
 `Directory.md` in the vault links to each generated recipe.
-
-## Report coverage
-
-```sh
-mise run docs:gallery-coverage .test-output/echarts-gallery/<survey>/manifest.json
-```
-
-The command writes `coverage.md` and `coverage.json` next to the manifest.
-Each example has the status `generated`, `requires-adapter`, `deferred`, or `unreviewed`. The `requires-adapter` and `deferred` statuses include a reason.
-The command fails if a recipe or decision does not match the manifest.
 
 ## First batch
 
