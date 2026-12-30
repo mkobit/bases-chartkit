@@ -60,7 +60,7 @@ const barSpec = defineChartExampleSpec<BarSample>({
       literalOptions: { showLegend: true },
     },
     {
-      fileName: 'CustomTheme.base',
+      fileName: 'Basic.base',
       viewName: 'Department spend (vintage theme)',
       viewType: 'bar-chart',
       propBindings: {
@@ -70,7 +70,7 @@ const barSpec = defineChartExampleSpec<BarSample>({
       literalOptions: { showLegend: true, theme: 'Vintage' },
     },
     {
-      fileName: 'FlippedAxis.base',
+      fileName: 'Basic.base',
       viewName: 'Department spend (flipped axis)',
       viewType: 'bar-chart',
       propBindings: {
@@ -80,7 +80,7 @@ const barSpec = defineChartExampleSpec<BarSample>({
       literalOptions: { showLegend: true, flipAxis: true },
     },
     {
-      fileName: 'RotatedLabels.base',
+      fileName: 'Basic.base',
       viewName: 'Department spend (rotated labels)',
       viewType: 'bar-chart',
       propBindings: {
@@ -126,7 +126,7 @@ const pictorialBarSpec = defineChartExampleSpec<BarSample>({
       literalOptions: { showLegend: true, symbol: 'roundRect', symbolClip: true },
     },
     {
-      fileName: 'CustomTheme.base',
+      fileName: 'Basic.base',
       viewName: 'Department spend (vintage theme)',
       viewType: 'pictorial-bar-chart',
       propBindings: {
@@ -136,7 +136,7 @@ const pictorialBarSpec = defineChartExampleSpec<BarSample>({
       literalOptions: { showLegend: true, symbol: 'roundRect', symbolClip: true, theme: 'Vintage' },
     },
     {
-      fileName: 'FlippedAxis.base',
+      fileName: 'Basic.base',
       viewName: 'Department spend (flipped axis)',
       viewType: 'pictorial-bar-chart',
       propBindings: {
@@ -146,7 +146,7 @@ const pictorialBarSpec = defineChartExampleSpec<BarSample>({
       literalOptions: { showLegend: true, symbol: 'rect', symbolClip: true, flipAxis: true },
     },
     {
-      fileName: 'DiamondSymbol.base',
+      fileName: 'Basic.base',
       viewName: 'Department spend (diamond symbols)',
       viewType: 'pictorial-bar-chart',
       propBindings: {
@@ -181,7 +181,7 @@ const radialBarSpec = defineChartExampleSpec<BarSample>({
       literalOptions: { showLegend: true },
     },
     {
-      fileName: 'CustomTheme.base',
+      fileName: 'Basic.base',
       viewName: 'Department spend (vintage theme)',
       viewType: 'radial-bar-chart',
       propBindings: {
@@ -191,7 +191,7 @@ const radialBarSpec = defineChartExampleSpec<BarSample>({
       literalOptions: { showLegend: true, theme: 'Vintage' },
     },
     {
-      fileName: 'FlippedAxis.base',
+      fileName: 'Basic.base',
       viewName: 'Department spend (flipped axis)',
       viewType: 'radial-bar-chart',
       propBindings: {
@@ -201,7 +201,7 @@ const radialBarSpec = defineChartExampleSpec<BarSample>({
       literalOptions: { showLegend: true, flipAxis: true },
     },
     {
-      fileName: 'Stacked.base',
+      fileName: 'Basic.base',
       viewName: 'Department spend (stacked)',
       viewType: 'radial-bar-chart',
       propBindings: {
@@ -238,7 +238,7 @@ const roseSpec = defineChartExampleSpec<RoseSample>({
       literalOptions: { showLegend: true, legendPosition: 'right' },
     },
     {
-      fileName: 'Area.base',
+      fileName: 'Basic.base',
       viewName: 'Department spend (area)',
       viewType: 'rose-chart',
       propBindings: {
@@ -253,7 +253,7 @@ const roseSpec = defineChartExampleSpec<RoseSample>({
       },
     },
     {
-      fileName: 'CustomTheme.base',
+      fileName: 'Basic.base',
       viewName: 'Department spend (vintage theme)',
       viewType: 'rose-chart',
       propBindings: {
@@ -299,7 +299,7 @@ const stackedBarSpec = defineChartExampleSpec<StackedBarSample>({
       literalOptions: { showLegend: true },
     },
     {
-      fileName: 'CustomTheme.base',
+      fileName: 'Basic.base',
       viewName: 'Revenue by quarter (vintage theme)',
       viewType: 'stacked-bar-chart',
       propBindings: {
@@ -310,7 +310,7 @@ const stackedBarSpec = defineChartExampleSpec<StackedBarSample>({
       literalOptions: { showLegend: true, theme: 'Vintage' },
     },
     {
-      fileName: 'FlippedAxis.base',
+      fileName: 'Basic.base',
       viewName: 'Revenue by quarter (flipped axis)',
       viewType: 'stacked-bar-chart',
       propBindings: {
@@ -321,7 +321,7 @@ const stackedBarSpec = defineChartExampleSpec<StackedBarSample>({
       literalOptions: { showLegend: true, flipAxis: true },
     },
     {
-      fileName: 'RotatedLabels.base',
+      fileName: 'Basic.base',
       viewName: 'Revenue by quarter (rotated labels)',
       viewType: 'stacked-bar-chart',
       propBindings: {
@@ -374,7 +374,7 @@ const lineSpec = defineChartExampleSpec<LineSample>({
       literalOptions: { showLegend: true, smooth: true, showSymbol: false },
     },
     {
-      fileName: 'CustomTheme.base',
+      fileName: 'Basic.base',
       viewName: 'Revenue trend (vintage theme)',
       viewType: 'line-chart',
       propBindings: {
@@ -384,7 +384,7 @@ const lineSpec = defineChartExampleSpec<LineSample>({
       literalOptions: { showLegend: true, theme: 'Vintage' },
     },
     {
-      fileName: 'FlippedAxis.base',
+      fileName: 'Basic.base',
       viewName: 'Revenue trend (flipped axis)',
       viewType: 'line-chart',
       propBindings: {
@@ -394,7 +394,7 @@ const lineSpec = defineChartExampleSpec<LineSample>({
       literalOptions: { showLegend: true, flipAxis: true },
     },
     {
-      fileName: 'Formula.base',
+      fileName: 'Basic.base',
       viewName: 'Revenue trend (formatted dates)',
       viewType: 'line-chart',
       // Mirrors area/Formula.base (bck-g79): line is the simplest cartesian to
@@ -458,7 +458,7 @@ const radarSpec = defineChartExampleSpec<RadarSample>({
       filters: ['note.Class != null'],
     },
     {
-      fileName: 'FilledArea.base',
+      fileName: 'Basic.base',
       viewName: 'Character stats radar (filled area)',
       viewType: 'radar-chart',
       propBindings: {
@@ -470,7 +470,7 @@ const radarSpec = defineChartExampleSpec<RadarSample>({
       filters: ['note.Class != null'],
     },
     {
-      fileName: 'Circular.base',
+      fileName: 'Basic.base',
       viewName: 'Character stats radar (circular grid)',
       viewType: 'radar-chart',
       propBindings: {
@@ -482,7 +482,7 @@ const radarSpec = defineChartExampleSpec<RadarSample>({
       filters: ['note.Class != null'],
     },
     {
-      fileName: 'CustomTheme.base',
+      fileName: 'Basic.base',
       viewName: 'Character stats radar (vintage theme)',
       viewType: 'radar-chart',
       propBindings: {
@@ -626,7 +626,7 @@ const parallelSpec = defineChartExampleSpec<ParallelSample>({
       filters: ['note.Class != null'],
     },
     {
-      fileName: 'Smooth.base',
+      fileName: 'Basic.base',
       viewName: 'Character stats (smooth curves)',
       viewType: 'parallel-chart',
       propBindings: {
@@ -638,7 +638,7 @@ const parallelSpec = defineChartExampleSpec<ParallelSample>({
       filters: ['note.Class != null'],
     },
     {
-      fileName: 'CustomTheme.base',
+      fileName: 'Basic.base',
       viewName: 'Character stats (vintage theme)',
       viewType: 'parallel-chart',
       propBindings: {
@@ -787,7 +787,7 @@ const waterfallSpec = defineChartExampleSpec<WaterfallSample>({
       },
     },
     {
-      fileName: 'CustomTheme.base',
+      fileName: 'Basic.base',
       viewName: 'Budget waterfall (vintage theme)',
       viewType: 'waterfall-chart',
       propBindings: {
@@ -801,7 +801,7 @@ const waterfallSpec = defineChartExampleSpec<WaterfallSample>({
       // No totalProp: every row is treated as a delta, so the same notes render
       // without the absolute-total bars -- shows what the totalProp toggle
       // changes (the opening/closing balance steps become plain deltas).
-      fileName: 'DeltasOnly.base',
+      fileName: 'Basic.base',
       viewName: 'Budget waterfall (deltas only)',
       viewType: 'waterfall-chart',
       propBindings: {
@@ -875,7 +875,7 @@ const graphSpec = defineChartExampleSpec<GraphSample>({
       literalOptions: { showLegend: true },
     },
     {
-      fileName: 'CategoryTiers.base',
+      fileName: 'Basic.base',
       viewName: 'Network topology by architectural tier',
       viewType: 'graph-chart',
       propBindings: {
@@ -894,7 +894,7 @@ const graphSpec = defineChartExampleSpec<GraphSample>({
       },
     },
     {
-      fileName: 'CustomTheme.base',
+      fileName: 'Basic.base',
       viewName: 'Network topology (vintage theme)',
       viewType: 'graph-chart',
       propBindings: {
@@ -909,7 +909,7 @@ const graphSpec = defineChartExampleSpec<GraphSample>({
       },
     },
     {
-      fileName: 'UncategorizedNodes.base',
+      fileName: 'Basic.base',
       viewName: 'Network topology (per-node colors)',
       viewType: 'graph-chart',
       propBindings: {
@@ -1048,7 +1048,7 @@ const treemapSpec = defineChartExampleSpec<HierarchySample>({
       literalOptions: { showLegend: true },
     },
     {
-      fileName: 'CustomTheme.base',
+      fileName: 'Basic.base',
       viewName: 'Org headcount treemap (vintage theme)',
       viewType: 'treemap-chart',
       propBindings: {
@@ -1154,7 +1154,7 @@ const effectScatterSpec = defineChartExampleSpec<ScatterWithSeriesSample>({
     })),
   variants: [
     {
-      fileName: 'basic/Basic.base',
+      fileName: 'Basic.base',
       viewName: 'GDP vs life expectancy (effect scatter)',
       viewType: 'effect-scatter-chart',
       propBindings: {
@@ -1165,7 +1165,7 @@ const effectScatterSpec = defineChartExampleSpec<ScatterWithSeriesSample>({
       literalOptions: { showLegend: true },
     },
     {
-      fileName: 'sized-by-population/Sized-By-Population.base',
+      fileName: 'Basic.base',
       viewName: 'GDP vs life expectancy sized by population',
       viewType: 'effect-scatter-chart',
       propBindings: {
@@ -1238,7 +1238,7 @@ const pieSpec = defineChartExampleSpec<PieSample>({
       literalOptions: { showLegend: true },
     },
     {
-      fileName: 'Donut.base',
+      fileName: 'Basic.base',
       viewName: 'Sales by region (donut)',
       viewType: 'pie-chart',
       propBindings: {
@@ -1254,7 +1254,7 @@ const pieSpec = defineChartExampleSpec<PieSample>({
       },
     },
     {
-      fileName: 'CustomTheme.base',
+      fileName: 'Basic.base',
       viewName: 'Sales by region (vintage theme)',
       viewType: 'pie-chart',
       propBindings: {
@@ -1293,7 +1293,7 @@ const funnelSpec = defineChartExampleSpec<FunnelSample>({
       literalOptions: { showLegend: true },
     },
     {
-      fileName: 'FlippedAxis.base',
+      fileName: 'Basic.base',
       viewName: 'User journey funnel (flipped axis)',
       viewType: 'funnel-chart',
       propBindings: {
@@ -1303,7 +1303,7 @@ const funnelSpec = defineChartExampleSpec<FunnelSample>({
       literalOptions: { showLegend: true, flipAxis: true },
     },
     {
-      fileName: 'CustomTheme.base',
+      fileName: 'Basic.base',
       viewName: 'User journey funnel (vintage theme)',
       viewType: 'funnel-chart',
       propBindings: {
@@ -1348,7 +1348,7 @@ const gaugeSpec = defineChartExampleSpec<readonly GaugeSample[]>({
       },
     },
     {
-      fileName: 'CurrentWeight.base',
+      fileName: 'Basic.base',
       viewName: 'Current weight tracking (last)',
       viewType: 'gauge-chart',
       propBindings: {
@@ -1364,7 +1364,7 @@ const gaugeSpec = defineChartExampleSpec<readonly GaugeSample[]>({
       },
     },
     {
-      fileName: 'CustomTheme.base',
+      fileName: 'Basic.base',
       viewName: 'Sleep quality score (vintage theme)',
       viewType: 'gauge-chart',
       propBindings: {
@@ -1381,7 +1381,7 @@ const gaugeSpec = defineChartExampleSpec<readonly GaugeSample[]>({
       },
     },
     {
-      fileName: 'WaterTotal.base',
+      fileName: 'Basic.base',
       viewName: 'Period hydration total (sum)',
       viewType: 'gauge-chart',
       propBindings: {
@@ -1433,7 +1433,7 @@ const heatmapSpec = defineChartExampleSpec<HeatmapSample>({
       literalOptions: { showLegend: true },
     },
     {
-      fileName: 'CustomTheme.base',
+      fileName: 'Basic.base',
       viewName: 'Server load heatmap (vintage theme)',
       viewType: 'heatmap-chart',
       propBindings: {
@@ -1448,7 +1448,7 @@ const heatmapSpec = defineChartExampleSpec<HeatmapSample>({
       // theme layer would drive to re-tint the ramp. Swaps the default
       // sequential blue for a sequential green ramp (still one hue, light->
       // dark), proving magnitude coloring is data-driven, not hardcoded.
-      fileName: 'CustomColor.base',
+      fileName: 'Basic.base',
       viewName: 'Server load heatmap (green ramp)',
       viewType: 'heatmap-chart',
       propBindings: {
@@ -1507,7 +1507,7 @@ const polarLineSpec = defineChartExampleSpec<PolarLineSample>({
       },
     },
     {
-      fileName: 'CustomTheme.base',
+      fileName: 'Basic.base',
       viewName: 'Server load (polar line, vintage theme)',
       viewType: 'polar-line-chart',
       propBindings: {
@@ -1524,7 +1524,7 @@ const polarLineSpec = defineChartExampleSpec<PolarLineSample>({
       },
     },
     {
-      fileName: 'Stacked.base',
+      fileName: 'Basic.base',
       viewName: 'Total server load by time of day (stacked)',
       viewType: 'polar-line-chart',
       propBindings: {
@@ -1576,7 +1576,7 @@ const calendarSpec = defineChartExampleSpec<CalendarSample>({
       literalOptions: { showLegend: true },
     },
     {
-      fileName: 'CustomTheme.base',
+      fileName: 'Basic.base',
       viewName: 'Mood calendar (vintage theme)',
       viewType: 'calendar-chart',
       propBindings: {
@@ -1589,7 +1589,7 @@ const calendarSpec = defineChartExampleSpec<CalendarSample>({
       // Overrides the default sequential blue with a sequential green ramp
       // (still one hue, light->dark) -- the same visualMapColor hook a future
       // theme layer would drive, and the recognizable "activity calendar" tint.
-      fileName: 'CustomColor.base',
+      fileName: 'Basic.base',
       viewName: 'Mood calendar (green ramp)',
       viewType: 'calendar-chart',
       propBindings: {
@@ -1643,7 +1643,7 @@ const candlestickSpec = defineChartExampleSpec<CandlestickSample>({
       literalOptions: { showLegend: true },
     },
     {
-      fileName: 'CustomTheme.base',
+      fileName: 'Basic.base',
       viewName: 'AAPL stock analysis (vintage theme)',
       viewType: 'candlestick-chart',
       propBindings: {
@@ -1656,7 +1656,7 @@ const candlestickSpec = defineChartExampleSpec<CandlestickSample>({
       literalOptions: { showLegend: true, theme: 'Vintage' },
     },
     {
-      fileName: 'Formula.base',
+      fileName: 'Basic.base',
       viewName: 'AAPL stock analysis (formatted dates)',
       viewType: 'candlestick-chart',
       // Date-axis enrichment (bck-g79), mirroring line/area's Formula.base: the
@@ -1724,7 +1724,7 @@ const areaSpec = defineChartExampleSpec<StackedAreaSample>({
       literalOptions: { showLegend: true, stack: true },
     },
     {
-      fileName: 'CustomTheme.base',
+      fileName: 'Basic.base',
       viewName: 'Sales by region (vintage theme)',
       viewType: 'area-chart',
       propBindings: {
@@ -1735,7 +1735,7 @@ const areaSpec = defineChartExampleSpec<StackedAreaSample>({
       literalOptions: { showLegend: true, theme: 'Vintage' },
     },
     {
-      fileName: 'FlippedAxis.base',
+      fileName: 'Basic.base',
       viewName: 'Sales by region (flipped axis)',
       viewType: 'area-chart',
       propBindings: {
@@ -1746,7 +1746,7 @@ const areaSpec = defineChartExampleSpec<StackedAreaSample>({
       literalOptions: { showLegend: true, flipAxis: true },
     },
     {
-      fileName: 'Formula.base',
+      fileName: 'Basic.base',
       viewName: 'Sales by region (formatted dates)',
       viewType: 'area-chart',
       // Feedback-driven variant: rather than a chart-side format option, the
@@ -1864,7 +1864,7 @@ const ganttSpec = defineChartExampleSpec<GanttSample>({
       literalOptions: { showLegend: true },
     },
     {
-      fileName: 'CustomTheme.base',
+      fileName: 'Basic.base',
       viewName: 'Delivery timeline (vintage theme)',
       viewType: 'gantt-chart',
       propBindings: {
@@ -1876,7 +1876,7 @@ const ganttSpec = defineChartExampleSpec<GanttSample>({
       literalOptions: { showLegend: true, theme: 'Vintage' },
     },
     {
-      fileName: 'Formula.base',
+      fileName: 'Basic.base',
       viewName: 'Delivery timeline (quarter-labeled axis)',
       viewType: 'gantt-chart',
       // Gantt's time axis is a computed value axis of epoch-ms, not a bound
@@ -1942,7 +1942,7 @@ const themeRiverSpec = defineChartExampleSpec<ThemeRiverSample>({
       },
     },
     {
-      fileName: 'CustomTheme.base',
+      fileName: 'Basic.base',
       viewName: 'News topics river (vintage theme)',
       viewType: 'theme-river-chart',
       propBindings: {
@@ -1959,7 +1959,7 @@ const themeRiverSpec = defineChartExampleSpec<ThemeRiverSample>({
       },
     },
     {
-      fileName: 'Vertical.base',
+      fileName: 'Basic.base',
       viewName: 'News topics river (vertical)',
       viewType: 'theme-river-chart',
       propBindings: {
@@ -2018,7 +2018,7 @@ const mapSpec = defineChartExampleSpec<MapSample>({
       filters: ['note.Landmark != null'],
     },
     {
-      fileName: 'CustomColorRamp.base',
+      fileName: 'Basic.base',
       viewName: 'Chicago landmarks by annual attendance (warm ramp)',
       viewType: 'map-chart',
       propBindings: {
@@ -2035,7 +2035,7 @@ const mapSpec = defineChartExampleSpec<MapSample>({
       filters: ['note.Landmark != null'],
     },
     {
-      fileName: 'CustomTheme.base',
+      fileName: 'Basic.base',
       viewName: 'Chicago landmarks by visitor rating (vintage theme)',
       viewType: 'map-chart',
       propBindings: {
@@ -2053,7 +2053,7 @@ const mapSpec = defineChartExampleSpec<MapSample>({
       filters: ['note.Landmark != null'],
     },
     {
-      fileName: 'PiecewiseVisualMap.base',
+      fileName: 'Basic.base',
       viewName: 'Chicago landmarks by ticket price (piecewise vertical)',
       viewType: 'map-chart',
       propBindings: {
@@ -2073,7 +2073,7 @@ const mapSpec = defineChartExampleSpec<MapSample>({
       filters: ['note.Landmark != null'],
     },
     {
-      fileName: 'PeakSummerFilter.base',
+      fileName: 'Basic.base',
       viewName: 'Peak summer festival & park landmarks',
       viewType: 'map-chart',
       propBindings: {

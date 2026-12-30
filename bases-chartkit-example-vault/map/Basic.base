@@ -1,8 +1,16 @@
 properties:
+  note.Attendance:
+    displayName: Attendance
   note.EventCount:
     displayName: Event Count
   note.Landmark:
     displayName: Landmark
+  note.Rating:
+    displayName: Rating
+  note.Season:
+    displayName: Season
+  note.TicketPrice:
+    displayName: Ticket Price
 views:
   - type: map-chart
     name: Chicago landmarks by event count
@@ -16,3 +24,59 @@ views:
       and:
         - file.folder == "map/notes"
         - note.Landmark != null
+  - type: map-chart
+    name: Chicago landmarks by annual attendance (warm ramp)
+    regionProp: note.Landmark
+    valueProp: note.Attendance
+    mapFile: "map/assets/chicago-landmarks.geo.json"
+    visualMapColor: "#fff7bc,#fec44f,#fe9929,#cc4c02,#662506"
+    valueFormat: "compact"
+    title: "Annual Landmark Attendance"
+    description: "Total annual event visitors encoded on a sequential warm amber-to-brown ramp"
+    filters:
+      and:
+        - file.folder == "map/notes"
+        - note.Landmark != null
+  - type: map-chart
+    name: Chicago landmarks by visitor rating (vintage theme)
+    regionProp: note.Landmark
+    valueProp: note.Rating
+    mapFile: "map/assets/chicago-landmarks.geo.json"
+    theme: "Vintage"
+    visualMapMin: 4
+    visualMapMax: 5
+    title: "Landmark Visitor Satisfaction"
+    description: "Average visitor rating (4.0 to 5.0 scale) rendered with the Vintage theme"
+    filters:
+      and:
+        - file.folder == "map/notes"
+        - note.Landmark != null
+  - type: map-chart
+    name: Chicago landmarks by ticket price (piecewise vertical)
+    regionProp: note.Landmark
+    valueProp: note.TicketPrice
+    mapFile: "map/assets/chicago-landmarks.geo.json"
+    visualMapType: "piecewise"
+    visualMapOrient: "vertical"
+    visualMapColor: "#e0f3db,#a8ddb5,#4eb3d3,#0868ac"
+    valueFormat: "currency:USD"
+    title: "Average Event Ticket Price by Landmark"
+    description: "Piecewise vertical visual map banding landmarks by average ticket price (USD)"
+    filters:
+      and:
+        - file.folder == "map/notes"
+        - note.Landmark != null
+  - type: map-chart
+    name: Peak summer festival & park landmarks
+    regionProp: note.Landmark
+    valueProp: note.Attendance
+    mapFile: "map/assets/chicago-landmarks.geo.json"
+    visualMapColor: "#edf8fb,#b2e2e2,#66c2a4,#2ca25f,#006d2c"
+    valueFormat: "compact"
+    title: "Peak Summer Lakefront Landmarks"
+    description: "Filtered to Peak Summer outdoor venues highlighting seasonal attendance concentration"
+    filters:
+      and:
+        - file.folder == "map/notes"
+        - note.Landmark != null
+        - note.Season == "Peak Summer"

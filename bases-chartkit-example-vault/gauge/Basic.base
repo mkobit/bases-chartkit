@@ -1,6 +1,12 @@
 properties:
+  note.SleepScore:
+    displayName: Sleep Score
   note.Steps:
     displayName: Steps
+  note.WaterIntake:
+    displayName: Water Intake
+  note.Weight:
+    displayName: Weight
 views:
   - type: gauge-chart
     name: Daily step goal (average)
@@ -11,6 +17,43 @@ views:
     colorBands: "5000:#fd666d,9000:#fac858,12000:#91cc75"
     title: "Daily Steps"
     description: "Two-week daily average against 10,000 step target"
+    filters:
+      and:
+        - file.folder == "gauge/notes"
+  - type: gauge-chart
+    name: Current weight tracking (last)
+    yAxisProp: note.Weight
+    aggregation: "last"
+    minVal: 60
+    maxVal: 90
+    colorBands: "68:#91cc75,75:#fac858,90:#fd666d"
+    title: "Current Weight"
+    description: "Latest weigh-in relative to target weight zone (kg)"
+    filters:
+      and:
+        - file.folder == "gauge/notes"
+  - type: gauge-chart
+    name: Sleep quality score (vintage theme)
+    yAxisProp: note.SleepScore
+    aggregation: "avg"
+    minVal: 0
+    maxVal: 100
+    theme: "Vintage"
+    colorBands: "60:#e6a23c,80:#409eff,100:#67c23a"
+    title: "Sleep Quality"
+    description: "Average sleep quality rating on vintage theme"
+    filters:
+      and:
+        - file.folder == "gauge/notes"
+  - type: gauge-chart
+    name: Period hydration total (sum)
+    yAxisProp: note.WaterIntake
+    aggregation: "sum"
+    minVal: 0
+    maxVal: 40000
+    colorBands: "15000:#fd666d,30000:#37a2da,40000:#67e0e3"
+    title: "Hydration Total"
+    description: "Total milliliters consumed across current tracking period"
     filters:
       and:
         - file.folder == "gauge/notes"

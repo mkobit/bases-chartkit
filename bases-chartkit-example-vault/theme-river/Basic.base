@@ -18,3 +18,29 @@ views:
     filters:
       and:
         - file.folder == "theme-river/notes"
+  - type: theme-river-chart
+    name: News topics river (vintage theme)
+    xAxisProp: note.Date
+    valueProp: note.Mentions
+    seriesProp: note.Topic
+    showLegend: true
+    legendPosition: "bottom"
+    theme: "Vintage"
+    title: "News topics over time"
+    description: "Vintage palette variant of the same date x topic river."
+    filters:
+      and:
+        - file.folder == "theme-river/notes"
+  - type: theme-river-chart
+    name: News topics river (vertical)
+    xAxisProp: note.Date
+    valueProp: note.Mentions
+    seriesProp: note.Topic
+    showLegend: true
+    legendPosition: "bottom"
+    flipAxis: true
+    title: "News topics over time (vertical)"
+    description: "Time runs top to bottom; bands spread horizontally."
+    filters:
+      and:
+        - file.folder == "theme-river/notes"

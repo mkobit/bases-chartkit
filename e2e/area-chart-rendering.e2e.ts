@@ -123,7 +123,7 @@ test.describe('area chart rendering', () => {
           active: true,
         })
       },
-      { path: 'area/FlippedAxis.base', viewName: 'Sales by region (flipped axis)' },
+      { path: 'area/Basic.base', viewName: 'Sales by region (flipped axis)' },
     )
 
     await expect
@@ -176,7 +176,7 @@ test.describe('area chart rendering', () => {
           active: true,
         })
       },
-      { path: 'area/Formula.base', viewName: 'Sales by region (formatted dates)' },
+      { path: 'area/Basic.base', viewName: 'Sales by region (formatted dates)' },
     )
 
     await expect

@@ -3,6 +3,8 @@ properties:
     displayName: Date
   note.Revenue:
     displayName: Revenue
+formulas:
+  FormattedDate: 'Date.format("MMMM DD, YYYY")'
 views:
   - type: line-chart
     name: Revenue trend
@@ -19,6 +21,32 @@ views:
     showLegend: true
     smooth: true
     showSymbol: false
+    filters:
+      and:
+        - file.folder == "line/notes"
+  - type: line-chart
+    name: Revenue trend (vintage theme)
+    xAxisProp: note.Date
+    yAxisProp: note.Revenue
+    showLegend: true
+    theme: "Vintage"
+    filters:
+      and:
+        - file.folder == "line/notes"
+  - type: line-chart
+    name: Revenue trend (flipped axis)
+    xAxisProp: note.Date
+    yAxisProp: note.Revenue
+    showLegend: true
+    flipAxis: true
+    filters:
+      and:
+        - file.folder == "line/notes"
+  - type: line-chart
+    name: Revenue trend (formatted dates)
+    xAxisProp: formula.FormattedDate
+    yAxisProp: note.Revenue
+    showLegend: true
     filters:
       and:
         - file.folder == "line/notes"

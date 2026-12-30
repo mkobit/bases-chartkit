@@ -3,10 +3,10 @@ import type { FrontmatterValue } from './schema'
 import { getDeterministicSample } from '../generators/utils'
 import { deriveSubSeed } from './seed'
 
-// One `.base` file: a single view (per this repo's one-file-per-view
-// convention) with either the canonical "Basic" example or a settings
-// variant (legend placement, flipped axis, etc.) of the same chart type,
-// sharing the same generated notes.
+// One view entry in a `.base` file: either the canonical "Basic" example or a
+// settings variant (legend placement, flipped axis, custom theme, formula,
+// etc.) of the same chart type, sharing the same generated notes and grouped
+// by `fileName` (typically `Basic.base`) into a multi-view `.base` file.
 export interface ChartVariantSpec {
   readonly fileName: string
   readonly viewName: string

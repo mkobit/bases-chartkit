@@ -70,7 +70,7 @@ test.describe('effect-scatter chart rendering', () => {
         })
       },
       {
-        path: 'effect-scatter/basic/Basic.base',
+        path: 'effect-scatter/Basic.base',
         viewName: 'GDP vs life expectancy (effect scatter)',
       },
     )
@@ -139,7 +139,7 @@ test.describe('effect-scatter chart rendering', () => {
         })
       },
       {
-        path: 'effect-scatter/sized-by-population/Sized-By-Population.base',
+        path: 'effect-scatter/Basic.base',
         viewName: 'GDP vs life expectancy sized by population',
       },
     )

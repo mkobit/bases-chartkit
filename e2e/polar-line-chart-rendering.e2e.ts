@@ -203,7 +203,7 @@ test.describe('polar-line chart rendering', () => {
           active: true,
         })
       },
-      { path: 'polar-line/Stacked.base', viewName: 'Total server load by time of day (stacked)' },
+      { path: 'polar-line/Basic.base', viewName: 'Total server load by time of day (stacked)' },
     )
 
     // Poll on the full 4-server series count, not just non-empty -- Bases can

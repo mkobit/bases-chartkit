@@ -9,6 +9,8 @@ properties:
     displayName: Start
   note.Task:
     displayName: Task
+formulas:
+  StartMonth: 'Start.format("MMM YYYY")'
 views:
   - type: gantt-chart
     name: Delivery timeline by phase
@@ -27,6 +29,28 @@ views:
     endProp: note.End
     seriesProp: note.Project
     showLegend: true
+    filters:
+      and:
+        - file.folder == "gantt/notes"
+  - type: gantt-chart
+    name: Delivery timeline (vintage theme)
+    taskProp: note.Task
+    startProp: note.Start
+    endProp: note.End
+    seriesProp: note.Phase
+    showLegend: true
+    theme: "Vintage"
+    filters:
+      and:
+        - file.folder == "gantt/notes"
+  - type: gantt-chart
+    name: Delivery timeline (quarter-labeled axis)
+    taskProp: note.Task
+    startProp: note.Start
+    endProp: note.End
+    seriesProp: formula.StartMonth
+    showLegend: true
+    xAxisFormat: "YYYY-[Q]Q"
     filters:
       and:
         - file.folder == "gantt/notes"

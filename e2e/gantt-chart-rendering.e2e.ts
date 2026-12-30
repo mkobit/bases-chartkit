@@ -146,7 +146,7 @@ test.describe('gantt chart rendering', () => {
     // the gantt property picker, grouping would collapse to a single bogus
     // bucket instead of real month labels -- this asserts the platform
     // capability (bck-g79) end-to-end against the live Bases formula engine.
-    await openBasesView(page, 'gantt/Formula.base', 'Delivery timeline (quarter-labeled axis)')
+    await openBasesView(page, 'gantt/Basic.base', 'Delivery timeline (quarter-labeled axis)')
 
     await expect
       .poll(

@@ -145,7 +145,7 @@ test.describe('theme river chart rendering', () => {
           active: true,
         })
       },
-      { path: 'theme-river/Vertical.base', viewName: 'News topics river (vertical)' },
+      { path: 'theme-river/Basic.base', viewName: 'News topics river (vertical)' },
     )
 
     // getOption() normalizes singleAxis into an array of axis components.

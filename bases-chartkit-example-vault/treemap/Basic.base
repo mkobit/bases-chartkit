@@ -12,3 +12,12 @@ views:
     filters:
       and:
         - file.folder == "treemap/notes"
+  - type: treemap-chart
+    name: Org headcount treemap (vintage theme)
+    xAxisProp: note.Path
+    valueProp: note.Value
+    showLegend: true
+    theme: "Vintage"
+    filters:
+      and:
+        - file.folder == "treemap/notes"
