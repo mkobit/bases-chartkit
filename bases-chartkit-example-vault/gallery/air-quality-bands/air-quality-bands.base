@@ -1,0 +1,64 @@
+views:
+  - type: echarts
+    name: Air quality bands
+    echartsOption: |-
+      dataset:
+        - id: bases
+          dimensions: [note.Week, note.AQI]
+      tooltip:
+        trigger: axis
+      grid:
+        left: 64
+        right: 195
+        top: 58
+        bottom: 82
+      xAxis:
+        type: time
+        name: Week starting
+        nameLocation: middle
+        nameGap: 34
+        axisLabel: { hideOverlap: true }
+      yAxis:
+        type: value
+        name: Air quality index
+        min: 0
+        max: 350
+        splitNumber: 7
+      visualMap:
+        type: piecewise
+        dimension: 1
+        orient: vertical
+        right: 4
+        top: 52
+        pieces:
+          - { gt: 0, lte: 50, label: Good (0–50), color: '#22977c' }
+          - { gt: 50, lte: 100, label: Moderate (51–100), color: '#25909b' }
+          - { gt: 100, lte: 150, label: Sensitive (101–150), color: '#3a83ad' }
+          - { gt: 150, lte: 200, label: High (151–200), color: '#6372bc' }
+          - { gt: 200, lte: 300, label: Very high (201–300), color: '#865cac' }
+          - { gt: 300, label: Hazardous (301+), color: '#a7477c' }
+        outOfRange: { color: '#666' }
+      dataZoom:
+        - { type: inside, xAxisIndex: 0 }
+        - { type: slider, xAxisIndex: 0, bottom: 10, height: 20, showDetail: false }
+      series:
+        - name: Weekly air quality index
+          type: line
+          datasetId: bases
+          showSymbol: true
+          symbolSize: 7
+          lineStyle: { width: 3 }
+          encode: { x: note.Week, y: note.AQI, tooltip: [note.Week, note.AQI] }
+          markLine:
+            silent: true
+            symbol: none
+            lineStyle: { color: '#858585', type: dashed, width: 1 }
+            data:
+              - { yAxis: 50, name: Good limit }
+              - { yAxis: 100, name: Moderate limit }
+              - { yAxis: 150, name: Sensitive groups limit }
+              - { yAxis: 200, name: Unhealthy limit }
+              - { yAxis: 300, name: Very unhealthy limit }
+    filters:
+      and:
+        - file.folder == "gallery/air-quality-bands/notes"

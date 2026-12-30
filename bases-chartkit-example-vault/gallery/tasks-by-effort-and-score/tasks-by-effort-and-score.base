@@ -1,0 +1,39 @@
+views:
+  - type: echarts
+    name: Tasks by effort and score
+    echartsOption: |-
+      dataset:
+        - id: bases
+      grid: { containLabel: true, left: 36, right: 38, top: 58, bottom: 92 }
+      tooltip:
+        trigger: item
+      xAxis:
+        type: value
+        name: Effort points
+        nameLocation: middle
+        nameGap: 30
+        min: 0
+      yAxis:
+        type: category
+        name: Work task
+      visualMap:
+        type: continuous
+        min: 20
+        max: 95
+        dimension: note.Score
+        orient: horizontal
+        left: center
+        bottom: 8
+        text: ['Higher score', 'Lower score']
+        inRange:
+          color: ['#619ab8', '#347caf', '#226ca7']
+      series:
+        - type: bar
+          datasetId: bases
+          encode:
+            x: note.Effort
+            y: note.Task
+            tooltip: [note.Effort, note.Score]
+    filters:
+      and:
+        - file.folder == "gallery/tasks-by-effort-and-score/notes"
