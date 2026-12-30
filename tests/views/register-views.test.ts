@@ -250,6 +250,28 @@ describe('Chart view registration and custom themes', () => {
     })
   })
 
+  it('lists the height and the ECharts override for every registered view, and the title and description for every preset chart', () => {
+    const plugin = makePluginStub()
+    registerChartViews(plugin)
+
+    const entries: readonly (readonly [string, BasesViewRegistration])[] =
+      plugin.getRegisteredEntries()
+    entries.forEach(([type, registration]) => {
+      const keys = (registration.options?.(makeViewConfigStub()) ?? []).flatMap(option =>
+        'key' in option ? [option.key] : [],
+      )
+      const expected =
+        type === 'echarts'
+          ? ['height', 'echartsOption']
+          : ['height', 'echartsOption', 'title', 'description']
+      expect(
+        expected.filter(key => !keys.includes(key)),
+        `missing options of ${type}`,
+      ).toEqual([])
+      expect(new Set(keys).size, `repeated options in ${type}`).toBe(keys.length)
+    })
+  })
+
   it('reflects newly saved custom themes when view options are reopened after registration', () => {
     const plugin = makePluginStub([])
     registerChartViews(plugin)

@@ -8,16 +8,16 @@ See [shared-options-and-overrides.md](shared-options-and-overrides.md) for commo
 
 | `type` | Required property keys | Optional / chart-specific keys | VisualMap |
 | :--- | :--- | :--- | :--- |
-| `tree-chart` | `xAxisProp` (slash-delimited path) | Common options (no `yAxisProp` or `seriesProp`) | No |
-| `treemap-chart` | `xAxisProp` (slash-delimited path), `valueProp` | `theme`, `height` only | No |
-| `sunburst-chart` | `xAxisProp` (slash-delimited path) | `valueProp`, common options (no `yAxisProp` or `seriesProp`) | No |
+| `tree-chart` | `xAxisProp` (slash-delimited path) | Common options (no `yAxisProp`, `seriesProp`, or legend options) | No |
+| `treemap-chart` | `xAxisProp` (slash-delimited path), `valueProp` | `theme`, `height`, `title`, `description`, `echartsOption` | No |
+| `sunburst-chart` | `xAxisProp` (slash-delimited path) | `valueProp`, common options (no `yAxisProp`, `seriesProp`, or legend options) | No |
 | `graph-chart` | `sourceProp`, `targetProp` | `valueProp` (edge weight), `categoryProp` (node group), common options | No |
-| `sankey-chart` | `xAxisProp` (source), `yAxisProp` (target) | `valueProp` (flow weight, defaults to `1`), common options | No |
+| `sankey-chart` | `xAxisProp` (source), `yAxisProp` (target) | `valueProp` (flow weight, defaults to `1`), common options (no `seriesProp` or legend options) | No |
 | `chord-chart` | `sourceProp`, `targetProp` | `valueProp` (flow size, defaults to `1`), common options | No |
 | `lines-chart` | `xAxisProp` (start X), `yAxisProp` (start Y), `end_x_prop` (end X), `end_y_prop` (end Y) | `seriesProp`, common options | No |
-| `gantt-chart` | `taskProp`, `startProp`, `endProp` | `seriesProp` (group/swimlane), common options (no `xAxisProp`/`yAxisProp`) | No |
-| `calendar-chart` | `xAxisProp` (date) | `valueProp`, common options (no `yAxisProp`/`seriesProp`) | Yes |
-| `theme-river-chart` | `xAxisProp` (date), `valueProp` | `seriesProp` (category/theme), `showLegend` only | No |
+| `gantt-chart` | `taskProp`, `startProp`, `endProp` | `seriesProp` (group/swimlane), `xAxisFormat` (time axis), common options (no `xAxisProp`/`yAxisProp`) | No |
+| `calendar-chart` | `xAxisProp` (date) | `valueProp`, common options (no `yAxisProp`, `seriesProp`, or legend options) | Yes |
+| `theme-river-chart` | `xAxisProp` (date), `valueProp` | `seriesProp` (category/theme), `flipAxis` (time from top to bottom), common options (no `yAxisProp` or `valueFormat`) | No |
 | `map-chart` | `mapFile` (vault-relative GeoJSON path), `regionProp` | `valueProp`, common options (no `xAxisProp`/`yAxisProp`/`seriesProp`) | Yes |
 
 ## Note frontmatter shapes & `.base` examples

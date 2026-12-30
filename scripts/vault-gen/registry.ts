@@ -1374,7 +1374,11 @@ const treemapSpec = defineChartExampleSpec<HierarchySample>({
         xAxisProp: 'note.Path',
         valueProp: 'note.Value',
       },
-      literalOptions: { showLegend: true, theme: 'Vintage' },
+      literalOptions: {
+        theme: 'Vintage',
+        title: 'Headcount by division',
+        description: 'A larger tile has more people.',
+      },
     },
   ],
 })
@@ -1651,6 +1655,8 @@ const polarScatterSpec = defineChartExampleSpec<ScatterWithSeriesSample>({
       literalOptions: {
         showLegend: true,
         legendPosition: 'bottom',
+        title: 'Income and life expectancy',
+        description: 'The angle shows GDP and the radius shows life expectancy.',
       },
     },
     {
@@ -1917,7 +1923,8 @@ const heatmapSpec = defineChartExampleSpec<HeatmapSample>({
         valueProp: 'note.Load',
       },
       literalOptions: {
-        showLegend: true,
+        title: 'Server load by hour',
+        description: 'A darker cell has a higher load.',
         visualMapColor: '#e5f5e0,#a1d99b,#41ab5d,#238b45,#005a32',
       },
     },
@@ -2130,7 +2137,10 @@ const candlestickSpec = defineChartExampleSpec<CandlestickSample>({
         highProp: 'note.High',
         lowProp: 'note.Low',
       },
-      literalOptions: { showLegend: true },
+      literalOptions: {
+        title: 'AAPL daily prices',
+        description: 'Each candle shows the open, high, low, and close price.',
+      },
     },
   ],
 })

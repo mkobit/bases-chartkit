@@ -86,16 +86,8 @@ export class BulletChartView extends BaseChartView {
         key: BulletChartView.RANGE_HIGH_PROP_KEY,
         placeholder: t('views.bullet.range_high_placeholder'),
       },
-      ...BaseChartView.getCommonViewOptions().filter(opt => {
-        if ('key' in opt) {
-          return (
-            opt.key !== BaseChartView.X_AXIS_PROP_KEY &&
-            opt.key !== BaseChartView.Y_AXIS_PROP_KEY &&
-            opt.key !== BaseChartView.SERIES_PROP_KEY
-          )
-        }
-        return true
-      }),
+      ...BaseChartView.getLegendViewOptions(),
+      ...BaseChartView.getStyleViewOptions(),
       ...BaseChartView.getAxisViewOptions(),
     ]
   }

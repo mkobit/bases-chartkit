@@ -75,16 +75,8 @@ export class LinesChartView extends BaseChartView {
         displayName: t('views.lines.series_prop'),
         placeholder: t('views.lines.series_prop_placeholder'),
       },
-      ...BaseChartView.getCommonViewOptions().filter(opt => {
-        if ('key' in opt && typeof opt.key === 'string') {
-          return (
-            opt.key !== BaseChartView.X_AXIS_PROP_KEY &&
-            opt.key !== BaseChartView.Y_AXIS_PROP_KEY &&
-            opt.key !== BaseChartView.SERIES_PROP_KEY
-          )
-        }
-        return true
-      }),
+      ...BaseChartView.getLegendViewOptions(),
+      ...BaseChartView.getStyleViewOptions(),
     ]
   }
 }

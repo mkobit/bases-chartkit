@@ -16,8 +16,9 @@ views:
     name: Org headcount treemap (vintage theme)
     xAxisProp: note.Path
     valueProp: note.Value
-    showLegend: true
     theme: "Vintage"
+    title: "Headcount by division"
+    description: "A larger tile has more people."
     filters:
       and:
         - file.folder == "treemap/notes"

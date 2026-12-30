@@ -68,14 +68,11 @@ export class GanttChartView extends BaseChartView {
         type: 'property',
         placeholder: t('views.gantt.group_prop_placeholder'),
       },
-      ...BaseChartView.getCommonViewOptions().filter(o => {
-        const key = o.key
-        return (
-          key !== BaseChartView.X_AXIS_PROP_KEY &&
-          key !== BaseChartView.Y_AXIS_PROP_KEY &&
-          key !== BaseChartView.SERIES_PROP_KEY
-        )
-      }),
+      ...BaseChartView.getLegendViewOptions(),
+      ...BaseChartView.getStyleViewOptions(),
+      ...BaseChartView.getAxisViewOptions().filter(
+        opt => opt.key === BaseChartView.X_AXIS_FORMAT_KEY,
+      ),
     ]
   }
 }

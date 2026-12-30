@@ -74,7 +74,8 @@ export class PolarLineChartView extends BaseChartView {
         displayName: t('views.polar.stack'),
         type: 'toggle',
       },
-      ...BaseChartView.getCommonViewOptions(),
+      ...BaseChartView.getLegendViewOptions(),
+      ...BaseChartView.getStyleViewOptions(),
     ]
   }
 }

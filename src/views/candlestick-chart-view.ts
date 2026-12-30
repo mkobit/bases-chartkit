@@ -77,6 +77,7 @@ export class CandlestickChartView extends BaseChartView {
         key: CandlestickChartView.HIGH_PROP_KEY,
         placeholder: t('views.candlestick.high_placeholder'),
       },
+      ...BaseChartView.getTextViewOptions(),
       ...BaseChartView.getAxisViewOptions().filter(opt => opt.key !== BaseChartView.FLIP_AXIS_KEY),
     ]
   }

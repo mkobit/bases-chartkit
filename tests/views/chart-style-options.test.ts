@@ -274,6 +274,33 @@ describe('Chart view style options', () => {
     }
   })
 
+  it.each([[0], ['0']])('uses a color scale minimum of %p in a polar scatter chart', async min => {
+    const { PolarScatterChartView } = await import('../../src/views/polar-scatter-chart-view')
+    const view: any = new PolarScatterChartView(
+      makeControllerStub(),
+      makeScrollElStub(),
+      makePluginStub(),
+    )
+    configureView(
+      view,
+      {
+        xAxisProp: 'note.Angle',
+        yAxisProp: 'note.Radius',
+        sizeProp: 'note.Size',
+        visualMapMin: min,
+      },
+      {
+        data: [
+          { note: { Angle: 10, Radius: 1, Size: 40 } },
+          { note: { Angle: 20, Radius: 2, Size: 90 } },
+        ],
+        properties: ['note.Angle', 'note.Radius', 'note.Size'],
+      },
+    )
+
+    expect(renderAndCaptureOption(view).visualMap).toMatchObject({ min: 0, max: 90 })
+  })
+
   it('auto-rotates many-category x-axis labels when xAxisLabelRotate is omitted on a view', async () => {
     const { LineChartView } = await import('../../src/views/line-chart-view')
     const view: any = new LineChartView(makeControllerStub(), makeScrollElStub(), makePluginStub())

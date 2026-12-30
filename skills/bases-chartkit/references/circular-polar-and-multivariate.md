@@ -14,12 +14,12 @@ See [shared-options-and-overrides.md](shared-options-and-overrides.md) for commo
 | `pie-chart` | `xAxisProp`, `yAxisProp` | `donut` (bool), `innerRadius` (string \| number), `outerRadius` (string \| number), `padAngle` (number), `borderRadius` (number) | None |
 | `rose-chart` | `xAxisProp`, `yAxisProp` | `roseType` (`radius` \| `area`), `innerRadius` (string \| number), `outerRadius` (string \| number), `padAngle` (number), `borderRadius` (number) | None |
 | `funnel-chart` | `xAxisProp`, `yAxisProp` | `sort` (`descending` \| `ascending` \| `none`), `funnelAlign` (`left` \| `right` \| `center`), `gap` (number), `borderRadius` (number); no `seriesProp` | None |
-| `gauge-chart` | `yAxisProp` | `aggregation` (`sum` \| `avg` \| `min` \| `max` \| `last`, default `sum`), `minVal` (number, default `0`), `maxVal` (number, default `100`), `colorBands` (`"threshold:color,..."`); no `xAxisProp` or `seriesProp` | None |
-| `heatmap-chart` | `xAxisProp`, `yAxisProp`, `valueProp` | `theme`, `height` | Axis (no `flipAxis`) + VisualMap |
+| `gauge-chart` | `yAxisProp` | `aggregation` (`sum` \| `avg` \| `min` \| `max` \| `last`, default `sum`), `minVal` (number, default `0`), `maxVal` (number, default `100`), `colorBands` (`"threshold:color,..."`); no `xAxisProp`, `seriesProp`, or legend options | None |
+| `heatmap-chart` | `xAxisProp`, `yAxisProp`, `valueProp` | `theme`, `height`, `title`, `description`, `echartsOption` | Axis (no `flipAxis`) + VisualMap |
 | `radar-chart` | `xAxisProp`, `metricProps` (or `yAxisProp`) | `seriesProp`, `shape` (`polygon` \| `circle`), `areaStyle` (bool), `fillArea` (bool), `areaOpacity` (number) | None |
 | `radial-bar-chart` | `xAxisProp`, `yAxisProp` | `seriesProp`, `stack` (bool), `flipAxis` (bool) | `flipAxis` only |
 | `polar-line-chart` | `xAxisProp` (angle), `valueProp` (radius) | `seriesProp`, `smooth` (bool), `areaStyle` (bool), `stack` (bool) | None |
-| `polar-scatter-chart` | `xAxisProp` (angle), `yAxisProp` (radius) | `seriesProp`, `sizeProp`, `showLegend`, `legendPosition`, `legendOrient`, `height` | VisualMap |
+| `polar-scatter-chart` | `xAxisProp` (angle), `yAxisProp` (radius) | `seriesProp`, `sizeProp`, common options (no `valueFormat`) | VisualMap |
 | `parallel-chart` | `xProp` (comma-separated property IDs) | `seriesProp`, `smooth` (bool), `layout` (`horizontal` \| `vertical`), `lineWidth` (number), `lineOpacity` (number) | None |
 
 ## Note frontmatter shapes & `.base` examples

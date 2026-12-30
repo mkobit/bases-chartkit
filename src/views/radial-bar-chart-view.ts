@@ -37,16 +37,8 @@ export class RadialBarChartView extends BaseChartView {
         type: 'toggle',
         key: BaseChartView.FLIP_AXIS_KEY,
       },
-      ...BaseChartView.getCommonViewOptions().filter(opt => {
-        if ('key' in opt) {
-          return (
-            opt.key !== BaseChartView.X_AXIS_PROP_KEY &&
-            opt.key !== BaseChartView.Y_AXIS_PROP_KEY &&
-            opt.key !== BaseChartView.SERIES_PROP_KEY
-          )
-        }
-        return true
-      }),
+      ...BaseChartView.getLegendViewOptions(),
+      ...BaseChartView.getStyleViewOptions(),
     ]
   }
 

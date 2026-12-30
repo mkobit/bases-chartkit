@@ -150,8 +150,6 @@ export function createHeatmapChartOption(
     },
   }
 
-  const hasTitle = Boolean(options?.title)
-  const hasSubtitle = Boolean(options?.description)
   const isBottomVisualMap =
     options?.visualMapTop === undefined &&
     (options?.visualMapOrient ?? 'horizontal') === 'horizontal'
@@ -183,7 +181,8 @@ export function createHeatmapChartOption(
       ),
     },
     grid: {
-      top: hasSubtitle ? 60 : hasTitle ? 42 : '8%',
+      // The y axis name is above the grid, so it needs space below a title or a subtitle.
+      top: options?.description ? 78 : options?.title ? 60 : '8%',
       bottom: isBottomVisualMap ? (xAxisRotate > 0 ? 124 : 108) : 40,
     },
     xAxis: {

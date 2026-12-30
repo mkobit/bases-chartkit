@@ -40,7 +40,7 @@ export class PieChartView extends BaseChartView {
 
   static getViewOptions(): BasesOptions[] {
     return [
-      ...BaseChartView.getCommonViewOptions(),
+      ...BaseChartView.getCommonViewOptions().filter(o => o.key !== BaseChartView.SERIES_PROP_KEY),
       {
         displayName: t('views.pie.donut'),
         key: PieChartView.DONUT_KEY,

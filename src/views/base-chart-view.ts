@@ -286,12 +286,6 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
   }
 
   protected getVisualMapTransformerOptions(): VisualMapOptions {
-    const visualMapMin = this.config.get(BaseChartView.VISUAL_MAP_MIN_KEY)
-      ? Number(this.config.get(BaseChartView.VISUAL_MAP_MIN_KEY))
-      : undefined
-    const visualMapMax = this.config.get(BaseChartView.VISUAL_MAP_MAX_KEY)
-      ? Number(this.config.get(BaseChartView.VISUAL_MAP_MAX_KEY))
-      : undefined
     const visualMapColor = this.getStringOption(BaseChartView.VISUAL_MAP_COLOR_KEY)
       ?.split(',')
       .map(s => s.trim())
@@ -306,8 +300,8 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     ] as const)
 
     return {
-      visualMapMin: !Number.isNaN(visualMapMin) ? visualMapMin : undefined,
-      visualMapMax: !Number.isNaN(visualMapMax) ? visualMapMax : undefined,
+      visualMapMin: this.getNumberOption(BaseChartView.VISUAL_MAP_MIN_KEY),
+      visualMapMax: this.getNumberOption(BaseChartView.VISUAL_MAP_MAX_KEY),
       visualMapColor: visualMapColor && visualMapColor.length > 0 ? visualMapColor : undefined,
       visualMapOrient,
       visualMapType,
@@ -829,14 +823,9 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     ]
   }
 
-  static getCommonViewOptions(plugin?: BarePlugin): BasesOptions[] {
-    const [themeOption, heightOption] = BaseChartView.getHostViewOptions(plugin)
-    if (!themeOption || !heightOption) {
-      return []
-    }
-
+  /** The options of a chart that has the common x, y, and series properties. */
+  static getCommonViewOptions(): BasesOptions[] {
     return [
-      themeOption,
       {
         displayName: t('views.common.x_axis_prop'),
         type: 'property',
@@ -855,6 +844,27 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
         key: BaseChartView.SERIES_PROP_KEY,
         placeholder: t('views.common.series_prop_placeholder'),
       },
+      ...BaseChartView.getLegendViewOptions(),
+      ...BaseChartView.getStyleViewOptions(),
+    ]
+  }
+
+  /** The common options without the data properties and the legend. */
+  static getStyleViewOptions(): BasesOptions[] {
+    return [
+      ...BaseChartView.getHostViewOptions(),
+      {
+        displayName: t('views.common.value_format'),
+        type: 'text',
+        key: BaseChartView.VALUE_FORMAT_KEY,
+        placeholder: t('views.common.value_format_placeholder'),
+      },
+      ...BaseChartView.getTextViewOptions(),
+    ]
+  }
+
+  static getLegendViewOptions(): BasesOptions[] {
+    return [
       {
         displayName: t('views.common.show_legend'),
         type: 'toggle',
@@ -880,13 +890,12 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
           vertical: t('views.common.legend_orient_options.vertical'),
         },
       },
-      heightOption,
-      {
-        displayName: t('views.common.value_format'),
-        type: 'text',
-        key: BaseChartView.VALUE_FORMAT_KEY,
-        placeholder: t('views.common.value_format_placeholder'),
-      },
+    ]
+  }
+
+  /** The title, description, and ECharts override, which each preset chart has. */
+  static getTextViewOptions(): BasesOptions[] {
+    return [
       {
         displayName: t('views.common.title'),
         type: 'text',

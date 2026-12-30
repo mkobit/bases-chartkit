@@ -40,7 +40,7 @@ export class RoseChartView extends BaseChartView {
 
   static getViewOptions(): BasesOptions[] {
     return [
-      ...BaseChartView.getCommonViewOptions(),
+      ...BaseChartView.getCommonViewOptions().filter(o => o.key !== BaseChartView.SERIES_PROP_KEY),
       {
         displayName: t('views.rose.rose_type'),
         key: RoseChartView.ROSE_TYPE_KEY,
