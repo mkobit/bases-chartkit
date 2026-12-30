@@ -1,0 +1,39 @@
+properties:
+  note.Group:
+    displayName: Group
+  note.Source:
+    displayName: Source
+  note.Strength:
+    displayName: Strength
+  note.Target:
+    displayName: Target
+views:
+  - type: graph-chart
+    name: Project and topic links
+    sourceProp: note.Source
+    targetProp: note.Target
+    valueProp: note.Strength
+    categoryProp: note.Group
+    showLegend: true
+    echartsOption: |-
+      {
+        "color": [
+          "#8062cd",
+          "#008b86"
+        ],
+        "series": [
+          {
+            "force": {
+              "repulsion": 185,
+              "edgeLength": 140
+            },
+            "lineStyle": {
+              "width": 2,
+              "opacity": 0.85
+            }
+          }
+        ]
+      }
+    filters:
+      and:
+        - file.folder == "gallery/project-topic-links/notes"
