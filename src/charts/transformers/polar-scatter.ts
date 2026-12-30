@@ -6,13 +6,11 @@ import { getLegendEntry } from './legend'
 import { buildScatterPointParts } from './scatter-points'
 import type { ScatterPointOptions } from './scatter-points'
 
-export type PolarScatterTransformerOptions = ScatterPointOptions
-
 export function createPolarScatterChartOption(
   data: BasesData,
   xProp: string,
   yProp: string,
-  options?: PolarScatterTransformerOptions,
+  options?: ScatterPointOptions,
 ): EChartsOption {
   const parts = buildScatterPointParts(data, xProp, yProp, options)
   const hasVisualMap = parts.visualMap !== undefined

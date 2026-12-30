@@ -11,9 +11,8 @@ import type { RadarTransformerOptions } from './transformers/radar'
 import { createRadarChartOption } from './transformers/radar'
 import type { GaugeTransformerOptions } from './transformers/gauge'
 import { createGaugeChartOption } from './transformers/gauge'
-import type { ScatterTransformerOptions } from './transformers/scatter'
+import type { ScatterPointOptions } from './transformers/scatter-points'
 import { createScatterChartOption } from './transformers/scatter'
-import type { EffectScatterTransformerOptions } from './transformers/effect-scatter'
 import { createEffectScatterChartOption } from './transformers/effect-scatter'
 import type { HeatmapTransformerOptions } from './transformers/heatmap'
 import { createHeatmapChartOption } from './transformers/heatmap'
@@ -56,7 +55,6 @@ import type { RadialBarTransformerOptions } from './transformers/radial-bar'
 import { createRadialBarChartOption } from './transformers/radial-bar'
 import type { PolarLineTransformerOptions } from './transformers/polar-line'
 import { createPolarLineChartOption } from './transformers/polar-line'
-import type { PolarScatterTransformerOptions } from './transformers/polar-scatter'
 import { createPolarScatterChartOption } from './transformers/polar-scatter'
 import type { MapTransformerOptions } from './transformers/map'
 import { createMapChartOption } from './transformers/map'
@@ -70,8 +68,7 @@ export type ChartTransformerOptions =
   | LinesTransformerOptions
   | PieTransformerOptions
   | FunnelTransformerOptions
-  | ScatterTransformerOptions
-  | EffectScatterTransformerOptions
+  | ScatterPointOptions
   | RadarTransformerOptions
   | GaugeTransformerOptions
   | HeatmapTransformerOptions
@@ -91,7 +88,6 @@ export type ChartTransformerOptions =
   | BulletTransformerOptions
   | RadialBarTransformerOptions
   | PolarLineTransformerOptions
-  | PolarScatterTransformerOptions
   | WaterfallTransformerOptions
   | ComboTransformerOptions
 
@@ -293,8 +289,7 @@ export { type CartesianTransformerOptions } from './transformers/cartesian'
 export { type LinesTransformerOptions } from './transformers/lines'
 export { type PieTransformerOptions } from './transformers/pie'
 export { type FunnelTransformerOptions } from './transformers/funnel'
-export { type ScatterTransformerOptions } from './transformers/scatter'
-export { type EffectScatterTransformerOptions } from './transformers/effect-scatter'
+export { type ScatterPointOptions } from './transformers/scatter-points'
 export { type RadarTransformerOptions } from './transformers/radar'
 export { type GaugeTransformerOptions } from './transformers/gauge'
 export { type HeatmapTransformerOptions } from './transformers/heatmap'
@@ -318,6 +313,5 @@ export { type HistogramTransformerOptions } from './transformers/histogram'
 export { type BulletTransformerOptions } from './transformers/bullet'
 export { type RadialBarTransformerOptions } from './transformers/radial-bar'
 export { type PolarLineTransformerOptions } from './transformers/polar-line'
-export { type PolarScatterTransformerOptions } from './transformers/polar-scatter'
 export { type MapTransformerOptions } from './transformers/map'
 export { type ComboTransformerOptions, createComboChartOption } from './transformers/combo'

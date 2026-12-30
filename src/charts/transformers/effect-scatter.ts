@@ -5,13 +5,11 @@ import { getLegendEntry } from './legend'
 import { buildScatterPointParts } from './scatter-points'
 import type { ScatterPointOptions } from './scatter-points'
 
-export type EffectScatterTransformerOptions = ScatterPointOptions
-
 export function createEffectScatterChartOption(
   data: BasesData,
   xProp: string,
   yProp: string,
-  options?: EffectScatterTransformerOptions,
+  options?: ScatterPointOptions,
 ): EChartsOption {
   const parts = buildScatterPointParts(data, xProp, yProp, options)
 
