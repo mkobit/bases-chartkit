@@ -237,9 +237,8 @@ describe('obsidian-theme', () => {
         const colors = chart
           .getZr()
           .storage.getDisplayList()
-          .flatMap(({ style }) =>
-            style['text'] === 'Sleep' || style['text'] === 'Mood' ? [style['fill']] : [],
-          )
+          .filter(({ style }) => style['text'] === 'Sleep' || style['text'] === 'Mood')
+          .map(({ style }) => String(style['fill']))
         expect(colors).toEqual([textMuted, textMuted])
       } finally {
         chart.dispose()
