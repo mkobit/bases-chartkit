@@ -1,7 +1,11 @@
 import type { EChartsOption, BarSeriesOption } from 'echarts'
 import * as R from 'remeda'
 import type { BasesData, BaseTransformerOptions } from './base'
-import { getAxisLabelOverlapOptions } from './axis-labels'
+import {
+  getAxisLabelOverlapOptions,
+  type FlippableCategoryAxis,
+  type FlippableValueAxis,
+} from './axis-labels'
 import { getNestedValue } from './bases-values'
 import { getCartesianGridOption } from './grid'
 import { getLegendEntry } from './legend'
@@ -122,6 +126,7 @@ export function createHistogramChartOption(
   const xAxisData: readonly string[] = R.map(bins, b => b.label)
   const seriesData: readonly number[] = R.map(bins, b => b.count)
 
+  const flipAxis = options?.flipAxis ?? false
   const isMobile = options?.isMobile ?? false
   const containerWidth = options?.containerWidth ?? 1000
   const isCompact = isMobile || containerWidth < 600
@@ -129,7 +134,7 @@ export function createHistogramChartOption(
     interval: xAxisInterval,
     rotate: xAxisRotate,
     hideOverlap: xAxisHideOverlap,
-  } = getAxisLabelOverlapOptions(xAxisData.length, isCompact, options?.xAxisLabelRotate, false, {
+  } = getAxisLabelOverlapOptions(xAxisData.length, isCompact, options?.xAxisLabelRotate, flipAxis, {
     labels: xAxisData,
     containerWidth,
   })
@@ -142,6 +147,21 @@ export function createHistogramChartOption(
     data: [...seriesData],
   }
 
+  const binAxis: FlippableCategoryAxis = {
+    type: 'category',
+    data: [...xAxisData],
+    ...(options?.xAxisLabel !== undefined ? { name: options.xAxisLabel } : {}),
+    axisLabel: {
+      rotate: xAxisRotate,
+      interval: xAxisInterval,
+      hideOverlap: xAxisHideOverlap,
+    },
+    axisTick: {
+      alignWithLabel: true,
+    },
+  }
+  const countAxis: FlippableValueAxis = { type: 'value', name: options?.yAxisLabel ?? 'Frequency' }
+
   const chartOption: EChartsOption = {
     tooltip: {
       trigger: 'axis',
@@ -149,23 +169,8 @@ export function createHistogramChartOption(
     },
     ...getLegendEntry(options),
     grid: getCartesianGridOption(options),
-    xAxis: {
-      type: 'category',
-      data: [...xAxisData],
-      ...(options?.xAxisLabel !== undefined ? { name: options.xAxisLabel } : {}),
-      axisLabel: {
-        rotate: xAxisRotate,
-        interval: xAxisInterval,
-        hideOverlap: xAxisHideOverlap,
-      },
-      axisTick: {
-        alignWithLabel: true,
-      },
-    },
-    yAxis: {
-      type: 'value',
-      name: options?.yAxisLabel ?? 'Frequency',
-    },
+    xAxis: flipAxis ? countAxis : binAxis,
+    yAxis: flipAxis ? binAxis : countAxis,
     series: [series],
   }
 

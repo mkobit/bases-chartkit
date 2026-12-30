@@ -7,6 +7,7 @@ import * as net from 'node:net'
 import * as path from 'node:path'
 import * as fs from 'node:fs/promises'
 import { applyViewMode } from '../shared/appearance'
+import { writeExampleSettings } from './example-settings'
 import type { ViewMode } from '../shared/appearance'
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..')
@@ -132,6 +133,7 @@ async function main(): Promise<void> {
     copy: true,
     plugins: [ROOT_DIR, { id: 'hot-reload', version: HOT_RELOAD_VERSION }],
   })
+  await writeExampleSettings(copiedVault)
 
   await applyViewMode(copiedVault, viewMode)
 

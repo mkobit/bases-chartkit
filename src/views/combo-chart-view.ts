@@ -65,7 +65,7 @@ export class ComboChartView extends BaseChartView {
   static getViewOptions(): BasesOptions[] {
     return [
       ...BaseChartView.getCommonViewOptions(),
-      ...BaseChartView.getAxisViewOptions(),
+      ...BaseChartView.getAxisViewOptions().filter(opt => opt.key !== BaseChartView.FLIP_AXIS_KEY),
       {
         displayName: t('views.combo.primary_type'),
         type: 'dropdown',

@@ -12,9 +12,9 @@ All views below inherit common options (`theme`, `height`, `title`, `description
 | `area-chart` | `xAxisProp`, `yAxisProp` | `seriesProp`, `smooth` (bool), `showSymbol` (bool), `stack` (bool) | All axis options |
 | `bar-chart` | `xAxisProp`, `yAxisProp` | `seriesProp` | All axis options |
 | `stacked-bar-chart` | `xAxisProp`, `yAxisProp`, `seriesProp` | — | All axis options |
-| `combo-chart` | `xAxisProp`, `yAxisProp` | `seriesProp`, `primaryType` (`bar` \| `line`), `primaryStack` (bool), `overlayProp` (prop), `overlayType` (`line` \| `bar` \| `scatter`), `overlayDualAxis` (bool), `overlayYAxisLabel` (string), `overlayYAxisFormat` (string), `smooth` (bool), `showSymbol` (bool) | All axis options |
+| `combo-chart` | `xAxisProp`, `yAxisProp` | `seriesProp`, `primaryType` (`bar` \| `line`), `primaryStack` (bool), `overlayProp` (prop), `overlayType` (`line` \| `bar` \| `scatter`), `overlayDualAxis` (bool), `overlayYAxisLabel` (string), `overlayYAxisFormat` (string), `smooth` (bool), `showSymbol` (bool) | Axis options except `flipAxis` |
 | `waterfall-chart` | `xAxisProp`, `yAxisProp` | `totalProp` (boolean prop; no `seriesProp`) | All axis options |
-| `pareto-chart` | `xAxisProp`, `yAxisProp` | (no `seriesProp`; auto-sorts descending + adds cumulative % line) | All axis options |
+| `pareto-chart` | `xAxisProp`, `yAxisProp` | (no `seriesProp`; auto-sorts descending + adds cumulative % line) | Axis options except `flipAxis` |
 | `histogram-chart` | `valueProp` | `binCount` (string, e.g. `"10"`) | All axis options |
 | `boxplot-chart` | `xAxisProp`, `yAxisProp` | `seriesProp` | None |
 | `candlestick-chart` | `xAxisProp`, `openProp`, `closeProp`, `lowProp`, `highProp` | `theme`, `height` only (no common `showLegend`/`title`/`echartsOption` in UI, though `BaseChartView` reads them if set) | Axis options except `flipAxis` |

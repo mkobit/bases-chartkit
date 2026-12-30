@@ -297,6 +297,46 @@ describe('Chart view style options', () => {
     expect(xAxis?.axisLabel?.rotate).toBe(45)
   })
 
+  it('applies a theme that the user selects after the chart is on the screen', () => {
+    const basePlugin = makePluginStub()
+    const plugin = {
+      ...basePlugin,
+      settings: {
+        ...basePlugin.settings,
+        customThemes: [{ name: 'Vintage', json: '{"color":["#d87c7c"]}' }],
+      },
+    }
+    const view: any = new PieChartView(makeControllerStub(), makeScrollElStub(), plugin)
+    const mockChart: any = {
+      setOption: () => undefined,
+      resize: () => undefined,
+      dispose: () => undefined,
+      on: () => undefined,
+      off: () => undefined,
+    }
+    const chartInit = spyOn(echarts, 'init').mockReturnValue(mockChart)
+    initSpy = chartInit
+    const updateWithTheme = (theme?: string): void => {
+      configureView(
+        view,
+        { xAxisProp: 'note.Region', yAxisProp: 'note.Revenue', theme },
+        {
+          data: [{ note: { Region: 'North', Revenue: 100 } }],
+          properties: ['note.Region', 'note.Revenue'],
+        },
+      )
+      view.onDataUpdated()
+    }
+
+    updateWithTheme()
+    updateWithTheme()
+    updateWithTheme('Vintage')
+    updateWithTheme('A theme that was deleted')
+
+    const usedThemes = chartInit.mock.calls.map(call => call[1])
+    expect(usedThemes).toEqual([usedThemes[0], 'Vintage', usedThemes[0]])
+  })
+
   it('resolves gauge theme case-insensitively to the registered custom theme name', async () => {
     const echarts = await import('echarts')
     const { GaugeChartView } = await import('../../src/views/gauge-chart-view')
