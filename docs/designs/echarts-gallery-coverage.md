@@ -68,6 +68,7 @@ These three views have recipes.
 | Library visits by district | Map variant with a local region file | Join notes to named regions and show a color scale. Include a region with no data and a note with an unmatched region name. | [Choropleth map](https://echarts.apache.org/examples/examples/js/map-usa.js) |
 | Work requests by stage | Sankey variant | Give each stage a different style. Check that links remain legible in both Obsidian themes. | [Sankey levels](https://echarts.apache.org/examples/examples/js/sankey-levels.js) |
 | Project and topic links | Graph variant | Hide overlapping labels in a dense graph. Check that a visible node still opens its note. | [Graph label overlap](https://echarts.apache.org/examples/examples/js/graph-label-overlap.js) |
+| Visits between districts | Chord example | Show visits in both directions between places, with one note for each direction. Check that the chart has the districts and links from the notes. | [Basic chord](https://echarts.apache.org/examples/examples/js/chord-simple.js) |
 
 Use original local notes, property names, and assets. Give each gallery example its own recipe and notes.
 Reuse the same view for light- and dark-mode checks. [Vault generator layout](../../scripts/vault-gen/AGENTS.md), [Palette and axis rules](../../.agents/references/dataviz.md)
@@ -83,7 +84,6 @@ Reuse the same view for light- and dark-mode checks. [Vault generator layout](..
 | Area | Question to resolve | Upstream source |
 | --- | --- | --- |
 | Matrix | Can a heatmap use Bases properties for both matrix dimensions? Start with the declarative heatmap. The confusion matrix uses a custom renderer. | [Correlation heatmap](https://echarts.apache.org/examples/examples/js/matrix-correlation-heatmap.js), [Confusion matrix](https://echarts.apache.org/examples/examples/js/matrix-confusion.js) |
-| Chord | Can Chart Kit reuse the graph or Sankey note schema for nodes and links? The example supplies explicit node and link arrays. | [Basic chord](https://echarts.apache.org/examples/examples/js/chord-simple.js) |
 | SVG geography | What asset registration would a local floor plan need? The example registers SVG and the standard map view reads GeoJSON. | [SVG map](https://echarts.apache.org/examples/examples/js/geo-svg-map.js), [Map view](../../src/views/map-chart-view.ts) |
 | Custom renderers and graphic interactions | Which behavior needs a built-in adapter? The examples use JavaScript callbacks for rendering or dragging. | [Error bars](https://echarts.apache.org/examples/examples/js/custom-error-bar.js), [Draggable points](https://echarts.apache.org/examples/examples/js/line-draggable.js) |
 | Rich labels | Which labels can use a declarative format? Review label layout and theme colors after the first pie variant. | [Rich pie labels](https://echarts.apache.org/examples/examples/js/pie-rich-text.js) |

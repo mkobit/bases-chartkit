@@ -14,6 +14,7 @@ import { sleepAndExerciseMatrix } from './recipes/sleep-and-exercise-matrix'
 import { spendingByYear } from './recipes/spending-by-year'
 import { storageByFolder } from './recipes/storage-by-folder'
 import { tasksByEffortAndScore } from './recipes/tasks-by-effort-and-score'
+import { visitsBetweenDistricts } from './recipes/visits-between-districts'
 import { workRequestsByStage } from './recipes/work-requests-by-stage'
 
 export const galleryRecipes: readonly GalleryRecipe[] = [
@@ -32,5 +33,6 @@ export const galleryRecipes: readonly GalleryRecipe[] = [
   spendingByYear,
   storageByFolder,
   tasksByEffortAndScore,
+  visitsBetweenDistricts,
   workRequestsByStage,
 ]

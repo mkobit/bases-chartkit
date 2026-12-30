@@ -101,6 +101,7 @@ describe('gallery vault generation', () => {
         'line',
         'bar',
         'candlestick',
+        'chord',
         'dataset',
         'map',
         'matrix',
@@ -183,6 +184,11 @@ describe('gallery vault generation', () => {
           'echarts',
           'gallery/tasks-by-effort-and-score/tasks-by-effort-and-score.base',
           'gallery-tasks-by-effort-and-score--tasks-by-effort-and-score.webp',
+        ],
+        [
+          'chord-chart',
+          'gallery/visits-between-districts/visits-between-districts.base',
+          'gallery-visits-between-districts--visits-between-districts.webp',
         ],
         [
           'sankey-chart',
