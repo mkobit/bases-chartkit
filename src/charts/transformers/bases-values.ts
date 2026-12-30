@@ -196,3 +196,22 @@ export function isNumericAxisValues(values: readonly unknown[]): boolean {
   const present: readonly unknown[] = values.filter(isPresentValue)
   return present.length > 0 && present.every(v => toFiniteNumber(v) !== null)
 }
+
+export interface MinMax {
+  readonly min: number
+  readonly max: number
+}
+
+/**
+ * Computes the minimum and maximum of a numeric sequence in a single pass
+ * without spreading the array onto the call stack.
+ */
+export function minMax(values: readonly number[]): MinMax | undefined {
+  return values.reduce<MinMax | undefined>(
+    (acc, val): MinMax =>
+      acc === undefined
+        ? { min: val, max: val }
+        : { min: Math.min(acc.min, val), max: Math.max(acc.max, val) },
+    undefined,
+  )
+}

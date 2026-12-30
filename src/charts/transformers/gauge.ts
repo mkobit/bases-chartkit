@@ -1,6 +1,6 @@
 import type { EChartsOption, GaugeSeriesOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
-import { getNestedValue } from './bases-values'
+import { getNestedValue, minMax } from './bases-values'
 import * as R from 'remeda'
 
 export type GaugeAggregation = 'sum' | 'avg' | 'min' | 'max' | 'last'
@@ -71,9 +71,9 @@ function aggregateValues(values: readonly number[], aggregation: GaugeAggregatio
       return Math.round(mean * 10) / 10
     }
     case 'min':
-      return Math.min(...values)
+      return minMax(values)?.min ?? 0
     case 'max':
-      return Math.max(...values)
+      return minMax(values)?.max ?? 0
     case 'last':
       return values.at(-1) ?? 0
     case 'sum':

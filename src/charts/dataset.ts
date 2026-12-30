@@ -1,6 +1,7 @@
 import type { EChartsOption } from 'echarts'
 import type { BasesPropertyId, Value } from 'obsidian'
 import * as R from 'remeda'
+import { DEFAULT_MAX_CHART_ROWS } from '../constants'
 import { isRecord } from './transformers/bases-values'
 import { parseDateToEpochMs } from './transformers/dates'
 
@@ -160,17 +161,22 @@ export function unwrapBasesValue(val: unknown): BasesDatasetValue {
 export function serializeBasesDataset(
   entries: readonly BasesDatasetEntryLike[],
   properties: readonly BasesPropertyId[],
+  maxRows: number = DEFAULT_MAX_CHART_ROWS,
 ): BasesDataset {
   const dimensions: readonly string[] = [...properties]
-  const source: readonly BasesDatasetRow[] = entries.map(entry => {
-    const propEntries: readonly (readonly [string, BasesDatasetValue])[] = properties.map(
-      propId => [propId, unwrapBasesValue(entry.getValue(propId))] as const,
-    )
-    return {
-      ...Object.fromEntries(propEntries),
-      _file: entry.file.path,
-    }
-  })
+  const source: readonly BasesDatasetRow[] = R.pipe(
+    entries,
+    R.take(maxRows),
+    R.map(entry => {
+      const propEntries: readonly (readonly [string, BasesDatasetValue])[] = properties.map(
+        propId => [propId, unwrapBasesValue(entry.getValue(propId))] as const,
+      )
+      return {
+        ...Object.fromEntries(propEntries),
+        _file: entry.file.path,
+      }
+    }),
+  )
 
   return {
     id: 'bases',

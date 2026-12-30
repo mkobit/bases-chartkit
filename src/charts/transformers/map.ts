@@ -1,6 +1,6 @@
 import type { EChartsOption, MapSeriesOption, VisualMapComponentOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
-import { getNestedValue, isRecord, safeToString } from './bases-values'
+import { getNestedValue, isRecord, minMax, safeToString } from './bases-values'
 import { formatValue } from './formatters'
 import { getLegendOption } from './legend'
 import { getTitleOption } from './title'
@@ -68,8 +68,9 @@ export function createMapChartOption(
   )
 
   const values: readonly number[] = R.map(mapData, d => d.value)
-  const dataMin = values.length > 0 ? Math.min(...values) : 0
-  const dataMax = values.length > 0 ? Math.max(...values) : 100
+  const valueRange = minMax(values)
+  const dataMin = valueRange?.min ?? 0
+  const dataMax = valueRange?.max ?? 100
 
   const isVertical = options?.visualMapOrient === 'vertical'
   const isPiecewise = options?.visualMapType === 'piecewise'

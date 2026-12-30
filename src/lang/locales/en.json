@@ -39,7 +39,8 @@
       "copy_png_success": "Chart copied to clipboard as PNG",
       "copy_png_unavailable": "No chart available to copy",
       "copy_png_error": "Failed to copy chart to clipboard",
-      "chart_name_default": "Chart"
+      "chart_name_default": "Chart",
+      "rows_truncated": "Showing first {{shown}} of {{total}} notes."
     },
     "axis": {
       "x_label": "X-axis label",
@@ -375,6 +376,7 @@
       "title": "Chart title",
       "title_placeholder": "Optional chart title",
       "file_not_found": "Map file not found: {{file}}",
+      "file_too_large": "Map file {{file}} exceeds the {{maxMb}} MB size limit.",
       "load_error": "Failed to load map file: {{error}}"
     }
   },

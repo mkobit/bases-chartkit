@@ -1,6 +1,6 @@
 import type { EChartsOption, LinesSeriesOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
-import { getNestedValue, safeToString } from './bases-values'
+import { getNestedValue, minMax, safeToString } from './bases-values'
 import { getLegendOption } from './legend'
 import { STYLE_TOKENS } from './tokens'
 import * as R from 'remeda'
@@ -64,10 +64,8 @@ export function createLinesChartOption(
           d.y1,
           d.y2,
         ])
-        const axisRangeX: Readonly<{ readonly min: number; readonly max: number }> | undefined =
-          allX.length === 0 ? undefined : { min: Math.min(...allX), max: Math.max(...allX) }
-        const axisRangeY: Readonly<{ readonly min: number; readonly max: number }> | undefined =
-          allY.length === 0 ? undefined : { min: Math.min(...allY), max: Math.max(...allY) }
+        const axisRangeX = minMax(allX)
+        const axisRangeY = minMax(allY)
 
         const groupedData: Readonly<Record<string, readonly NormalizedSegment[]>> = R.groupBy(
           normalizedData,

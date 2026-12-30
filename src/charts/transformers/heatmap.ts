@@ -6,7 +6,7 @@ import type {
 } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { getAxisLabelOverlapOptions } from './axis-labels'
-import { extractRowMetadata, getNestedValue, isRecord, safeToString } from './bases-values'
+import { extractRowMetadata, getNestedValue, isRecord, minMax, safeToString } from './bases-values'
 import { getLegendOption } from './legend'
 import { asTooltipFormatter } from './tooltip'
 import { formatCompactVisualMapLabel } from './visual-map'
@@ -111,8 +111,9 @@ export function createHeatmapChartOption(
 
   const values: readonly number[] = R.map(normalizedData, d => d.value)
 
-  const dataMin = values.length > 0 ? Math.min(...values) : 0
-  const dataMax = values.length > 0 ? Math.max(...values) : 10
+  const valueRange = minMax(values)
+  const dataMin = valueRange?.min ?? 0
+  const dataMax = valueRange?.max ?? 10
 
   const finalMinVal = options?.visualMapMin !== undefined ? options.visualMapMin : dataMin
   const finalMaxVal = options?.visualMapMax !== undefined ? options.visualMapMax : dataMax

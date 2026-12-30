@@ -10,6 +10,7 @@ import {
   getNestedValue,
   isNumericAxisValues,
   isRecord,
+  minMax,
   safeToString,
   toFiniteNumber,
 } from './bases-values'
@@ -160,8 +161,9 @@ export function createScatterChartOption(
                 R.filter((d): d is number => d !== undefined),
               )
             : []
-          const dataMin = sizes.length > 0 ? Math.min(...sizes) : 0
-          const dataMax = sizes.length > 0 ? Math.max(...sizes) : 10
+          const sizeRange = minMax(sizes)
+          const dataMin = sizeRange?.min ?? 0
+          const dataMax = sizeRange?.max ?? 10
 
           const finalMinVal = options?.visualMapMin !== undefined ? options.visualMapMin : dataMin
           const finalMaxVal = options?.visualMapMax !== undefined ? options.visualMapMax : dataMax

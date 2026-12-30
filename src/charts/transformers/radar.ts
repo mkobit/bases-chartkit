@@ -1,6 +1,6 @@
 import type { EChartsOption, RadarSeriesOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
-import { getNestedValue, safeToString } from './bases-values'
+import { getNestedValue, minMax, safeToString } from './bases-values'
 import { getLegendOption } from './legend'
 import { resolveCircularLayout } from './circular-layout'
 import * as R from 'remeda'
@@ -50,8 +50,9 @@ function getAreaStyleOption(
 // 0-10000 metric) end up implying false parity on the polygon. Auto-compute
 // a real per-indicator range from the data instead of leaving it unscaled.
 function computeIndicatorRange(values: readonly number[]): IndicatorRange {
-  const rawMax = values.length > 0 ? Math.max(...values) : 10
-  const rawMin = Math.min(0, values.length > 0 ? Math.min(...values) : 0)
+  const range = minMax(values)
+  const rawMax = range ? range.max : 10
+  const rawMin = Math.min(0, range ? range.min : 0)
   return { min: rawMin, max: rawMax > rawMin ? rawMax : rawMin + 10 }
 }
 

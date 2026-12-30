@@ -12,12 +12,25 @@ import { t } from '../lang/text'
 
 const geoJsonSchema = jsonParsed(z.object({}).loose())
 
+export const MAX_MAP_FILE_BYTES = 10 * 1024 * 1024
+
 export class MapChartView extends BaseChartView {
   readonly type = 'map-chart'
   private registeredMapName: string | null = null
+  private isUnloaded = false
 
   public static readonly MAP_FILE_KEY = 'mapFile'
   public static readonly REGION_PROP_KEY = 'regionProp'
+
+  override onload(): void {
+    this.isUnloaded = false
+    super.onload()
+  }
+
+  override onunload(): void {
+    this.isUnloaded = true
+    super.onunload()
+  }
 
   protected renderChart(): void {
     const mapFile = this.getStringOption(MapChartView.MAP_FILE_KEY)
@@ -44,16 +57,32 @@ export class MapChartView extends BaseChartView {
           if (!(await adapter.exists(mapFile))) {
             throw new Error(t('views.map.file_not_found', { file: mapFile }))
           }
+          const maxMb = String(MAX_MAP_FILE_BYTES / (1024 * 1024))
+          const stat = await adapter.stat(mapFile)
+          if (stat && stat.size > MAX_MAP_FILE_BYTES) {
+            throw new Error(t('views.map.file_too_large', { file: mapFile, maxMb }))
+          }
           const content = await adapter.read(mapFile)
+          if (content.length > MAX_MAP_FILE_BYTES) {
+            throw new Error(t('views.map.file_too_large', { file: mapFile, maxMb }))
+          }
           const geoJson = geoJsonSchema.parse(content)
           // eslint-disable-next-line no-restricted-syntax, @typescript-eslint/consistent-type-assertions -- zod parse yields a generic GeoJSON object; ECharts' registerMap parameter type is an unexported internal shape that overlaps.
           return geoJson as unknown as Parameters<typeof echarts.registerMap>[1]
         })
 
+        if (this.isUnloaded) {
+          return
+        }
+
         this.registeredMapName = mapFile
         this.executeRender()
       } catch (e) {
-        new Notice(t('views.map.load_error', { error: e instanceof Error ? e.message : String(e) }))
+        if (!this.isUnloaded) {
+          new Notice(
+            t('views.map.load_error', { error: e instanceof Error ? e.message : String(e) }),
+          )
+        }
       }
     })()
   }
