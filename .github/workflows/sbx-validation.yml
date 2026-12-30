@@ -44,17 +44,28 @@ jobs:
         with:
           version: v2026.11.15
 
-      - name: Start sbx daemon
-        run: sbx daemon start -d
-
-      # `sbx kit validate .sbx/kit` requires the Docker-authenticated kit
-      # builder for v3 source kits in sbx 0.57.0 (CI runners are not logged
-      # in). Keep full kit validation in local `mise run validate-sbx`; in CI,
-      # validate the v3 descriptor YAML and plan all environment files.
-      - name: Validate Docker Sandbox kit descriptor and environments
+      # Local sandboxes work without a Docker login behind this flag. It becomes
+      # the default later: https://github.com/docker/docs/pull/26950
+      - name: Start sbx daemon without a Docker login
         run: |
-          bun -e "const s = Bun.YAML.parse(await Bun.file('.sbx/kit/spec.yaml').text()); if (String(s.schemaVersion) !== '3' || s.kind !== 'mixin' || !Array.isArray(s.capabilities) || s.capabilities.length === 0) process.exit(1);"
+          sbx daemon start -d
+          sbx settings set feature.optional-login '{"enabled":true,"variant":"","variantPayload":""}'
+
+      - name: Validate Docker Sandbox kit
+        run: sbx kit validate .sbx/kit
+
+      - name: Plan the Docker Sandbox environments
+        run: |
           sbx env plan .sbx/sbxenv.yaml
           sbx env plan .sbx/sbxenv.agy.yaml
           sbx env plan .sbx/sbxenv.claude.yaml
           sbx env plan .sbx/sbxenv.visual-review.yaml
+
+      - name: Probe environment creation
+        if: always()
+        continue-on-error: true
+        run: |
+          ls -l /dev/kvm; sudo chmod 666 /dev/kvm
+          sbx settings list 2>&1 | head -40 || true
+          time sbx env create .sbx/sbxenv.yaml
+          sbx env exec .sbx/sbxenv.yaml -- bash -lc 'id; bun --version; mise --version'
