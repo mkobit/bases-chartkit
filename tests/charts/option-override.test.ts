@@ -156,4 +156,69 @@ describe('applyOptionOverride', () => {
       expect(second.error.message.length).toBeGreaterThan(0)
     }
   })
+
+  describe('series overrides', () => {
+    const generated: EChartsOption = {
+      dataset: [{ source: [{ x: 'a', y: 1 }] }],
+      series: [
+        { type: 'line', name: 'Cost', encode: { x: 'x', y: 'y' }, lineStyle: { width: 2 } },
+        { type: 'line', name: 'Budget', data: [4, 5] },
+      ],
+    }
+    const seriesAfter = (series: unknown): unknown =>
+      applyOptionOverride(generated, { series }).option?.series
+
+    it('adds options by position and keeps the generated data', () => {
+      const markLine = { data: [{ type: 'average' }] }
+      expect(seriesAfter([{ markLine, lineStyle: { color: 'red' } }])).toEqual([
+        {
+          type: 'line',
+          name: 'Cost',
+          encode: { x: 'x', y: 'y' },
+          lineStyle: { width: 2, color: 'red' },
+          markLine,
+        },
+        { type: 'line', name: 'Budget', data: [4, 5] },
+      ])
+    })
+
+    it('matches a named entry by name, and ignores a name that is not in the chart', () => {
+      expect(
+        seriesAfter([
+          { name: 'Budget', smooth: true },
+          { name: 'Gone', smooth: true },
+        ]),
+      ).toEqual([
+        { type: 'line', name: 'Cost', encode: { x: 'x', y: 'y' }, lineStyle: { width: 2 } },
+        { type: 'line', name: 'Budget', data: [4, 5], smooth: true },
+      ])
+    })
+
+    it('never adds a series for an entry past the last generated series', () => {
+      expect(seriesAfter([{}, {}, { smooth: true }])).toEqual(generated.series)
+    })
+
+    it('applies a single object without a type to every series', () => {
+      expect(seriesAfter({ smooth: true })).toMatchObject([
+        { name: 'Cost', smooth: true, encode: { x: 'x', y: 'y' } },
+        { name: 'Budget', smooth: true, data: [4, 5] },
+      ])
+    })
+
+    it('replaces the generated series when every entry has a type', () => {
+      const replacement = [{ type: 'bar', encode: { x: 'x', y: 'y' } }]
+      expect(seriesAfter(replacement)).toEqual(replacement)
+      expect(seriesAfter({ type: 'bar', data: [9] })).toEqual({ type: 'bar', data: [9] })
+      expect(seriesAfter([])).toEqual([])
+    })
+
+    it('gives the same result for a JSON string and does not change the generated option', () => {
+      const before = structuredClone(generated)
+      const override = { series: [{ smooth: true }] }
+      expect(applyOptionOverride(generated, JSON.stringify(override))).toEqual(
+        applyOptionOverride(generated, override),
+      )
+      expect(generated).toEqual(before)
+    })
+  })
 })

@@ -48,8 +48,57 @@ export function parseOptionOverride(rawOverride: unknown): ParsedOverrideResult 
       : toRecordResult(rawOverride)
 }
 
+type SeriesEntry = Readonly<Record<string, unknown>>
+
+function toSeriesEntries(series: unknown): readonly SeriesEntry[] {
+  const entries: readonly unknown[] = Array.isArray(series) ? series : [series]
+  return entries.filter(isRecord)
+}
+
+function findSeriesPatch(
+  patches: readonly SeriesEntry[],
+  generated: SeriesEntry,
+  index: number,
+): SeriesEntry | undefined {
+  const byName = patches.find(
+    (patch): boolean => patch['name'] !== undefined && patch['name'] === generated['name'],
+  )
+  const byPosition = patches[index]
+  return byName ?? (byPosition?.['name'] === undefined ? byPosition : undefined)
+}
+
+/**
+ * ECharts needs a `type` on every series, so an override can only replace the
+ * generated series if each of its entries has one. Any other override is a
+ * patch: it keeps the generated data and changes only the given options. A
+ * patch array matches by `name`, or by position for an entry without a name. A
+ * single patch object applies to every series.
+ */
+function mergeSeries(generated: unknown, override: unknown): unknown {
+  const patches = toSeriesEntries(override)
+  const isReplacement = patches.every((entry): boolean => entry['type'] !== undefined)
+  const [sharedPatch] = Array.isArray(override) ? [] : patches
+
+  return isReplacement || generated === undefined
+    ? override
+    : toSeriesEntries(generated).map((entry, index) =>
+        R.mergeDeep(entry, sharedPatch ?? findSeriesPatch(patches, entry, index) ?? {}),
+      )
+}
+
+function mergeOverride(
+  option: EChartsOption,
+  override: Readonly<Record<string, unknown>>,
+): EChartsOption {
+  const merged: EChartsOption = R.mergeDeep(option, override)
+  return 'series' in override
+    ? Object.assign({}, merged, { series: mergeSeries(option.series, override['series']) })
+    : merged
+}
+
 /**
  * Deep-merges an optional JSON or object override into a generated EChartsOption.
+ * See mergeSeries for the rules for `series`.
  *
  * Returns a structured result containing the resulting option and any parse or type error.
  * If the raw override is absent or empty, `error` is null and `option` is returned unmodified.
@@ -68,5 +117,5 @@ export function applyOptionOverride(
     ? { option, error: parsed.error }
     : parsed.kind === 'empty' || !option
       ? { option, error: null }
-      : { option: R.mergeDeep(option, parsed.value), error: null }
+      : { option: mergeOverride(option, parsed.value), error: null }
 }

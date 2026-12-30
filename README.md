@@ -97,6 +97,8 @@ Each chart view includes a toolbar and registers two Obsidian commands for the a
 ### Customizing charts with `echartsOption` and the `echarts` view
 
 - **Preset view overrides (`echartsOption`)**: Preset chart views accept a JSON string (or plain object in `.base` YAML) in `echartsOption`. The plugin deep-merges it into the generated ECharts option so you can adjust layout, tooltips, or styling without leaving the preset UI.
+  - To style the generated series, write `series` entries without `type`. An entry applies to the series with the same `name`, or to the series at the same position if it has no `name`. A single `series` object applies to every series.
+  - To replace the generated series, set `type` on every entry.
 - **Generic `echarts` view**: Use `type: echarts` to author a full ECharts configuration as YAML in `echartsOption`. Declare a `dataset` entry with `id: bases` so the plugin injects the active Bases query result (`dimensions`, `source`, and per-row `_file` for note interactivity).
 
 ## Configuration
