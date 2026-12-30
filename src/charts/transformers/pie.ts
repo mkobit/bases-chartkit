@@ -1,7 +1,7 @@
 import type { EChartsOption, PieSeriesOption, DatasetComponentOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { getNestedValue, isRecord, safeToString } from './bases-values'
-import { getLegendOption } from './legend'
+import { getLegendEntry } from './legend'
 import { resolveCircularLayout } from './circular-layout'
 import { asTooltipFormatter } from './tooltip'
 import { formatValue } from './formatters'
@@ -162,7 +162,7 @@ export function createPieChartOption(
         formatTooltip(param, options?.valueFormat),
       ),
     },
-    ...(getLegendOption(options) ? { legend: getLegendOption(options) } : {}),
+    ...getLegendEntry(options),
     ...(options?.theme ? { theme: options.theme } : {}),
   }
 

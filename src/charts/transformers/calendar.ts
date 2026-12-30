@@ -7,7 +7,7 @@ import type {
 import * as R from 'remeda'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { getNestedValue, safeToString } from './bases-values'
-import { formatCompactVisualMapLabel } from './visual-map'
+import { formatCompactVisualMapLabel, getVisualMapVerticalPosition } from './visual-map'
 import { DEFAULT_SEQUENTIAL_COLOR_GRADIENT } from './palette'
 import { STYLE_TOKENS } from './tokens'
 
@@ -132,8 +132,7 @@ export function createCalendarChartOption(
           calculable: true,
           orient: options?.visualMapOrient ?? 'horizontal',
           left: options?.visualMapLeft ?? 'center',
-          bottom: options?.visualMapTop !== undefined ? undefined : '5%',
-          top: options?.visualMapTop,
+          ...getVisualMapVerticalPosition(options?.visualMapTop, '5%'),
           type: options?.visualMapType ?? 'continuous',
           formatter: formatCompactVisualMapLabel,
           // Daily activity is a magnitude, so default to the shared sequential

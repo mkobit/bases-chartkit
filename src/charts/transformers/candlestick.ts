@@ -225,7 +225,7 @@ export function createCandlestickChartOption(
       splitArea: {
         show: true,
       },
-      name: options?.yAxisLabel,
+      ...(options?.yAxisLabel !== undefined ? { name: options.yAxisLabel } : {}),
     },
     dataZoom: [
       {

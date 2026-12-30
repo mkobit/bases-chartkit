@@ -13,7 +13,7 @@ export interface ClipboardWriter {
 export type ClipboardItemFactory = (items: Record<string, Blob>) => ClipboardItem
 
 export interface CopyChartAsPngOptions {
-  readonly backgroundColor?: string
+  readonly backgroundColor?: string | undefined
   readonly pixelRatio?: number
   readonly clipboard?: ClipboardWriter
   readonly createClipboardItem?: ClipboardItemFactory

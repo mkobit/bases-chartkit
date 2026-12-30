@@ -1,7 +1,7 @@
 import type { EChartsOption, FunnelSeriesOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { getNestedValue, isRecord, safeToString } from './bases-values'
-import { getLegendOption } from './legend'
+import { getLegendEntry } from './legend'
 import { asTooltipFormatter } from './tooltip'
 import { formatValue } from './formatters'
 import * as R from 'remeda'
@@ -11,7 +11,6 @@ export interface FunnelTransformerOptions extends BaseTransformerOptions {
   readonly funnelAlign?: 'left' | 'right' | 'center'
   readonly gap?: number
   readonly borderRadius?: number
-  readonly theme?: string
 }
 
 type FunnelDataPoint = Readonly<{
@@ -103,7 +102,7 @@ export function createFunnelChartOption(
           ? asTooltipFormatter((param: FunnelTooltipParam) => formatTooltip(param, valueFormat))
           : '{b} : {c}%',
     },
-    ...(getLegendOption(options) ? { legend: getLegendOption(options) } : {}),
+    ...getLegendEntry(options),
     ...(options?.theme ? { theme: options.theme } : {}),
   }
 

@@ -2,7 +2,7 @@ import type { EChartsOption, BarSeriesOption, DatasetComponentOption } from 'ech
 import type { BaseTransformerOptions, BasesData } from './base'
 import { getNestedValue, safeToString } from './bases-values'
 import { asDatasetSource } from './echarts-casts'
-import { getLegendOption } from './legend'
+import { getLegendEntry } from './legend'
 import { resolveCircularLayout } from './circular-layout'
 import * as R from 'remeda'
 
@@ -137,7 +137,7 @@ export function createRadialBarChartOption(
     tooltip: {
       trigger: 'axis',
     },
-    ...(getLegendOption(options) ? { legend: getLegendOption(options) } : {}),
+    ...getLegendEntry(options),
     ...(options?.theme ? { theme: options.theme } : {}),
   }
 

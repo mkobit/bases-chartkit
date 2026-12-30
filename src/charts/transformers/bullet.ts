@@ -6,9 +6,9 @@ import type {
 } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { extractRowMetadata, getNestedValue, safeToString } from './bases-values'
-import { getAxisLabelOverlapOptions } from './axis-labels'
+import { getAxisLabelOverlapOptions, type AxisLabelOverlapOptions } from './axis-labels'
 import { getCartesianGridOption } from './grid'
-import { getLegendOption } from './legend'
+import { getLegendEntry } from './legend'
 import { COLOR_TOKENS, STYLE_TOKENS } from './tokens'
 import * as R from 'remeda'
 
@@ -221,11 +221,7 @@ export function createBulletChartOption(
     readonly type: 'category'
     readonly data: string[]
     readonly name: string
-    readonly axisLabel: Readonly<{
-      readonly rotate: number | undefined
-      readonly interval: number | 'auto' | undefined
-      readonly hideOverlap: boolean | undefined
-    }>
+    readonly axisLabel: AxisLabelOverlapOptions
   }> = {
     type: 'category' as const,
     data: [...categories],
@@ -250,7 +246,7 @@ export function createBulletChartOption(
   const valueAxisOption: Readonly<{
     readonly type: 'value'
     readonly name: string
-    readonly axisLabel?: Readonly<{ readonly hideOverlap: boolean | undefined }>
+    readonly axisLabel?: Readonly<{ readonly hideOverlap: boolean }>
   }> = {
     type: 'value' as const,
     name: yAxisLabel,
@@ -278,6 +274,6 @@ export function createBulletChartOption(
       : valueAxisOption,
     series: [...series],
     grid: getCartesianGridOption(options),
-    ...(getLegendOption(options) ? { legend: getLegendOption(options) } : {}),
+    ...getLegendEntry(options),
   }
 }

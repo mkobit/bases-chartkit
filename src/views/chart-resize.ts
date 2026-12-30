@@ -91,12 +91,9 @@ function extractDataZoomWindows(dataZoom: unknown): readonly DataZoomWindow[] {
 }
 
 function mergeLegendSelection(
-  nextLegend: EChartsOption['legend'],
+  nextLegend: NonNullable<EChartsOption['legend']>,
   preservedSelected: Readonly<Record<string, boolean>>,
-): EChartsOption['legend'] {
-  if (!nextLegend) {
-    return nextLegend
-  }
+): NonNullable<EChartsOption['legend']> {
   if (Array.isArray(nextLegend)) {
     return nextLegend.map(entry =>
       isRecord(entry)
@@ -123,10 +120,10 @@ function mergeLegendSelection(
 }
 
 function mergeDataZoomWindows(
-  nextDataZoom: EChartsOption['dataZoom'],
+  nextDataZoom: NonNullable<EChartsOption['dataZoom']>,
   preservedWindows: readonly DataZoomWindow[],
-): EChartsOption['dataZoom'] {
-  if (!nextDataZoom || preservedWindows.length === 0) {
+): NonNullable<EChartsOption['dataZoom']> {
+  if (preservedWindows.length === 0) {
     return nextDataZoom
   }
   if (Array.isArray(nextDataZoom)) {

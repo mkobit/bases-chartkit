@@ -684,7 +684,7 @@ export async function launchObsidianForSuite(
 export interface RunBunTestOptions {
   readonly cdpPort: number
   readonly testFiles: readonly string[]
-  readonly passthroughArgs?: readonly string[]
+  readonly passthroughArgs?: readonly string[] | undefined
   readonly env?: Record<string, string | undefined>
   readonly stdio?: [
     'inherit' | 'pipe' | 'ignore',
@@ -736,9 +736,9 @@ export async function runBunTest(options: RunBunTestOptions): Promise<number> {
 }
 
 export type RunSuiteOptions = Readonly<{
-  launchOptions?: LaunchSuiteOptions
-  passthroughArgs?: readonly string[]
-  cdpTimeoutMs?: number
+  launchOptions?: LaunchSuiteOptions | undefined
+  passthroughArgs?: readonly string[] | undefined
+  cdpTimeoutMs?: number | undefined
 }> &
   Readonly<{
     runner?: (options: RunBunTestOptions) => Promise<number>

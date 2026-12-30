@@ -7,17 +7,17 @@ export interface ChartAccessibilityText {
 }
 
 export interface DefaultChartAccessibilityInput {
-  readonly title?: string
-  readonly description?: string
+  readonly title?: string | undefined
+  readonly description?: string | undefined
   readonly option: EChartsOption | null
   readonly fallbackName: string
 }
 
 export interface BarChartAccessibilityInput {
-  readonly title?: string
-  readonly description?: string
-  readonly xAxisLabel?: string
-  readonly yAxisLabel?: string
+  readonly title?: string | undefined
+  readonly description?: string | undefined
+  readonly xAxisLabel?: string | undefined
+  readonly yAxisLabel?: string | undefined
   readonly option: EChartsOption | null
   readonly fallbackName: string
 }

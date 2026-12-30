@@ -3,7 +3,7 @@ import type { BaseTransformerOptions, BasesData } from './base'
 import { getAxisLabelOverlapOptions } from './axis-labels'
 import { getNestedValue, safeToString } from './bases-values'
 import { getCartesianGridOption } from './grid'
-import { getLegendOption } from './legend'
+import { getLegendEntry } from './legend'
 import * as R from 'remeda'
 
 export type ParetoTransformerOptions = BaseTransformerOptions
@@ -150,7 +150,7 @@ export function createParetoChartOption(
       source: finalData,
     },
     series: [barSeries, lineSeries],
-    ...(getLegendOption(options) ? { legend: getLegendOption(options) } : {}),
+    ...getLegendEntry(options),
   }
 
   return chartOption

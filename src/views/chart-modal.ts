@@ -14,8 +14,8 @@ export class ChartModal extends Modal {
   private rafId: number | null = null
   private isClosed = false
   private readonly option: EChartsOption
-  private readonly theme?: string
-  private readonly accessibility?: ChartAccessibilityText
+  private readonly theme: string | undefined
+  private readonly accessibility: ChartAccessibilityText | undefined
 
   constructor(
     app: App,

@@ -2,10 +2,14 @@ import type { EChartsOption, MapSeriesOption, VisualMapComponentOption } from 'e
 import type { BaseTransformerOptions, BasesData } from './base'
 import { getNestedValue, isRecord, minMax, safeToString } from './bases-values'
 import { formatValue } from './formatters'
-import { getLegendOption } from './legend'
+import { getLegendEntry } from './legend'
 import { getTitleOption } from './title'
 import { asTooltipFormatter } from './tooltip'
-import { formatCompactVisualMapLabel, formatPiecewiseVisualMapLabel } from './visual-map'
+import {
+  formatCompactVisualMapLabel,
+  formatPiecewiseVisualMapLabel,
+  getVisualMapVerticalPosition,
+} from './visual-map'
 import * as R from 'remeda'
 
 export interface MapVisualMapPiece {
@@ -80,6 +84,10 @@ export function createMapChartOption(
       : undefined
 
   const valueFormat = options?.valueFormat
+  const verticalPosition = getVisualMapVerticalPosition(
+    options?.visualMapTop ?? (isVertical ? 'center' : undefined),
+    '5%',
+  )
 
   const visualMapOption: VisualMapComponentOption = isPiecewise
     ? {
@@ -88,13 +96,12 @@ export function createMapChartOption(
         max: options?.visualMapMax ?? dataMax,
         orient: options?.visualMapOrient ?? 'horizontal',
         left: options?.visualMapLeft ?? (isVertical ? 'left' : 'center'),
-        top: options?.visualMapTop ?? (isVertical ? 'center' : undefined),
-        bottom: options?.visualMapTop !== undefined || isVertical ? undefined : '5%',
+        ...verticalPosition,
         // Omit `text: ['High', 'Low']` on piecewise visualMaps because ECharts
         // treats `endsText` as suppressing `showLabel` and hides piece ranges.
         formatter: (value: unknown, value2?: unknown) =>
           formatPiecewiseVisualMapLabel(value, value2, valueFormat),
-        inRange: inRangeColor ? { color: [...inRangeColor.color] } : undefined,
+        ...(inRangeColor ? { inRange: { color: [...inRangeColor.color] } } : {}),
         ...(options?.visualMapSplitNumber !== undefined
           ? { splitNumber: options.visualMapSplitNumber }
           : {}),
@@ -109,11 +116,10 @@ export function createMapChartOption(
         calculable: true,
         orient: options?.visualMapOrient ?? 'horizontal',
         left: options?.visualMapLeft ?? (isVertical ? 'left' : 'center'),
-        top: options?.visualMapTop ?? (isVertical ? 'center' : undefined),
-        bottom: options?.visualMapTop !== undefined || isVertical ? undefined : '5%',
+        ...verticalPosition,
         text: ['High', 'Low'],
         formatter: formatCompactVisualMapLabel,
-        inRange: inRangeColor ? { color: [...inRangeColor.color] } : undefined,
+        ...(inRangeColor ? { inRange: { color: [...inRangeColor.color] } } : {}),
       }
 
   const hasTitle = Boolean(options?.title || options?.xAxisLabel)
@@ -165,7 +171,7 @@ export function createMapChartOption(
     },
     visualMap: visualMapOption,
     series: [seriesItem],
-    ...(getLegendOption(mapOptions) ? { legend: getLegendOption(mapOptions) } : {}),
+    ...getLegendEntry(mapOptions),
     ...(options?.theme ? { theme: options.theme } : {}),
   }
 

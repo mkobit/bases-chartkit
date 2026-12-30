@@ -16,6 +16,17 @@ export function formatCompactVisualMapLabel(value: unknown): string {
 }
 
 /**
+ * Anchors a visualMap at `top` when given, else at `defaultBottom`. Only one of
+ * the two keys is present in the result.
+ */
+export function getVisualMapVerticalPosition(
+  top: string | number | undefined,
+  defaultBottom: string | number,
+): { readonly top: string | number } | { readonly bottom: string | number } {
+  return top === undefined ? { bottom: defaultBottom } : { top }
+}
+
+/**
  * Formats a piecewise visualMap item label using `valueFormat` when provided,
  * falling back to compact numeric formatting. ECharts passes `(value, value2)`
  * for interval pieces and `(value)` for single-value or category pieces.

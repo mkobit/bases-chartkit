@@ -4,7 +4,7 @@ import type { BaseTransformerOptions, BasesData } from './base'
 import { getAxisLabelOverlapOptions } from './axis-labels'
 import { getNestedValue, safeToString } from './bases-values'
 import { getCartesianGridOption } from './grid'
-import { getLegendOption } from './legend'
+import { getLegendEntry } from './legend'
 import { COLOR_TOKENS, STYLE_TOKENS } from './tokens'
 import { OBSIDIAN_AUTO_THEME_NAME } from '../obsidian-theme'
 
@@ -318,7 +318,7 @@ export function createWaterfallChartOption(
         return `${name}<br/>${type}: <span style="color:${color}">${displayValue}</span>`
       },
     },
-    legend: getLegendOption(options),
+    ...getLegendEntry(options),
     grid: getCartesianGridOption(options),
     xAxis: {
       type: 'category',
