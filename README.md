@@ -79,6 +79,27 @@ See [Chart types reference](docs/chart-types.md) for the full list and `.base` c
 
 ![AAPL stock analysis candlestick chart](docs/images/chart-types/candlestick-basic--aapl-stock-analysis.webp)
 
+### Show a chart inside a note
+
+Obsidian can show a base inside a Markdown note, and chart views work there without other setup.
+
+- To show a view of a `.base` file, embed it: `![[Expenses.base#Spend by department]]`.
+- To keep the chart definition in the note, write the same YAML in a `base` code block:
+
+````markdown
+```base
+views:
+  - type: bar-chart
+    name: Spend by department
+    xAxisProp: note.Department
+    yAxisProp: note.Spend
+    height: 320px
+    filters:
+      and:
+        - file.folder == "expenses"
+```
+````
+
 ### Note interactivity
 
 Charts link back to the source notes in your vault:
@@ -105,7 +126,7 @@ Each chart view includes a toolbar and registers two Obsidian commands for the a
 
 The plugin provides user-configurable settings in **Settings → Bases Chart Kit**:
 
-- **Default chart height**: Sets the default height for rendered charts (default: `100%`; accepts CSS lengths such as `500px` or `50vh`).
+- **Default chart height**: Sets the default height for rendered charts (default: `100%`; accepts CSS lengths such as `500px` or `50vh`). Inside a note, a percentage has no effect, and the chart is 400 px high.
 - **Positive value color**: Sets the color for upward trends or positive values (for example, in candlestick charts).
 - **Negative value color**: Sets the color for downward trends or negative values.
 - **Default global theme**: Sets the fallback ECharts theme for all charts unless overridden in a view.

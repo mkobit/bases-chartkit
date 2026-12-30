@@ -36,7 +36,7 @@ import {
 } from '../charts/obsidian-theme'
 import { copyChartAsPng, resolveExportBackgroundColor } from '../charts/export-png'
 import * as R from 'remeda'
-import { DEFAULT_MAX_CHART_ROWS } from '../constants'
+import { DEFAULT_CHART_HEIGHT_IN_NOTE, DEFAULT_MAX_CHART_ROWS } from '../constants'
 import {
   extractTargetFilePaths,
   extractRawMouseEvent,
@@ -598,10 +598,6 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
   }
 
   protected executeRender(): void {
-    const height =
-      this.getStringOption(BaseChartView.HEIGHT_KEY) || this.plugin.settings.defaultHeight
-    this.chartEl.style.height = height
-
     const data = this.getBasesData()
     const statusMessage = this.getEmptyOrMissingConfigMessage(data)
     const option = statusMessage === null && data ? this.resolveChartOption(data) : null
@@ -609,6 +605,15 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     this.updateTruncationNotice(rendered)
     this.lastRenderedWidth = rendered ? this.getContainerWidth() : null
     this.updateChartAccessibility(data, rendered ? option : null)
+  }
+
+  private applyChartHeight(): void {
+    this.chartEl.style.height =
+      this.getStringOption(BaseChartView.HEIGHT_KEY) || this.plugin.settings.defaultHeight
+    // A base inside a note has no height of its own, so a percentage gives 0 px.
+    if (this.chartEl.clientHeight === 0) {
+      this.chartEl.style.height = DEFAULT_CHART_HEIGHT_IN_NOTE
+    }
   }
 
   private updateTruncationNotice(hasChart: boolean): void {
@@ -694,6 +699,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
   ): boolean {
     if (option) {
       this.clearStatus()
+      this.applyChartHeight()
       try {
         this.ensureChart().setOption(option, true)
         return true
