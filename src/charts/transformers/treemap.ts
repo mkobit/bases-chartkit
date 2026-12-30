@@ -60,6 +60,14 @@ export function createTreemapChartOption(
       fontSize: 10,
       overflow: 'break',
       padding: [2, 4],
+      // Tiles use the whole palette at several saturations, so no single text
+      // color is readable on all of them. White text is sharp on dark tiles,
+      // and the dark outline makes it readable on bright ones. The outline also
+      // works when an override changes the label format. Rich text could select
+      // a color for each tile, but ECharts then moves labels to the tile top.
+      color: COLOR_TOKENS.chrome.tileLabelInk,
+      textBorderColor: COLOR_TOKENS.chrome.tileLabelHalo,
+      textBorderWidth: STYLE_TOKENS.strokeWidth.medium,
     },
     // Per-depth framing: a gap between sibling tiles exposes the parent tile
     // behind them, so each branch reads as a contained group. Gaps widen toward

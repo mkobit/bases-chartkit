@@ -41,6 +41,8 @@ export const COLOR_TOKENS = {
     },
     labelInk: '#1a1a19',
     labelHalo: 'rgba(255, 255, 255, 0.85)',
+    tileLabelInk: '#ffffff',
+    tileLabelHalo: 'rgba(0, 0, 0, 0.75)',
     shadows: {
       subtle: 'rgba(0, 0, 0, 0.2)',
       standard: 'rgba(0, 0, 0, 0.5)',
