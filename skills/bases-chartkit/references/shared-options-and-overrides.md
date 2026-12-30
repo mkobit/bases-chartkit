@@ -80,6 +80,16 @@ views:
       {"grid": {"left": 80, "bottom": 60}, "tooltip": {"trigger": "axis"}}
 ```
 
+`series` has its own rules:
+
+- **Style the generated series**: Leave out `type`. An entry merges into the series with the same `name`, or into the series at the same position if it has no `name`. An entry that matches no series is ignored. A single object applies to every series. The generated data stays.
+- **Replace the generated series**: Set `type` on every entry.
+
+```yaml
+    echartsOption: |
+      {"series": [{"markLine": {"data": [{"type": "average"}]}}]}
+```
+
 ## Raw `type: echarts` view
 
 Use `type: echarts` when you need full control over ECharts series, transforms, or multi-encoding layouts.
