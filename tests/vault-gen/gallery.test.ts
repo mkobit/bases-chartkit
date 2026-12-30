@@ -111,6 +111,11 @@ describe('gallery vault generation', () => {
           'gallery/reading-by-format/reading-by-format.base',
           'gallery-reading-by-format--reading-by-format.webp',
         ],
+        [
+          'stacked-bar-chart',
+          'gallery/scheduled-hours/scheduled-hours.base',
+          'gallery-scheduled-hours--changes-to-scheduled-hours.webp',
+        ],
       ])
     })
   })
