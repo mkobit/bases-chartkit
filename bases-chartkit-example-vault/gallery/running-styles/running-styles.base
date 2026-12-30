@@ -1,0 +1,82 @@
+views:
+  - type: echarts
+    name: Running styles
+    echartsOption: |-
+      dataset:
+        - id: bases
+        - id: clusters
+          fromDatasetId: bases
+          transform:
+            type: chartkit:clusters
+            config:
+              values:
+                - note.Distance
+                - note.Pace
+              count: 3
+        - id: cluster-1
+          fromDatasetId: clusters
+          transform:
+            type: filter
+            config:
+              dimension: Cluster
+              =: 1
+        - id: cluster-2
+          fromDatasetId: clusters
+          transform:
+            type: filter
+            config:
+              dimension: Cluster
+              =: 2
+        - id: cluster-3
+          fromDatasetId: clusters
+          transform:
+            type: filter
+            config:
+              dimension: Cluster
+              =: 3
+      legend:
+        bottom: 4
+      tooltip:
+        trigger: item
+      grid:
+        top: 40
+        right: 40
+        bottom: 80
+        left: 64
+      xAxis:
+        type: value
+        name: Distance (km)
+        nameLocation: middle
+        nameGap: 28
+      yAxis:
+        type: value
+        name: Pace (min/km)
+        nameLocation: middle
+        nameGap: 40
+        scale: true
+        inverse: true
+      series:
+        - type: scatter
+          name: Group 1
+          datasetId: cluster-1
+          symbolSize: 12
+          encode:
+            x: note.Distance
+            y: note.Pace
+        - type: scatter
+          name: Group 2
+          datasetId: cluster-2
+          symbolSize: 12
+          encode:
+            x: note.Distance
+            y: note.Pace
+        - type: scatter
+          name: Group 3
+          datasetId: cluster-3
+          symbolSize: 12
+          encode:
+            x: note.Distance
+            y: note.Pace
+    filters:
+      and:
+        - file.folder == "gallery/running-styles/notes"

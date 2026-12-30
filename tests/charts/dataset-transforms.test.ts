@@ -169,6 +169,26 @@ describe('chartkit:histogram', () => {
   })
 })
 
+describe('chartkit:histogram limits', () => {
+  test('adds empty bins up to the limits', () => {
+    const source = [12, 14].map(value => ({ 'note.X': value }))
+
+    const bins = transformRows(source, 'chartkit:histogram', {
+      value: 'note.X',
+      binWidth: 5,
+      min: 0,
+      max: 20,
+    })
+
+    expect(bins.map(bin => [bin['Range'], bin['Count']])).toEqual([
+      ['0–5', 0],
+      ['5–10', 0],
+      ['10–15', 2],
+      ['15–20', 0],
+    ])
+  })
+})
+
 describe('chartkit:clusters', () => {
   const source = [
     { 'note.X': 90, 'note.Y': 9000, '_file': 'a.md' },

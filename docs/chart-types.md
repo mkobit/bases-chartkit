@@ -225,6 +225,44 @@ views:
             y: note.Value
 ```
 
+### Dataset transforms
+
+ECharts has the `filter`, `sort`, and `boxplot` dataset transforms.
+Chart Kit adds these transforms, which use the property IDs of the Bases dataset:
+
+| Type | Settings | Result columns |
+| --- | --- | --- |
+| `chartkit:regression` | `x`, `y`, `method` (`linear`, `polynomial`, `exponential`, `logarithmic`), `order` (for `polynomial`, 2 by default) | The `x` and `y` properties, and `Formula` on the last row |
+| `chartkit:histogram` | `value`, `binWidth`, `min`, `max` | `Start`, `End`, `Middle`, `Range`, `Count` |
+| `chartkit:clusters` | `values` (a list of properties), `count` | All the columns of the dataset, and `Cluster` (from 1) |
+| `chartkit:aggregate` | `groupBy`, `columns` (a list of `name`, `value`, and `method`) | The `groupBy` property and one column for each `name` |
+
+The `method` of an aggregate column is `count`, `sum`, `average`, `min`, `Q1`, `median`, `Q3`, or `max`.
+A transform ignores notes that do not have a number in the property.
+
+Put the transform in a second dataset, because the `bases` entry cannot have a transform:
+
+```yaml
+dataset:
+  - id: bases
+  - id: trend
+    fromDatasetId: bases
+    transform:
+      type: chartkit:regression
+      config:
+        x: note.Distance
+        y: note.Duration
+xAxis: {}
+yAxis: {}
+series:
+  - type: scatter
+    datasetId: bases
+    encode: { x: note.Distance, y: note.Duration }
+  - type: line
+    datasetId: trend
+    encode: { x: note.Distance, y: note.Duration }
+```
+
 ## effectScatter
 ![effectScatter example](images/chart-types/effect-scatter-basic--gdp-vs-life-expectancy-effect-scatter.webp)
 Displays a scatter plot with a ripple effect animation on the data points, useful for drawing attention to specific map coordinates or values.

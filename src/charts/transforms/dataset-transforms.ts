@@ -93,12 +93,17 @@ function regression({ upstream, config }: TransformParam) {
 }
 
 function histogram({ upstream, config }: TransformParam) {
-  const { value, binWidth } = z
-    .object({ value: columnSchema(upstream), binWidth: z.number().positive().optional() })
+  const { value, ...layout } = z
+    .object({
+      value: columnSchema(upstream),
+      binWidth: z.number().positive().optional(),
+      min: z.number().optional(),
+      max: z.number().optional(),
+    })
     .parse(config)
   return toResult(
     ['Start', 'End', 'Middle', 'Range', 'Count'],
-    toHistogram(value.values.filter(isFiniteNumber), binWidth).map(({ start, end, count }) => [
+    toHistogram(value.values.filter(isFiniteNumber), layout).map(({ start, end, count }) => [
       start,
       end,
       (start + end) / 2,

@@ -7,11 +7,13 @@ import { budgetLines } from './recipes/budget-lines'
 import { coffeeTastings } from './recipes/coffee-tastings'
 import { collectionByGenre } from './recipes/collection-by-genre'
 import { dailyReading } from './recipes/daily-reading'
+import { deliveryTimeByCourier } from './recipes/delivery-time-by-courier'
 import { distanceRace } from './recipes/distance-race'
 import { energyByRegionTimeline } from './recipes/energy-by-region-timeline'
 import { foodAndMood } from './recipes/food-and-mood'
 import { fourGroupsOneTrend } from './recipes/four-groups-one-trend'
 import { freeTimeByYear } from './recipes/free-time-by-year'
+import { fuelUseBySpeed } from './recipes/fuel-use-by-speed'
 import { gardenPlan } from './recipes/garden-plan'
 import { goalRings } from './recipes/goal-rings'
 import { greenhouseClimate } from './recipes/greenhouse-climate'
@@ -28,6 +30,8 @@ import { outdoorThermometer } from './recipes/outdoor-thermometer'
 import { ovenTemperature } from './recipes/oven-temperature'
 import { photosByPlace } from './recipes/photos-by-place'
 import { plannedAndActualHours } from './recipes/planned-and-actual-hours'
+import { plantSizeDistribution } from './recipes/plant-size-distribution'
+import { practiceAndTypingSpeed } from './recipes/practice-and-typing-speed'
 import { priceAndVolume } from './recipes/price-and-volume'
 import { priceAverages } from './recipes/price-averages'
 import { projectCostForecast } from './recipes/project-cost-forecast'
@@ -38,8 +42,11 @@ import { readingByFormat } from './recipes/reading-by-format'
 import { readingGoal } from './recipes/reading-goal'
 import { releaseConfidence } from './recipes/release-confidence'
 import { rentRangeByDistrict } from './recipes/rent-range-by-district'
+import { rideDistanceAndTime } from './recipes/ride-distance-and-time'
 import { roomTemperatureLimits } from './recipes/room-temperature-limits'
+import { runningStyles } from './recipes/running-styles'
 import { salesByRegionTree } from './recipes/sales-by-region-tree'
+import { savingsGrowth } from './recipes/savings-growth'
 import { scheduledHours } from './recipes/scheduled-hours'
 import { seatsByGroup } from './recipes/seats-by-group'
 import { shareOfDay } from './recipes/share-of-day'
@@ -79,11 +86,13 @@ export const galleryRecipes: readonly GalleryRecipe[] = [
   coffeeTastings,
   collectionByGenre,
   dailyReading,
+  deliveryTimeByCourier,
   distanceRace,
   energyByRegionTimeline,
   foodAndMood,
   fourGroupsOneTrend,
   freeTimeByYear,
+  fuelUseBySpeed,
   gardenPlan,
   goalRings,
   greenhouseClimate,
@@ -100,6 +109,8 @@ export const galleryRecipes: readonly GalleryRecipe[] = [
   ovenTemperature,
   photosByPlace,
   plannedAndActualHours,
+  plantSizeDistribution,
+  practiceAndTypingSpeed,
   priceAndVolume,
   priceAverages,
   projectCostForecast,
@@ -110,8 +121,11 @@ export const galleryRecipes: readonly GalleryRecipe[] = [
   readingGoal,
   releaseConfidence,
   rentRangeByDistrict,
+  rideDistanceAndTime,
   roomTemperatureLimits,
+  runningStyles,
   salesByRegionTree,
+  savingsGrowth,
   scheduledHours,
   seatsByGroup,
   shareOfDay,

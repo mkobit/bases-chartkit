@@ -1,0 +1,74 @@
+views:
+  - type: echarts
+    name: Delivery time by courier
+    echartsOption: |-
+      dataset:
+        - id: bases
+        - id: summary
+          fromDatasetId: bases
+          transform:
+            - type: chartkit:aggregate
+              config:
+                groupBy: note.Courier
+                columns:
+                  - name: Minimum
+                    value: note.Minutes
+                    method: min
+                  - name: Q1
+                    value: note.Minutes
+                    method: Q1
+                  - name: Median
+                    value: note.Minutes
+                    method: median
+                  - name: Q3
+                    value: note.Minutes
+                    method: Q3
+                  - name: Maximum
+                    value: note.Minutes
+                    method: max
+            - type: sort
+              config:
+                dimension: Median
+                order: desc
+      legend:
+        bottom: 4
+      tooltip:
+        trigger: item
+      grid:
+        top: 30
+        right: 40
+        bottom: 80
+        left: 110
+      xAxis:
+        type: value
+        name: Delivery time (min)
+        nameLocation: middle
+        nameGap: 28
+      yAxis:
+        type: category
+      series:
+        - type: boxplot
+          name: Summary
+          datasetId: summary
+          itemStyle:
+            color: transparent
+          encode:
+            x:
+              - Minimum
+              - Q1
+              - Median
+              - Q3
+              - Maximum
+            y: note.Courier
+        - type: scatter
+          name: Deliveries
+          datasetId: bases
+          symbolSize: 7
+          itemStyle:
+            opacity: 0.55
+          encode:
+            x: note.Minutes
+            y: note.Courier
+    filters:
+      and:
+        - file.folder == "gallery/delivery-time-by-courier/notes"
