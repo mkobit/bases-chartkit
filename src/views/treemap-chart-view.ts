@@ -53,12 +53,10 @@ export class TreemapChartView extends BaseChartView {
       return null
     }
 
-    return transformDataToChartOption(
-      data,
-      pathProp,
-      valueProp,
-      'treemap',
-      this.getCommonTransformerOptions(),
-    )
+    const commonOptions = this.getCommonTransformerOptions()
+    return transformDataToChartOption(data, pathProp, valueProp, 'treemap', {
+      ...commonOptions,
+      rootName: commonOptions.title || t('views.treemap.root'),
+    })
   }
 }

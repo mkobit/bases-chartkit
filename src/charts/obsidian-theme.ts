@@ -173,6 +173,15 @@ export interface ObsidianEChartsTheme {
       readonly color: string
     }
   }
+  readonly treemap: {
+    readonly breadcrumb: {
+      readonly itemStyle: {
+        readonly color: string
+        readonly textStyle: { readonly color: string }
+      }
+      readonly emphasis: { readonly itemStyle: { readonly color: string } }
+    }
+  }
   readonly line: {
     readonly itemStyle: { readonly borderWidth: number }
     readonly lineStyle: { readonly width: number }
@@ -451,6 +460,21 @@ export function buildEChartsThemeFromObsidian(tokens: ObsidianCssTokens): Obsidi
     visualMap: {
       textStyle: {
         color: textMuted,
+      },
+    },
+    treemap: {
+      breadcrumb: {
+        itemStyle: {
+          color: backgroundSecondary,
+          textStyle: {
+            color: textNormal,
+          },
+        },
+        emphasis: {
+          itemStyle: {
+            color: backgroundModifierBorder,
+          },
+        },
       },
     },
     line: {
