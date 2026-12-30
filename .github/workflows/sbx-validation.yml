@@ -61,12 +61,9 @@ jobs:
           sbx env plan .sbx/sbxenv.claude.yaml
           sbx env plan .sbx/sbxenv.visual-review.yaml
 
-      - name: Probe environment creation
-        if: always()
-        continue-on-error: true
+      - name: Start a sandbox and run a check in it
         run: |
-          ls -l /dev/kvm; sudo chmod 666 /dev/kvm
-          sbx diagnose || true
+          sudo chmod 666 /dev/kvm
           sbx policy init balanced
-          time sbx env create --force .sbx/sbxenv.yaml
-          sbx env exec .sbx/sbxenv.yaml -- bash -lc 'id; bun --version; mise --version; mise run dev:check'
+          sbx env create --force .sbx/sbxenv.yaml
+          sbx env exec .sbx/sbxenv.yaml -- bash -lc 'mise trust && bun install --frozen-lockfile && bun run typecheck'
