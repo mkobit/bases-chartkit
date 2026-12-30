@@ -67,5 +67,6 @@ jobs:
         run: |
           ls -l /dev/kvm; sudo chmod 666 /dev/kvm
           sbx diagnose || true
+          sbx policy init balanced
           time sbx env create --force .sbx/sbxenv.yaml
           sbx env exec .sbx/sbxenv.yaml -- bash -lc 'id; bun --version; mise --version; mise run dev:check'
