@@ -1,0 +1,172 @@
+views:
+  - type: echarts
+    name: Planned and actual hours
+    echartsOption: |-
+      dataset:
+        - id: bases
+        - id: planned-design
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              and:
+                - dimension: note.Kind
+                  =: Planned
+                - dimension: note.Team
+                  =: Design
+        - id: planned-build
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              and:
+                - dimension: note.Kind
+                  =: Planned
+                - dimension: note.Team
+                  =: Build
+        - id: planned-test
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              and:
+                - dimension: note.Kind
+                  =: Planned
+                - dimension: note.Team
+                  =: Test
+        - id: actual-design
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              and:
+                - dimension: note.Kind
+                  =: Actual
+                - dimension: note.Team
+                  =: Design
+        - id: actual-build
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              and:
+                - dimension: note.Kind
+                  =: Actual
+                - dimension: note.Team
+                  =: Build
+        - id: actual-test
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              and:
+                - dimension: note.Kind
+                  =: Actual
+                - dimension: note.Team
+                  =: Test
+      legend:
+        top: 8
+      tooltip:
+        trigger: axis
+        axisPointer:
+          type: shadow
+      grid:
+        left: 60
+        right: 24
+        top: 76
+        bottom: 40
+      xAxis:
+        type: category
+        axisLabel:
+          hideOverlap: true
+      yAxis:
+        type: value
+        name: Hours
+      series:
+        - type: bar
+          name: "Planned: Design"
+          datasetId: planned-design
+          stack: Planned
+          barGap: 8%
+          itemStyle:
+            color: "#2f6db5"
+            opacity: 0.45
+          emphasis:
+            focus: series
+          encode:
+            x: note.Sprint
+            y: note.Hours
+            tooltip: note.Hours
+        - type: bar
+          name: "Planned: Build"
+          datasetId: planned-build
+          stack: Planned
+          barGap: 8%
+          itemStyle:
+            color: "#0f8a7e"
+            opacity: 0.45
+          emphasis:
+            focus: series
+          encode:
+            x: note.Sprint
+            y: note.Hours
+            tooltip: note.Hours
+        - type: bar
+          name: "Planned: Test"
+          datasetId: planned-test
+          stack: Planned
+          barGap: 8%
+          itemStyle:
+            color: "#c0752a"
+            opacity: 0.45
+          emphasis:
+            focus: series
+          encode:
+            x: note.Sprint
+            y: note.Hours
+            tooltip: note.Hours
+        - type: bar
+          name: "Actual: Design"
+          datasetId: actual-design
+          stack: Actual
+          barGap: 8%
+          itemStyle:
+            color: "#2f6db5"
+            opacity: 1
+          emphasis:
+            focus: series
+          encode:
+            x: note.Sprint
+            y: note.Hours
+            tooltip: note.Hours
+        - type: bar
+          name: "Actual: Build"
+          datasetId: actual-build
+          stack: Actual
+          barGap: 8%
+          itemStyle:
+            color: "#0f8a7e"
+            opacity: 1
+          emphasis:
+            focus: series
+          encode:
+            x: note.Sprint
+            y: note.Hours
+            tooltip: note.Hours
+        - type: bar
+          name: "Actual: Test"
+          datasetId: actual-test
+          stack: Actual
+          barGap: 8%
+          itemStyle:
+            color: "#c0752a"
+            opacity: 1
+          emphasis:
+            focus: series
+          encode:
+            x: note.Sprint
+            y: note.Hours
+            tooltip: note.Hours
+    filters:
+      and:
+        - file.folder == "gallery/planned-and-actual-hours/notes"

@@ -1,0 +1,51 @@
+properties:
+  note.Acidity:
+    displayName: Acidity
+  note.Bitterness:
+    displayName: Bitterness
+  note.Body:
+    displayName: Body
+  note.Score:
+    displayName: Score
+  note.Sweetness:
+    displayName: Sweetness
+views:
+  - type: parallel-chart
+    name: Coffee tastings
+    xProp: note.Acidity, note.Body, note.Sweetness, note.Bitterness, note.Score
+    echartsOption: |-
+      {
+        "visualMap": {
+          "show": true,
+          "type": "continuous",
+          "min": 60,
+          "max": 95,
+          "dimension": 4,
+          "calculable": true,
+          "right": 8,
+          "top": "middle",
+          "text": [
+            "Score",
+            ""
+          ],
+          "inRange": {
+            "color": [
+              "#c8442c",
+              "#d9a441",
+              "#2f7fb8"
+            ]
+          }
+        },
+        "parallel": {
+          "right": 130
+        },
+        "series": {
+          "lineStyle": {
+            "width": 3,
+            "opacity": 0.85
+          }
+        }
+      }
+    filters:
+      and:
+        - file.folder == "gallery/coffee-tastings/notes"

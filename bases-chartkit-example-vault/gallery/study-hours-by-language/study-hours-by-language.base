@@ -1,0 +1,20 @@
+properties:
+  note.Hours:
+    displayName: Hours
+  note.Language:
+    displayName: Language
+  note.Year:
+    displayName: Year
+views:
+  - type: bar-chart
+    name: Study hours by language
+    xAxisProp: note.Language
+    yAxisProp: note.Hours
+    seriesProp: note.Year
+    showLegend: true
+    flipAxis: true
+    xAxisLabel: "Language"
+    yAxisLabel: "Hours"
+    filters:
+      and:
+        - file.folder == "gallery/study-hours-by-language/notes"

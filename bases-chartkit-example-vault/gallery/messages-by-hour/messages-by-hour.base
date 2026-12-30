@@ -1,0 +1,269 @@
+views:
+  - type: echarts
+    name: Messages by hour
+    echartsOption: |-
+      dataset:
+        - id: bases
+        - id: monday
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Day
+              =: Monday
+        - id: tuesday
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Day
+              =: Tuesday
+        - id: wednesday
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Day
+              =: Wednesday
+        - id: thursday
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Day
+              =: Thursday
+        - id: friday
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Day
+              =: Friday
+      tooltip:
+        trigger: item
+        position: top
+      title:
+        - text: Monday
+          left: 12
+          top: 7%
+          textStyle:
+            fontSize: 13
+            fontWeight: normal
+        - text: Tuesday
+          left: 12
+          top: 25%
+          textStyle:
+            fontSize: 13
+            fontWeight: normal
+        - text: Wednesday
+          left: 12
+          top: 43%
+          textStyle:
+            fontSize: 13
+            fontWeight: normal
+        - text: Thursday
+          left: 12
+          top: 61%
+          textStyle:
+            fontSize: 13
+            fontWeight: normal
+        - text: Friday
+          left: 12
+          top: 79%
+          textStyle:
+            fontSize: 13
+            fontWeight: normal
+      singleAxis:
+        - type: category
+          boundaryGap: false
+          data:
+            - 07:00
+            - 08:00
+            - 09:00
+            - 10:00
+            - 11:00
+            - 12:00
+            - 13:00
+            - 14:00
+            - 15:00
+            - 16:00
+            - 17:00
+            - 18:00
+          left: 124
+          right: 40
+          top: 3%
+          height: 10%
+          axisLabel:
+            show: false
+            interval: 1
+          axisTick:
+            show: false
+        - type: category
+          boundaryGap: false
+          data:
+            - 07:00
+            - 08:00
+            - 09:00
+            - 10:00
+            - 11:00
+            - 12:00
+            - 13:00
+            - 14:00
+            - 15:00
+            - 16:00
+            - 17:00
+            - 18:00
+          left: 124
+          right: 40
+          top: 21%
+          height: 10%
+          axisLabel:
+            show: false
+            interval: 1
+          axisTick:
+            show: false
+        - type: category
+          boundaryGap: false
+          data:
+            - 07:00
+            - 08:00
+            - 09:00
+            - 10:00
+            - 11:00
+            - 12:00
+            - 13:00
+            - 14:00
+            - 15:00
+            - 16:00
+            - 17:00
+            - 18:00
+          left: 124
+          right: 40
+          top: 39%
+          height: 10%
+          axisLabel:
+            show: false
+            interval: 1
+          axisTick:
+            show: false
+        - type: category
+          boundaryGap: false
+          data:
+            - 07:00
+            - 08:00
+            - 09:00
+            - 10:00
+            - 11:00
+            - 12:00
+            - 13:00
+            - 14:00
+            - 15:00
+            - 16:00
+            - 17:00
+            - 18:00
+          left: 124
+          right: 40
+          top: 57%
+          height: 10%
+          axisLabel:
+            show: false
+            interval: 1
+          axisTick:
+            show: false
+        - type: category
+          boundaryGap: false
+          data:
+            - 07:00
+            - 08:00
+            - 09:00
+            - 10:00
+            - 11:00
+            - 12:00
+            - 13:00
+            - 14:00
+            - 15:00
+            - 16:00
+            - 17:00
+            - 18:00
+          left: 124
+          right: 40
+          top: 75%
+          height: 10%
+          axisLabel:
+            show: true
+            interval: 1
+          axisTick:
+            show: true
+      visualMap:
+        show: false
+        dimension: note.Messages
+        min: 0
+        max: 40
+        inRange:
+          symbolSize:
+            - 2
+            - 46
+      series:
+        - type: scatter
+          name: Monday
+          datasetId: monday
+          coordinateSystem: singleAxis
+          singleAxisIndex: 0
+          itemStyle:
+            opacity: 0.8
+          encode:
+            single: note.Hour
+            tooltip:
+              - note.Hour
+              - note.Messages
+        - type: scatter
+          name: Tuesday
+          datasetId: tuesday
+          coordinateSystem: singleAxis
+          singleAxisIndex: 1
+          itemStyle:
+            opacity: 0.8
+          encode:
+            single: note.Hour
+            tooltip:
+              - note.Hour
+              - note.Messages
+        - type: scatter
+          name: Wednesday
+          datasetId: wednesday
+          coordinateSystem: singleAxis
+          singleAxisIndex: 2
+          itemStyle:
+            opacity: 0.8
+          encode:
+            single: note.Hour
+            tooltip:
+              - note.Hour
+              - note.Messages
+        - type: scatter
+          name: Thursday
+          datasetId: thursday
+          coordinateSystem: singleAxis
+          singleAxisIndex: 3
+          itemStyle:
+            opacity: 0.8
+          encode:
+            single: note.Hour
+            tooltip:
+              - note.Hour
+              - note.Messages
+        - type: scatter
+          name: Friday
+          datasetId: friday
+          coordinateSystem: singleAxis
+          singleAxisIndex: 4
+          itemStyle:
+            opacity: 0.8
+          encode:
+            single: note.Hour
+            tooltip:
+              - note.Hour
+              - note.Messages
+    filters:
+      and:
+        - file.folder == "gallery/messages-by-hour/notes"

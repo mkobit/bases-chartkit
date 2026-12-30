@@ -1,0 +1,77 @@
+views:
+  - type: echarts
+    name: Sales by region tree
+    echartsOption: |-
+      dataset:
+        - id: bases
+      tooltip:
+        trigger: item
+      matrix:
+        left: 24
+        right: 24
+        top: 24
+        bottom: 80
+        x:
+          data:
+            - value: North
+              children:
+                - value: Norway
+                  children:
+                    - Oslo
+                - value: Sweden
+                  children:
+                    - Malmö
+            - value: South
+              children:
+                - value: France
+                  children:
+                    - Lyon
+                    - Nice
+                - value: Portugal
+                  children:
+                    - Porto
+        y:
+          data:
+            - Bread
+            - Cheese
+            - Coffee
+            - Tea
+      visualMap:
+        type: continuous
+        dimension: note.Sales
+        min: 0
+        max: 90
+        orient: horizontal
+        left: center
+        bottom: 12
+        calculable: true
+        inRange:
+          color:
+            - "#e3eef8"
+            - "#7fb0da"
+            - "#2a6aa5"
+      series:
+        - type: heatmap
+          name: Sales
+          datasetId: bases
+          coordinateSystem: matrix
+          label:
+            show: true
+            formatter: "{@note.Sales}"
+            color: "#182437"
+            backgroundColor: "#ffffff"
+            borderRadius: 3
+            padding:
+              - 2
+              - 5
+          encode:
+            x: note.City
+            y: note.Product
+            value: note.Sales
+            tooltip:
+              - note.City
+              - note.Product
+              - note.Sales
+    filters:
+      and:
+        - file.folder == "gallery/sales-by-region-tree/notes"

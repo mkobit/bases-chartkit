@@ -1,0 +1,117 @@
+formulas:
+  Session: 'Date.format("YYYY-MM-DD")'
+views:
+  - type: echarts
+    name: Price averages
+    echartsOption: |-
+      dataset:
+        - id: bases
+      legend:
+        top: 8
+      tooltip:
+        trigger: axis
+        axisPointer:
+          type: cross
+      toolbox:
+        right: 12
+        feature:
+          brush:
+            type:
+              - lineX
+              - clear
+      brush:
+        xAxisIndex: all
+        outOfBrush:
+          colorAlpha: 0.15
+      grid:
+        left: 64
+        right: 64
+        top: 64
+        bottom: 80
+      xAxis:
+        type: category
+        axisLabel:
+          hideOverlap: true
+      yAxis:
+        type: value
+        name: Price ($)
+        scale: true
+        boundaryGap:
+          - 14%
+          - 10%
+      dataZoom:
+        - type: inside
+          start: 20
+          end: 100
+        - type: slider
+          start: 20
+          end: 100
+          bottom: 12
+          height: 22
+          showDetail: false
+      series:
+        - type: candlestick
+          name: Price
+          datasetId: bases
+          itemStyle:
+            color: "#0072b2"
+            color0: "#d55e00"
+            borderColor: "#0072b2"
+            borderColor0: "#d55e00"
+          encode:
+            x: formula.Session
+            y:
+              - note.Open
+              - note.Close
+              - note.Low
+              - note.High
+            tooltip:
+              - note.Open
+              - note.Close
+              - note.Low
+              - note.High
+          markPoint:
+            symbolSize: 46
+            label:
+              fontSize: 10
+            data:
+              - type: max
+                name: Highest
+                valueDim: note.High
+              - type: min
+                name: Lowest
+                valueDim: note.Low
+                symbolRotate: 180
+                label:
+                  offset:
+                    - 0
+                    - 8
+        - type: line
+          name: 5-day average
+          datasetId: bases
+          smooth: true
+          showSymbol: false
+          itemStyle:
+            color: "#c98a12"
+          lineStyle:
+            width: 2
+          encode:
+            x: formula.Session
+            y: note.Average5
+            tooltip: note.Average5
+        - type: line
+          name: 15-day average
+          datasetId: bases
+          smooth: true
+          showSymbol: false
+          itemStyle:
+            color: "#7a5bc9"
+          lineStyle:
+            width: 2
+          encode:
+            x: formula.Session
+            y: note.Average15
+            tooltip: note.Average15
+    filters:
+      and:
+        - file.folder == "gallery/price-averages/notes"

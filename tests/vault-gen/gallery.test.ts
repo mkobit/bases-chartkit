@@ -74,12 +74,10 @@ describe('gallery vault generation', () => {
         expect(await generate('--category', 'line', '--out-dir', first)).toBe(0)
         expect(await generate('--category', 'line', '--out-dir', second)).toBe(0)
 
-        expect((await fs.readdir(path.join(first, 'gallery'))).toSorted()).toEqual([
-          'air-quality-bands',
-          'daily-reading',
-          'reading-by-format',
-          'room-temperature-limits',
-        ])
+        const lineRecipes = galleryRecipes.filter(recipe => recipe.categories.includes('line'))
+        expect((await fs.readdir(path.join(first, 'gallery'))).toSorted()).toEqual(
+          lineRecipes.map(recipe => recipe.id).toSorted(),
+        )
         expect(await readTree(first)).toEqual(await readTree(second))
       })
     })
@@ -95,107 +93,28 @@ describe('gallery vault generation', () => {
     })
   })
 
-  test('gives each gallery view a stable path and screenshot name, and valid YAML', async () => {
+  test('gives each recipe one view with a stable path and screenshot name, and valid YAML', async () => {
     await withTempDir(async dir => {
-      const categories = [
-        'line',
-        'bar',
-        'candlestick',
-        'chord',
-        'dataset',
-        'map',
-        'matrix',
-        'pie',
-        'sankey',
-        'treemap',
-      ]
+      const categories = new Set(galleryRecipes.flatMap(recipe => recipe.categories))
       expect(
-        await generate(...categories.flatMap(id => ['--category', id]), '--out-dir', dir),
+        await generate(...[...categories].flatMap(id => ['--category', id]), '--out-dir', dir),
       ).toBe(0)
 
       const views = collectChartViews(dir)
-      expect(views.map(view => [view.chartType, view.baseFile, screenshotFileName(view)])).toEqual([
-        [
-          'echarts',
-          'gallery/air-quality-bands/air-quality-bands.base',
-          'gallery-air-quality-bands--air-quality-bands.webp',
-        ],
-        [
-          'pie-chart',
-          'gallery/collection-by-genre/collection-by-genre.base',
-          'gallery-collection-by-genre--collection-by-genre.webp',
-        ],
-        [
-          'line-chart',
-          'gallery/daily-reading/daily-reading.base',
-          'gallery-daily-reading--daily-reading-time.webp',
-        ],
-        [
-          'echarts',
-          'gallery/habit-correlation/habit-correlation.base',
-          'gallery-habit-correlation--habit-correlation.webp',
-        ],
-        [
-          'map-chart',
-          'gallery/library-visits/library-visits.base',
-          'gallery-library-visits--library-visits-by-district.webp',
-        ],
-        [
-          'combo-chart',
-          'gallery/monthly-costs/monthly-costs.base',
-          'gallery-monthly-costs--monthly-costs-and-budget-variance.webp',
-        ],
-        [
-          'echarts',
-          'gallery/price-and-volume/price-and-volume.base',
-          'gallery-price-and-volume--price-and-trade-volume.webp',
-        ],
-        [
-          'echarts',
-          'gallery/reading-by-format/reading-by-format.base',
-          'gallery-reading-by-format--reading-by-format.webp',
-        ],
-        [
-          'line-chart',
-          'gallery/room-temperature-limits/room-temperature-limits.base',
-          'gallery-room-temperature-limits--room-temperature-limits.webp',
-        ],
-        [
-          'stacked-bar-chart',
-          'gallery/scheduled-hours/scheduled-hours.base',
-          'gallery-scheduled-hours--changes-to-scheduled-hours.webp',
-        ],
-        [
-          'echarts',
-          'gallery/sleep-and-exercise-matrix/sleep-and-exercise-matrix.base',
-          'gallery-sleep-and-exercise-matrix--sleep-and-exercise-matrix.webp',
-        ],
-        [
-          'echarts',
-          'gallery/spending-by-year/spending-by-year.base',
-          'gallery-spending-by-year--spending-by-year.webp',
-        ],
-        [
-          'treemap-chart',
-          'gallery/storage-by-folder/storage-by-folder.base',
-          'gallery-storage-by-folder--storage-by-folder.webp',
-        ],
-        [
-          'echarts',
-          'gallery/tasks-by-effort-and-score/tasks-by-effort-and-score.base',
-          'gallery-tasks-by-effort-and-score--tasks-by-effort-and-score.webp',
-        ],
-        [
-          'chord-chart',
-          'gallery/visits-between-districts/visits-between-districts.base',
-          'gallery-visits-between-districts--visits-between-districts.webp',
-        ],
-        [
-          'sankey-chart',
-          'gallery/work-requests-by-stage/work-requests-by-stage.base',
-          'gallery-work-requests-by-stage--work-requests-by-stage.webp',
-        ],
-      ])
+      expect(views.map(view => view.baseFile)).toEqual(
+        galleryRecipes.map(recipe => `gallery/${recipe.id}/${recipe.id}.base`).toSorted(),
+      )
+      expect(new Set(views.map(view => screenshotFileName(view))).size).toBe(views.length)
+      expect(views).toContainEqual({
+        chartType: 'line-chart',
+        baseFile: 'gallery/daily-reading/daily-reading.base',
+        viewName: 'Daily reading time',
+      })
+      expect(
+        views
+          .filter(view => view.viewName === 'Daily reading time')
+          .map(view => screenshotFileName(view)),
+      ).toEqual(['gallery-daily-reading--daily-reading-time.webp'])
     })
   })
 
@@ -259,5 +178,10 @@ describe('gallery registry', () => {
   test('has unique recipe IDs', () => {
     const ids = galleryRecipes.map(item => item.id)
     expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  test('uses each gallery example in one recipe only', () => {
+    const sourceIds = galleryRecipes.flatMap(item => item.sourceIds)
+    expect(new Set(sourceIds).size).toBe(sourceIds.length)
   })
 })

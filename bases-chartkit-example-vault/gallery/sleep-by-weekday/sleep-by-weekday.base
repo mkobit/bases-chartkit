@@ -1,0 +1,46 @@
+views:
+  - type: echarts
+    name: Sleep by weekday
+    echartsOption: |-
+      dataset:
+        - id: bases
+      tooltip:
+        trigger: item
+      grid:
+        left: 60
+        right: 24
+        top: 40
+        bottom: 36
+      xAxis:
+        type: category
+        data:
+          - Mon
+          - Tue
+          - Wed
+          - Thu
+          - Fri
+          - Sat
+          - Sun
+        jitter: 64
+        jitterOverlap: false
+      yAxis:
+        type: value
+        name: Sleep (hours)
+        min: 4
+        max: 11
+      series:
+        - type: scatter
+          name: Sleep
+          datasetId: bases
+          symbolSize: 11
+          itemStyle:
+            opacity: 0.6
+          encode:
+            x: note.Weekday
+            y: note.Sleep
+            tooltip:
+              - note.Date
+              - note.Sleep
+    filters:
+      and:
+        - file.folder == "gallery/sleep-by-weekday/notes"

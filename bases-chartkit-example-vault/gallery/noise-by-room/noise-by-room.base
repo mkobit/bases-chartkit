@@ -1,0 +1,48 @@
+properties:
+  note.Hour:
+    displayName: Hour
+  note.Noise:
+    displayName: Noise
+  note.Room:
+    displayName: Room
+views:
+  - type: heatmap-chart
+    name: Noise by room
+    xAxisProp: note.Hour
+    yAxisProp: note.Room
+    valueProp: note.Noise
+    echartsOption: |-
+      {
+        "visualMap": {
+          "type": "piecewise",
+          "orient": "horizontal",
+          "left": "center",
+          "pieces": [
+            {
+              "lt": 40,
+              "label": "Quiet (under 40)",
+              "color": "#dbe9f6"
+            },
+            {
+              "gte": 40,
+              "lt": 55,
+              "label": "Moderate (40–54)",
+              "color": "#9ecae1"
+            },
+            {
+              "gte": 55,
+              "lt": 70,
+              "label": "Loud (55–69)",
+              "color": "#f2a65a"
+            },
+            {
+              "gte": 70,
+              "label": "Very loud (70 or more)",
+              "color": "#c8442c"
+            }
+          ]
+        }
+      }
+    filters:
+      and:
+        - file.folder == "gallery/noise-by-room/notes"

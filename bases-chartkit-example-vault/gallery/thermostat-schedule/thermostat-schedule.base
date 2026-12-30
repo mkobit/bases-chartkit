@@ -1,0 +1,35 @@
+properties:
+  note.Hour:
+    displayName: Hour
+  note.Room:
+    displayName: Room
+  note.Target:
+    displayName: Target
+views:
+  - type: line-chart
+    name: Thermostat schedule
+    xAxisProp: note.Hour
+    yAxisProp: note.Target
+    seriesProp: note.Room
+    showLegend: true
+    xAxisLabel: "Hour"
+    yAxisLabel: "Target temperature (°C)"
+    echartsOption: |-
+      {
+        "yAxis": {
+          "scale": true,
+          "axisLabel": {
+            "formatter": "{value} °C"
+          }
+        },
+        "series": {
+          "step": "end",
+          "symbolSize": 5,
+          "lineStyle": {
+            "width": 3
+          }
+        }
+      }
+    filters:
+      and:
+        - file.folder == "gallery/thermostat-schedule/notes"

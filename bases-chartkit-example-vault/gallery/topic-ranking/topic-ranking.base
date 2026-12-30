@@ -1,0 +1,197 @@
+views:
+  - type: echarts
+    name: Topic ranking
+    echartsOption: |-
+      dataset:
+        - id: bases
+        - id: cooking
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Topic
+              =: Cooking
+        - id: gardening
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Topic
+              =: Gardening
+        - id: history
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Topic
+              =: History
+        - id: music
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Topic
+              =: Music
+        - id: photography
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Topic
+              =: Photography
+        - id: travel
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Topic
+              =: Travel
+      tooltip:
+        trigger: item
+      grid:
+        left: 60
+        right: 116
+        top: 40
+        bottom: 56
+      xAxis:
+        type: category
+        name: Month
+        nameLocation: middle
+        nameGap: 32
+        boundaryGap: false
+        axisLabel:
+          hideOverlap: true
+      yAxis:
+        type: value
+        name: Rank
+        nameLocation: start
+        inverse: true
+        interval: 1
+        min: 1
+        max: 6
+        axisLabel:
+          margin: 16
+      series:
+        - type: line
+          name: Cooking
+          datasetId: cooking
+          smooth: true
+          symbol: circle
+          symbolSize: 14
+          lineStyle:
+            width: 4
+          emphasis:
+            focus: series
+          endLabel:
+            show: true
+            formatter: "{a}"
+            distance: 14
+          encode:
+            x: note.Month
+            y: note.Rank
+            tooltip:
+              - note.Month
+              - note.Rank
+        - type: line
+          name: Gardening
+          datasetId: gardening
+          smooth: true
+          symbol: circle
+          symbolSize: 14
+          lineStyle:
+            width: 4
+          emphasis:
+            focus: series
+          endLabel:
+            show: true
+            formatter: "{a}"
+            distance: 14
+          encode:
+            x: note.Month
+            y: note.Rank
+            tooltip:
+              - note.Month
+              - note.Rank
+        - type: line
+          name: History
+          datasetId: history
+          smooth: true
+          symbol: circle
+          symbolSize: 14
+          lineStyle:
+            width: 4
+          emphasis:
+            focus: series
+          endLabel:
+            show: true
+            formatter: "{a}"
+            distance: 14
+          encode:
+            x: note.Month
+            y: note.Rank
+            tooltip:
+              - note.Month
+              - note.Rank
+        - type: line
+          name: Music
+          datasetId: music
+          smooth: true
+          symbol: circle
+          symbolSize: 14
+          lineStyle:
+            width: 4
+          emphasis:
+            focus: series
+          endLabel:
+            show: true
+            formatter: "{a}"
+            distance: 14
+          encode:
+            x: note.Month
+            y: note.Rank
+            tooltip:
+              - note.Month
+              - note.Rank
+        - type: line
+          name: Photography
+          datasetId: photography
+          smooth: true
+          symbol: circle
+          symbolSize: 14
+          lineStyle:
+            width: 4
+          emphasis:
+            focus: series
+          endLabel:
+            show: true
+            formatter: "{a}"
+            distance: 14
+          encode:
+            x: note.Month
+            y: note.Rank
+            tooltip:
+              - note.Month
+              - note.Rank
+        - type: line
+          name: Travel
+          datasetId: travel
+          smooth: true
+          symbol: circle
+          symbolSize: 14
+          lineStyle:
+            width: 4
+          emphasis:
+            focus: series
+          endLabel:
+            show: true
+            formatter: "{a}"
+            distance: 14
+          encode:
+            x: note.Month
+            y: note.Rank
+            tooltip:
+              - note.Month
+              - note.Rank
+    filters:
+      and:
+        - file.folder == "gallery/topic-ranking/notes"

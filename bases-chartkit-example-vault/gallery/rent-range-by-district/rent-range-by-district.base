@@ -1,0 +1,68 @@
+formulas:
+  Span: 'Highest - Lowest'
+views:
+  - type: echarts
+    name: Rent range by district
+    echartsOption: |-
+      dataset:
+        - id: bases
+      legend:
+        bottom: 4
+        data:
+          - Range
+          - Average
+      tooltip:
+        trigger: item
+      polar:
+        center:
+          - 50%
+          - 47%
+        radius: 72%
+      angleAxis:
+        type: category
+      radiusAxis:
+        type: value
+        axisLabel:
+          formatter: ${value}
+          showMaxLabel: false
+        splitNumber: 4
+      series:
+        - type: bar
+          name: Lowest
+          datasetId: bases
+          coordinateSystem: polar
+          stack: rent
+          silent: true
+          itemStyle:
+            color: transparent
+          encode:
+            angle: note.District
+            radius: note.Lowest
+        - type: bar
+          name: Range
+          datasetId: bases
+          coordinateSystem: polar
+          stack: rent
+          itemStyle:
+            color: "#7fa8d6"
+          encode:
+            angle: note.District
+            radius: formula.Span
+            tooltip:
+              - note.Lowest
+              - note.Highest
+        - type: scatter
+          name: Average
+          datasetId: bases
+          coordinateSystem: polar
+          symbol: circle
+          symbolSize: 11
+          itemStyle:
+            color: "#c05a1c"
+          encode:
+            angle: note.District
+            radius: note.Average
+            tooltip: note.Average
+    filters:
+      and:
+        - file.folder == "gallery/rent-range-by-district/notes"

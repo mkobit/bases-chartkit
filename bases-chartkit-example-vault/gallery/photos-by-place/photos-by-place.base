@@ -1,0 +1,39 @@
+properties:
+  note.Path:
+    displayName: Path
+  note.Photos:
+    displayName: Photos
+views:
+  - type: treemap-chart
+    name: Photos by place
+    xAxisProp: note.Path
+    valueProp: note.Photos
+    echartsOption: |-
+      {
+        "series": {
+          "leafDepth": 2,
+          "drillDownIcon": "▶",
+          "levels": [
+            {
+              "itemStyle": {
+                "borderWidth": 4,
+                "gapWidth": 4
+              }
+            },
+            {
+              "itemStyle": {
+                "borderWidth": 2,
+                "gapWidth": 2
+              }
+            },
+            {
+              "itemStyle": {
+                "gapWidth": 1
+              }
+            }
+          ]
+        }
+      }
+    filters:
+      and:
+        - file.folder == "gallery/photos-by-place/notes"

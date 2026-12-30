@@ -1,0 +1,32 @@
+properties:
+  note.Group:
+    displayName: Group
+  note.Seats:
+    displayName: Seats
+views:
+  - type: pie-chart
+    name: Seats by group
+    xAxisProp: note.Group
+    yAxisProp: note.Seats
+    showLegend: true
+    echartsOption: |-
+      {
+        "series": {
+          "radius": [
+            "55%",
+            "95%"
+          ],
+          "center": [
+            "50%",
+            "74%"
+          ],
+          "startAngle": 180,
+          "endAngle": 360,
+          "itemStyle": {
+            "borderRadius": 4
+          }
+        }
+      }
+    filters:
+      and:
+        - file.folder == "gallery/seats-by-group/notes"

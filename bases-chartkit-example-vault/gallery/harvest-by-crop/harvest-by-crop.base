@@ -1,0 +1,41 @@
+properties:
+  note.Crop:
+    displayName: Crop
+  note.Harvest:
+    displayName: Harvest
+  note.Season:
+    displayName: Season
+views:
+  - type: bar-chart
+    name: Harvest by crop
+    xAxisProp: note.Season
+    yAxisProp: note.Harvest
+    seriesProp: note.Crop
+    showLegend: true
+    xAxisLabel: "Season"
+    yAxisLabel: "Harvest (kg)"
+    echartsOption: |-
+      {
+        "series": {
+          "barGap": 0,
+          "label": {
+            "show": true,
+            "position": "insideBottom",
+            "distance": 14,
+            "rotate": 90,
+            "align": "left",
+            "verticalAlign": "middle",
+            "formatter": "{@y} kg  {a}",
+            "color": "#ffffff",
+            "textBorderColor": "#1c1c1c",
+            "textBorderWidth": 2,
+            "fontSize": 13
+          },
+          "emphasis": {
+            "focus": "series"
+          }
+        }
+      }
+    filters:
+      and:
+        - file.folder == "gallery/harvest-by-crop/notes"

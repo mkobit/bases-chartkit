@@ -1,0 +1,54 @@
+views:
+  - type: echarts
+    name: Sorted book lengths
+    echartsOption: |-
+      dataset:
+        - id: bases
+        - id: longest-first
+          fromDatasetId: bases
+          transform:
+            type: sort
+            config:
+              dimension: note.Pages
+              order: desc
+      tooltip:
+        trigger: axis
+        axisPointer:
+          type: shadow
+      grid:
+        left: 108
+        right: 56
+        top: 24
+        bottom: 52
+      xAxis:
+        type: value
+        name: Pages
+        nameLocation: middle
+        nameGap: 30
+      yAxis:
+        type: category
+        inverse: true
+        axisTick:
+          show: false
+      series:
+        - type: bar
+          name: Pages
+          datasetId: longest-first
+          label:
+            show: true
+            position: right
+            formatter: "{@note.Pages}"
+          itemStyle:
+            color: "#2f6db5"
+            borderRadius:
+              - 0
+              - 4
+              - 4
+              - 0
+          encode:
+            x: note.Pages
+            y: note.Book
+            tooltip: note.Pages
+    filters:
+      and:
+        - file.folder == "gallery/sorted-book-lengths/notes"

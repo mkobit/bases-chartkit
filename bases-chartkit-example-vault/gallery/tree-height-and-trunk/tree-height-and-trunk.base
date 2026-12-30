@@ -1,0 +1,78 @@
+properties:
+  note.Height:
+    displayName: Height
+  note.Species:
+    displayName: Species
+  note.Trunk:
+    displayName: Trunk
+views:
+  - type: scatter-chart
+    name: Tree height and trunk
+    xAxisProp: note.Height
+    yAxisProp: note.Trunk
+    seriesProp: note.Species
+    showLegend: true
+    xAxisLabel: "Height (m)"
+    yAxisLabel: "Trunk (cm)"
+    echartsOption: |-
+      {
+        "xAxis": {
+          "scale": true
+        },
+        "yAxis": {
+          "scale": true
+        },
+        "toolbox": {
+          "right": 12,
+          "feature": {
+            "brush": {
+              "type": [
+                "rect",
+                "polygon",
+                "clear"
+              ]
+            }
+          }
+        },
+        "brush": {},
+        "series": {
+          "emphasis": {
+            "focus": "series"
+          },
+          "markArea": {
+            "silent": true,
+            "itemStyle": {
+              "color": "transparent",
+              "borderWidth": 1,
+              "borderType": "dashed"
+            },
+            "data": [
+              [
+                {
+                  "xAxis": "min",
+                  "yAxis": "min"
+                },
+                {
+                  "xAxis": "max",
+                  "yAxis": "max"
+                }
+              ]
+            ]
+          },
+          "markLine": {
+            "symbol": "none",
+            "lineStyle": {
+              "type": "solid"
+            },
+            "data": [
+              {
+                "type": "average",
+                "name": "Average trunk"
+              }
+            ]
+          }
+        }
+      }
+    filters:
+      and:
+        - file.folder == "gallery/tree-height-and-trunk/notes"

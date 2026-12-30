@@ -1,0 +1,49 @@
+properties:
+  note.Days:
+    displayName: Days
+  note.Month:
+    displayName: Month
+  note.Weather:
+    displayName: Weather
+views:
+  - type: bar-chart
+    name: Sun and rain days
+    xAxisProp: note.Month
+    yAxisProp: note.Days
+    seriesProp: note.Weather
+    showLegend: true
+    xAxisLabel: "Month"
+    yAxisLabel: "Days"
+    echartsOption: |-
+      {
+        "grid": {
+          "right": 64
+        },
+        "series": {
+          "markPoint": {
+            "symbolSize": 42,
+            "data": [
+              {
+                "type": "max",
+                "name": "Most days"
+              },
+              {
+                "type": "min",
+                "name": "Fewest days"
+              }
+            ]
+          },
+          "markLine": {
+            "symbol": "none",
+            "data": [
+              {
+                "type": "average",
+                "name": "Average"
+              }
+            ]
+          }
+        }
+      }
+    filters:
+      and:
+        - file.folder == "gallery/sun-and-rain-days/notes"

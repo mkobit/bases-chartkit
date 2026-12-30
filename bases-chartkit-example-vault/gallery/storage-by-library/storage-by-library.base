@@ -1,0 +1,40 @@
+properties:
+  note.Library:
+    displayName: Library
+  note.Storage:
+    displayName: Storage
+views:
+  - type: bar-chart
+    name: Storage by library
+    xAxisProp: note.Library
+    yAxisProp: note.Storage
+    xAxisLabel: "Library"
+    yAxisLabel: "Storage (GB)"
+    echartsOption: |-
+      {
+        "grid": {
+          "left": 84,
+          "right": 28
+        },
+        "yAxis": {
+          "breaks": [
+            {
+              "start": 260,
+              "end": 2000,
+              "gap": "4%"
+            },
+            {
+              "start": 2300,
+              "end": 9200,
+              "gap": "4%"
+            }
+          ],
+          "breakArea": {
+            "zigzagAmplitude": 4
+          },
+          "max": 9500
+        }
+      }
+    filters:
+      and:
+        - file.folder == "gallery/storage-by-library/notes"

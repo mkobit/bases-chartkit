@@ -1,0 +1,78 @@
+formulas:
+  Span: 'High - Low'
+views:
+  - type: echarts
+    name: Project cost forecast
+    echartsOption: |-
+      dataset:
+        - id: bases
+      legend:
+        top: 8
+        icon: roundRect
+        data:
+          - Estimate
+          - Low to high
+      tooltip:
+        trigger: axis
+      grid:
+        left: 72
+        right: 28
+        top: 56
+        bottom: 56
+      xAxis:
+        type: time
+        name: Week starting
+        nameLocation: middle
+        nameGap: 32
+        axisLabel:
+          hideOverlap: true
+      yAxis:
+        type: value
+        name: Cost (thousand $)
+      series:
+        - type: line
+          name: Low
+          datasetId: bases
+          stack: range
+          symbol: none
+          silent: true
+          lineStyle:
+            opacity: 0
+          tooltip:
+            show: false
+          encode:
+            x: note.Week
+            y: note.Low
+        - type: line
+          name: Low to high
+          datasetId: bases
+          stack: range
+          symbol: none
+          lineStyle:
+            opacity: 0
+          itemStyle:
+            color: "#6d9fd0"
+          areaStyle:
+            color: "#6d9fd0"
+            opacity: 0.35
+          encode:
+            x: note.Week
+            y: formula.Span
+            tooltip:
+              - note.Low
+              - note.High
+        - type: line
+          name: Estimate
+          datasetId: bases
+          showSymbol: false
+          lineStyle:
+            width: 3
+          itemStyle:
+            color: "#2f6db5"
+          encode:
+            x: note.Week
+            y: note.Estimate
+            tooltip: note.Estimate
+    filters:
+      and:
+        - file.folder == "gallery/project-cost-forecast/notes"

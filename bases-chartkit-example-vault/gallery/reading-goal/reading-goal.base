@@ -1,0 +1,50 @@
+properties:
+  note.Books:
+    displayName: Books
+views:
+  - type: gauge-chart
+    name: Reading goal
+    yAxisProp: note.Books
+    aggregation: "sum"
+    minVal: 0
+    maxVal: 50
+    echartsOption: |-
+      {
+        "series": {
+          "progress": {
+            "show": true,
+            "width": 18,
+            "roundCap": true
+          },
+          "axisLine": {
+            "roundCap": true,
+            "lineStyle": {
+              "width": 18
+            }
+          },
+          "axisTick": {
+            "show": false
+          },
+          "splitLine": {
+            "distance": 6,
+            "length": 10
+          },
+          "axisLabel": {
+            "distance": 28
+          },
+          "pointer": {
+            "length": "56%"
+          },
+          "anchor": {
+            "show": true,
+            "showAbove": true,
+            "size": 18,
+            "itemStyle": {
+              "borderWidth": 6
+            }
+          }
+        }
+      }
+    filters:
+      and:
+        - file.folder == "gallery/reading-goal/notes"

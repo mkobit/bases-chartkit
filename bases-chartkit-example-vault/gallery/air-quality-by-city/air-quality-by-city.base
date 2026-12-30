@@ -1,0 +1,117 @@
+views:
+  - type: echarts
+    name: Air quality by city
+    echartsOption: |-
+      dataset:
+        - id: bases
+        - id: lakeview
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.City
+              =: Lakeview
+        - id: ironbridge
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.City
+              =: Ironbridge
+        - id: seaport
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.City
+              =: Seaport
+      legend:
+        top: 8
+      tooltip:
+        trigger: item
+      grid:
+        left: 60
+        right: 168
+        top: 64
+        bottom: 52
+      xAxis:
+        type: value
+        name: Day
+        nameLocation: middle
+        nameGap: 30
+        min: 0
+        max: 19
+      yAxis:
+        type: value
+        name: Air quality index
+        scale: true
+      visualMap:
+        - dimension: note.Dust
+          text:
+            - Dust (µg/m³)
+          min: 0
+          max: 150
+          right: 12
+          top: 40
+          itemHeight: 110
+          calculable: true
+          inRange:
+            symbolSize:
+              - 8
+              - 52
+        - dimension: note.Sulfur
+          text:
+            - Sulfur (µg/m³)
+          min: 0
+          max: 50
+          right: 12
+          bottom: 24
+          itemHeight: 110
+          calculable: true
+          inRange:
+            colorLightness:
+              - 0.75
+              - 0.4
+      series:
+        - type: scatter
+          name: Lakeview
+          datasetId: lakeview
+          itemStyle:
+            opacity: 0.8
+          encode:
+            x: note.Day
+            y: note.AQI
+            tooltip:
+              - note.Day
+              - note.AQI
+              - note.Dust
+              - note.Sulfur
+        - type: scatter
+          name: Ironbridge
+          datasetId: ironbridge
+          itemStyle:
+            opacity: 0.8
+          encode:
+            x: note.Day
+            y: note.AQI
+            tooltip:
+              - note.Day
+              - note.AQI
+              - note.Dust
+              - note.Sulfur
+        - type: scatter
+          name: Seaport
+          datasetId: seaport
+          itemStyle:
+            opacity: 0.8
+          encode:
+            x: note.Day
+            y: note.AQI
+            tooltip:
+              - note.Day
+              - note.AQI
+              - note.Dust
+              - note.Sulfur
+    filters:
+      and:
+        - file.folder == "gallery/air-quality-by-city/notes"

@@ -1,0 +1,220 @@
+views:
+  - type: echarts
+    name: Four groups, one trend
+    echartsOption: |-
+      dataset:
+        - id: bases
+        - id: group-1
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Group
+              =: Group 1
+        - id: group-2
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Group
+              =: Group 2
+        - id: group-3
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Group
+              =: Group 3
+        - id: group-4
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Group
+              =: Group 4
+      tooltip:
+        trigger: item
+      title:
+        - text: Group 1
+          left: 27%
+          top: 1%
+          textAlign: center
+          textStyle:
+            fontSize: 14
+        - text: Group 2
+          left: 76%
+          top: 1%
+          textAlign: center
+          textStyle:
+            fontSize: 14
+        - text: Group 3
+          left: 27%
+          top: 50%
+          textAlign: center
+          textStyle:
+            fontSize: 14
+        - text: Group 4
+          left: 76%
+          top: 50%
+          textAlign: center
+          textStyle:
+            fontSize: 14
+      grid:
+        - left: 6%
+          top: 9%
+          width: 41%
+          height: 34%
+        - left: 55%
+          top: 9%
+          width: 41%
+          height: 34%
+        - left: 6%
+          top: 58%
+          width: 41%
+          height: 34%
+        - left: 55%
+          top: 58%
+          width: 41%
+          height: 34%
+      xAxis:
+        - type: value
+          gridIndex: 0
+          min: 0
+          max: 20
+        - type: value
+          gridIndex: 1
+          min: 0
+          max: 20
+        - type: value
+          gridIndex: 2
+          min: 0
+          max: 20
+        - type: value
+          gridIndex: 3
+          min: 0
+          max: 20
+      yAxis:
+        - type: value
+          gridIndex: 0
+          min: 0
+          max: 15
+        - type: value
+          gridIndex: 1
+          min: 0
+          max: 15
+        - type: value
+          gridIndex: 2
+          min: 0
+          max: 15
+        - type: value
+          gridIndex: 3
+          min: 0
+          max: 15
+      series:
+        - type: scatter
+          name: Group 1
+          datasetId: group-1
+          xAxisIndex: 0
+          yAxisIndex: 0
+          encode:
+            x: note.X
+            y: note.Y
+            tooltip:
+              - note.X
+              - note.Y
+          markLine:
+            silent: true
+            symbol: none
+            lineStyle:
+              type: solid
+            label:
+              position: insideEndTop
+              formatter: y = 0.5x + 3
+            data:
+              - - coord:
+                    - 0
+                    - 3
+                - coord:
+                    - 20
+                    - 13
+        - type: scatter
+          name: Group 2
+          datasetId: group-2
+          xAxisIndex: 1
+          yAxisIndex: 1
+          encode:
+            x: note.X
+            y: note.Y
+            tooltip:
+              - note.X
+              - note.Y
+          markLine:
+            silent: true
+            symbol: none
+            lineStyle:
+              type: solid
+            label:
+              position: insideEndTop
+              formatter: y = 0.5x + 3
+            data:
+              - - coord:
+                    - 0
+                    - 3
+                - coord:
+                    - 20
+                    - 13
+        - type: scatter
+          name: Group 3
+          datasetId: group-3
+          xAxisIndex: 2
+          yAxisIndex: 2
+          encode:
+            x: note.X
+            y: note.Y
+            tooltip:
+              - note.X
+              - note.Y
+          markLine:
+            silent: true
+            symbol: none
+            lineStyle:
+              type: solid
+            label:
+              position: insideEndTop
+              formatter: y = 0.5x + 3
+            data:
+              - - coord:
+                    - 0
+                    - 3
+                - coord:
+                    - 20
+                    - 13
+        - type: scatter
+          name: Group 4
+          datasetId: group-4
+          xAxisIndex: 3
+          yAxisIndex: 3
+          encode:
+            x: note.X
+            y: note.Y
+            tooltip:
+              - note.X
+              - note.Y
+          markLine:
+            silent: true
+            symbol: none
+            lineStyle:
+              type: solid
+            label:
+              position: insideEndTop
+              formatter: y = 0.5x + 3
+            data:
+              - - coord:
+                    - 0
+                    - 3
+                - coord:
+                    - 20
+                    - 13
+    filters:
+      and:
+        - file.folder == "gallery/four-groups-one-trend/notes"

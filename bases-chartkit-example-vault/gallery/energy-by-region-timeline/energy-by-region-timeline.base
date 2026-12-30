@@ -1,0 +1,118 @@
+views:
+  - type: echarts
+    name: Energy by region timeline
+    echartsOption: |-
+      timeline:
+        axisType: category
+        data:
+          - "2020"
+          - "2021"
+          - "2022"
+          - "2023"
+          - "2024"
+          - "2025"
+        currentIndex: 5
+        playInterval: 1500
+        left: 48
+        right: 48
+        bottom: 8
+      dataset:
+        - id: bases
+        - id: "2020"
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Year
+              =: 2020
+        - id: "2021"
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Year
+              =: 2021
+        - id: "2022"
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Year
+              =: 2022
+        - id: "2023"
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Year
+              =: 2023
+        - id: "2024"
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Year
+              =: 2024
+        - id: "2025"
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Year
+              =: 2025
+      legend:
+        top: 8
+      tooltip:
+        trigger: axis
+        axisPointer:
+          type: shadow
+      grid:
+        left: 72
+        right: 24
+        top: 60
+        bottom: 96
+      xAxis:
+        type: category
+      yAxis:
+        type: value
+        name: Energy (GWh)
+        max: 200
+      series:
+        - type: bar
+          name: Solar
+          itemStyle:
+            color: "#c98a12"
+          encode:
+            x: note.Region
+            y: note.Solar
+            tooltip: note.Solar
+        - type: bar
+          name: Wind
+          itemStyle:
+            color: "#2f6db5"
+          encode:
+            x: note.Region
+            y: note.Wind
+            tooltip: note.Wind
+      options:
+        - series:
+            - datasetId: "2020"
+            - datasetId: "2020"
+        - series:
+            - datasetId: "2021"
+            - datasetId: "2021"
+        - series:
+            - datasetId: "2022"
+            - datasetId: "2022"
+        - series:
+            - datasetId: "2023"
+            - datasetId: "2023"
+        - series:
+            - datasetId: "2024"
+            - datasetId: "2024"
+        - series:
+            - datasetId: "2025"
+            - datasetId: "2025"
+    filters:
+      and:
+        - file.folder == "gallery/energy-by-region-timeline/notes"
