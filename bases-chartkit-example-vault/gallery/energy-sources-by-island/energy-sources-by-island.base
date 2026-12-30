@@ -1,0 +1,115 @@
+views:
+  - type: echarts
+    name: Energy sources by island
+    echartsOption: |-
+      dataset:
+        - id: bases
+        - id: norrey
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Island
+              =: Norrey
+        - id: falk
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Island
+              =: Falk
+        - id: sundholm
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Island
+              =: Sundholm
+        - id: arden
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Island
+              =: Arden
+      color:
+        - "#3a87c8"
+        - "#e0a526"
+        - "#2c9c8f"
+        - "#8b7aa8"
+      legend:
+        bottom: 6
+        data:
+          - Wind
+          - Solar
+          - Hydro
+          - Other
+      tooltip:
+        trigger: item
+      geo:
+        map: gallery/energy-sources-by-island/assets/islands.geo.json
+        layoutCenter:
+          - 50%
+          - 45%
+        layoutSize: 82%
+        aspectScale: 1
+        silent: true
+        itemStyle:
+          areaColor: rgba(128, 128, 128, 0.18)
+          borderColor: "#8b9097"
+      series:
+        - type: pie
+          name: Norrey
+          datasetId: norrey
+          coordinateSystem: geo
+          center:
+            - 0.5
+            - 1.5
+          radius: 58
+          label:
+            show: false
+          encode:
+            itemName: note.Source
+            value: note.Output
+        - type: pie
+          name: Falk
+          datasetId: falk
+          coordinateSystem: geo
+          center:
+            - 1.5
+            - 1.5
+          radius: 50
+          label:
+            show: false
+          encode:
+            itemName: note.Source
+            value: note.Output
+        - type: pie
+          name: Sundholm
+          datasetId: sundholm
+          coordinateSystem: geo
+          center:
+            - 0.5
+            - 0.5
+          radius: 42
+          label:
+            show: false
+          encode:
+            itemName: note.Source
+            value: note.Output
+        - type: pie
+          name: Arden
+          datasetId: arden
+          coordinateSystem: geo
+          center:
+            - 1.5
+            - 0.5
+          radius: 58
+          label:
+            show: false
+          encode:
+            itemName: note.Source
+            value: note.Output
+    filters:
+      and:
+        - file.folder == "gallery/energy-sources-by-island/notes"

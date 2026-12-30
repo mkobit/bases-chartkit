@@ -1,0 +1,33 @@
+properties:
+  note.Room:
+    displayName: Room
+  note.Temperature:
+    displayName: Temperature
+views:
+  - type: map-chart
+    name: Room temperatures
+    regionProp: note.Room
+    valueProp: note.Temperature
+    mapFile: "gallery/room-temperatures/assets/floor-plan.svg"
+    visualMapColor: "#8fb8de,#f3e9c6,#e58a5b"
+    echartsOption: |-
+      {
+        "series": [
+          {
+            "layoutCenter": [
+              "50%",
+              "45%"
+            ],
+            "layoutSize": "125%",
+            "label": {
+              "show": true,
+              "color": "#1f2933",
+              "textBorderColor": "#ffffff",
+              "textBorderWidth": 2
+            }
+          }
+        ]
+      }
+    filters:
+      and:
+        - file.folder == "gallery/room-temperatures/notes"

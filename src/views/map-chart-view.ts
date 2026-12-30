@@ -1,18 +1,12 @@
 import type { BasesOptions } from 'obsidian'
 import { Notice } from 'obsidian'
 import { BaseChartView } from './base-chart-view'
-import type * as echarts from 'echarts'
 import { transformDataToChartOption } from '../charts/transformer'
-import { acquireMap } from '../charts/map-registry'
 import type { EChartsOption } from 'echarts'
 import type { BasesData } from '../charts/transformers/base'
-import { z } from 'zod'
-import { jsonParsed } from '../json-parsing'
 import { t } from '../lang/text'
-
-const geoJsonSchema = jsonParsed(z.object({}).loose())
-
-export const MAX_MAP_FILE_BYTES = 10 * 1024 * 1024
+import { formatErrorMessage } from './error-message'
+import { loadMapFile } from './map-files'
 
 export class MapChartView extends BaseChartView {
   protected override getRequiredChartOptions(): Readonly<Record<string, string>> {
@@ -51,31 +45,9 @@ export class MapChartView extends BaseChartView {
       return
     }
 
-    // Load map asynchronously. acquireMap only reads/parses the vault file
-    // when `mapFile` isn't already registered globally (e.g. by another open
-    // map-chart view, or this view's own earlier session) -- switching back
-    // to a previously-seen map skips straight to reuse instead of forcing a
-    // redundant vault read + re-registration.
     void (async () => {
       try {
-        await acquireMap(mapFile, async () => {
-          const adapter = this.plugin.app.vault.adapter
-          if (!(await adapter.exists(mapFile))) {
-            throw new Error(t('views.map.file_not_found', { file: mapFile }))
-          }
-          const maxMb = String(MAX_MAP_FILE_BYTES / (1024 * 1024))
-          const stat = await adapter.stat(mapFile)
-          if (stat && stat.size > MAX_MAP_FILE_BYTES) {
-            throw new Error(t('views.map.file_too_large', { file: mapFile, maxMb }))
-          }
-          const content = await adapter.read(mapFile)
-          if (content.length > MAX_MAP_FILE_BYTES) {
-            throw new Error(t('views.map.file_too_large', { file: mapFile, maxMb }))
-          }
-          const geoJson = geoJsonSchema.parse(content)
-          // eslint-disable-next-line no-restricted-syntax, @typescript-eslint/consistent-type-assertions -- zod parse yields a generic GeoJSON object; ECharts' registerMap parameter type is an unexported internal shape that overlaps.
-          return geoJson as unknown as Parameters<typeof echarts.registerMap>[1]
-        })
+        await loadMapFile(this.plugin.app.vault.adapter, mapFile)
 
         if (this.isUnloaded || this.getStringOption(MapChartView.MAP_FILE_KEY) !== mapFile) {
           return
@@ -86,7 +58,7 @@ export class MapChartView extends BaseChartView {
       } catch (e) {
         if (!this.isUnloaded && this.getStringOption(MapChartView.MAP_FILE_KEY) === mapFile) {
           const message = t('views.map.load_error', {
-            error: e instanceof Error ? e.message : String(e),
+            error: formatErrorMessage(e, t('views.echarts.error_unknown')),
           })
           this.showStatusError(message)
           new Notice(message)

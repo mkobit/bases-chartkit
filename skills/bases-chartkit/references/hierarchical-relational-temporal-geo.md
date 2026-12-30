@@ -18,7 +18,7 @@ See [shared-options-and-overrides.md](shared-options-and-overrides.md) for commo
 | `gantt-chart` | `taskProp`, `startProp`, `endProp` | `seriesProp` (group/swimlane), `xAxisFormat` (time axis), common options (no `xAxisProp`/`yAxisProp`) | No |
 | `calendar-chart` | `xAxisProp` (date) | `valueProp`, common options (no `yAxisProp`, `seriesProp`, or legend options) | Yes |
 | `theme-river-chart` | `xAxisProp` (date), `valueProp` | `seriesProp` (category/theme), `flipAxis` (time from top to bottom), common options (no `yAxisProp` or `valueFormat`) | No |
-| `map-chart` | `mapFile` (vault-relative GeoJSON path), `regionProp` | `valueProp`, common options (no `xAxisProp`/`yAxisProp`/`seriesProp`) | Yes |
+| `map-chart` | `mapFile` (vault-relative GeoJSON or SVG path), `regionProp` | `valueProp`, common options (no `xAxisProp`/`yAxisProp`/`seriesProp`) | Yes |
 
 ## Note frontmatter shapes & `.base` examples
 
@@ -118,7 +118,7 @@ views:
 
 ### Geographic (`map-chart`)
 
-- `mapFile` must be a vault-relative path to a GeoJSON file (e.g. `"map/assets/chicago-landmarks.geo.json"`).
+- `mapFile` must be a vault-relative path to a GeoJSON file (e.g. `"map/assets/chicago-landmarks.geo.json"`) or an SVG file. In an SVG file, each shape with a `name` attribute is a region.
 - Values in `regionProp` must match each GeoJSON feature's `properties.name` (or ECharts registered feature name) for regions to shade and bind tooltips.
 
 ```yaml

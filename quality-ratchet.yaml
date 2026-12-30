@@ -15,7 +15,6 @@ eslint-comments/no-use:
   - src/charts/transformers/parallel.ts
   - src/charts/transformers/tooltip.ts
   - src/views/base-chart-view.ts
-  - src/views/map-chart-view.ts
   - tests/fixtures/chart_data.ts
   - tests/heatmap_chart.test.ts
   - tests/transformer_candlestick.test.ts

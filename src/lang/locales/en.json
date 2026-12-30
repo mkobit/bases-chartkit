@@ -406,7 +406,7 @@
     "map": {
       "name": "Map chart",
       "map_file": "Map file path",
-      "map_file_placeholder": "Path to GeoJSON (e.g. Maps/USA.json)",
+      "map_file_placeholder": "Path to a GeoJSON or SVG file (e.g. Maps/USA.json)",
       "region_prop": "Region property",
       "region_placeholder": "Property matching map regions",
       "value_prop": "Value property",

@@ -2759,7 +2759,7 @@
         "string",
         "number"
       ],
-      "description": "Map file path (Path to GeoJSON (e.g. Maps/USA.json))"
+      "description": "Map file path (Path to a GeoJSON or SVG file (e.g. Maps/USA.json))"
     },
     "regionProp": {
       "type": "string",

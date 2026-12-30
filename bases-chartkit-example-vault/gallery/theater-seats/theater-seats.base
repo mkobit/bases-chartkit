@@ -1,0 +1,45 @@
+views:
+  - type: echarts
+    name: Theater seats
+    echartsOption: |-
+      dataset:
+        - id: bases
+      tooltip:
+        trigger: item
+        formatter: Seat {b}<br/>{c} dollars
+      visualMap:
+        type: piecewise
+        orient: horizontal
+        left: center
+        bottom: 6
+        pieces:
+          - value: 0
+            label: Sold
+            color: "#8b9097"
+          - gt: 0
+            lt: 40
+            label: Less than $40
+            color: "#7fb3e0"
+          - gte: 40
+            lt: 60
+            label: $40 to $59
+            color: "#3a7fc1"
+          - gte: 60
+            label: $60 or more
+            color: "#174a80"
+      series:
+        - type: map
+          name: Seats
+          map: gallery/theater-seats/assets/seats.svg
+          datasetId: bases
+          layoutCenter:
+            - 50%
+            - 45%
+          layoutSize: 130%
+          selectedMode: false
+          encode:
+            itemName: note.Seat
+            value: note.Price
+    filters:
+      and:
+        - file.folder == "gallery/theater-seats/notes"

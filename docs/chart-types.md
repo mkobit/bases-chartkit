@@ -290,6 +290,24 @@ series:
     encode: { x: note.Plot, y: [note.Low, note.High] }
 ```
 
+### Maps
+
+A `geo` component or a `map` series can use a GeoJSON or SVG file from the vault.
+Write the path of the file as the name of the map:
+
+```yaml
+dataset:
+  id: bases
+geo:
+  map: Maps/floor-plan.svg
+series:
+  - type: scatter
+    coordinateSystem: geo
+    encode: { lng: note.X, lat: note.Y }
+```
+
+For an SVG file, the positions are in the units of the file.
+
 ## effectScatter
 ![effectScatter example](images/chart-types/effect-scatter-basic--gdp-vs-life-expectancy-effect-scatter.webp)
 Displays a scatter plot with a ripple effect animation on the data points, useful for drawing attention to specific map coordinates or values.
@@ -456,6 +474,9 @@ views:
     regionProp: note.Region
     valueProp: note.Value
 ```
+
+`mapFile` is a GeoJSON file or an SVG file in the vault, such as a floor plan.
+In an SVG file, each shape with a `name` attribute is a region.
 
 ## parallel
 ![parallel example](images/chart-types/parallel-basic--character-stats-parallel.webp)

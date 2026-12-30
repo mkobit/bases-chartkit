@@ -1,6 +1,7 @@
 import type { GalleryRecipe } from './recipe'
 import { airQualityBands } from './recipes/air-quality-bands'
 import { airQualityByCity } from './recipes/air-quality-by-city'
+import { airQualitySensors } from './recipes/air-quality-sensors'
 import { applicationsByYear } from './recipes/applications-by-year'
 import { bikeComparison } from './recipes/bike-comparison'
 import { budgetLines } from './recipes/budget-lines'
@@ -12,6 +13,7 @@ import { deliveryTimeByCourier } from './recipes/delivery-time-by-courier'
 import { discountByOrderSize } from './recipes/discount-by-order-size'
 import { distanceRace } from './recipes/distance-race'
 import { energyByRegionTimeline } from './recipes/energy-by-region-timeline'
+import { energySourcesByIsland } from './recipes/energy-sources-by-island'
 import { focusByHourAndDay } from './recipes/focus-by-hour-and-day'
 import { foodAndMood } from './recipes/food-and-mood'
 import { fourGroupsOneTrend } from './recipes/four-groups-one-trend'
@@ -25,6 +27,7 @@ import { habitRings } from './recipes/habit-rings'
 import { harvestByCrop } from './recipes/harvest-by-crop'
 import { hoursByCourse } from './recipes/hours-by-course'
 import { libraryVisits } from './recipes/library-visits'
+import { marketStalls } from './recipes/market-stalls'
 import { messagesByHour } from './recipes/messages-by-hour'
 import { monthlyCosts } from './recipes/monthly-costs'
 import { noiseByRoom } from './recipes/noise-by-room'
@@ -50,6 +53,7 @@ import { rentRangeByDistrict } from './recipes/rent-range-by-district'
 import { rideDistanceAndTime } from './recipes/ride-distance-and-time'
 import { roomBookings } from './recipes/room-bookings'
 import { roomTemperatureLimits } from './recipes/room-temperature-limits'
+import { roomTemperatures } from './recipes/room-temperatures'
 import { runningStyles } from './recipes/running-styles'
 import { salesByRegionTree } from './recipes/sales-by-region-tree'
 import { savingsGrowth } from './recipes/savings-growth'
@@ -69,6 +73,7 @@ import { subscriptionCosts } from './recipes/subscription-costs'
 import { sunAndRainDays } from './recipes/sun-and-rain-days'
 import { tasksByEffortAndScore } from './recipes/tasks-by-effort-and-score'
 import { teamHandoffs } from './recipes/team-handoffs'
+import { theaterSeats } from './recipes/theater-seats'
 import { thermostatSchedule } from './recipes/thermostat-schedule'
 import { timeByActivity } from './recipes/time-by-activity'
 import { timeOffGroups } from './recipes/time-off-groups'
@@ -89,6 +94,7 @@ import { yieldWithUncertainty } from './recipes/yield-with-uncertainty'
 export const galleryRecipes: readonly GalleryRecipe[] = [
   airQualityBands,
   airQualityByCity,
+  airQualitySensors,
   applicationsByYear,
   bikeComparison,
   budgetLines,
@@ -100,6 +106,7 @@ export const galleryRecipes: readonly GalleryRecipe[] = [
   discountByOrderSize,
   distanceRace,
   energyByRegionTimeline,
+  energySourcesByIsland,
   focusByHourAndDay,
   foodAndMood,
   fourGroupsOneTrend,
@@ -113,6 +120,7 @@ export const galleryRecipes: readonly GalleryRecipe[] = [
   harvestByCrop,
   hoursByCourse,
   libraryVisits,
+  marketStalls,
   messagesByHour,
   monthlyCosts,
   noiseByRoom,
@@ -138,6 +146,7 @@ export const galleryRecipes: readonly GalleryRecipe[] = [
   rideDistanceAndTime,
   roomBookings,
   roomTemperatureLimits,
+  roomTemperatures,
   runningStyles,
   salesByRegionTree,
   savingsGrowth,
@@ -157,6 +166,7 @@ export const galleryRecipes: readonly GalleryRecipe[] = [
   sunAndRainDays,
   tasksByEffortAndScore,
   teamHandoffs,
+  theaterSeats,
   thermostatSchedule,
   timeByActivity,
   timeOffGroups,
