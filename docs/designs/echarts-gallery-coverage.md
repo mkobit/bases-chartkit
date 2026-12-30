@@ -20,15 +20,44 @@ Use `--out-dir` to change the parent directory.
 Open `index.md` for the screenshots and `manifest.json` for the full inventory.
 The manifest lists any thumbnails that fail to load.
 
+## Add a gallery example to the vault
+
+A recipe connects one or more gallery source IDs to one Bases view and its notes.
+Each recipe has its own file in [recipes](../../scripts/vault-gen/gallery/recipes). The generator does not read the live gallery.
+
+1. Review the example source at the revision in [recipe.ts](../../scripts/vault-gen/gallery/recipe.ts).
+2. Add a file in `scripts/vault-gen/gallery/recipes/` with the source IDs, gallery category IDs, note data, and view options. Add the recipe to [recipes.ts](../../scripts/vault-gen/gallery/recipes.ts).
+3. Generate the recipe, or all recipes in a category, into a temporary vault.
+
+   ```sh
+   vault="$(mktemp -d)"
+   mise run vault:generate --recipe daily-reading --out-dir "$vault" --skip-confirm
+   mise run vault:generate --category line --out-dir "$vault" --skip-confirm
+   ```
+
+4. Build the plugin and capture the temporary vault in light and dark themes. The images go to `.test-output/custom-vault-light/` and `.test-output/custom-vault-dark/`. Each run replaces the images from the previous run.
+
+   ```sh
+   mise run build
+   bun run docs:screenshots:headless --vault "$vault"
+   bun run docs:screenshots:dark:headless --vault "$vault"
+   ```
+
+5. Generate the recipe into the example vault with `mise run vault:generate --recipe daily-reading`. Add an end-to-end test for the interaction that the example shows.
+
+Each recipe has the stable path `gallery/<recipe-id>/<recipe-id>.base`. Its screenshot is `gallery-<recipe-id>--<view-name>.webp`.
+`Directory.md` in the vault links to each generated recipe.
+
 ## First batch
 
 Start with the combo, touch zoom, and dataset views.
 They cover a missing standard example, a phone interaction, and the custom ECharts data path.
+These three views have recipes.
 
 | Proposed vault view | Chart Kit path | What to verify in Obsidian | Upstream source |
 | --- | --- | --- | --- |
 | Monthly costs and budget variance | New combo example | Show costs as bars and variance as a line. Check both axes, the axis tooltip, and note navigation. | [Mixed line and bar](https://echarts.apache.org/examples/examples/js/mix-line-bar.js) |
-| Reading by format | New custom ECharts example | Filter the injected Bases dataset into two series. Edit a note to verify that both series use current query results. | [Dataset filter](https://echarts.apache.org/examples/examples/js/data-transform-filter.js), [Shared dataset](https://echarts.apache.org/examples/examples/js/dataset-link.js) |
+| Reading by format | New custom ECharts example | Filter the injected Bases dataset into two series. Edit a note to verify that both series use current query results. | [Dataset filter](https://echarts.apache.org/examples/examples/js/data-transform-filter.js) |
 | Daily reading time | Line variant | Touch a point to read its value. Zoom the time axis and check that a resize preserves the selected range. | [Mobile tooltip and zoom](https://echarts.apache.org/examples/examples/js/line-tooltip-touch.js) |
 | Room temperature limits | Line variant | Label a minimum, a maximum, and a threshold. Check contrast and confirm that the series still uses Bases data. | [Line markers](https://echarts.apache.org/examples/examples/js/line-marker.js) |
 | Changes to scheduled hours | Stacked bar variant | Show positive and negative values in a horizontal stack. Check that both stacks start at zero and the labels remain legible. | [Negative bars](https://echarts.apache.org/examples/examples/js/bar-negative2.js), [Horizontal stacks](https://echarts.apache.org/examples/examples/js/bar-y-category-stack.js) |
@@ -38,8 +67,7 @@ They cover a missing standard example, a phone interaction, and the custom EChar
 | Work requests by stage | Sankey variant | Give each stage a different style. Check that links remain legible in both Obsidian themes. | [Sankey levels](https://echarts.apache.org/examples/examples/js/sankey-levels.js) |
 | Project and topic links | Graph variant | Hide overlapping labels in a dense graph. Check that a visible node still opens its note. | [Graph label overlap](https://echarts.apache.org/examples/examples/js/graph-label-overlap.js) |
 
-Use original local notes, property names, and assets. Put a variant in the existing `Basic.base` when it can use the same note schema.
-Use a separate `.base` file when the example needs a different schema.
+Use original local notes, property names, and assets. Give each gallery example its own recipe and notes.
 Reuse the same view for light- and dark-mode checks. [Vault generator layout](../../scripts/vault-gen/AGENTS.md), [Palette and axis rules](../../.agents/references/dataviz.md)
 
 ## Findings from the source review

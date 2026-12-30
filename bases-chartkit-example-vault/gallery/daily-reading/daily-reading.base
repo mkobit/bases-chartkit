@@ -1,0 +1,49 @@
+properties:
+  note.Date:
+    displayName: Date
+  note.Minutes:
+    displayName: Minutes
+views:
+  - type: line-chart
+    name: Daily reading time
+    xAxisProp: note.Date
+    yAxisProp: note.Minutes
+    echartsOption: |-
+      {
+        "tooltip": {
+          "triggerOn": "none"
+        },
+        "grid": {
+          "bottom": 110
+        },
+        "xAxis": {
+          "type": "time",
+          "axisPointer": {
+            "value": "2025-03-20",
+            "snap": true,
+            "label": {
+              "show": false
+            },
+            "handle": {
+              "show": true,
+              "margin": 40,
+              "size": 32
+            }
+          }
+        },
+        "dataZoom": [
+          {
+            "type": "inside",
+            "throttle": 50
+          },
+          {
+            "type": "slider",
+            "bottom": 10,
+            "height": 20,
+            "showDetail": false
+          }
+        ]
+      }
+    filters:
+      and:
+        - file.folder == "gallery/daily-reading/notes"

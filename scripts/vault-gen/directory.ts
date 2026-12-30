@@ -1,6 +1,7 @@
 import * as fs from 'node:fs/promises'
 import * as path from 'node:path'
 import * as R from 'remeda'
+import { GALLERY_DIR } from './gallery/recipe'
 import { variantRelativePath } from './spec'
 import type { ChartExampleSpec } from './spec'
 
@@ -47,15 +48,30 @@ function echartsSuffix(spec: ChartExampleSpec): string {
   return spec.echartsExampleUrl ? ` ([ECharts example](${spec.echartsExampleUrl}))` : ''
 }
 
-function buildDirectoryMarkdown(specs: readonly ChartExampleSpec[]): string {
-  const bulletLines = R.pipe(
+function isGallerySpec(spec: ChartExampleSpec): boolean {
+  return spec.chartType.startsWith(`${GALLERY_DIR}/`)
+}
+
+function specLinks(
+  specs: readonly ChartExampleSpec[],
+  label: (spec: ChartExampleSpec) => string,
+): readonly string[] {
+  return R.pipe(
     specs,
     R.sortBy(spec => spec.chartType),
     R.map(
       spec =>
-        `- **[[${primaryVariantPath(spec)}|${spec.chartType}]]** — ${spec.description}${echartsSuffix(spec)}`,
+        `- **[[${primaryVariantPath(spec)}|${label(spec)}]]** — ${spec.description}${echartsSuffix(spec)}`,
     ),
   )
+}
+
+function section(heading: string, lines: readonly string[]): readonly string[] {
+  return lines.length === 0 ? [] : [`## ${heading}`, '', ...lines, '']
+}
+
+function buildDirectoryMarkdown(specs: readonly ChartExampleSpec[]): string {
+  const [gallerySpecs, chartTypeSpecs] = R.partition(specs, isGallerySpec)
 
   return [
     '# Bases Chart Kit example vault',
@@ -68,19 +84,29 @@ function buildDirectoryMarkdown(specs: readonly ChartExampleSpec[]): string {
     DIRECTORY_BASE_YAML.trimEnd(),
     '```',
     '',
-    '## Chart types',
-    '',
-    ...bulletLines,
-    '',
+    ...section(
+      'Chart types',
+      specLinks(chartTypeSpecs, spec => spec.chartType),
+    ),
+    ...section(
+      'Gallery examples',
+      specLinks(gallerySpecs, spec => spec.variants[0]?.viewName ?? spec.chartType),
+    ),
   ].join('\n')
 }
 
-// Always built from the full registry (not whatever subset a --chart-type
-// filter selected for regeneration) so a partial run never leaves the index
-// reflecting only the chart types it happened to touch.
+async function isGenerated(spec: ChartExampleSpec, vaultRoot: string): Promise<boolean> {
+  return Bun.file(path.join(vaultRoot, primaryVariantPath(spec))).exists()
+}
+
+// Pass the full registry, not the subset that a filter selected. The index
+// lists each spec whose .base file is in the vault, so a partial run keeps the
+// other examples and a partial temporary vault has no dead links.
 export async function writeDirectoryIndex(
   specs: readonly ChartExampleSpec[],
   vaultRoot: string,
 ): Promise<void> {
-  await fs.writeFile(path.join(vaultRoot, 'Directory.md'), buildDirectoryMarkdown(specs))
+  const generated = await Promise.all(specs.map(spec => isGenerated(spec, vaultRoot)))
+  const present = specs.filter((_, index) => generated[index])
+  await fs.writeFile(path.join(vaultRoot, 'Directory.md'), buildDirectoryMarkdown(present))
 }

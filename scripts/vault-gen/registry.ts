@@ -30,6 +30,7 @@ import { bubbleChartArbitrary } from '../generators/bubble'
 import { demographicScatterArbitrary } from '../generators/scatter'
 import { mapChartArbitrary, type MapSample } from '../generators/map'
 import { themeRiverChartArbitrary } from '../generators/theme-river'
+import { galleryRecipes } from './gallery/recipes'
 import { defineChartExampleSpec, echartsExample } from './spec'
 import type { ChartExampleSpec } from './spec'
 
@@ -2128,4 +2129,5 @@ export const registry: readonly ChartExampleSpec[] = [
   ganttSpec,
   themeRiverSpec,
   mapSpec,
+  ...galleryRecipes.map(recipe => recipe.spec),
 ]

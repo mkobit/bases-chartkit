@@ -4,10 +4,11 @@
 // chart type, deterministically producing both the backing notes and the
 // .base file(s) that read them, so the two can never drift out of sync.
 //
-// Usage: bun run vault:generate [-- --chart-type bar --chart-type line]
+// Usage: bun run vault:generate [--chart-type bar] [--recipe daily-reading] [--category line]
 import * as path from 'node:path'
 import * as readline from 'node:readline/promises'
 import { parseArgs } from 'node:util'
+import { galleryRecipes } from './vault-gen/gallery/recipes'
 import { registry } from './vault-gen/registry'
 import { loadRegistry } from './vault-gen/load-registry'
 import { writeChartTypeDirectory, writeLoadTestDirectory } from './vault-gen/compiler'
@@ -24,6 +25,7 @@ const DEFAULT_SEED = 20_260_722
 
 interface CliOptions {
   readonly seed: number
+  // Registry chart types to generate. Undefined selects all of them.
   readonly chartType?: readonly string[] | undefined
   readonly dryRun: boolean
   readonly skipConfirm: boolean
@@ -40,6 +42,28 @@ function resolveSpecs(
   }
   const requested = new Set(chartTypeFilter)
   return specs.filter(spec => requested.has(spec.chartType))
+}
+
+// Turns --recipe and --category into the registry chart types that they select.
+function selectRecipeChartTypes(
+  recipeIds: readonly string[],
+  categoryIds: readonly string[],
+): readonly string[] {
+  const unmatched = [
+    ...recipeIds.filter(id => !galleryRecipes.some(recipe => recipe.id === id)),
+    ...categoryIds.filter(id => !galleryRecipes.some(recipe => recipe.categories.includes(id))),
+  ]
+  if (unmatched.length > 0) {
+    throw new Error(
+      `No gallery recipe matches: ${unmatched.join(', ')}. Recipes: ${galleryRecipes.map(recipe => recipe.id).join(', ')}`,
+    )
+  }
+  return galleryRecipes
+    .filter(
+      recipe =>
+        recipeIds.includes(recipe.id) || recipe.categories.some(id => categoryIds.includes(id)),
+    )
+    .map(recipe => recipe.spec.chartType)
 }
 
 async function confirmAction(promptText: string): Promise<boolean> {
@@ -131,6 +155,8 @@ Regenerate the example vault's chart-type directories from scripts/vault-gen/reg
 Options:
   -s, --seed <number>    Seed for deterministic generation (default: ${DEFAULT_SEED})
   --chart-type <slug>    Restrict to one chart-type directory (repeatable)
+  --recipe <id>          Restrict to one ECharts gallery recipe (repeatable)
+  --category <id>        Restrict to gallery recipes in one gallery category (repeatable)
   --dry-run              Print the plan without writing any files
   -y, --skip-confirm     Skip the confirmation prompt
   --load                 Generate opt-in load-test examples under <chart-type>/load/
@@ -144,6 +170,8 @@ function parseCliOptions(argv: readonly string[]): CliOptions | undefined {
     options: {
       'seed': { type: 'string', short: 's' },
       'chart-type': { type: 'string', multiple: true },
+      'recipe': { type: 'string', multiple: true },
+      'category': { type: 'string', multiple: true },
       'dry-run': { type: 'boolean', default: false },
       'skip-confirm': { type: 'boolean', short: 'y', default: false },
       'load': { type: 'boolean', default: false },
@@ -163,9 +191,14 @@ function parseCliOptions(argv: readonly string[]): CliOptions | undefined {
     throw new Error(`Invalid --seed value: "${values.seed}". Expected a finite number.`)
   }
 
+  const chartTypes = [
+    ...(values['chart-type'] ?? []),
+    ...selectRecipeChartTypes(values.recipe ?? [], values.category ?? []),
+  ]
+
   return {
     seed,
-    chartType: values['chart-type'],
+    chartType: chartTypes.length > 0 ? chartTypes : undefined,
     dryRun: values['dry-run'],
     skipConfirm: values['skip-confirm'],
     load: values.load,

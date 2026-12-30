@@ -60,3 +60,9 @@ views:
 - **[[tree/Basic.base|tree]]** — Company org chart -- demonstrates a tree chart over hierarchical, slash-delimited path data. ([ECharts example](https://echarts.apache.org/examples/en/editor.html?c=tree-basic))
 - **[[treemap/Basic.base|treemap]]** — Org headcount by division -- demonstrates a treemap over multi-root, slash-delimited hierarchical path data with area-proportional leaves. ([ECharts example](https://echarts.apache.org/examples/en/editor.html?c=treemap-simple))
 - **[[waterfall/Basic.base|waterfall]]** — Budget waterfall -- demonstrates a waterfall chart with connector lines and absolute-total bars. ([ECharts example](https://echarts.apache.org/examples/en/editor.html?c=bar-waterfall))
+
+## Gallery examples
+
+- **[[gallery/daily-reading/daily-reading.base|Daily reading time]]** — Daily reading time with a touch handle for the tooltip and a zoomable time axis. ([ECharts example](https://echarts.apache.org/examples/en/editor.html?c=line-tooltip-touch))
+- **[[gallery/monthly-costs/monthly-costs.base|Monthly costs and budget variance]]** — Monthly costs as stacked bars, with the budget variance as a line on a second axis. ([ECharts example](https://echarts.apache.org/examples/en/editor.html?c=mix-line-bar))
+- **[[gallery/reading-by-format/reading-by-format.base|Reading by format]]** — Two filtered series from one Bases query, written as a custom ECharts option. ([ECharts example](https://echarts.apache.org/examples/en/editor.html?c=data-transform-filter))

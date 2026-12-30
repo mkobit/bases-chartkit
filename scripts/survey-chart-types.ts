@@ -12,6 +12,7 @@
 import * as fs from 'node:fs'
 import * as fsp from 'node:fs/promises'
 import * as path from 'node:path'
+import { parseArgs } from 'node:util'
 import * as R from 'remeda'
 import type { ViewMode } from '../shared/appearance'
 import { connectCdp } from '../e2e/cdp/client'
@@ -60,6 +61,7 @@ export function resolveSurveyTheme(
   rawSurveyTheme: string | undefined = process.env['SURVEY_THEME'],
   rootDir: string = ROOT_DIR,
   docsOnly = false,
+  outputPrefix = 'chart-types',
 ): ResolvedSurveyTheme {
   const warning =
     !docsOnly && rawSurveyTheme !== undefined && rawSurveyTheme !== 'dark'
@@ -69,8 +71,8 @@ export function resolveSurveyTheme(
   const outputDir = docsOnly
     ? path.join(rootDir, 'docs', 'images', 'chart-types')
     : theme === 'dark'
-      ? path.join(rootDir, '.test-output', 'chart-types-dark')
-      : path.join(rootDir, '.test-output', 'chart-types-light')
+      ? path.join(rootDir, '.test-output', `${outputPrefix}-dark`)
+      : path.join(rootDir, '.test-output', `${outputPrefix}-light`)
   return {
     theme,
     outputDir,
@@ -378,6 +380,9 @@ export async function captureView(
 
 export type SurveyRunDeps = Readonly<{
   docsOnly?: boolean
+  // Vault to capture. Screenshots of a vault other than the example vault go to
+  // a separate output directory, so they never replace a full survey.
+  vaultDir?: string
   format?: ScreenshotFormat
 }> &
   Readonly<{
@@ -418,12 +423,16 @@ async function captureAllWithObsidian(
   outputDir: string,
   theme: ViewMode | undefined,
   format: ScreenshotFormat,
+  vaultDir: string,
 ): Promise<ReadonlyArray<CaptureResult>> {
-  const launched = await launchObsidianForSuite({
-    name: theme === 'dark' ? 'dark' : 'standard',
-    theme,
-    files: [],
-  })
+  const launched = await launchObsidianForSuite(
+    {
+      name: theme === 'dark' ? 'dark' : 'standard',
+      theme,
+      files: [],
+    },
+    { vaultPath: vaultDir },
+  )
 
   try {
     await waitForCdpReady(launched.port, launched.proc)
@@ -468,15 +477,23 @@ async function captureAllWithObsidian(
 export async function runSurvey(deps: SurveyRunDeps = {}): Promise<number> {
   const writeStderr = deps.writeStderr ?? (message => process.stderr.write(message))
   const docsOnly = deps.docsOnly ?? false
+  const vaultDir = deps.vaultDir ?? VAULT_DIR
   const format = deps.format ?? DEFAULT_SCREENSHOT_FORMAT
   const { theme, outputDir, warning } = (
-    deps.resolveTheme ?? (() => resolveSurveyTheme(process.env['SURVEY_THEME'], ROOT_DIR, docsOnly))
+    deps.resolveTheme ??
+    (() =>
+      resolveSurveyTheme(
+        process.env['SURVEY_THEME'],
+        ROOT_DIR,
+        docsOnly,
+        vaultDir === VAULT_DIR ? 'chart-types' : 'custom-vault',
+      ))
   )()
   if (warning !== undefined) {
     writeStderr(warning)
   }
 
-  const allEntries = (deps.collectViews ?? collectChartViews)()
+  const allEntries = (deps.collectViews ?? (() => collectChartViews(vaultDir)))()
   const entries = docsOnly
     ? (() => {
         const docStems = (deps.collectDocStems ?? collectDocImageStems)()
@@ -500,7 +517,7 @@ export async function runSurvey(deps: SurveyRunDeps = {}): Promise<number> {
   const results =
     deps.captureEntry !== undefined
       ? await captureAllSequential(entries, outputDir, deps.captureEntry)
-      : await captureAllWithObsidian(entries, outputDir, theme, format)
+      : await captureAllWithObsidian(entries, outputDir, theme, format, vaultDir)
 
   const succeeded = results.filter(r => r.ok && fs.existsSync(path.join(outputDir, r.fileName)))
   const failed = results.filter(r => !r.ok || !fs.existsSync(path.join(outputDir, r.fileName)))
@@ -519,8 +536,20 @@ export async function runSurvey(deps: SurveyRunDeps = {}): Promise<number> {
 }
 
 async function main(): Promise<void> {
-  const docsOnly = process.argv.slice(2).includes('--docs-only')
-  const exitCode = await runSurvey({ docsOnly })
+  const { values } = parseArgs({
+    args: process.argv.slice(2),
+    options: {
+      'docs-only': { type: 'boolean', default: false },
+      'vault': { type: 'string' },
+    },
+  })
+  if (values['docs-only'] && values.vault !== undefined) {
+    throw new Error('--docs-only captures the example vault. Do not combine it with --vault.')
+  }
+  const exitCode = await runSurvey({
+    docsOnly: values['docs-only'],
+    ...(values.vault === undefined ? {} : { vaultDir: path.resolve(values.vault) }),
+  })
   process.exit(exitCode)
 }
 

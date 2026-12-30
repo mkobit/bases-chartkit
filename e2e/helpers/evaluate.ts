@@ -1234,3 +1234,33 @@ export function findIsolatedScatterTarget<TRow extends ScatterDatasetRowLike>(
   const dataIndex = sourceRows.filter(r => r.s === best.row.s).indexOf(best.row)
   return { seriesIndex, dataIndex, row: best.row }
 }
+
+/**
+ * Opens one view of a `.base` file in a new tab and waits until its first
+ * series has data.
+ */
+export async function openBasesView(
+  page: Page,
+  view: { readonly path: string; readonly viewName: string },
+): Promise<void> {
+  await evaluateObsidian(
+    page,
+    async (app, args) => {
+      await new Promise<void>(resolve => {
+        app.workspace.onLayoutReady(() => resolve())
+      })
+      await app.workspace.getLeaf('tab').setViewState({
+        type: 'bases',
+        state: { file: args.path, viewName: args.viewName },
+        active: true,
+      })
+    },
+    view,
+  )
+  await waitForVaultIndexed(page)
+  await expect
+    .poll(() => getSeriesDataCount(page, { seriesIndex: 0 }), {
+      timeout: VAULT_INDEXED_POLL_TIMEOUT_MS,
+    })
+    .toBeGreaterThan(0)
+}
