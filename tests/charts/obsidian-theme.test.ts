@@ -263,6 +263,15 @@ describe('obsidian-theme', () => {
       expect(fills).toContain(tokens.backgroundSecondary)
     })
 
+    it('draws an axis break in the Obsidian background color', () => {
+      const fills = renderStyles({
+        xAxis: { type: 'category', data: ['A'] },
+        yAxis: { min: 0, max: 100, breaks: [{ start: 10, end: 90, gap: '5%' }] },
+      }).map(({ fill }) => fill)
+      expect(fills).toContain(tokens.backgroundPrimary)
+      expect(fills).not.toContain('#fff')
+    })
+
     it('draws radar bands and axis names in Obsidian colors', () => {
       const styles = renderStyles({
         radar: { indicator: [{ name: 'Speed' }, { name: 'Power' }, { name: 'Skill' }] },

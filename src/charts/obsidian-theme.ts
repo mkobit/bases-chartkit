@@ -91,6 +91,21 @@ interface SplitAreaTheme {
   readonly areaStyle: { readonly color: readonly string[] }
 }
 
+interface AxisTheme {
+  readonly axisLine: { readonly lineStyle: { readonly color: string } }
+  readonly axisTick: { readonly lineStyle: { readonly color: string } }
+  readonly axisLabel: { readonly color: string }
+  readonly splitLine: { readonly lineStyle: { readonly color: string } }
+  readonly splitArea: SplitAreaTheme
+  readonly breakArea: {
+    readonly itemStyle: {
+      readonly color: string
+      readonly borderColor: string
+      readonly opacity: number
+    }
+  }
+}
+
 interface MatrixCellTheme {
   readonly label: { readonly color: string }
   readonly itemStyle: { readonly borderColor: string }
@@ -124,34 +139,10 @@ export interface ObsidianEChartsTheme {
     readonly borderColor: string
     readonly textStyle: { readonly color: string }
   }
-  readonly categoryAxis: {
-    readonly axisLine: { readonly lineStyle: { readonly color: string } }
-    readonly axisTick: { readonly lineStyle: { readonly color: string } }
-    readonly axisLabel: { readonly color: string }
-    readonly splitLine: { readonly lineStyle: { readonly color: string } }
-    readonly splitArea: SplitAreaTheme
-  }
-  readonly valueAxis: {
-    readonly axisLine: { readonly lineStyle: { readonly color: string } }
-    readonly axisTick: { readonly lineStyle: { readonly color: string } }
-    readonly axisLabel: { readonly color: string }
-    readonly splitLine: { readonly lineStyle: { readonly color: string } }
-    readonly splitArea: SplitAreaTheme
-  }
-  readonly timeAxis: {
-    readonly axisLine: { readonly lineStyle: { readonly color: string } }
-    readonly axisTick: { readonly lineStyle: { readonly color: string } }
-    readonly axisLabel: { readonly color: string }
-    readonly splitLine: { readonly lineStyle: { readonly color: string } }
-    readonly splitArea: SplitAreaTheme
-  }
-  readonly logAxis: {
-    readonly axisLine: { readonly lineStyle: { readonly color: string } }
-    readonly axisTick: { readonly lineStyle: { readonly color: string } }
-    readonly axisLabel: { readonly color: string }
-    readonly splitLine: { readonly lineStyle: { readonly color: string } }
-    readonly splitArea: SplitAreaTheme
-  }
+  readonly categoryAxis: AxisTheme
+  readonly valueAxis: AxisTheme
+  readonly timeAxis: AxisTheme
+  readonly logAxis: AxisTheme
   readonly grid: {
     readonly borderColor: string
   }
@@ -385,6 +376,15 @@ export function buildEChartsThemeFromObsidian(tokens: ObsidianCssTokens): Obsidi
     splitArea: {
       show: false,
       areaStyle: splitAreaStyle,
+    },
+    // An axis break looks like a gap in the chart, so it has the color of the
+    // note. Without a color, ECharts draws a white area.
+    breakArea: {
+      itemStyle: {
+        color: backgroundPrimary,
+        borderColor: textFaint,
+        opacity: 1,
+      },
     },
   }
 
