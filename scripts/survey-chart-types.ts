@@ -14,8 +14,10 @@ import * as fsp from 'node:fs/promises'
 import * as path from 'node:path'
 import { parseArgs } from 'node:util'
 import * as R from 'remeda'
+import { OBSIDIAN_THEME_BY_MODE } from '../shared/appearance'
 import type { ViewMode } from '../shared/appearance'
 import { connectCdp } from '../e2e/cdp/client'
+import type { CdpClient } from '../e2e/cdp/client'
 import { createObsidianPage } from '../e2e/fixtures/obsidian'
 import type { ObsidianPage } from '../e2e/fixtures/obsidian'
 import { evaluateObsidian, waitForChartSettled, waitForVaultIndexed } from '../e2e/helpers/evaluate'
@@ -51,6 +53,7 @@ export const DEFAULT_WEBP_QUALITY = 90
 // SURVEY_THEME=dark switches both the launched Obsidian instance's color
 // scheme and the output directory -- set by the docs:screenshots:dark(:headless)
 // npm scripts, unset (light) by the plain docs:screenshots(:headless) ones.
+// SURVEY_THEME=both captures the light and dark images with one Obsidian launch.
 // Full surveys always write under .test-output/; --docs-only targets
 // docs/images/chart-types directly.
 export function resolveSurveyTheme(
@@ -74,6 +77,18 @@ export function resolveSurveyTheme(
     outputDir,
     ...(warning !== undefined ? { warning } : {}),
   }
+}
+
+/** Lists the themes to capture, in order, for one Obsidian launch. */
+export function resolveSurveyPasses(
+  rawSurveyTheme: string | undefined = process.env['SURVEY_THEME'],
+  rootDir: string = ROOT_DIR,
+  docsOnly = false,
+  outputPrefix = 'chart-types',
+): ReadonlyArray<ResolvedSurveyTheme> {
+  const themes =
+    rawSurveyTheme === 'both' ? (docsOnly ? [undefined] : [undefined, 'dark']) : [rawSurveyTheme]
+  return themes.map(theme => resolveSurveyTheme(theme, rootDir, docsOnly, outputPrefix))
 }
 
 const DOC_IMAGE_PATTERN = /images\/chart-types\/([a-z0-9-]+)\.(?:webp|png)/g
@@ -321,6 +336,50 @@ export async function captureCanvasScreenshot(
 }
 
 /**
+ * Selects the "reduce motion" system setting, so that charts skip their entrance
+ * animation and the survey does not wait for it. An effect scatter then has no
+ * ripple, thus it keeps its motion and the survey freezes the ripple instead.
+ */
+async function applyMotionPreference(client: CdpClient, entry: ChartViewEntry): Promise<void> {
+  await client.send('Emulation.setEmulatedMedia', {
+    features: [
+      {
+        name: 'prefers-reduced-motion',
+        value: entry.chartType === RIPPLE_CHART_TYPE ? 'no-preference' : 'reduce',
+      },
+    ],
+  })
+}
+
+async function switchTheme(page: SurveyPage, mode: ViewMode): Promise<void> {
+  await evaluateObsidian(
+    page,
+    async (app, args: { theme: string; bodyClass: string }) => {
+      interface ThemeSwitcher {
+        readonly changeTheme: (theme: string) => void
+      }
+      const isThemeSwitcher = (value: object): value is ThemeSwitcher =>
+        'changeTheme' in value && typeof value.changeTheme === 'function'
+      const switcher: object = app
+      if (!isThemeSwitcher(switcher)) {
+        throw new Error('Obsidian has no changeTheme function')
+      }
+      switcher.changeTheme(args.theme)
+      const deadline = performance.now() + 10_000
+      while (!document.body.classList.contains(args.bodyClass)) {
+        if (performance.now() > deadline) {
+          throw new Error(`Obsidian did not apply ${args.bodyClass}`)
+        }
+        await new Promise(resolve => {
+          window.setTimeout(resolve, 50)
+        })
+      }
+    },
+    { theme: OBSIDIAN_THEME_BY_MODE[mode], bodyClass: `theme-${mode}` },
+  )
+}
+
+/**
  * Renders one (file, view) pair on the shared leaf and screenshots its chart
  * canvas. Wrapped in a try/catch so one view that fails to render doesn't
  * abort the rest of the sweep.
@@ -392,9 +451,12 @@ export type SurveyRunDeps = Readonly<{
   // a separate output directory, so they never replace a full survey.
   vaultDir?: string
   format?: ScreenshotFormat
+  // Captures only the views whose "file :: view name" matches. The other images
+  // in the output directory stay.
+  filter?: RegExp
 }> &
   Readonly<{
-    resolveTheme?: () => ResolvedSurveyTheme
+    resolvePasses?: () => ReadonlyArray<ResolvedSurveyTheme>
     collectViews?: () => ReadonlyArray<ChartViewEntry>
     collectDocStems?: () => ReadonlySet<string>
     captureEntry?: (entry: ChartViewEntry, outputDir: string) => Promise<CaptureResult>
@@ -408,6 +470,22 @@ export type SurveyRunDeps = Readonly<{
 export function prepareOutputDir(outputDir: string): void {
   fs.rmSync(outputDir, { recursive: true, force: true })
   fs.mkdirSync(outputDir, { recursive: true })
+}
+
+interface PassResult {
+  readonly outputDir: string
+  readonly results: ReadonlyArray<CaptureResult>
+}
+
+async function capturePassesSequential(
+  passes: ReadonlyArray<ResolvedSurveyTheme>,
+  capturePass: (pass: ResolvedSurveyTheme) => Promise<ReadonlyArray<CaptureResult>>,
+): Promise<ReadonlyArray<PassResult>> {
+  return passes.reduce(async (accPromise, pass) => {
+    const acc = await accPromise
+    const results = await capturePass(pass)
+    return [...acc, { outputDir: pass.outputDir, results }]
+  }, Promise.resolve<ReadonlyArray<PassResult>>([]))
 }
 
 async function captureAllSequential(
@@ -428,11 +506,11 @@ async function captureAllSequential(
 
 async function captureAllWithObsidian(
   entries: ReadonlyArray<ChartViewEntry>,
-  outputDir: string,
-  theme: ViewMode | undefined,
+  passes: ReadonlyArray<ResolvedSurveyTheme>,
   format: ScreenshotFormat,
   vaultDir: string,
-): Promise<ReadonlyArray<CaptureResult>> {
+): Promise<ReadonlyArray<PassResult>> {
+  const theme = passes[0]?.theme
   const launched = await launchObsidianForSuite(
     {
       name: theme === 'dark' ? 'dark' : 'standard',
@@ -465,9 +543,15 @@ async function captureAllWithObsidian(
       // every capture.
       await waitForVaultIndexed(page)
 
-      return await captureAllSequential(entries, outputDir, (entry, dir) =>
-        captureView(page, entry, dir, PER_VIEW_TIMEOUT_MS, format),
-      )
+      return await capturePassesSequential(passes, async pass => {
+        if (pass.theme !== theme) {
+          await switchTheme(page, pass.theme ?? 'light')
+        }
+        return captureAllSequential(entries, pass.outputDir, async (entry, dir) => {
+          await applyMotionPreference(client, entry)
+          return captureView(page, entry, dir, PER_VIEW_TIMEOUT_MS, format)
+        })
+      })
     } finally {
       await client.close()
     }
@@ -487,22 +571,24 @@ export async function runSurvey(deps: SurveyRunDeps = {}): Promise<number> {
   const docsOnly = deps.docsOnly ?? false
   const vaultDir = deps.vaultDir ?? VAULT_DIR
   const format = deps.format ?? DEFAULT_SCREENSHOT_FORMAT
-  const { theme, outputDir, warning } = (
-    deps.resolveTheme ??
+  const passes = (
+    deps.resolvePasses ??
     (() =>
-      resolveSurveyTheme(
+      resolveSurveyPasses(
         process.env['SURVEY_THEME'],
         ROOT_DIR,
         docsOnly,
         vaultDir === VAULT_DIR ? 'chart-types' : 'custom-vault',
       ))
   )()
-  if (warning !== undefined) {
-    writeStderr(warning)
-  }
+  passes.forEach(({ warning }) => {
+    if (warning !== undefined) {
+      writeStderr(warning)
+    }
+  })
 
   const allEntries = (deps.collectViews ?? (() => collectChartViews(vaultDir)))()
-  const entries = docsOnly
+  const selectedEntries = docsOnly
     ? (() => {
         const docStems = (deps.collectDocStems ?? collectDocImageStems)()
         const { matched, missingStems } = filterDocsViews(allEntries, docStems)
@@ -515,22 +601,44 @@ export async function runSurvey(deps: SurveyRunDeps = {}): Promise<number> {
       })()
     : allEntries
 
-  prepareOutputDir(outputDir)
+  const { filter } = deps
+  const entries = filter
+    ? selectedEntries.filter(entry => filter.test(`${entry.baseFile} :: ${entry.viewName}`))
+    : selectedEntries
+
+  passes.forEach(({ outputDir }) => {
+    if (filter) {
+      fs.mkdirSync(outputDir, { recursive: true })
+    } else {
+      prepareOutputDir(outputDir)
+    }
+  })
 
   if (entries.length === 0) {
     writeStderr('[survey-chart-types] no chart views found to capture\n')
     return 1
   }
 
-  const results =
-    deps.captureEntry !== undefined
-      ? await captureAllSequential(entries, outputDir, deps.captureEntry)
-      : await captureAllWithObsidian(entries, outputDir, theme, format, vaultDir)
+  const { captureEntry } = deps
+  const passResults =
+    captureEntry !== undefined
+      ? await capturePassesSequential(passes, ({ outputDir }) =>
+          captureAllSequential(entries, outputDir, captureEntry),
+        )
+      : await captureAllWithObsidian(entries, passes, format, vaultDir)
 
-  const succeeded = results.filter(r => r.ok && fs.existsSync(path.join(outputDir, r.fileName)))
-  const failed = results.filter(r => !r.ok || !fs.existsSync(path.join(outputDir, r.fileName)))
+  const results = passResults.flatMap(pass =>
+    pass.results.map(result => ({
+      ...result,
+      captured: result.ok && fs.existsSync(path.join(pass.outputDir, result.fileName)),
+    })),
+  )
+  const failed = results.filter(({ captured }) => !captured)
+  const expectedCount = entries.length * passes.length
 
-  writeStderr(`[survey-chart-types] captured ${succeeded.length}/${entries.length} screenshots\n`)
+  writeStderr(
+    `[survey-chart-types] captured ${results.length - failed.length}/${expectedCount} screenshots\n`,
+  )
   if (failed.length > 0) {
     writeStderr('[survey-chart-types] failures:\n')
     failed.forEach(failure => {
@@ -540,7 +648,7 @@ export async function runSurvey(deps: SurveyRunDeps = {}): Promise<number> {
     })
   }
 
-  return failed.length === 0 && succeeded.length === entries.length ? 0 : 1
+  return failed.length === 0 && results.length === expectedCount ? 0 : 1
 }
 
 async function main(): Promise<void> {
@@ -549,6 +657,7 @@ async function main(): Promise<void> {
     options: {
       'docs-only': { type: 'boolean', default: false },
       'vault': { type: 'string' },
+      'filter': { type: 'string' },
     },
   })
   if (values['docs-only'] && values.vault !== undefined) {
@@ -557,6 +666,7 @@ async function main(): Promise<void> {
   const exitCode = await runSurvey({
     docsOnly: values['docs-only'],
     ...(values.vault === undefined ? {} : { vaultDir: path.resolve(values.vault) }),
+    ...(values.filter === undefined ? {} : { filter: new RegExp(values.filter, 'i') }),
   })
   process.exit(exitCode)
 }

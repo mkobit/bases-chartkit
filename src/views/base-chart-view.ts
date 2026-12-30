@@ -34,6 +34,7 @@ import {
   OBSIDIAN_AUTO_THEME_NAME,
   type ResolvedThemeContext,
 } from '../charts/obsidian-theme'
+import { respectMotionPreference } from '../charts/reduced-motion'
 import { copyChartAsPng, resolveExportBackgroundColor } from '../charts/export-png'
 import * as R from 'remeda'
 import { DEFAULT_MAX_CHART_ROWS } from '../constants'
@@ -695,7 +696,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     if (option) {
       this.clearStatus()
       try {
-        this.ensureChart().setOption(option, true)
+        this.ensureChart().setOption(respectMotionPreference(option, this.chartEl), true)
         return true
       } catch (error: unknown) {
         this.showStatusError(

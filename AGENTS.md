@@ -18,7 +18,7 @@ They do not catch visual defects such as solid fills, missing links, unscaled sy
 Before you commit changes to documentation screenshots:
 
 1. Save baseline images: `cp -r docs/images/chart-types /tmp/chart-baseline`.
-2. Generate candidate docs images: `bun run docs:screenshots:docs` (or `bun run docs:screenshots:docs:headless`). Full surveys write to `.test-output/chart-types-light` / `.test-output/chart-types-dark` via `bun run docs:screenshots` / `bun run docs:screenshots:dark`.
+2. Generate candidate docs images: `bun run docs:screenshots:docs` (or `bun run docs:screenshots:docs:headless`). Full surveys write to `.test-output/chart-types-light` / `.test-output/chart-types-dark` via `bun run docs:screenshots` / `bun run docs:screenshots:dark`. Use `bun run docs:screenshots:both:headless` for both themes in one launch, and add `--filter '<regex>'` to capture only the views whose `file :: view name` matches.
 3. Inspect changed `.webp` images in `docs/images/chart-types/` for shapes, colors, layout, and label readability.
 4. Compare pixel differences: `bun run docs:screenshots:compare /tmp/chart-baseline docs/images/chart-types`.
 5. Two captures of the same code are byte-identical for all chart types, also on a busy computer. Find the cause of each difference that your change does not explain.

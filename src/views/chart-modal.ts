@@ -8,6 +8,7 @@ import {
   buildDefaultChartAccessibilityText,
   type ChartAccessibilityText,
 } from './chart-accessibility'
+import { respectMotionPreference } from '../charts/reduced-motion'
 import { ForceLabelLayoutController, hasGraphSeries } from './force-label-layout'
 
 export class ChartModal extends Modal {
@@ -58,7 +59,7 @@ export class ChartModal extends Modal {
       if (hasGraphSeries(this.option)) {
         new ForceLabelLayoutController(this.chart)
       }
-      this.chart.setOption(this.option)
+      this.chart.setOption(respectMotionPreference(this.option, chartEl))
 
       activeWindow.addEventListener('resize', this.handleResize)
     })

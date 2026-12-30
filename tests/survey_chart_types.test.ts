@@ -15,6 +15,7 @@ import {
   filterDocsViews,
   kebabSlug,
   prepareOutputDir,
+  resolveSurveyPasses,
   resolveSurveyTheme,
   runSurvey,
   screenshotFileName,
@@ -85,6 +86,23 @@ describe('resolveSurveyTheme', () => {
     expect(resolved.warning).toContain(
       'SURVEY_THEME=sepia is not "dark"; falling back to light mode',
     )
+  })
+})
+
+describe('resolveSurveyPasses', () => {
+  test.each([
+    { theme: undefined, docsOnly: false, dirs: ['.test-output/chart-types-light'] },
+    { theme: 'dark', docsOnly: false, dirs: ['.test-output/chart-types-dark'] },
+    {
+      theme: 'both',
+      docsOnly: false,
+      dirs: ['.test-output/chart-types-light', '.test-output/chart-types-dark'],
+    },
+    { theme: 'both', docsOnly: true, dirs: ['docs/images/chart-types'] },
+  ])('SURVEY_THEME=$theme with docsOnly=$docsOnly writes to $dirs', ({ theme, docsOnly, dirs }) => {
+    const passes = resolveSurveyPasses(theme, '/repo', docsOnly)
+    expect(passes.map(({ outputDir }) => outputDir)).toEqual(dirs.map(dir => `/repo/${dir}`))
+    expect(passes.map(({ warning }) => warning)).toEqual(dirs.map(() => undefined))
   })
 })
 
@@ -434,7 +452,7 @@ describe('prepareOutputDir and runSurvey completeness', () => {
 
       let stderrOutput = ''
       const exitCode = await runSurvey({
-        resolveTheme: () => ({ theme: undefined, outputDir: tempOut }),
+        resolvePasses: () => [{ theme: undefined, outputDir: tempOut }],
         collectViews: () => sampleEntries,
         writeStderr: message => {
           stderrOutput += message
@@ -469,7 +487,7 @@ describe('prepareOutputDir and runSurvey completeness', () => {
 
       let stderrOutput = ''
       const exitCode = await runSurvey({
-        resolveTheme: () => ({ theme: undefined, outputDir: tempOut }),
+        resolvePasses: () => [{ theme: undefined, outputDir: tempOut }],
         collectViews: () => sampleEntries,
         writeStderr: message => {
           stderrOutput += message
@@ -498,7 +516,7 @@ describe('prepareOutputDir and runSurvey completeness', () => {
 
       let stderrOutput = ''
       const exitCode = await runSurvey({
-        resolveTheme: () => ({ theme: undefined, outputDir: tempOut }),
+        resolvePasses: () => [{ theme: undefined, outputDir: tempOut }],
         collectViews: () => [],
         writeStderr: message => {
           stderrOutput += message
@@ -518,7 +536,7 @@ describe('prepareOutputDir and runSurvey completeness', () => {
     try {
       let stderrOutput = ''
       const exitCode = await runSurvey({
-        resolveTheme: () => ({ theme: undefined, outputDir: tempOut }),
+        resolvePasses: () => [{ theme: undefined, outputDir: tempOut }],
         collectViews: () => [barEntry],
         writeStderr: message => {
           stderrOutput += message
@@ -543,7 +561,7 @@ describe('prepareOutputDir and runSurvey completeness', () => {
       let stderrOutput = ''
       const exitCode = await runSurvey({
         docsOnly: true,
-        resolveTheme: () => ({ theme: undefined, outputDir: tempOut }),
+        resolvePasses: () => [{ theme: undefined, outputDir: tempOut }],
         collectViews: () => sampleEntries,
         collectDocStems: () => new Set(['bar-basic--department-spend', 'missing--gone']),
         writeStderr: message => {
@@ -560,6 +578,58 @@ describe('prepareOutputDir and runSurvey completeness', () => {
       expect(await fs.readdir(tempOut)).toEqual(['bar-basic--department-spend.webp'])
       expect(stderrOutput).toContain('missing--gone')
       expect(stderrOutput).toContain('captured 1/1 screenshots')
+    } finally {
+      await fs.rm(tempOut, { recursive: true, force: true })
+    }
+  })
+  test('runSurvey captures every view in each theme pass', async () => {
+    const tempOut = await fs.mkdtemp(path.join(os.tmpdir(), 'bck-survey-both-'))
+    try {
+      const outputDirs = ['light', 'dark'].map(name => path.join(tempOut, name))
+      let stderrOutput = ''
+      const exitCode = await runSurvey({
+        resolvePasses: () => outputDirs.map(outputDir => ({ theme: undefined, outputDir })),
+        collectViews: () => sampleEntries,
+        writeStderr: message => {
+          stderrOutput += message
+        },
+        captureEntry: async (entry, outputDir) => {
+          const fileName = screenshotFileName(entry)
+          await fs.writeFile(path.join(outputDir, fileName), entry.chartType)
+          return { entry, fileName, ok: true }
+        },
+      })
+
+      expect(exitCode).toBe(0)
+      expect(stderrOutput).toContain('captured 6/6 screenshots')
+      const files = await Promise.all(outputDirs.map(outputDir => fs.readdir(outputDir)))
+      expect(files.map(names => names.length)).toEqual([3, 3])
+    } finally {
+      await fs.rm(tempOut, { recursive: true, force: true })
+    }
+  })
+
+  test('runSurvey with a filter captures the matching views and keeps the other images', async () => {
+    const tempOut = await fs.mkdtemp(path.join(os.tmpdir(), 'bck-survey-filter-'))
+    try {
+      await fs.writeFile(path.join(tempOut, 'earlier.webp'), 'earlier')
+      const exitCode = await runSurvey({
+        filter: /^pie\//,
+        resolvePasses: () => [{ theme: undefined, outputDir: tempOut }],
+        collectViews: () => sampleEntries,
+        writeStderr: () => {},
+        captureEntry: async (entry, outputDir) => {
+          const fileName = screenshotFileName(entry)
+          await fs.writeFile(path.join(outputDir, fileName), entry.chartType)
+          return { entry, fileName, ok: true }
+        },
+      })
+
+      expect(exitCode).toBe(0)
+      expect((await fs.readdir(tempOut)).toSorted()).toEqual([
+        'earlier.webp',
+        screenshotFileName(pieEntry),
+      ])
     } finally {
       await fs.rm(tempOut, { recursive: true, force: true })
     }
