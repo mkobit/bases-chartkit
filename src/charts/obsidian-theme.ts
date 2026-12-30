@@ -203,6 +203,16 @@ export interface ObsidianEChartsTheme {
   readonly sunburst: {
     readonly itemStyle: { readonly borderColor: string }
   }
+  readonly gauge: {
+    readonly axisLine: {
+      readonly lineStyle: { readonly color: readonly (readonly [number, string])[] }
+    }
+    readonly axisTick: { readonly lineStyle: { readonly color: string } }
+    readonly splitLine: { readonly lineStyle: { readonly color: string } }
+    readonly axisLabel: { readonly color: string }
+    readonly title: { readonly color: string }
+    readonly detail: { readonly color: string }
+  }
   readonly tree: {
     readonly lineStyle: { readonly color: string }
   }
@@ -523,6 +533,15 @@ export function buildEChartsThemeFromObsidian(tokens: ObsidianCssTokens): Obsidi
       itemStyle: {
         borderColor: backgroundPrimary,
       },
+    },
+    // Without these colors, ECharts draws a white track and dark text.
+    gauge: {
+      axisLine: { lineStyle: { color: [[1, backgroundModifierBorder]] } },
+      axisTick: { lineStyle: { color: textFaint } },
+      splitLine: { lineStyle: { color: textFaint } },
+      axisLabel: { color: textMuted },
+      title: { color: textMuted },
+      detail: { color: textNormal },
     },
     tree: {
       lineStyle: {

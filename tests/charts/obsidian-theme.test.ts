@@ -295,6 +295,15 @@ describe('obsidian-theme', () => {
       expect(strokes).not.toContain('white')
     })
 
+    it('draws the track and the text of a gauge in Obsidian colors', () => {
+      const styles = renderStyles({
+        series: [{ type: 'gauge', progress: { show: true }, data: [{ name: 'Books', value: 31 }] }],
+      })
+      expect(styles.map(({ fill }) => fill)).toContain(tokens.backgroundModifierBorder)
+      expect(styles.find(({ text }) => text === 'Books')?.fill).toBe(tokens.textMuted)
+      expect(styles.find(({ text }) => text === '31')?.fill).toBe(tokens.textNormal)
+    })
+
     it('draws tree branches in the faint Obsidian text color', () => {
       const strokes = renderStyles({
         series: [{ type: 'tree', data: [{ name: 'Site', children: [{ name: 'Build' }] }] }],
