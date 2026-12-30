@@ -101,6 +101,9 @@ export interface ObsidianEChartsTheme {
   readonly legend: {
     readonly textStyle: { readonly color: string }
     readonly inactiveColor: string
+    readonly pageTextStyle: { readonly color: string }
+    readonly pageIconColor: string
+    readonly pageIconInactiveColor: string
   }
   readonly tooltip: {
     readonly backgroundColor: string
@@ -352,6 +355,11 @@ export function buildEChartsThemeFromObsidian(tokens: ObsidianCssTokens): Obsidi
         color: textNormal,
       },
       inactiveColor: textFaint,
+      pageTextStyle: {
+        color: textMuted,
+      },
+      pageIconColor: textNormal,
+      pageIconInactiveColor: backgroundModifierBorder,
     },
     tooltip: {
       backgroundColor: backgroundSecondary,

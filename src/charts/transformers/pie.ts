@@ -1,7 +1,7 @@
 import type { EChartsOption, PieSeriesOption, DatasetComponentOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { getNestedValue, isRecord, safeToString } from './bases-values'
-import { getLegendEntry } from './legend'
+import { getLegendOption, resolveLegendPosition } from './legend'
 import { resolveCircularLayout } from './circular-layout'
 import { asTooltipFormatter } from './tooltip'
 import { formatValue } from './formatters'
@@ -79,6 +79,16 @@ function resolveRadius(
   return '50%'
 }
 
+const LEGEND_ICON_GAP_PX = 5
+const MIN_PAGE_CONTROLS_WIDTH_PX = 75
+
+/** Estimates the width of 12 px text. Capital and non-ASCII characters are wider. */
+function estimateTextWidth(text: string): number {
+  return R.sumBy(Array.from(text), char =>
+    /[^\x20-\x7e]/.test(char) ? 13 : /[A-Z]/.test(char) ? 9 : 7.2,
+  )
+}
+
 export function createPieChartOption(
   data: BasesData,
   nameProp: string,
@@ -118,8 +128,37 @@ export function createPieChartOption(
     defaultRadius: '75%',
     sideLegendRadius: '55%',
   })
-  const hasChrome =
-    Boolean(options?.legend) || Boolean(options?.title) || Boolean(options?.description)
+  const legend = getLegendOption(options)
+  const legendPosition = resolveLegendPosition(options)
+  const hasSideLegend =
+    legend !== undefined && (legendPosition === 'left' || legendPosition === 'right')
+  const hasChrome = legend !== undefined || Boolean(options?.title) || Boolean(options?.description)
+  const isHorizontalLegend = legend?.orient === 'horizontal'
+  const chartWidth = options?.containerWidth || (options?.isMobile ? 360 : 600)
+  const legendPadding = 5
+  const legendGap = 12
+  const legendItemWidth = isHorizontalLegend ? 14 : 18
+  const maxSideInset = Math.min(240, Math.floor(chartWidth * (isHorizontalLegend ? 0.48 : 1 / 3)))
+  const legendWidth = Math.max(0, maxSideInset - legendGap - 2 * legendPadding)
+  const longestNameWidth = Math.max(0, ...normalizedData.map(d => estimateTextWidth(d.name)))
+  // ECharts bounds outside labels by the pie's layout rectangle. Reserve a
+  // separate band for the legend. Short names need less than the maximum, but
+  // the page controls of a long legend always need some space.
+  const sideInset = isHorizontalLegend
+    ? maxSideInset
+    : Math.min(
+        maxSideInset,
+        Math.max(
+          MIN_PAGE_CONTROLS_WIDTH_PX,
+          legendItemWidth + LEGEND_ICON_GAP_PX + longestNameWidth,
+        ) +
+          legendGap +
+          2 * legendPadding,
+      )
+  // On the horizontal scroll axis, page buttons and the current/total text
+  // share the band with each name. Keep the name inside the scrolling area.
+  const pageLabelLength = 2 * String(normalizedData.length).length + 1
+  const pageControlsWidth = isHorizontalLegend ? 48 + 8 * pageLabelLength : 0
 
   const resolvedRadius = resolveRadius(options, circularLayout.radius)
 
@@ -130,7 +169,17 @@ export function createPieChartOption(
       itemName: 'name',
       value: 'value',
     },
-    ...(hasChrome ? { center: circularLayout.center } : {}),
+    ...(hasSideLegend
+      ? {
+          left: legendPosition === 'left' ? sideInset : 0,
+          right: legendPosition === 'right' ? sideInset : 0,
+          center: ['50%', circularLayout.center[1]],
+          label: { bleedMargin: 6 },
+          labelLine: { length: 8, length2: 8 },
+        }
+      : hasChrome
+        ? { center: circularLayout.center }
+        : {}),
     radius:
       typeof resolvedRadius === 'string' || typeof resolvedRadius === 'number'
         ? resolvedRadius
@@ -162,7 +211,26 @@ export function createPieChartOption(
         formatTooltip(param, options?.valueFormat),
       ),
     },
-    ...getLegendEntry(options),
+    ...(legend
+      ? {
+          legend: hasSideLegend
+            ? {
+                ...legend,
+                width: legendWidth,
+                padding: legendPadding,
+                itemWidth: legendItemWidth,
+                textStyle: {
+                  width: Math.max(
+                    0,
+                    legendWidth - legendItemWidth - LEGEND_ICON_GAP_PX - pageControlsWidth,
+                  ),
+                  overflow: 'truncate',
+                },
+                tooltip: { show: true },
+              }
+            : legend,
+        }
+      : {}),
     ...(options?.theme ? { theme: options.theme } : {}),
   }
 
