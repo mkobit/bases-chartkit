@@ -35,8 +35,8 @@ async function waitFor<T>(
   read: () => Promise<T | undefined>,
   timeoutMs = 30_000,
 ): Promise<T> {
-  const deadline = Date.now() + timeoutMs
-  while (Date.now() < deadline) {
+  const deadline = performance.now() + timeoutMs
+  while (performance.now() < deadline) {
     const result = await read()
     if (result !== undefined) {
       return result
@@ -224,7 +224,7 @@ async function survey(chrome: string, output: string): Promise<void> {
         JSON.stringify(
           {
             gallery: GALLERY_URL,
-            capturedAt: new Date().toISOString(),
+            capturedAt: Temporal.Now.instant().toString(),
             uniqueExamples,
             categories: captures,
           },
