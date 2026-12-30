@@ -1,0 +1,3 @@
+#!/bin/sh
+#MISE description="Capture the Apache ECharts gallery and inventory its examples"
+exec bun scripts/survey-echarts-gallery.ts "$@"
