@@ -33,7 +33,7 @@ Track follow-up work with `bd` in stealth mode (local-only, not tracked by Git).
 
 ## Git
 
-`main` is protected and rejects direct pushes (GH013). Open a pull request instead. Ask the user before you run `git push`, merge a pull request, or perform another shared-state action.
+`main` is protected and rejects direct pushes (GH013). Push a branch, open a pull request, and merge it when all CI checks pass.
 Never merge `release-please` PRs (`release-please--branches--main` / `chore(main): release ...`) without explicit maintainer approval.
 PR titles use conventional commit types; see [release-please-config.json](release-please-config.json) for the types and changelog sections.
 
