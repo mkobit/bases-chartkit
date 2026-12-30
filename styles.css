@@ -121,7 +121,7 @@
     display: none;
 }
 
-.bases-chart-truncation {
+.bases-chart-notice {
     position: absolute;
     bottom: var(--size-2-1, 4px);
     left: var(--size-2-2, 8px);
@@ -131,6 +131,8 @@
     background-color: var(--background-secondary);
     color: var(--text-muted);
     font-size: var(--font-ui-smaller, 0.75rem);
+    max-width: calc(100% - 2 * var(--size-2-2, 8px));
+    white-space: pre-line;
     pointer-events: none;
 }
 

@@ -232,9 +232,47 @@ describe('View runtime safeguards', () => {
       expect(setOptionCalls).toHaveLength(1)
       const option: any = setOptionCalls[0]
       expect(option?.dataset?.[0]?.source).toHaveLength(DEFAULT_MAX_CHART_ROWS)
-      expect(view.truncationEl.classList.contains('bases-echarts-hidden')).toBe(false)
-      expect(view.truncationEl.getText()).toContain('5,000')
-      expect(view.truncationEl.getText()).toContain('5,025')
+      expect(view.noticeEl.classList.contains('bases-echarts-hidden')).toBe(false)
+      expect(view.noticeEl.getText()).toContain('5,000')
+      expect(view.noticeEl.getText()).toContain('5,025')
+    } finally {
+      initSpy.mockRestore()
+    }
+  })
+
+  it('draws the chart and tells the user which option values are not correct', () => {
+    const initSpy = spyOn(echarts, 'init').mockReturnValue(makeChartStub(() => undefined))
+    let values: Readonly<Record<string, unknown>> = {
+      xAxisProp: 'note.category',
+      yAxisProp: 'note.amount',
+      title: '',
+      legendPosition: 'middle',
+      xAxisLabelRotate: 'steep',
+    }
+
+    try {
+      const view = new BarChartView(makeControllerStub(), makeScrollElStub(), makePluginStub())
+      Reflect.set(view, 'config', {
+        get: (key: string) => values[key],
+        getAsPropertyId: () => undefined,
+        getDisplayName: (id: string) => id,
+      })
+      Reflect.set(view, 'data', {
+        data: [{ note: { category: 'A', amount: 1 } }],
+        properties: [],
+      })
+
+      view.onDataUpdated()
+      expect(initSpy).toHaveBeenCalledTimes(1)
+      const lines = view.noticeEl.getText().split('\n')
+      expect(lines).toHaveLength(2)
+      expect(lines[0]).toContain('legendPosition')
+      expect(lines[0]).toContain('"middle"')
+      expect(lines[1]).toContain('xAxisLabelRotate')
+
+      values = { ...values, legendPosition: 'right', xAxisLabelRotate: 45 }
+      view.onDataUpdated()
+      expect(view.noticeEl.classList.contains('bases-echarts-hidden')).toBe(true)
     } finally {
       initSpy.mockRestore()
     }

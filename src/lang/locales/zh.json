@@ -43,7 +43,8 @@
       "copy_png_unavailable": "没有可复制的图表",
       "copy_png_error": "无法将图表复制到剪贴板",
       "chart_name_default": "图表",
-      "rows_truncated": "显示前 {{shown}} 条笔记，共 {{total}} 条。"
+      "rows_truncated": "显示前 {{shown}} 条笔记，共 {{total}} 条。",
+      "incorrect_value": "{{value}} 不是“{{option}}”（{{key}}）的有效值。"
     },
     "axis": {
       "x_label": "X 轴名称",
