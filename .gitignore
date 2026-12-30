@@ -19,7 +19,7 @@ main.js
 data.json
 
 # vitest coverage
-coverage
+/coverage
 
 # Exclude macOS Finder (System Explorer) View States
 .DS_Store

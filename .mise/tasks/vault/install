@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Install built plugin into example vault"
+#MISE depends=["build"]
+set -Eeuo pipefail
+exec bun run vault:install "$@"

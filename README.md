@@ -168,7 +168,7 @@ The sandbox mounts the checkout, including ignored files, so start it from a fre
 To run commands inside the Docker Sandbox, pass the environment file:
 
 ```sh
-sbx env exec .sbx/sbxenv.yaml -- mise run check
+sbx env exec .sbx/sbxenv.yaml -- mise run dev:check
 ```
 
 To add a personal host layer (for example, `~/.local/share/sbx/personal/personal.sbxenv.yaml`):
@@ -176,14 +176,14 @@ To add a personal host layer (for example, `~/.local/share/sbx/personal/personal
 ```sh
 sbx env run .sbx/sbxenv.yaml
 sbx env run .sbx/sbxenv.yaml ~/.local/share/sbx/personal/personal.sbxenv.yaml
-sbx env exec .sbx/sbxenv.yaml ~/.local/share/sbx/personal/personal.sbxenv.yaml -- mise run check
+sbx env exec .sbx/sbxenv.yaml ~/.local/share/sbx/personal/personal.sbxenv.yaml -- mise run dev:check
 ```
 
 ### Task workflows (mise)
 
 This project uses `mise` task definitions in `.mise/` for task DAG resolution, parallel checks, and build caching:
 
-- `mise run check`: Runs all verification checks (typecheck, lint, formatting, quality ratchet, and unit tests) in parallel.
+- `mise run dev:check`: Runs all verification checks (typecheck, lint, formatting, quality ratchet, and unit tests) in parallel.
 - `mise run build`: Builds the production artifact (`main.js`) after typecheck, with source/output caching.
 - `mise run test`: Runs unit tests.
 - `mise run test:coverage`: Runs unit tests with coverage reporting.

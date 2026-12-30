@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Run unit tests"
+#MISE sources=["src/**/*", "tests/**/*", "package.json", "bun.lock"]
+set -Eeuo pipefail
+exec bun run test "$@"

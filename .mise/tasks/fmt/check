@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Check source file formatting with bun fmt"
+#MISE sources=["src/**/*", "tests/**/*", "e2e/**/*", "scripts/**/*", "shared/**/*", "*.json", "*.mjs", "*.mts", ".github/**/*", ".sbx/**/*", "bunfig.toml", ".prettierignore"]
+set -Eeuo pipefail
+exec bun run fmt:check "$@"

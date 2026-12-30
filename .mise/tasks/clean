@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+#MISE description="Clean generated build and test artifacts"
+set -Eeuo pipefail
+exec bun run clean "$@"

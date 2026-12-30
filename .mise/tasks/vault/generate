@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Generate example vault contents from generators and specs"
+#MISE sources=["scripts/vault-gen/**/*", "scripts/generators/**/*", "scripts/generate-example-vault.ts", "package.json", "bun.lock"]
+#MISE outputs=["bases-chartkit-example-vault/**"]
+set -Eeuo pipefail
+exec bun run vault:generate "$@"

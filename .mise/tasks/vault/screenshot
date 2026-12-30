@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+#MISE description="Take a screenshot of the running development vault"
+set -Eeuo pipefail
+exec bun run vault:screenshot "$@"

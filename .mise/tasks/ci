@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+#MISE description="Run complete verification check suite, production build, and headless e2e tests"
+#MISE depends=["dev:check", "build", "test:e2e:headless"]
+set -Eeuo pipefail

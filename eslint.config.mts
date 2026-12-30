@@ -718,5 +718,7 @@ export default tseslint.config(
     '.beads/**',
     // downloaded Obsidian app/plugin files from vault:dev/vault:install
     '.obsidian-cache/**',
+    // repository-local git worktrees
+    '.worktrees/**',
   ]),
 )

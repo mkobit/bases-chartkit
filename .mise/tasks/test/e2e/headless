@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Run end-to-end tests headlessly under Virtual Framebuffer"
+#MISE depends=["build"]
+set -Eeuo pipefail
+exec bun run test:e2e:headless "$@"

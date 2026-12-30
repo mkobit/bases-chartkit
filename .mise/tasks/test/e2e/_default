@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Run end-to-end tests interactively via Bun test and Chrome DevTools Protocol"
+#MISE depends=["build"]
+set -Eeuo pipefail
+exec bun run test:e2e "$@"

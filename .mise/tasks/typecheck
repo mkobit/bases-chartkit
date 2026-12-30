@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Typecheck TypeScript files without emitting code"
+#MISE sources=["src/**/*", "tests/**/*", "scripts/**/*", "tsconfig.json", "package.json", "bun.lock"]
+set -Eeuo pipefail
+exec bun run typecheck "$@"

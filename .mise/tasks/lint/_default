@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Run ESLint checks"
+#MISE sources=["src/**/*", "tests/**/*", "e2e/**/*", "scripts/**/*", "shared/quality-ratchet.ts", "quality-ratchet.yaml", "eslint.config.mts", "package.json", "bun.lock"]
+set -Eeuo pipefail
+exec bun run lint "$@"

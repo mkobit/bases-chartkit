@@ -187,6 +187,8 @@ void mock.module('obsidian', () => ({
   Modal: MockModal,
   Notice: class {},
   Platform: { isMobile: false },
+  PluginSettingTab: class {},
+  Setting: class {},
   parseYaml,
 }))
 
