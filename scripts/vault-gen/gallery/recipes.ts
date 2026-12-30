@@ -1,5 +1,6 @@
 import type { GalleryRecipe } from './recipe'
 import { airQualityBands } from './recipes/air-quality-bands'
+import { collectionByGenre } from './recipes/collection-by-genre'
 import { dailyReading } from './recipes/daily-reading'
 import { libraryVisits } from './recipes/library-visits'
 import { monthlyCosts } from './recipes/monthly-costs'
@@ -14,6 +15,7 @@ import { workRequestsByStage } from './recipes/work-requests-by-stage'
 
 export const galleryRecipes: readonly GalleryRecipe[] = [
   airQualityBands,
+  collectionByGenre,
   dailyReading,
   libraryVisits,
   monthlyCosts,

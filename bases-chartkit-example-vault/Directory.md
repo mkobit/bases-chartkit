@@ -64,6 +64,7 @@ views:
 ## Gallery examples
 
 - **[[gallery/air-quality-bands/air-quality-bands.base|Air quality bands]]** — Weekly air quality values with severity bands, matching limit lines, and zoom. ([ECharts example](https://echarts.apache.org/examples/en/editor.html?c=line-aqi))
+- **[[gallery/collection-by-genre/collection-by-genre.base|Collection by genre]]** — A pie chart with long genre labels and a scrollable vertical legend. ([ECharts example](https://echarts.apache.org/examples/en/editor.html?c=pie-legend))
 - **[[gallery/daily-reading/daily-reading.base|Daily reading time]]** — Daily reading time with a touch handle for the tooltip and a zoomable time axis. ([ECharts example](https://echarts.apache.org/examples/en/editor.html?c=line-tooltip-touch))
 - **[[gallery/library-visits/library-visits.base|Library visits by district]]** — Library visits by district on a local region file, with one district that has no note. ([ECharts example](https://echarts.apache.org/examples/en/editor.html?c=map-usa))
 - **[[gallery/monthly-costs/monthly-costs.base|Monthly costs and budget variance]]** — Monthly costs as stacked bars, with the budget variance as a line on a second axis. ([ECharts example](https://echarts.apache.org/examples/en/editor.html?c=mix-line-bar))

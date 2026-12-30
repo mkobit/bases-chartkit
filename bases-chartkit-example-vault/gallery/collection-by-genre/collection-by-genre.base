@@ -1,0 +1,15 @@
+properties:
+  note.Genre:
+    displayName: Genre
+  note.Items:
+    displayName: Items
+views:
+  - type: pie-chart
+    name: Collection by genre
+    xAxisProp: note.Genre
+    yAxisProp: note.Items
+    showLegend: true
+    legendPosition: "right"
+    filters:
+      and:
+        - file.folder == "gallery/collection-by-genre/notes"
