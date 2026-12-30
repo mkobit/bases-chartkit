@@ -679,8 +679,6 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
         this.ensureChart().setOption(option, true)
         return true
       } catch (error: unknown) {
-        this.chart?.dispose()
-        this.chart = null
         this.showStatusError(
           t('views.echarts.error_render', {
             error: formatEChartsErrorMessage(error, t('views.echarts.error_unknown')),
@@ -714,6 +712,9 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
   }
 
   protected showStatusError(message: string): void {
+    this.chart?.dispose()
+    this.chart = null
+    this.updateTruncationNotice(false)
     this.chartEl.classList.add('bases-echarts-hidden')
     this.statusEl.classList.remove('bases-echarts-hidden', 'bases-echarts-prompt')
     this.statusEl.classList.add('bases-echarts-error')

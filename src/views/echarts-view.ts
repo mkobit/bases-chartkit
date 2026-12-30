@@ -155,13 +155,13 @@ export class EChartsView extends BaseChartView {
       return super.applyResolvedChartOption(option)
     }
 
-    this.chart?.dispose()
-    this.chart = null
     if (this.viewState.kind === 'error') {
       this.showStatusError(this.viewState.message)
       return false
     }
 
+    this.chart?.dispose()
+    this.chart = null
     this.showStatusPrompt(t('views.echarts.empty_option_prompt'))
     return false
   }

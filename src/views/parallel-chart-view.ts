@@ -82,21 +82,8 @@ export class ParallelChartView extends BaseChartView {
     ] as const)
     const theme = this.getStringOption(BaseChartView.THEME_KEY)
 
-    const lineWidthRaw = this.config.get(ParallelChartView.LINE_WIDTH_KEY)
-    const lineWidth =
-      typeof lineWidthRaw === 'number'
-        ? lineWidthRaw
-        : typeof lineWidthRaw === 'string' && !Number.isNaN(Number(lineWidthRaw))
-          ? Number(lineWidthRaw)
-          : undefined
-
-    const lineOpacityRaw = this.config.get(ParallelChartView.LINE_OPACITY_KEY)
-    const lineOpacity =
-      typeof lineOpacityRaw === 'number'
-        ? lineOpacityRaw
-        : typeof lineOpacityRaw === 'string' && !Number.isNaN(Number(lineOpacityRaw))
-          ? Number(lineOpacityRaw)
-          : undefined
+    const lineWidth = this.getNumberOption(ParallelChartView.LINE_WIDTH_KEY)
+    const lineOpacity = this.getNumberOption(ParallelChartView.LINE_OPACITY_KEY)
 
     const dims =
       typeof xProp === 'string'
