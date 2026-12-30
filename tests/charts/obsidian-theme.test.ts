@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 import { init, registerTheme } from 'echarts'
+import type { EChartsOption } from 'echarts'
 import {
   extractObsidianCssTokens,
   buildEChartsThemeFromObsidian,
@@ -207,42 +208,66 @@ describe('obsidian-theme', () => {
     })
   })
 
-  describe('matrix colors', () => {
-    it('draws row and column headers in the muted Obsidian text color', () => {
-      const textMuted = '#a0a0a1'
-      registerTheme(
-        'matrix-test',
-        buildEChartsThemeFromObsidian({
-          darkMode: true,
-          backgroundPrimary: '#1e1e1e',
-          backgroundSecondary: '#252526',
-          backgroundModifierBorder: '#333333',
-          textNormal: '#ffffff',
-          textMuted,
-          textFaint: '#606060',
-          textAccent: '#7b68ee',
-          interactiveAccent: '#7b68ee',
-          palette: ['#7b68ee', '#409eff', '#67c23a'],
-        }),
-      )
-      const chart = init(null, 'matrix-test', {
+  describe('rendered colors in dark mode', () => {
+    const tokens = {
+      darkMode: true,
+      backgroundPrimary: '#1e1e1e',
+      backgroundSecondary: '#252526',
+      backgroundModifierBorder: '#333333',
+      textNormal: '#ffffff',
+      textMuted: '#a0a0a1',
+      textFaint: '#606060',
+      textAccent: '#7b68ee',
+      interactiveAccent: '#7b68ee',
+      palette: ['#7b68ee', '#409eff', '#67c23a'],
+    }
+
+    function renderStyles(
+      option: EChartsOption,
+    ): readonly { readonly text: string; readonly fill: string }[] {
+      registerTheme('dark-colors-test', buildEChartsThemeFromObsidian(tokens))
+      const chart = init(null, 'dark-colors-test', {
         renderer: 'svg',
         ssr: true,
         width: 400,
         height: 300,
       })
       try {
-        chart.setOption({ matrix: { x: { data: ['Sleep'] }, y: { data: ['Mood'] } } })
+        chart.setOption(option)
         chart.renderToSVGString()
-        const colors = chart
+        return chart
           .getZr()
           .storage.getDisplayList()
-          .filter(({ style }) => style['text'] === 'Sleep' || style['text'] === 'Mood')
-          .map(({ style }) => String(style['fill']))
-        expect(colors).toEqual([textMuted, textMuted])
+          .map(({ style }) => ({
+            text: String(style['text'] ?? ''),
+            fill: String(style['fill'] ?? ''),
+          }))
       } finally {
         chart.dispose()
       }
+    }
+
+    it('draws matrix headers in the muted Obsidian text color', () => {
+      const headers = renderStyles({
+        matrix: { x: { data: ['Sleep'] }, y: { data: ['Mood'] } },
+      }).filter(({ text }) => text === 'Sleep' || text === 'Mood')
+      expect(headers.map(({ fill }) => fill)).toEqual([tokens.textMuted, tokens.textMuted])
+    })
+
+    it('draws value axis bands in the secondary Obsidian background color', () => {
+      const fills = renderStyles({
+        xAxis: { type: 'category', data: ['A'] },
+        yAxis: { min: 0, max: 10, splitArea: { show: true } },
+      }).map(({ fill }) => fill)
+      expect(fills).toContain(tokens.backgroundSecondary)
+    })
+
+    it('draws radar bands and axis names in Obsidian colors', () => {
+      const styles = renderStyles({
+        radar: { indicator: [{ name: 'Speed' }, { name: 'Power' }, { name: 'Skill' }] },
+      })
+      expect(styles.map(({ fill }) => fill)).toContain(tokens.backgroundSecondary)
+      expect(styles.find(({ text }) => text === 'Speed')?.fill).toBe(tokens.textMuted)
     })
   })
 
