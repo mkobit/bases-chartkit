@@ -97,7 +97,7 @@ describe('gallery vault generation', () => {
 
   test('gives each gallery view a stable path and screenshot name, and valid YAML', async () => {
     await withTempDir(async dir => {
-      const categories = ['line', 'bar', 'candlestick', 'dataset', 'map', 'sankey']
+      const categories = ['line', 'bar', 'candlestick', 'dataset', 'map', 'pie', 'sankey']
       expect(
         await generate(...categories.flatMap(id => ['--category', id]), '--out-dir', dir),
       ).toBe(0)
@@ -108,6 +108,11 @@ describe('gallery vault generation', () => {
           'echarts',
           'gallery/air-quality-bands/air-quality-bands.base',
           'gallery-air-quality-bands--air-quality-bands.webp',
+        ],
+        [
+          'pie-chart',
+          'gallery/collection-by-genre/collection-by-genre.base',
+          'gallery-collection-by-genre--collection-by-genre.webp',
         ],
         [
           'line-chart',
