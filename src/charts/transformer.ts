@@ -169,7 +169,7 @@ const transformerMap: Readonly<
     createPolarLineChartOption(data, xProp, yProp, asOptions(options)),
   polarScatter: (data, xProp, yProp, options): EChartsOption =>
     createPolarScatterChartOption(data, xProp, yProp, asOptions(options)),
-  map: (data, _, yProp, options): EChartsOption => {
+  map: (data, _, _yProp, options): EChartsOption => {
     const opts = asOptions<MapTransformerOptions>(options)
     return createMapChartOption(data, opts.mapName, opts)
   },

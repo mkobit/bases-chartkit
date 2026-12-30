@@ -38,7 +38,7 @@ export class MapChartView extends BaseChartView {
     super.onunload()
   }
 
-  protected renderChart(): void {
+  protected override renderChart(): void {
     const mapFile = this.getStringOption(MapChartView.MAP_FILE_KEY)
 
     if (!mapFile?.trim()) {
