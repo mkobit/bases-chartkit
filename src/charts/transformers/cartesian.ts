@@ -7,6 +7,7 @@ import type {
   DataZoomComponentOption,
 } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
+import { LARGE_SERIES_OPTIONS, PROGRESSIVE_SERIES_OPTIONS } from './base'
 import { getAxisLabelOverlapOptions } from './axis-labels'
 import { extractRowMetadata, getNestedValue, isRecord, safeToString } from './bases-values'
 import { getCartesianGridOption } from './grid'
@@ -176,6 +177,7 @@ export function createCartesianChartOption(
           const lineItem: LineSeriesOption = {
             ...base,
             type: 'line',
+            ...PROGRESSIVE_SERIES_OPTIONS,
             ...(options?.smooth ? { smooth: true } : {}),
             ...(options?.showSymbol === false ? { showSymbol: false } : {}),
             ...(options?.areaStyle ? { areaStyle: {} } : {}),
@@ -187,6 +189,7 @@ export function createCartesianChartOption(
           const barItem: BarSeriesOption = {
             ...base,
             type: 'bar',
+            ...LARGE_SERIES_OPTIONS,
             ...(!seriesProp ? { colorBy: 'data' as const } : {}),
             ...(isStacked ? { stack: 'total' } : {}),
           }

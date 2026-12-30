@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Run performance regression tests"
+#MISE sources=["src/**/*", "tests/perf/**/*", "package.json", "bun.lock"]
+set -Eeuo pipefail
+exec bun test ./tests/perf "$@"

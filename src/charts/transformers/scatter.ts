@@ -5,6 +5,7 @@ import type {
   VisualMapComponentOption,
 } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
+import { LARGE_SERIES_OPTIONS } from './base'
 import {
   extractRowMetadata,
   getNestedValue,
@@ -193,6 +194,7 @@ export function createScatterChartOption(
       return {
         name: name,
         type: 'scatter',
+        ...LARGE_SERIES_OPTIONS,
         datasetIndex: datasetIndex,
         encode: {
           x: 'x',

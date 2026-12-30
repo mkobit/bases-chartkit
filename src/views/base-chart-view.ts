@@ -61,6 +61,9 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
   readonly plugin: BarePlugin
   protected chart: echarts.ECharts | null = null
   private resizeController: ChartResizeController | null = null
+  private visibilityObserver: IntersectionObserver | null = null
+  private isVisible = true
+  private isDirty = false
   private lastRenderedWidth: number | null = null
   private isFullScreenGeneration = false
   private lastOptionOverrideErrorMessage: string | null = null
@@ -154,12 +157,31 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
       // Obsidian invokes the BasesView lifecycle (which calls `onDataUpdated`).
       this.handleContainerResize()
     })
+
+    if (typeof IntersectionObserver !== 'undefined') {
+      this.visibilityObserver = new IntersectionObserver(entries => {
+        const latest = entries.at(-1)
+        if (!latest) {
+          return
+        }
+        this.isVisible = latest.isIntersecting
+        if (this.isVisible && this.isDirty && this.config && !this.isContainerHidden()) {
+          this.isDirty = false
+          this.renderChart()
+        }
+      })
+      this.visibilityObserver.observe(this.containerEl)
+    }
   }
 
   onunload() {
     this.plugin.unregisterChartView(this)
     this.resizeController?.disconnect()
     this.resizeController = null
+    this.visibilityObserver?.disconnect()
+    this.visibilityObserver = null
+    this.isVisible = true
+    this.isDirty = false
     this.lastRenderedWidth = null
     this.lastOptionOverrideErrorMessage = null
     this.chart?.dispose()
@@ -172,6 +194,11 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
   }
 
   onDataUpdated(): void {
+    if (this.isContainerHidden()) {
+      this.isDirty = true
+      return
+    }
+    this.isDirty = false
     this.renderChart()
   }
 
@@ -501,8 +528,25 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     return this.containerEl ? this.containerEl.clientWidth : 0
   }
 
+  private isContainerHidden(): boolean {
+    if (!this.isVisible) {
+      return true
+    }
+    // Only treat an explicit numeric 0 width as hidden; mock elements in unit
+    // tests leave `clientWidth` undefined and expect synchronous renders.
+    return typeof this.containerEl.clientWidth === 'number' && this.containerEl.clientWidth === 0
+  }
+
   private handleContainerResize(): void {
-    if (!this.chart || !this.config) {
+    if (!this.config) {
+      return
+    }
+    if (this.isDirty && !this.isContainerHidden()) {
+      this.isDirty = false
+      this.renderChart()
+      return
+    }
+    if (!this.chart) {
       return
     }
     const currentWidth = this.getContainerWidth()

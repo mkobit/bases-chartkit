@@ -368,4 +368,111 @@ describe('View runtime safeguards', () => {
       initSpy.mockRestore()
     }
   })
+
+  it('defers BaseChartView rendering while hidden via IntersectionObserver, flushes on visible, and disconnects on unload', () => {
+    type ObserverCallback = (entries: readonly { readonly isIntersecting: boolean }[]) => void
+    let callbacks: readonly ObserverCallback[] = []
+    let disconnected = false
+
+    class MockIntersectionObserver {
+      constructor(cb: ObserverCallback) {
+        callbacks = [...callbacks, cb]
+      }
+
+      observe(): void {}
+
+      disconnect(): void {
+        disconnected = true
+      }
+    }
+
+    const previousObserver = Reflect.get(globalThis, 'IntersectionObserver')
+    Reflect.set(globalThis, 'IntersectionObserver', MockIntersectionObserver)
+
+    let setOptionCount = 0
+    const initSpy = spyOn(echarts, 'init').mockReturnValue(
+      makeChartStub(() => {
+        setOptionCount += 1
+      }),
+    )
+
+    try {
+      const view = new BarChartView(makeControllerStub(), makeScrollElStub(), makePluginStub())
+      view.onload()
+
+      Reflect.set(view, 'config', {
+        get: (key: string) =>
+          key === 'xAxisProp' ? 'category' : key === 'yAxisProp' ? 'amount' : undefined,
+        getAsPropertyId: () => undefined,
+        getDisplayName: (id: string) => id,
+      })
+      Reflect.set(view, 'data', {
+        data: [{ category: 'A', amount: 10 }],
+        properties: [],
+      })
+
+      // Mark hidden before data update
+      callbacks.forEach(cb => {
+        cb([{ isIntersecting: false }])
+      })
+      view.onDataUpdated()
+
+      expect(initSpy).not.toHaveBeenCalled()
+      expect(setOptionCount).toBe(0)
+
+      // Becoming visible flushes the dirty render
+      callbacks.forEach(cb => {
+        cb([{ isIntersecting: true }])
+      })
+      expect(initSpy).toHaveBeenCalledTimes(1)
+      expect(setOptionCount).toBe(1)
+
+      view.onunload()
+      expect(disconnected).toBe(true)
+    } finally {
+      initSpy.mockRestore()
+      Reflect.set(globalThis, 'IntersectionObserver', previousObserver)
+    }
+  })
+
+  it('defers BaseChartView rendering when container clientWidth is 0 and flushes on non-zero resize', async () => {
+    let setOptionCount = 0
+    const initSpy = spyOn(echarts, 'init').mockReturnValue(
+      makeChartStub(() => {
+        setOptionCount += 1
+      }),
+    )
+
+    try {
+      const view = new BarChartView(makeControllerStub(), makeScrollElStub(), makePluginStub())
+      Reflect.set(view.containerEl, 'clientWidth', 0)
+      view.onload()
+
+      Reflect.set(view, 'config', {
+        get: (key: string) =>
+          key === 'xAxisProp' ? 'category' : key === 'yAxisProp' ? 'amount' : undefined,
+        getAsPropertyId: () => undefined,
+        getDisplayName: (id: string) => id,
+      })
+      Reflect.set(view, 'data', {
+        data: [{ category: 'A', amount: 10 }],
+        properties: [],
+      })
+
+      view.onDataUpdated()
+      expect(initSpy).not.toHaveBeenCalled()
+      expect(setOptionCount).toBe(0)
+
+      // Resize container to non-zero width and trigger debounced resize
+      Reflect.set(view.containerEl, 'clientWidth', 640)
+      view.onResize()
+      await new Promise(resolve => setTimeout(resolve, 150))
+
+      expect(initSpy).toHaveBeenCalledTimes(1)
+      expect(setOptionCount).toBe(1)
+      view.onunload()
+    } finally {
+      initSpy.mockRestore()
+    }
+  })
 })
