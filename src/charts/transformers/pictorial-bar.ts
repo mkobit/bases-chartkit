@@ -1,13 +1,12 @@
-import type { EChartsOption, PictorialBarSeriesOption, DatasetComponentOption } from 'echarts'
+import type { EChartsOption, PictorialBarSeriesOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { getAxisLabelOverlapOptions } from './axis-labels'
-import { extractRowMetadata, getNestedValue, isRecord, safeToString } from './bases-values'
 import { getCartesianGridOption } from './grid'
 import { getLegendEntry } from './legend'
-import { asDatasetSource } from './echarts-casts'
 import { asTooltipFormatter } from './tooltip'
 import { getValueFormatter } from './formatters'
-import * as R from 'remeda'
+import { buildSeriesRows, isSeriesRow } from './series-rows'
+import type { SeriesRow } from './series-rows'
 
 export interface PictorialBarTransformerOptions extends BaseTransformerOptions {
   readonly symbol?: string | undefined
@@ -16,18 +15,6 @@ export interface PictorialBarTransformerOptions extends BaseTransformerOptions {
   readonly symbolClip?: boolean | undefined
   readonly symbolSize?: number | string | undefined
   readonly seriesProp?: string | undefined
-}
-
-interface PictorialBarDataPoint {
-  readonly x: string
-  readonly y: number | null
-  readonly s: string
-  readonly rowIndex: number
-  readonly filePath?: string
-}
-
-function isPictorialBarDataPoint(val: unknown): val is PictorialBarDataPoint {
-  return isRecord(val) && 'x' in val && 'y' in val && 's' in val
 }
 
 export interface PictorialBarTooltipParam {
@@ -43,7 +30,7 @@ export interface PictorialBarTooltipParam {
 
 interface PictorialBarTooltipRow {
   readonly param: PictorialBarTooltipParam
-  readonly row: PictorialBarDataPoint
+  readonly row: SeriesRow
 }
 
 export function formatTooltip(
@@ -53,7 +40,7 @@ export function formatTooltip(
   const list: ReadonlyArray<PictorialBarTooltipParam> = Array.isArray(params) ? params : [params]
   const validRows: ReadonlyArray<PictorialBarTooltipRow> = list
     .map((p): PictorialBarTooltipRow | null =>
-      isPictorialBarDataPoint(p.value) ? { param: p, row: p.value } : null,
+      isSeriesRow(p.value) ? { param: p, row: p.value } : null,
     )
     .filter((r): r is PictorialBarTooltipRow => r !== null)
   const first = validRows[0]
@@ -85,32 +72,11 @@ export function createPictorialBarChartOption(
   const containerWidth = options?.containerWidth ?? 1000
   const isCompact = isMobile || containerWidth < 600
 
-  const normalizedData: ReadonlyArray<PictorialBarDataPoint> = R.map(
-    data,
-    (item, index): PictorialBarDataPoint => {
-      const xValRaw = getNestedValue(item, xProp)
-      const yValRaw = Number(getNestedValue(item, yProp))
-      const sValRaw = seriesProp ? getNestedValue(item, seriesProp) : undefined
-      const meta = extractRowMetadata(item, index)
-
-      return {
-        x: xValRaw === undefined || xValRaw === null ? 'Unknown' : safeToString(xValRaw),
-        y: Number.isNaN(yValRaw) ? null : yValRaw,
-        s:
-          seriesProp && sValRaw !== undefined && sValRaw !== null
-            ? safeToString(sValRaw)
-            : yAxisLabel,
-        rowIndex: meta.rowIndex,
-        ...(meta.filePath !== undefined ? { filePath: meta.filePath } : {}),
-      }
-    },
-  )
-
-  const xAxisData: readonly string[] = R.pipe(
-    normalizedData,
-    R.map(d => d.x),
-    R.unique(),
-  )
+  const {
+    categories: xAxisData,
+    datasets,
+    series,
+  } = buildSeriesRows(data, xProp, yProp, { seriesProp, defaultSeriesName: yAxisLabel })
 
   // Smart axis label overlap avoidance: rotate/thin once compact mode,
   // category count, or label widths make rendering every label at 0deg unreadable.
@@ -123,31 +89,8 @@ export function createPictorialBarChartOption(
     containerWidth,
   })
 
-  const seriesNames: readonly string[] = R.pipe(
-    normalizedData,
-    R.map(d => d.s),
-    R.unique(),
-  )
-
-  const sourceDataset: DatasetComponentOption = {
-    source: asDatasetSource(normalizedData),
-  }
-
-  const filterDatasets: ReadonlyArray<DatasetComponentOption> = seriesProp
-    ? seriesNames.map((name): DatasetComponentOption => ({
-        transform: {
-          type: 'filter',
-          config: { dimension: 's', value: name },
-        },
-      }))
-    : []
-
-  const datasets: ReadonlyArray<DatasetComponentOption> = [sourceDataset, ...filterDatasets]
-
-  const seriesOptions: ReadonlyArray<PictorialBarSeriesOption> = seriesNames.map(
-    (name, idx): PictorialBarSeriesOption => {
-      const datasetIndex = seriesProp ? idx + 1 : 0
-
+  const seriesOptions: ReadonlyArray<PictorialBarSeriesOption> = series.map(
+    ({ name, datasetIndex }): PictorialBarSeriesOption => {
       // Handle string booleans from BasesOptions dropdowns. Default to a repeating
       // pictogram when unset -- a single non-repeating symbol is stretched to
       // fill the entire bar's bounding box by ECharts, which for most symbols
@@ -166,9 +109,9 @@ export function createPictorialBarChartOption(
       const symbolClip = options?.symbolClip ?? true
 
       return {
-        name: name,
+        name,
         type: 'pictorialBar',
-        datasetIndex: datasetIndex,
+        datasetIndex,
         ...(!seriesProp ? { colorBy: 'data' as const } : {}),
         // If flipped: X-Axis is Value (y data), Y-Axis is Category (x data)
         encode: flipAxis

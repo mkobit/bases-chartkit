@@ -3,19 +3,17 @@ import type {
   SeriesOption,
   LineSeriesOption,
   BarSeriesOption,
-  DatasetComponentOption,
   DataZoomComponentOption,
 } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { LARGE_SERIES_OPTIONS, PROGRESSIVE_SERIES_OPTIONS } from './base'
 import { getAxisLabelOverlapOptions } from './axis-labels'
-import { extractRowMetadata, getNestedValue, isRecord, safeToString } from './bases-values'
 import { getCartesianGridOption } from './grid'
 import { getLegendEntry } from './legend'
-import { asDatasetSource } from './echarts-casts'
 import { asTooltipFormatter } from './tooltip'
 import { formatValue, getValueFormatter } from './formatters'
-import * as R from 'remeda'
+import { buildSeriesRows, isSeriesRow } from './series-rows'
+import type { SeriesRow } from './series-rows'
 
 export interface CartesianTransformerOptions extends BaseTransformerOptions {
   readonly smooth?: boolean
@@ -23,18 +21,6 @@ export interface CartesianTransformerOptions extends BaseTransformerOptions {
   readonly areaStyle?: boolean
   readonly stack?: boolean
   readonly seriesProp?: string
-}
-
-interface CartesianDataPoint {
-  readonly x: string
-  readonly y: number | null
-  readonly s: string
-  readonly rowIndex: number
-  readonly filePath?: string
-}
-
-function isCartesianDataPoint(val: unknown): val is CartesianDataPoint {
-  return isRecord(val) && 'x' in val && 'y' in val && 's' in val
 }
 
 export interface CartesianTooltipParam {
@@ -50,7 +36,7 @@ export interface CartesianTooltipParam {
 
 interface CartesianTooltipRow {
   readonly param: CartesianTooltipParam
-  readonly row: CartesianDataPoint
+  readonly row: SeriesRow
 }
 
 // Axis-trigger tooltips hand back one param per series active at that
@@ -63,7 +49,7 @@ function formatTooltip(
   const list: ReadonlyArray<CartesianTooltipParam> = Array.isArray(params) ? params : [params]
   const validRows: ReadonlyArray<CartesianTooltipRow> = list
     .map((p): CartesianTooltipRow | null =>
-      isCartesianDataPoint(p.value) ? { param: p, row: p.value } : null,
+      isSeriesRow(p.value) ? { param: p, row: p.value } : null,
     )
     .filter((r): r is CartesianTooltipRow => r !== null)
   const first = validRows[0]
@@ -97,32 +83,11 @@ export function createCartesianChartOption(
   const containerWidth = options?.containerWidth ?? 1000
   const isCompact = isMobile || containerWidth < 600
 
-  const normalizedData: ReadonlyArray<CartesianDataPoint> = R.map(
-    data,
-    (item, index): CartesianDataPoint => {
-      const xValRaw = getNestedValue(item, xProp)
-      const yValRaw = Number(getNestedValue(item, yProp))
-      const sValRaw = seriesProp ? getNestedValue(item, seriesProp) : undefined
-      const meta = extractRowMetadata(item, index)
-
-      return {
-        x: xValRaw === undefined || xValRaw === null ? 'Unknown' : safeToString(xValRaw),
-        y: Number.isNaN(yValRaw) ? null : yValRaw,
-        s:
-          seriesProp && sValRaw !== undefined && sValRaw !== null
-            ? safeToString(sValRaw)
-            : yAxisLabel,
-        rowIndex: meta.rowIndex,
-        ...(meta.filePath !== undefined ? { filePath: meta.filePath } : {}),
-      }
-    },
-  )
-
-  const xAxisData: readonly string[] = R.pipe(
-    normalizedData,
-    R.map(d => d.x),
-    R.unique(),
-  )
+  const {
+    categories: xAxisData,
+    datasets,
+    series,
+  } = buildSeriesRows(data, xProp, yProp, { seriesProp, defaultSeriesName: yAxisLabel })
 
   const xAxisFormat = options?.xAxisFormat
   const yAxisFormat = options?.yAxisFormat ?? options?.valueFormat
@@ -141,62 +106,41 @@ export function createCartesianChartOption(
     containerWidth,
   })
 
-  const seriesNames: readonly string[] = R.pipe(
-    normalizedData,
-    R.map(d => d.s),
-    R.unique(),
+  const seriesOptions: ReadonlyArray<SeriesOption> = series.map(
+    ({ name, datasetIndex }): SeriesOption => {
+      const base = {
+        name,
+        datasetIndex,
+        encode: flipAxis
+          ? { x: 'y', y: 'x', tooltip: ['x', 'y', 's'] }
+          : { x: 'x', y: 'y', tooltip: ['x', 'y', 's'] },
+      } as const
+
+      return chartType === 'line'
+        ? ((): LineSeriesOption => {
+            const lineItem: LineSeriesOption = {
+              ...base,
+              type: 'line',
+              ...PROGRESSIVE_SERIES_OPTIONS,
+              ...(options?.smooth ? { smooth: true } : {}),
+              ...(options?.showSymbol === false ? { showSymbol: false } : {}),
+              ...(options?.areaStyle ? { areaStyle: {} } : {}),
+              ...(isStacked ? { stack: 'total' } : {}),
+            }
+            return lineItem
+          })()
+        : ((): BarSeriesOption => {
+            const barItem: BarSeriesOption = {
+              ...base,
+              type: 'bar',
+              ...LARGE_SERIES_OPTIONS,
+              ...(!seriesProp ? { colorBy: 'data' as const } : {}),
+              ...(isStacked ? { stack: 'total' } : {}),
+            }
+            return barItem
+          })()
+    },
   )
-
-  const sourceDataset: DatasetComponentOption = {
-    source: asDatasetSource(normalizedData),
-  }
-
-  const filterDatasets: ReadonlyArray<DatasetComponentOption> = seriesProp
-    ? seriesNames.map((name): DatasetComponentOption => ({
-        transform: {
-          type: 'filter',
-          config: { dimension: 's', value: name },
-        },
-      }))
-    : []
-
-  const datasets: ReadonlyArray<DatasetComponentOption> = [sourceDataset, ...filterDatasets]
-
-  const seriesOptions: ReadonlyArray<SeriesOption> = seriesNames.map((name, idx): SeriesOption => {
-    const datasetIndex = seriesProp ? idx + 1 : 0
-
-    const base = {
-      name: name,
-      datasetIndex: datasetIndex,
-      encode: flipAxis
-        ? { x: 'y', y: 'x', tooltip: ['x', 'y', 's'] }
-        : { x: 'x', y: 'y', tooltip: ['x', 'y', 's'] },
-    } as const
-
-    return chartType === 'line'
-      ? ((): LineSeriesOption => {
-          const lineItem: LineSeriesOption = {
-            ...base,
-            type: 'line',
-            ...PROGRESSIVE_SERIES_OPTIONS,
-            ...(options?.smooth ? { smooth: true } : {}),
-            ...(options?.showSymbol === false ? { showSymbol: false } : {}),
-            ...(options?.areaStyle ? { areaStyle: {} } : {}),
-            ...(isStacked ? { stack: 'total' } : {}),
-          }
-          return lineItem
-        })()
-      : ((): BarSeriesOption => {
-          const barItem: BarSeriesOption = {
-            ...base,
-            type: 'bar',
-            ...LARGE_SERIES_OPTIONS,
-            ...(!seriesProp ? { colorBy: 'data' as const } : {}),
-            ...(isStacked ? { stack: 'total' } : {}),
-          }
-          return barItem
-        })()
-  })
 
   const dataZoomOptions: ReadonlyArray<DataZoomComponentOption> =
     isCompact && !flipAxis

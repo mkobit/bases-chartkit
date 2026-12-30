@@ -1,22 +1,14 @@
-import type { EChartsOption, BarSeriesOption, DatasetComponentOption } from 'echarts'
+import type { EChartsOption, BarSeriesOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
-import { getNestedValue, safeToString } from './bases-values'
-import { asDatasetSource } from './echarts-casts'
 import { getLegendEntry } from './legend'
 import { resolveCircularLayout } from './circular-layout'
-import * as R from 'remeda'
+import { buildSeriesRows } from './series-rows'
 
 export interface RadialBarTransformerOptions extends BaseTransformerOptions {
   readonly stack?: boolean
   readonly seriesProp?: string
   readonly flipAxis?: boolean
   readonly theme?: string
-}
-
-interface RadialBarDataPoint {
-  readonly x: string
-  readonly y: number | null
-  readonly s: string
 }
 
 export function createRadialBarChartOption(
@@ -30,60 +22,19 @@ export function createRadialBarChartOption(
   const flipAxis = options?.flipAxis ?? false
   const yAxisLabel = options?.yAxisLabel ?? yProp
 
-  const normalizedData: ReadonlyArray<RadialBarDataPoint> = R.map(
-    data,
-    (item): RadialBarDataPoint => {
-      const xValRaw = getNestedValue(item, xProp)
-      const yValRaw = Number(getNestedValue(item, yProp))
-      const sValRaw = seriesProp ? getNestedValue(item, seriesProp) : undefined
+  const {
+    categories: angleAxisData,
+    datasets,
+    series,
+  } = buildSeriesRows(data, xProp, yProp, { seriesProp, defaultSeriesName: yAxisLabel })
 
-      return {
-        x: xValRaw === undefined || xValRaw === null ? 'Unknown' : safeToString(xValRaw),
-        y: Number.isNaN(yValRaw) ? null : yValRaw,
-        s:
-          seriesProp && sValRaw !== undefined && sValRaw !== null
-            ? safeToString(sValRaw)
-            : yAxisLabel,
-      }
-    },
-  )
-
-  const angleAxisData: readonly string[] = R.pipe(
-    normalizedData,
-    R.map(d => d.x),
-    R.unique(),
-  )
-
-  const seriesNames: readonly string[] = R.pipe(
-    normalizedData,
-    R.map(d => d.s),
-    R.unique(),
-  )
-
-  const sourceDataset: DatasetComponentOption = {
-    source: asDatasetSource(normalizedData),
-  }
-
-  const filterDatasets: ReadonlyArray<DatasetComponentOption> = seriesProp
-    ? seriesNames.map((name): DatasetComponentOption => ({
-        transform: {
-          type: 'filter',
-          config: { dimension: 's', value: name },
-        },
-      }))
-    : []
-
-  const datasets: ReadonlyArray<DatasetComponentOption> = [sourceDataset, ...filterDatasets]
-
-  const seriesOptions: ReadonlyArray<BarSeriesOption> = seriesNames.map(
-    (name, idx): BarSeriesOption => {
-      const datasetIndex = seriesProp ? idx + 1 : 0
-
+  const seriesOptions: ReadonlyArray<BarSeriesOption> = series.map(
+    ({ name, datasetIndex }): BarSeriesOption => {
       return {
         type: 'bar',
-        name: name,
+        name,
         coordinateSystem: 'polar',
-        datasetIndex: datasetIndex,
+        datasetIndex,
         // polar bar series read radius/angle encode channels, not x/y —
         // with x/y no bars render even though the angleAxis still draws.
         encode: flipAxis ? { angle: 'y', radius: 'x' } : { angle: 'x', radius: 'y' },
