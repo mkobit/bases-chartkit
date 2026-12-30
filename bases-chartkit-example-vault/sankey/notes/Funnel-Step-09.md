@@ -1,5 +1,5 @@
 ---
 Source: "Blog"
-Target: "Product Page"
+Target: "Product"
 Amount: 1150
 ---

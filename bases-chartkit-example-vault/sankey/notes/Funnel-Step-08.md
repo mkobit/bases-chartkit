@@ -1,5 +1,5 @@
 ---
 Source: "Newsletter"
-Target: "Product Page"
+Target: "Product"
 Amount: 350
 ---

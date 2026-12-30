@@ -1,5 +1,5 @@
 ---
-Source: "Product Page"
+Source: "Product"
 Target: "Wishlist"
 Amount: 420
 ---

@@ -1,5 +1,5 @@
 ---
-Source: "Product Page"
+Source: "Product"
 Target: "Cart"
 Amount: 3100
 ---

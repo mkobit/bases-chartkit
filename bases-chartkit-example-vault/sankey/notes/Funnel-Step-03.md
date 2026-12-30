@@ -1,5 +1,5 @@
 ---
-Source: "Organic Search"
+Source: "Search"
 Target: "Homepage"
 Amount: 9000
 ---
