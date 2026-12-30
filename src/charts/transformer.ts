@@ -169,7 +169,7 @@ const transformerMap: Readonly<
     createPolarLineChartOption(data, xProp, yProp, asOptions(options)),
   polarScatter: (data, xProp, yProp, options): EChartsOption =>
     createPolarScatterChartOption(data, xProp, yProp, asOptions(options)),
-  map: (data, _, yProp, options): EChartsOption => {
+  map: (data, _, _yProp, options): EChartsOption => {
     const opts = asOptions<MapTransformerOptions>(options)
     return createMapChartOption(data, opts.mapName, opts)
   },
@@ -200,19 +200,21 @@ function applyTitleOption(
   }
 
   if (isRecord(rawOption.title)) {
+    const text =
+      typeof rawOption.title['text'] === 'string' && rawOption.title['text'].length > 0
+        ? rawOption.title['text']
+        : titleOpt.text
+    const subtext =
+      typeof rawOption.title['subtext'] === 'string' && rawOption.title['subtext'].length > 0
+        ? rawOption.title['subtext']
+        : titleOpt.subtext
     return {
       ...rawOption,
       title: {
         ...titleOpt,
         ...rawOption.title,
-        text:
-          typeof rawOption.title.text === 'string' && rawOption.title.text.length > 0
-            ? rawOption.title.text
-            : titleOpt.text,
-        subtext:
-          typeof rawOption.title.subtext === 'string' && rawOption.title.subtext.length > 0
-            ? rawOption.title.subtext
-            : titleOpt.subtext,
+        ...(text !== undefined ? { text } : {}),
+        ...(subtext !== undefined ? { subtext } : {}),
       },
     }
   }
@@ -233,7 +235,7 @@ function applyTopLegendGridOffset(
   }
 
   if (isRecord(option.grid)) {
-    if (option.grid.top !== undefined) {
+    if (option.grid['top'] !== undefined) {
       return option
     }
     return {

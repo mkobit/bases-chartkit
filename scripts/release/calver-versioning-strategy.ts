@@ -11,7 +11,7 @@ export interface CalverDate {
 }
 
 export interface CalverVersioningStrategyOptions {
-  readonly prerelease?: boolean
+  readonly prerelease?: boolean | undefined
   readonly today?: CalverDate
 }
 

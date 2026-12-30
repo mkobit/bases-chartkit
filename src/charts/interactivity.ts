@@ -26,20 +26,20 @@ export function extractTargetFilePaths(
   return !isRecord(params)
     ? []
     : (() => {
-        const itemData = params.data
+        const itemData = params['data']
         const fromFilePaths: readonly string[] =
-          isRecord(itemData) && Array.isArray(itemData.filePaths)
+          isRecord(itemData) && Array.isArray(itemData['filePaths'])
             ? R.pipe(
-                itemData.filePaths,
+                itemData['filePaths'],
                 R.filter((p): p is string => typeof p === 'string' && p.length > 0),
                 R.unique(),
               )
             : []
 
         const fromRowIndices: readonly string[] =
-          isRecord(itemData) && Array.isArray(itemData.rowIndices) && data
+          isRecord(itemData) && Array.isArray(itemData['rowIndices']) && data
             ? R.pipe(
-                itemData.rowIndices,
+                itemData['rowIndices'],
                 R.filter(
                   (idx): idx is number =>
                     typeof idx === 'number' &&
@@ -147,24 +147,24 @@ export function extractTargetFilePath(
   return !isRecord(params)
     ? undefined
     : (() => {
-        const itemData = params.data
+        const itemData = params['data']
         const fromItem = isRecord(itemData)
           ? (extractFilePath(itemData) ??
-            (typeof itemData.rowIndex === 'number' &&
+            (typeof itemData['rowIndex'] === 'number' &&
             data &&
-            itemData.rowIndex >= 0 &&
-            itemData.rowIndex < data.length
-              ? extractFilePath(data[itemData.rowIndex])
+            itemData['rowIndex'] >= 0 &&
+            itemData['rowIndex'] < data.length
+              ? extractFilePath(data[itemData['rowIndex']])
               : undefined))
           : undefined
 
         return fromItem !== undefined
           ? fromItem
-          : typeof params.dataIndex === 'number' &&
+          : typeof params['dataIndex'] === 'number' &&
               data &&
-              params.dataIndex >= 0 &&
-              params.dataIndex < data.length
-            ? extractFilePath(data[params.dataIndex])
+              params['dataIndex'] >= 0 &&
+              params['dataIndex'] < data.length
+            ? extractFilePath(data[params['dataIndex']])
             : undefined
       })()
 }
@@ -175,11 +175,11 @@ export function extractTargetFilePath(
 export function extractRawMouseEvent(params: unknown): RawMouseEventData | undefined {
   return !isRecord(params)
     ? undefined
-    : !isRecord(params.event)
+    : !isRecord(params['event'])
       ? undefined
-      : isRecord(params.event.event)
-        ? params.event.event
-        : params.event
+      : isRecord(params['event']['event'])
+        ? params['event']['event']
+        : params['event']
 }
 
 /**

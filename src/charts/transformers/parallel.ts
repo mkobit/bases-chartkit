@@ -7,13 +7,12 @@ import { STYLE_TOKENS } from './tokens'
 import * as R from 'remeda'
 
 export interface ParallelTransformerOptions extends BaseTransformerOptions {
-  readonly seriesProp?: string
+  readonly seriesProp?: string | undefined
   readonly dimensionLabels?: Readonly<Record<string, string>>
-  readonly layout?: 'horizontal' | 'vertical'
-  readonly smooth?: boolean
-  readonly lineOpacity?: number
-  readonly lineWidth?: number
-  readonly theme?: string
+  readonly layout?: 'horizontal' | 'vertical' | undefined
+  readonly smooth?: boolean | undefined
+  readonly lineOpacity?: number | undefined
+  readonly lineWidth?: number | undefined
   readonly parallelAxisDefault?: Readonly<Record<string, unknown>>
 }
 
@@ -174,16 +173,17 @@ export function createParallelChartOption(
           // ECharts wants fresh mutable axis (and per-axis data) arrays, same
           // boundary rule as the series `data` build below.
           parallelAxis: parallelAxis.map(
-            (
-              axis,
-            ): Readonly<{
+            ({
+              data: categories,
+              ...axis
+            }): Readonly<{
               readonly dim: number
               readonly name: string
               readonly type: 'value' | 'category'
               readonly data?: string[]
             }> => ({
               ...axis,
-              data: axis.data ? [...axis.data] : undefined,
+              ...(categories ? { data: [...categories] } : {}),
             }),
           ),
           series: [...series],

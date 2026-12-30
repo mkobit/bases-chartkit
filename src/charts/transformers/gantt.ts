@@ -360,7 +360,7 @@ export function createGanttChartOption(
     // isn't set explicitly — that would include the invisible '_start'
     // helper series (used to offset stacked bars), so pin `data` to the
     // real group names only.
-    legend: legendOption && { ...legendOption, data: Object.keys(groupedData) },
+    ...(legendOption ? { legend: { ...legendOption, data: Object.keys(groupedData) } } : {}),
     grid: {
       containLabel: true,
       left: '3%',

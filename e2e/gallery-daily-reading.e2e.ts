@@ -69,7 +69,7 @@ test.describe('gallery recipe: daily reading', () => {
         .toSorted((a, b) => a.path.localeCompare(b.path))
         .map(file => {
           const frontmatter = app.metadataCache.getFileCache(file)?.frontmatter
-          return { date: String(frontmatter?.Date), minutes: Number(frontmatter?.Minutes) }
+          return { date: String(frontmatter?.['Date']), minutes: Number(frontmatter?.['Minutes']) }
         }),
     )
     const start = await waitForChartDataPoint(page, { seriesIndex: 0, dataIndex: 19 })

@@ -68,7 +68,7 @@ export class TreeChartView extends BaseChartView {
   // previous root node to reconcile against, silently freezing the chart on
   // the empty first paint. `clear()` drops that stale view-state so every
   // render starts from a clean slate, same as a first mount.
-  protected executeRender(): void {
+  protected override executeRender(): void {
     this.chart?.clear()
     super.executeRender()
   }

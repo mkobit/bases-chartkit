@@ -102,7 +102,7 @@ export function validateReleaseMetadata(tag: string, metadataDir = '.'): Validat
   }
 
   const manifestVersion =
-    typeof manifestResult.data.version === 'string' ? manifestResult.data.version : undefined
+    typeof manifestResult.data['version'] === 'string' ? manifestResult.data['version'] : undefined
   if (manifestVersion !== tag) {
     return {
       ok: false,
@@ -111,7 +111,7 @@ export function validateReleaseMetadata(tag: string, metadataDir = '.'): Validat
   }
 
   const packageVersion =
-    typeof packageResult.data.version === 'string' ? packageResult.data.version : undefined
+    typeof packageResult.data['version'] === 'string' ? packageResult.data['version'] : undefined
   if (packageVersion !== tag) {
     return {
       ok: false,
@@ -120,9 +120,9 @@ export function validateReleaseMetadata(tag: string, metadataDir = '.'): Validat
   }
 
   const manifestMinAppVersion =
-    typeof manifestResult.data.minAppVersion === 'string' &&
-    manifestResult.data.minAppVersion.length > 0
-      ? manifestResult.data.minAppVersion
+    typeof manifestResult.data['minAppVersion'] === 'string' &&
+    manifestResult.data['minAppVersion'].length > 0
+      ? manifestResult.data['minAppVersion']
       : undefined
   if (manifestMinAppVersion === undefined) {
     return {

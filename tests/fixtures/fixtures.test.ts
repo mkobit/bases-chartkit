@@ -119,7 +119,7 @@ describe('Obsidian File Builder', () => {
     })
 
     // Verify it's actually a Temporal object
-    const created = file.frontmatter.created
+    const created = file.frontmatter['created']
     expect(created).toBeInstanceOf(Temporal.PlainDate)
     // Real runtime narrowing (instanceof) instead of an unverified cast.
     if (!(created instanceof Temporal.PlainDate)) {

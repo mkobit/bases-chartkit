@@ -10,7 +10,7 @@ import type { BaseTransformerOptions, BasesData } from './base'
 import { getAxisLabelOverlapOptions } from './axis-labels'
 import { extractFilePath, getNestedValue, safeToString, toFiniteNumber } from './bases-values'
 import { getCartesianGridOption } from './grid'
-import { getLegendOption } from './legend'
+import { getLegendEntry } from './legend'
 import { asTooltipFormatter } from './tooltip'
 import { formatValue } from './formatters'
 import * as R from 'remeda'
@@ -282,7 +282,7 @@ export function createComboChartOption(
       ),
     },
     grid: getCartesianGridOption(options, { hasDataZoomSlider: isCompact }),
-    ...(getLegendOption(options) ? { legend: getLegendOption(options) } : {}),
+    ...getLegendEntry(options),
     ...(dataZoomOptions.length > 0 ? { dataZoom: [...dataZoomOptions] } : {}),
   }
 

@@ -14,8 +14,8 @@ export class ChartModal extends Modal {
   private rafId: number | null = null
   private isClosed = false
   private readonly option: EChartsOption
-  private readonly theme?: string
-  private readonly accessibility?: ChartAccessibilityText
+  private readonly theme: string | undefined
+  private readonly accessibility: ChartAccessibilityText | undefined
 
   constructor(
     app: App,
@@ -29,7 +29,7 @@ export class ChartModal extends Modal {
     this.accessibility = accessibility
   }
 
-  onOpen() {
+  override onOpen() {
     this.isClosed = false
     const { contentEl } = this
     contentEl.empty()
@@ -60,7 +60,7 @@ export class ChartModal extends Modal {
     })
   }
 
-  onClose() {
+  override onClose() {
     this.isClosed = true
     if (this.rafId !== null) {
       window.cancelAnimationFrame(this.rafId)

@@ -3,7 +3,7 @@ import type { EChartsOption, BoxplotSeriesOption } from 'echarts'
 import prepareBoxplotData from 'echarts/extension/dataTool/prepareBoxplotData'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { getNestedValue, isRecord, safeToString } from './bases-values'
-import { getLegendOption } from './legend'
+import { getLegendEntry } from './legend'
 import { COLOR_TOKENS } from './tokens'
 import * as R from 'remeda'
 
@@ -132,7 +132,7 @@ export function createBoxplotChartOption(
       },
     },
     series: [...seriesOptions],
-    ...(getLegendOption(options) ? { legend: getLegendOption(options) } : {}),
+    ...getLegendEntry(options),
   }
   return opt
 }

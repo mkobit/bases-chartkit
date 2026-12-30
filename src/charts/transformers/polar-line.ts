@@ -2,7 +2,7 @@ import type { EChartsOption, LineSeriesOption, DatasetComponentOption } from 'ec
 import type { BaseTransformerOptions, BasesData } from './base'
 import { extractRowMetadata, getNestedValue, safeToString } from './bases-values'
 import { asDatasetSource } from './echarts-casts'
-import { getLegendOption } from './legend'
+import { getLegendEntry } from './legend'
 import { getTitleOption } from './title'
 import { resolveCircularLayout } from './circular-layout'
 import * as R from 'remeda'
@@ -93,8 +93,8 @@ export function createPolarLineChartOption(
         coordinateSystem: 'polar',
         datasetIndex: datasetIndex,
         encode: { angle: 'x', radius: 'y' },
-        smooth: isSmooth,
-        areaStyle: hasAreaStyle ? {} : undefined,
+        smooth: isSmooth ?? false,
+        ...(hasAreaStyle ? { areaStyle: {} } : {}),
         ...(isStacked ? { stack: 'total' } : {}),
       }
     },
@@ -128,7 +128,7 @@ export function createPolarLineChartOption(
     tooltip: {
       trigger: 'axis',
     },
-    ...(getLegendOption(options) ? { legend: getLegendOption(options) } : {}),
+    ...getLegendEntry(options),
   }
 
   return opt

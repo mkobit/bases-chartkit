@@ -14,7 +14,7 @@ const LABEL_PADDING_PX = 12
 
 export interface AxisLabelOverlapContext {
   readonly labels?: readonly string[]
-  readonly containerWidth?: number
+  readonly containerWidth?: number | undefined
 }
 
 export interface AxisLabelOverlapOptions {

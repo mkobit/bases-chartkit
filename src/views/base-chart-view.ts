@@ -150,7 +150,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     })
   }
 
-  onload(): void {
+  override onload(): void {
     this.plugin.registerChartView(this)
     this.registerDomEvent(this.containerEl, 'focusin', () => {
       this.plugin.setActiveChartView(this)
@@ -184,7 +184,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     }
   }
 
-  onunload() {
+  override onunload() {
     this.plugin.unregisterChartView(this)
     this.resizeController?.disconnect()
     this.resizeController = null

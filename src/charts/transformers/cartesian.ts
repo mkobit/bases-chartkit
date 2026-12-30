@@ -11,7 +11,7 @@ import { LARGE_SERIES_OPTIONS, PROGRESSIVE_SERIES_OPTIONS } from './base'
 import { getAxisLabelOverlapOptions } from './axis-labels'
 import { extractRowMetadata, getNestedValue, isRecord, safeToString } from './bases-values'
 import { getCartesianGridOption } from './grid'
-import { getLegendOption } from './legend'
+import { getLegendEntry } from './legend'
 import { asDatasetSource } from './echarts-casts'
 import { asTooltipFormatter } from './tooltip'
 import { formatValue } from './formatters'
@@ -262,7 +262,7 @@ export function createCartesianChartOption(
       ),
     },
     grid: getCartesianGridOption(options, { hasDataZoomSlider: isCompact && !flipAxis }),
-    ...(getLegendOption(options) ? { legend: getLegendOption(options) } : {}),
+    ...getLegendEntry(options),
     ...(dataZoomOptions.length > 0 ? { dataZoom: [...dataZoomOptions] } : {}),
   }
 

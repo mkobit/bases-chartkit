@@ -51,11 +51,11 @@ describe('load-test vault generator', () => {
     const rows = graphSpec ? graphSpec.sampleRows(TEST_SEED) : []
 
     for (const row of rows) {
-      expect(String(row.Source)).not.toBe(String(row.Target))
+      expect(String(row['Source'])).not.toBe(String(row['Target']))
     }
 
-    const nodes = new Set(rows.flatMap(row => [String(row.Source), String(row.Target)]))
-    const edges = new Set(rows.map(row => `${String(row.Source)}->${String(row.Target)}`))
+    const nodes = new Set(rows.flatMap(row => [String(row['Source']), String(row['Target'])]))
+    const edges = new Set(rows.map(row => `${String(row['Source'])}->${String(row['Target'])}`))
 
     expect(nodes.size).toBe(LOAD_TEST_COUNTS.graphNodes)
     expect(edges.size).toBe(LOAD_TEST_COUNTS.graphEdges)

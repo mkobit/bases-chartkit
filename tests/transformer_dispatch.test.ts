@@ -23,7 +23,7 @@ const seriesEntries = (option: EChartsOption): readonly unknown[] => {
 
 const seriesTypeAt = (option: EChartsOption, index: number): string | undefined => {
   const entry = seriesEntries(option)[index]
-  return isRecord(entry) && typeof entry.type === 'string' ? entry.type : undefined
+  return isRecord(entry) && typeof entry['type'] === 'string' ? entry['type'] : undefined
 }
 
 const seriesTypes = (option: EChartsOption): readonly (string | undefined)[] =>
@@ -203,7 +203,7 @@ describe('transformDataToChartOption title folding', () => {
     if (!isRecord(title)) {
       return
     }
-    expect(title.text).toBe('My chart')
+    expect(title['text']).toBe('My chart')
   })
 
   it('preserves a transformer-provided title text while folding in the description as subtext', () => {
@@ -220,7 +220,7 @@ describe('transformDataToChartOption title folding', () => {
     if (!isRecord(title)) {
       return
     }
-    expect(title.text).toBe('No dimensions specified')
-    expect(title.subtext).toBe('Extra context')
+    expect(title['text']).toBe('No dimensions specified')
+    expect(title['subtext']).toBe('Extra context')
   })
 })

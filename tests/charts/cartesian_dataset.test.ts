@@ -178,7 +178,7 @@ describe('Cartesian Chart Transformer (Dataset Architecture)', () => {
     const series = cartesianBarSeries(option)
     expect(series).toHaveLength(2)
     expect(series.every(s => s.stack === 'total')).toBe(true)
-    expect(series.every(s => s.encode?.x === 'y' && s.encode?.y === 'x')).toBe(true)
+    expect(series.every(s => s.encode?.['x'] === 'y' && s.encode?.['y'] === 'x')).toBe(true)
 
     const yAxis = Array.isArray(option.yAxis) ? option.yAxis[0] : option.yAxis
     expect(yAxis?.type).toBe('category')

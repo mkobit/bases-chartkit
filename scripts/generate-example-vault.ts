@@ -26,11 +26,11 @@ const DEFAULT_SEED = 20_260_722
 interface CliOptions {
   readonly seed: number
   // Registry chart types to generate. Undefined selects all of them.
-  readonly chartType?: readonly string[]
+  readonly chartType?: readonly string[] | undefined
   readonly dryRun: boolean
   readonly skipConfirm: boolean
   readonly load: boolean
-  readonly outDir?: string
+  readonly outDir?: string | undefined
 }
 
 function resolveSpecs(

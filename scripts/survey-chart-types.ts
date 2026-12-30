@@ -58,7 +58,7 @@ export const DEFAULT_WEBP_QUALITY = 90
 // Full surveys always write under .test-output/; --docs-only targets
 // docs/images/chart-types directly.
 export function resolveSurveyTheme(
-  rawSurveyTheme: string | undefined = process.env.SURVEY_THEME,
+  rawSurveyTheme: string | undefined = process.env['SURVEY_THEME'],
   rootDir: string = ROOT_DIR,
   docsOnly = false,
   outputPrefix = 'chart-types',
@@ -483,7 +483,7 @@ export async function runSurvey(deps: SurveyRunDeps = {}): Promise<number> {
     deps.resolveTheme ??
     (() =>
       resolveSurveyTheme(
-        process.env.SURVEY_THEME,
+        process.env['SURVEY_THEME'],
         ROOT_DIR,
         docsOnly,
         vaultDir === VAULT_DIR ? 'chart-types' : 'custom-vault',
@@ -548,7 +548,7 @@ async function main(): Promise<void> {
   }
   const exitCode = await runSurvey({
     docsOnly: values['docs-only'],
-    vaultDir: values.vault === undefined ? undefined : path.resolve(values.vault),
+    ...(values.vault === undefined ? {} : { vaultDir: path.resolve(values.vault) }),
   })
   process.exit(exitCode)
 }

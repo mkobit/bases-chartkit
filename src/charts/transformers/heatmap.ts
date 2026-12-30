@@ -7,9 +7,9 @@ import type {
 import type { BaseTransformerOptions, BasesData } from './base'
 import { getAxisLabelOverlapOptions } from './axis-labels'
 import { extractRowMetadata, getNestedValue, isRecord, minMax, safeToString } from './bases-values'
-import { getLegendOption } from './legend'
+import { getLegendEntry } from './legend'
 import { asTooltipFormatter } from './tooltip'
-import { formatCompactVisualMapLabel } from './visual-map'
+import { formatCompactVisualMapLabel, getVisualMapVerticalPosition } from './visual-map'
 import { DEFAULT_SEQUENTIAL_COLOR_GRADIENT } from './palette'
 import { COLOR_TOKENS, STYLE_TOKENS } from './tokens'
 import * as R from 'remeda'
@@ -162,8 +162,7 @@ export function createHeatmapChartOption(
     calculable: true,
     orient: options?.visualMapOrient ?? 'horizontal',
     left: options?.visualMapLeft ?? 'center',
-    bottom: options?.visualMapTop !== undefined ? undefined : 4,
-    top: options?.visualMapTop,
+    ...getVisualMapVerticalPosition(options?.visualMapTop, 4),
     type: options?.visualMapType ?? 'continuous',
     formatter: formatCompactVisualMapLabel,
     dimension: 2,
@@ -202,7 +201,7 @@ export function createHeatmapChartOption(
     },
     visualMap: visualMapOption,
     series: [seriesItem],
-    ...(getLegendOption(options) ? { legend: getLegendOption(options) } : {}),
+    ...getLegendEntry(options),
   }
 
   return opt

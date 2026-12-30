@@ -49,7 +49,7 @@ export interface GaugeTransformerOptions extends BaseTransformerOptions {
   readonly min?: number
   readonly max?: number
   readonly aggregation?: GaugeAggregation
-  readonly colorBands?: ReadonlyArray<GaugeColorBand>
+  readonly colorBands?: ReadonlyArray<GaugeColorBand> | undefined
 }
 
 // ECharts' GaugeColorStop is the fixed 2-tuple `[number, ColorString]`; a

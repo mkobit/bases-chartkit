@@ -216,8 +216,8 @@ describe('registerChartCliHandlers', () => {
     const empty = await invokeHandler(ctx.handlers(), 'bases-chartkit:validate-option', {
       option: '   ',
     })
-    expect(empty.ok).toBe(true)
-    expect(empty.kind).toBe('empty')
+    expect(empty['ok']).toBe(true)
+    expect(empty['kind']).toBe('empty')
 
     const invalidJson = ValidateErrorSchema.parse(
       await invokeHandler(ctx.handlers(), 'bases-chartkit:validate-option', {
