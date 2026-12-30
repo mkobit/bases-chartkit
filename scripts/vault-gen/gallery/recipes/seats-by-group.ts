@@ -20,7 +20,7 @@ const HALF_DONUT_OPTION = {
     itemStyle: { borderRadius: 4 },
     label: {
       position: 'inner',
-      formatter: '{c}',
+      formatter: '{@value}',
       color: '#ffffff',
       textBorderColor: '#1c1c1c',
       textBorderWidth: 2,

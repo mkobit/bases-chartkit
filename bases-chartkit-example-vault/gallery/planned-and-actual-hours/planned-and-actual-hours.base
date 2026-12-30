@@ -67,7 +67,7 @@ views:
       legend:
         top: 8
         left: 12
-        right: 80
+        width: 76%
       tooltip:
         trigger: axis
         axisPointer:

@@ -36,7 +36,7 @@ const PLANNED_AND_ACTUAL_OPTION = toYamlOption({
       },
     })),
   ],
-  legend: { top: 8, left: 12, right: 80 },
+  legend: { top: 8, left: 12, width: '76%' },
   tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
   grid: { left: 60, right: 24, top: 88, bottom: 40 },
   xAxis: { type: 'category', axisLabel: { hideOverlap: true } },
