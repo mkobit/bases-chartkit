@@ -1,244 +1,49 @@
-import type {
-  EChartsOption,
-  EffectScatterSeriesOption,
-  DatasetComponentOption,
-  VisualMapComponentOption,
-} from 'echarts'
-import type { BaseTransformerOptions, BasesData } from './base'
+import type { EChartsOption, EffectScatterSeriesOption } from 'echarts'
+import type { BasesData } from './base'
 import { PROGRESSIVE_SERIES_OPTIONS } from './base'
-import {
-  extractRowMetadata,
-  getNestedValue,
-  isNumericAxisValues,
-  isRecord,
-  minMax,
-  safeToString,
-  toFiniteNumber,
-} from './bases-values'
 import { getLegendEntry } from './legend'
-import { asDatasetSource, asDimensionName } from './echarts-casts'
-import { asTooltipFormatter } from './tooltip'
-import { formatCompactVisualMapLabel, getVisualMapVerticalPosition } from './visual-map'
-import * as R from 'remeda'
-
-export interface EffectScatterTransformerOptions extends BaseTransformerOptions {
-  readonly seriesProp?: string
-  readonly sizeProp?: string
-  readonly sizeLabel?: string
-}
-
-interface ScatterDataPoint {
-  readonly x: string | number | null
-  readonly y: number | null
-  readonly s: string
-  readonly size?: number
-  readonly rowIndex: number
-  readonly filePath?: string
-}
-
-function isScatterDataPoint(val: unknown): val is ScatterDataPoint {
-  return isRecord(val) && 'x' in val && 'y' in val && 's' in val
-}
-
-export interface EffectScatterTooltipParam {
-  readonly seriesName?: string
-  readonly marker?: string
-  // See scatter.ts's identical comment: ECharts' CallbackDataParams.value for
-  // an object-row dataset source is the WHOLE raw row, not a single scalar --
-  // and (also as in scatter.ts) that object-row shape means the default
-  // formatter-less tooltip can never label multi-dim values via `dimensions`/
-  // `displayName` here either, so a custom formatter is required.
-  readonly value: unknown
-}
-
-// See scatter.ts's identical comment for why this is required at all.
-function formatTooltip(
-  param: EffectScatterTooltipParam,
-  xLabel: string,
-  yLabel: string,
-  sizeLabel?: string,
-): string {
-  const row = isScatterDataPoint(param.value) ? param.value : null
-  if (!row) {
-    return ''
-  }
-  const marker = param.marker ?? ''
-  const header = param.seriesName ? `${marker}<b>${param.seriesName}</b><br/>` : ''
-  const xText = row.x === null ? '-' : String(row.x)
-  const yText = row.y === null ? '-' : row.y.toLocaleString('en-US')
-  const sizeLine =
-    sizeLabel && row.size !== undefined
-      ? `<br/>${sizeLabel}: ${row.size.toLocaleString('en-US')}`
-      : ''
-  return `${header}${xLabel}: ${xText}<br/>${yLabel}: ${yText}${sizeLine}`
-}
+import { buildScatterPointParts } from './scatter-points'
+import type { ScatterPointOptions } from './scatter-points'
 
 export function createEffectScatterChartOption(
   data: BasesData,
   xProp: string,
   yProp: string,
-  options?: EffectScatterTransformerOptions,
+  options?: ScatterPointOptions,
 ): EChartsOption {
-  const seriesProp = options?.seriesProp
-  const sizeProp = options?.sizeProp
-  const xAxisLabel = options?.xAxisLabel ?? xProp
-  const yAxisLabel = options?.yAxisLabel ?? yProp
-  const xAxisRotate = options?.xAxisLabelRotate ?? 0
+  const parts = buildScatterPointParts(data, xProp, yProp, options)
 
-  const isNumericX = isNumericAxisValues(R.map(data, item => getNestedValue(item, xProp)))
-
-  const normalizedData: ReadonlyArray<ScatterDataPoint> = R.map(
-    data,
-    (item, index): ScatterDataPoint => {
-      const xRaw = getNestedValue(item, xProp)
-      const yRaw = Number(getNestedValue(item, yProp))
-      const sRaw = seriesProp ? getNestedValue(item, seriesProp) : undefined
-      const sizeRaw = sizeProp ? Number(getNestedValue(item, sizeProp)) : undefined
-      const meta = extractRowMetadata(item, index)
-
-      return {
-        x: isNumericX
-          ? toFiniteNumber(xRaw)
-          : xRaw === undefined || xRaw === null
-            ? 'Unknown'
-            : safeToString(xRaw),
-        y: Number.isNaN(yRaw) ? null : yRaw,
-        s: seriesProp && sRaw !== undefined && sRaw !== null ? safeToString(sRaw) : yAxisLabel,
-        ...(sizeRaw !== undefined ? { size: Number.isNaN(sizeRaw) ? 0 : sizeRaw } : {}),
-        rowIndex: meta.rowIndex,
-        ...(meta.filePath !== undefined ? { filePath: meta.filePath } : {}),
-      }
-    },
-  )
-
-  const xAxisData: readonly string[] = isNumericX
-    ? []
-    : R.pipe(
-        normalizedData,
-        R.map(d => d.x),
-        R.filter((x): x is string => typeof x === 'string'),
-        R.unique(),
-      )
-
-  const seriesNames: readonly string[] = R.pipe(
-    normalizedData,
-    R.map(d => d.s),
-    R.unique(),
-  )
-
-  const sourceDataset: DatasetComponentOption = {
-    source: asDatasetSource(normalizedData),
-  }
-
-  const filterDatasets: ReadonlyArray<DatasetComponentOption> = seriesNames.map(
-    (name): DatasetComponentOption => ({
-      transform: {
-        type: 'filter',
-        config: { dimension: 's', value: name },
-      },
+  const series: ReadonlyArray<EffectScatterSeriesOption> = parts.series.map(
+    (point): EffectScatterSeriesOption => ({
+      name: point.name,
+      type: 'effectScatter',
+      ...PROGRESSIVE_SERIES_OPTIONS,
+      datasetIndex: point.datasetIndex,
+      encode: { x: 'x', y: 'y', tooltip: [...point.tooltipDimensions] },
     }),
   )
 
-  const datasets: ReadonlyArray<DatasetComponentOption> = [sourceDataset, ...filterDatasets]
-
-  const visualMapOption: Readonly<VisualMapComponentOption> | undefined =
-    !sizeProp && !options?.visualMapType
-      ? undefined
-      : ((): VisualMapComponentOption => {
-          const sizes: readonly number[] = sizeProp
-            ? R.pipe(
-                normalizedData,
-                R.map(d => d.size),
-                R.filter((d): d is number => d !== undefined),
-              )
-            : []
-          const sizeRange = minMax(sizes)
-          const dataMin = sizeRange?.min ?? 0
-          const dataMax = sizeRange?.max ?? 10
-
-          const finalMinVal = options?.visualMapMin !== undefined ? options.visualMapMin : dataMin
-          const finalMaxVal = options?.visualMapMax !== undefined ? options.visualMapMax : dataMax
-
-          return {
-            min: finalMinVal,
-            max: finalMaxVal,
-            calculable: true,
-            orient: options?.visualMapOrient ?? 'horizontal',
-            left: options?.visualMapLeft ?? 'center',
-            ...getVisualMapVerticalPosition(options?.visualMapTop, '0%'),
-            type: options?.visualMapType ?? 'continuous',
-            formatter: formatCompactVisualMapLabel,
-            ...(sizeProp ? { dimension: asDimensionName('size') } : {}),
-            inRange: {
-              ...(options?.visualMapColor ? { color: [...options.visualMapColor] } : {}),
-              ...(sizeProp ? { symbolSize: [10, 50] } : {}),
-            },
-          }
-        })()
-
-  const seriesOptions: ReadonlyArray<EffectScatterSeriesOption> = seriesNames.map(
-    (name, idx): EffectScatterSeriesOption => {
-      const datasetIndex = idx + 1
-
-      return {
-        name: name,
-        type: 'effectScatter',
-        ...PROGRESSIVE_SERIES_OPTIONS,
-        datasetIndex: datasetIndex,
-        encode: {
-          x: 'x',
-          y: 'y',
-          tooltip: sizeProp ? ['x', 'y', 'size', 's'] : ['x', 'y', 's'],
-        },
-        ...(sizeProp && !visualMapOption
-          ? {
-              symbolSize: (val: unknown) => {
-                return isScatterDataPoint(val) && val.size !== undefined
-                  ? Math.max(0, Number(val.size))
-                  : 10
-              },
-            }
-          : {}),
-      }
-    },
-  )
-
-  const opt: EChartsOption = {
-    dataset: [...datasets],
+  return {
+    dataset: [...parts.datasets],
     xAxis: {
-      ...(isNumericX
+      ...(parts.isNumericX
         ? { type: 'value' }
-        : {
-            type: 'category',
-            data: [...xAxisData],
-          }),
-      name: xAxisLabel,
+        : { type: 'category', data: [...parts.xCategories] }),
+      name: options?.xAxisLabel ?? xProp,
       splitLine: { show: true },
       axisLabel: {
-        rotate: xAxisRotate,
+        rotate: options?.xAxisLabelRotate ?? 0,
         hideOverlap: true,
       },
     },
     yAxis: {
       type: 'value',
-      name: yAxisLabel,
+      name: options?.yAxisLabel ?? yProp,
       splitLine: { show: true },
     },
-    series: [...seriesOptions],
-    tooltip: {
-      trigger: 'item',
-      formatter: asTooltipFormatter((param: EffectScatterTooltipParam) =>
-        formatTooltip(
-          param,
-          xAxisLabel,
-          yAxisLabel,
-          sizeProp ? (options?.sizeLabel ?? sizeProp) : undefined,
-        ),
-      ),
-    },
+    series: [...series],
+    tooltip: parts.tooltip,
     ...getLegendEntry(options),
-    ...(visualMapOption ? { visualMap: visualMapOption } : {}),
+    ...(parts.visualMap ? { visualMap: parts.visualMap } : {}),
   }
-
-  return opt
 }

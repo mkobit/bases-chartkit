@@ -30,7 +30,6 @@ functional/no-conditional-statements:
   - src/charts/transformers/circular-layout.ts
   - src/charts/transformers/combo.ts
   - src/charts/transformers/dates.ts
-  - src/charts/transformers/effect-scatter.ts
   - src/charts/transformers/formatters.ts
   - src/charts/transformers/gantt.ts
   - src/charts/transformers/gauge.ts
@@ -39,9 +38,7 @@ functional/no-conditional-statements:
   - src/charts/transformers/palette.ts
   - src/charts/transformers/pictorial-bar.ts
   - src/charts/transformers/pie.ts
-  - src/charts/transformers/polar-scatter.ts
   - src/charts/transformers/radar.ts
-  - src/charts/transformers/scatter.ts
   - src/charts/transformers/theme-river.ts
   - src/charts/transformers/title.ts
   - src/charts/transformers/visual-map.ts
