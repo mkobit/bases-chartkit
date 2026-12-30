@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test'
+import { init, registerTheme } from 'echarts'
 import {
   extractObsidianCssTokens,
   buildEChartsThemeFromObsidian,
@@ -203,6 +204,46 @@ describe('obsidian-theme', () => {
       expect(legend.pageIconColor).toBe('#ffffff')
       expect(legend.pageIconInactiveColor).toBe('#333333')
       expect(legend.pageTextStyle.color).toBe('#a0a0a0')
+    })
+  })
+
+  describe('matrix colors', () => {
+    it('draws row and column headers in the muted Obsidian text color', () => {
+      const textMuted = '#a0a0a1'
+      registerTheme(
+        'matrix-test',
+        buildEChartsThemeFromObsidian({
+          darkMode: true,
+          backgroundPrimary: '#1e1e1e',
+          backgroundSecondary: '#252526',
+          backgroundModifierBorder: '#333333',
+          textNormal: '#ffffff',
+          textMuted,
+          textFaint: '#606060',
+          textAccent: '#7b68ee',
+          interactiveAccent: '#7b68ee',
+          palette: ['#7b68ee', '#409eff', '#67c23a'],
+        }),
+      )
+      const chart = init(null, 'matrix-test', {
+        renderer: 'svg',
+        ssr: true,
+        width: 400,
+        height: 300,
+      })
+      try {
+        chart.setOption({ matrix: { x: { data: ['Sleep'] }, y: { data: ['Mood'] } } })
+        chart.renderToSVGString()
+        const colors = chart
+          .getZr()
+          .storage.getDisplayList()
+          .flatMap(({ style }) =>
+            style['text'] === 'Sleep' || style['text'] === 'Mood' ? [style['fill']] : [],
+          )
+        expect(colors).toEqual([textMuted, textMuted])
+      } finally {
+        chart.dispose()
+      }
     })
   })
 
