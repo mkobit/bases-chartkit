@@ -80,6 +80,7 @@
       "name": "Treemap",
       "path_prop": "Path property (e.g. \"Folder/Subfolder\")",
       "path_placeholder": "Select path property",
+      "root": "All",
       "value_prop": "Value property",
       "value_prop_placeholder": "Select value property"
     },

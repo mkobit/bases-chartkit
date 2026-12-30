@@ -4,7 +4,10 @@ import { asTreemapData } from './echarts-casts'
 import { buildHierarchy } from './hierarchy'
 import { COLOR_TOKENS, STYLE_TOKENS } from './tokens'
 
-export type TreemapTransformerOptions = BaseTransformerOptions
+export interface TreemapTransformerOptions extends BaseTransformerOptions {
+  /** Name of the root in the breadcrumb, where users return after they zoom in. */
+  readonly rootName?: string | undefined
+}
 
 export function createTreemapChartOption(
   data: BasesData,
@@ -27,6 +30,8 @@ export function createTreemapChartOption(
 
   const seriesItem: TreemapSeriesOption = {
     type: 'treemap',
+    // ECharts names the root node after the series.
+    ...(options?.rootName ? { name: options.rootName } : {}),
     data: [...asTreemapData(hierarchyData)],
     left: '3%',
     right: '3%',

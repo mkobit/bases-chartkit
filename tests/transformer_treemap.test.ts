@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'bun:test'
+import { init } from 'echarts'
 import { transformDataToChartOption } from '../src/charts/transformer'
 import type { EChartsOption, TreemapSeriesOption } from 'echarts'
 
@@ -80,6 +81,25 @@ describe('Treemap Transformer', () => {
 
     const series = treemapSeriesList(option)
     expect(series[0]?.breadcrumb?.show).toBe(true)
+  })
+
+  it('shows the root name in the breadcrumb', () => {
+    const option = transformDataToChartOption(
+      [{ path: 'A/B', val: 10 }],
+      'path',
+      'val',
+      'treemap',
+      {
+        rootName: 'All folders',
+      },
+    )
+    const chart = init(null, undefined, { renderer: 'svg', ssr: true, width: 600, height: 400 })
+    try {
+      chart.setOption({ ...option, animation: false })
+      expect(chart.renderToSVGString()).toContain('All folders')
+    } finally {
+      chart.dispose()
+    }
   })
 
   it("should use a transparent border instead of ECharts' hardcoded white default", () => {
