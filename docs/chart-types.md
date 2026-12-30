@@ -165,7 +165,7 @@ views:
 ```
 
 ## combo
-_Screenshot pending._
+![combo example](images/chart-types/gallery-monthly-costs--monthly-costs-and-budget-variance.webp)
 
 Shows a primary bar or line series (`primaryType`: `bar` or `line`, with optional `seriesProp` and `primaryStack`) together with an optional overlay series (`overlayProp`, with `overlayType`: `line`, `bar`, or `scatter`).
 Set `overlayDualAxis` to `true` (default) to plot the overlay on a secondary right Y-axis, and use `overlayYAxisLabel`, `overlayYAxisFormat`, `smooth`, or `showSymbol` to customize its appearance.
@@ -195,7 +195,7 @@ views:
 ```
 
 ## echarts
-_Screenshot pending._
+![echarts example](images/chart-types/gallery-sleep-and-exercise-matrix--sleep-and-exercise-matrix.webp)
 
 Renders a custom Apache ECharts option written as YAML in `echartsOption`.
 Include a `dataset` entry with `id: bases` so the plugin injects the active Bases query rows (`dimensions`, `source`, and per-row `_file` for note interactivity).
