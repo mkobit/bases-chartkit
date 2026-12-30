@@ -11,6 +11,8 @@ export async function initializeI18n(language = DEFAULT_LANGUAGE): Promise<void>
     fallbackLng: DEFAULT_LANGUAGE,
     // Without this, Traditional Chinese (`zh-TW`) would use the Simplified Chinese text.
     load: 'currentOnly',
+    // The plugin shows the texts as plain text, so HTML codes such as `&quot;` are incorrect.
+    interpolation: { escapeValue: false },
     resources: {
       en: { translation: en },
       zh: { translation: zh },

@@ -43,7 +43,8 @@
       "copy_png_unavailable": "No chart available to copy",
       "copy_png_error": "Failed to copy chart to clipboard",
       "chart_name_default": "Chart",
-      "rows_truncated": "Showing first {{shown}} of {{total}} notes."
+      "rows_truncated": "Showing first {{shown}} of {{total}} notes.",
+      "incorrect_value": "The value {{value}} is not correct for \"{{option}}\" ({{key}})."
     },
     "axis": {
       "x_label": "X-axis label",

@@ -118,6 +118,8 @@ For example, in Visual Studio Code, install the [YAML extension](https://marketp
 The schema reports missing required options and incorrect values.
 It does not report unknown keys, because Obsidian and other plugins add their own keys.
 
+If a view has a value that the chart cannot read, the chart uses the default value and shows a message at its lower edge.
+
 ### Note interactivity
 
 Charts link back to the source notes in your vault:

@@ -198,6 +198,22 @@ interface OptionReader {
   readonly get: (key: string) => unknown
 }
 
+export interface IncorrectValue {
+  readonly option: ViewOption
+  readonly value: unknown
+}
+
+/** Finds the values that the chart cannot read. An empty value is the same as no value. */
+export function findIncorrectValues(
+  config: OptionReader,
+  options: readonly ViewOption[],
+): readonly IncorrectValue[] {
+  return options
+    .map(option => ({ option, value: config.get(option.key) }))
+    .filter(({ value }) => value !== undefined && value !== null && value !== '')
+    .filter(({ option, value }) => !option.schema.safeParse(value).success)
+}
+
 /** Reads an option from the view. A value that does not agree with the schema gives `undefined`. */
 export function readOption<Value>(
   config: OptionReader,

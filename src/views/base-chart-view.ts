@@ -23,7 +23,7 @@ import {
   VISUAL_MAP_ORIENT,
   VISUAL_MAP_TYPE,
 } from './options/common-options'
-import { readOption, type ViewOption } from './options/view-option'
+import { findIncorrectValues, readOption, type ViewOption } from './options/view-option'
 import { VIEW_OPTIONS } from './options/view-options'
 import { formatErrorMessage } from './error-message'
 import {
@@ -68,6 +68,8 @@ function isMouseEvent(event: UserEvent): event is MouseEvent {
 // Theme names that work without a custom theme in the plugin settings.
 const BUILT_IN_THEME_NAMES: readonly string[] = ['default', 'dark']
 
+const MAX_NOTICE_VALUE_LENGTH = 40
+
 export abstract class BaseChartView extends BasesView implements HoverParent {
   abstract override readonly type: RegisteredChartViewType
   public hoverPopover: HoverPopover | null = null
@@ -77,7 +79,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
   readonly chartEl: HTMLElement
   readonly summaryEl: HTMLElement
   readonly statusEl: HTMLElement
-  readonly truncationEl: HTMLElement
+  readonly noticeEl: HTMLElement
   readonly plugin: BarePlugin
   protected chart: echarts.ECharts | null = null
   private appliedTheme: string | undefined
@@ -145,11 +147,11 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
       })
     this.chartEl = this.containerEl.createDiv({ cls: 'bases-echarts' })
     this.statusEl = this.containerEl.createDiv({ cls: 'bases-echarts-prompt bases-echarts-hidden' })
-    this.truncationEl = this.containerEl.createDiv({
-      cls: 'bases-chart-truncation bases-echarts-hidden',
+    this.noticeEl = this.containerEl.createDiv({
+      cls: 'bases-chart-notice bases-echarts-hidden',
     })
-    if (typeof this.truncationEl.setAttribute === 'function') {
-      this.truncationEl.setAttribute('role', 'status')
+    if (typeof this.noticeEl.setAttribute === 'function') {
+      this.noticeEl.setAttribute('role', 'status')
     }
     this.summaryEl = this.containerEl.createDiv({ cls: 'bases-chart-sr-only' })
     applyChartAccessibility(this.chartEl, this.summaryEl, {
@@ -571,7 +573,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     }
     const option = preserveChartInteractionState(this.chart, rawOption)
     const rendered = this.applyResolvedChartOption(option)
-    this.updateTruncationNotice(rendered)
+    this.updateNotice(rendered)
     this.lastRenderedWidth = rendered ? currentWidth : null
     this.updateChartAccessibility(data, rendered ? option : null)
   }
@@ -581,7 +583,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     const statusMessage = this.getEmptyOrMissingConfigMessage(data)
     const option = statusMessage === null && data ? this.resolveChartOption(data) : null
     const rendered = this.applyResolvedChartOption(option, statusMessage)
-    this.updateTruncationNotice(rendered)
+    this.updateNotice(rendered)
     this.lastRenderedWidth = rendered ? this.getContainerWidth() : null
     this.updateChartAccessibility(data, rendered ? option : null)
   }
@@ -595,20 +597,36 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     }
   }
 
-  private updateTruncationNotice(hasChart: boolean): void {
+  private getNotices(): readonly string[] {
     const totalRows = this.data?.data?.length ?? 0
-    if (hasChart && totalRows > DEFAULT_MAX_CHART_ROWS) {
-      this.truncationEl.setText(
-        t('views.common.rows_truncated', {
-          shown: DEFAULT_MAX_CHART_ROWS.toLocaleString('en-US'),
-          total: totalRows.toLocaleString('en-US'),
+    const truncation =
+      totalRows > DEFAULT_MAX_CHART_ROWS
+        ? [
+            t('views.common.rows_truncated', {
+              shown: DEFAULT_MAX_CHART_ROWS.toLocaleString('en-US'),
+              total: totalRows.toLocaleString('en-US'),
+            }),
+          ]
+        : []
+    const incorrectValues = findIncorrectValues(this.config, VIEW_OPTIONS[this.type]).map(
+      ({ option, value }) =>
+        t('views.common.incorrect_value', {
+          value: R.truncate(JSON.stringify(value), MAX_NOTICE_VALUE_LENGTH),
+          option: option.toControl().displayName,
+          key: option.key,
         }),
-      )
-      this.truncationEl.classList.remove('bases-echarts-hidden')
-      return
+    )
+    return [...truncation, ...incorrectValues]
+  }
+
+  private updateNotice(hasChart: boolean): void {
+    const notices = hasChart ? this.getNotices() : []
+    this.noticeEl.setText(notices.join('\n'))
+    if (notices.length > 0) {
+      this.noticeEl.classList.remove('bases-echarts-hidden')
+    } else {
+      this.noticeEl.classList.add('bases-echarts-hidden')
     }
-    this.truncationEl.classList.add('bases-echarts-hidden')
-    this.truncationEl.setText('')
   }
 
   /** The label of each option that the chart needs, by the key of the option. */
@@ -720,7 +738,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
   protected showStatusError(message: string): void {
     this.chart?.dispose()
     this.chart = null
-    this.updateTruncationNotice(false)
+    this.updateNotice(false)
     this.chartEl.classList.add('bases-echarts-hidden')
     this.statusEl.classList.remove('bases-echarts-hidden', 'bases-echarts-prompt')
     this.statusEl.classList.add('bases-echarts-error')
