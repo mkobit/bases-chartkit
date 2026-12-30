@@ -1,8 +1,9 @@
-import { describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'bun:test'
 import * as fs from 'node:fs/promises'
 import * as os from 'node:os'
 import * as path from 'node:path'
 import { connectCdp } from '../e2e/cdp/client'
+import type { CdpClient } from '../e2e/cdp/client'
 import { createObsidianPage } from '../e2e/fixtures/obsidian'
 import {
   baseFileSlug,
@@ -159,6 +160,44 @@ describe('collectChartViews', () => {
   })
 })
 
+let stubServers: readonly Bun.Server<undefined>[] = []
+
+// A renderer that shows one canvas and gives a fixed chart status.
+async function connectStubClient(status: string): Promise<CdpClient> {
+  const server = Bun.serve({
+    hostname: '127.0.0.1',
+    port: 0,
+    fetch: (req, srv) =>
+      srv.upgrade(req) ? undefined : new Response('Upgrade required', { status: 400 }),
+    websocket: {
+      message(ws, raw) {
+        const request: {
+          readonly id?: number
+          readonly method?: string
+          readonly params?: { readonly expression?: string }
+        } = JSON.parse(String(raw))
+        const expression = request.params?.expression ?? ''
+        const value = expression.includes('getBoundingClientRect')
+          ? { x: 0, y: 0, width: 10, height: 10 }
+          : expression.includes('quietMs')
+            ? status
+            : 1
+        const result =
+          request.method === 'Runtime.evaluate'
+            ? { result: { value } }
+            : { data: Buffer.from('image').toString('base64') }
+        ws.send(JSON.stringify({ id: request.id, result }))
+      },
+    },
+  })
+  stubServers = [...stubServers, server]
+  return connectCdp(`ws://127.0.0.1:${server.port}`)
+}
+
+afterAll(async () => {
+  await Promise.all(stubServers.map(server => server.stop(true)))
+})
+
 describe('captureCanvasScreenshot and captureView', () => {
   test('captures canvas bounding rect clip via CDP and writes PNG file', async () => {
     let capturedParams: readonly unknown[] = []
@@ -268,6 +307,31 @@ describe('captureCanvasScreenshot and captureView', () => {
       await fs.rm(tempOut, { recursive: true, force: true })
     }
   })
+
+  test.each([
+    { status: 'missing', chartType: 'bar-chart', ok: false },
+    { status: 'animating', chartType: 'bar-chart', ok: false },
+    { status: 'animating', chartType: 'effect-scatter-chart', ok: false },
+    { status: 'settled', chartType: 'bar-chart', ok: true },
+  ])(
+    'a $status $chartType view gives a capture with ok: $ok',
+    async ({ status, chartType, ok }) => {
+      const page = createObsidianPage(await connectStubClient(status))
+      const outDir = await fs.mkdtemp(path.join(os.tmpdir(), 'bck-survey-status-'))
+      try {
+        const result = await captureView(
+          page,
+          { baseFile: 'a/A.base', viewName: 'View', chartType },
+          outDir,
+          5_000,
+        )
+        expect(result.ok).toBe(ok)
+        expect(await fs.readdir(outDir)).toEqual(ok ? ['a-a--view.webp'] : [])
+      } finally {
+        await fs.rm(outDir, { recursive: true, force: true })
+      }
+    },
+  )
 
   test('returns ok: false with error message when view capture fails', async () => {
     const server = Bun.serve({

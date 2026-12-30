@@ -15,36 +15,8 @@
 //   count as differing -- default 0 (any non-identical byte counts). This is
 //   a reporting tool, not a pass/fail gate: it always exits 0.
 //
-// Written for bck-6gf (chart-type doc screenshots weren't pixel-deterministic
-// across separate docs:screenshots:headless runs). Two back-to-back runs on
-// 2026-08-18, after adding a `waitForVaultIndexed` wait to
-// e2e/survey/chart-types.survey.ts (it previously only waited for
-// `onLayoutReady`, not for Obsidian's "Indexing vault..." banner to clear --
-// that banner was overlapping whichever chart(s) happened to be captured
-// during the vault's post-layout indexing window, which is exactly what
-// produced bck-6gf's original "unrelated chart types with an identical diff
-// footprint" clue), came out to 60/65 screenshots byte-identical at
-// threshold=0. The remaining charts that can differ, and why, going forward:
-//   - graph (~4%): ECharts' force-directed layout (layout: 'force') is an
-//     iterative physics simulation with no seed control; ~510 settle
-//     iterations are float-summation-order sensitive, which can converge to
-//     visibly different final node positions across independent process
-//     launches.
-//   - effect-scatter, effect-scatter-sized-by-population (~2-14%): the
-//     `effectScatter` series type's default rippleEffect animates
-//     perpetually (it never fires a final 'finished' state the way an
-//     entrance animation does) -- a screenshot is inherently a snapshot of
-//     whatever ripple phase is active at capture time.
-// None of these are software-rasterizer/font-hinting variance -- the
-// 60/65 exact-match rate is itself evidence that SwiftShader rendering
-// (forced via e2e/fixtures/obsidian.ts's --disable-gpu* flags, added for
-// bck-to4) is deterministic across launches on this machine. A
-// review-gate threshold (see bck-ghj) should treat the three chart types
-// above as expected-to-differ (skip, or a generous per-type tolerance) and
-// hold everything else to a near-zero threshold -- the one remaining
-// non-excluded diff seen in this run (area/Formula, 0.19%/788px, scattered
-// sub-pixel AA jitter around date-axis label glyphs) suggests a threshold
-// around 1% is a safe, well-justified floor for those.
+// Two captures of the same code must be identical. The survey waits for the last
+// frame and freezes the effect scatter ripple.
 import * as fs from 'node:fs/promises'
 import * as path from 'node:path'
 import * as zlib from 'node:zlib'

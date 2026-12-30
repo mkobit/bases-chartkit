@@ -416,7 +416,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     this.executeRender()
   }
 
-  private initChart(): echarts.ECharts {
+  protected initChart(): echarts.ECharts {
     const chart = echarts.init(this.chartEl, this.getTheme())
     this.setupInteractivity(chart)
     return chart
@@ -547,6 +547,15 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     return typeof this.containerEl.clientWidth === 'number' && this.containerEl.clientWidth === 0
   }
 
+  // `resize()` draws the chart again even if the size is the same. A force layout
+  // then starts again from the current node positions.
+  private resizeChart(chart: echarts.ECharts): void {
+    const { clientWidth, clientHeight } = this.chartEl
+    if (clientWidth !== chart.getWidth() || clientHeight !== chart.getHeight()) {
+      chart.resize()
+    }
+  }
+
   private handleContainerResize(): void {
     if (!this.config) {
       return
@@ -561,17 +570,17 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     }
     const currentWidth = this.getContainerWidth()
     if (!shouldRecalculateLayoutOnResize(this.lastRenderedWidth, currentWidth)) {
-      this.chart.resize()
+      this.resizeChart(this.chart)
       return
     }
     const data = this.getBasesData()
     if (!data) {
-      this.chart.resize()
+      this.resizeChart(this.chart)
       return
     }
     const rawOption = this.resolveChartOption(data)
     if (!rawOption) {
-      this.chart.resize()
+      this.resizeChart(this.chart)
       return
     }
     const option = preserveChartInteractionState(this.chart, rawOption)

@@ -63,6 +63,7 @@ describe('Graph Transformer', () => {
     const series = firstGraphSeries(result)
     expect(series.type).toBe('graph')
     expect(series.layout).toBe('force')
+    expect(series.force?.initLayout).toBe('circular')
 
     // Nodes should include A, B, C, D
     const nodeNames = graphNodes(result)

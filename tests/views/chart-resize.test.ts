@@ -449,6 +449,14 @@ describe('BaseChartView pane resize recalculation', () => {
     expect(tracked.setOptionSpy).toHaveBeenCalledTimes(1)
     expect(tracked.resizeSpy).toHaveBeenCalledTimes(1)
 
+    // The same size again must not draw the chart, because that restarts a force layout.
+    view.chartEl.setWidth(tracked.chart.getWidth())
+    Reflect.set(view.chartEl, 'clientHeight', tracked.chart.getHeight())
+    view.onResize()
+    await waitMs(130)
+    expect(tracked.resizeSpy).toHaveBeenCalledTimes(1)
+    Reflect.set(view.chartEl, 'clientHeight', tracked.chart.getHeight() + 50)
+
     // Tiny width jitter (< 16px, same side of 600px) should not recalculate options.
     containerEl.setWidth(805)
     view.onResize()

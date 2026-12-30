@@ -8,6 +8,7 @@ import {
   buildDefaultChartAccessibilityText,
   type ChartAccessibilityText,
 } from './chart-accessibility'
+import { ForceLabelLayoutController, hasGraphSeries } from './force-label-layout'
 
 export class ChartModal extends Modal {
   private chart: echarts.ECharts | null = null
@@ -54,6 +55,9 @@ export class ChartModal extends Modal {
         return
       }
       this.chart = echarts.init(chartEl, this.theme)
+      if (hasGraphSeries(this.option)) {
+        new ForceLabelLayoutController(this.chart)
+      }
       this.chart.setOption(this.option)
 
       activeWindow.addEventListener('resize', this.handleResize)

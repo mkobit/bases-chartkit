@@ -1,5 +1,6 @@
 import type { BasesOptions } from 'obsidian'
 import { BaseChartView } from './base-chart-view'
+import { ForceLabelLayoutController } from './force-label-layout'
 import type { ChartType } from '../charts/transformer'
 import { transformDataToChartOption } from '../charts/transformer'
 import type { BasesData } from '../charts/transformers/base'
@@ -14,6 +15,12 @@ export class GraphChartView extends BaseChartView {
   }
 
   readonly type: ChartType = 'graph'
+
+  protected override initChart() {
+    const chart = super.initChart()
+    new ForceLabelLayoutController(chart)
+    return chart
+  }
 
   static getViewOptions(): BasesOptions[] {
     return [
