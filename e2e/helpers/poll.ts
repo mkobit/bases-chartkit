@@ -4,6 +4,7 @@
  */
 
 import { expect as bunExpect } from 'bun:test'
+import { RendererStoppedError } from '../cdp/client'
 
 export interface PollOptions {
   readonly intervals?: readonly number[]
@@ -88,6 +89,9 @@ export function createPollMatcher<T>(
               typedMatcher.apply(targetMatcher, typedArgs)
               return
             } catch (error: unknown) {
+              if (error instanceof RendererStoppedError) {
+                throw error
+              }
               return pollStep(attemptIndex + 1, error)
             }
           }
