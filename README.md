@@ -74,7 +74,7 @@ views:
 
 This configuration extracts the Date, Open, Close, High, and Low properties from your vault's notes that contain stock data for "AAPL" and renders a candlestick chart representing the stock analysis.
 
-Bases Chart Kit registers 36 chart view types.
+Bases Chart Kit registers 37 chart view types.
 See [Chart types reference](docs/chart-types.md) for the full list and `.base` configuration examples.
 
 ![AAPL stock analysis candlestick chart](docs/images/chart-types/candlestick-basic--aapl-stock-analysis.webp)
@@ -127,7 +127,7 @@ To add custom themes, paste theme JSON from the [ECharts Theme Builder](https://
 
 - **Malformed `echartsOption` on preset views**: Preset views show an Obsidian notice for invalid JSON or non-object `echartsOption` values. The chart still renders with the base option so the view stays usable. The generic `echarts` view shows YAML parse, dataset, and render errors directly inside the view.
 - **`map-chart` GeoJSON requirement**: `map-chart` requires a valid GeoJSON file in your vault specified by `mapFile`, and region values in `regionProp` must match the feature names in that file.
-- **`sankey-chart` cycle rejection**: `sankey-chart` requires a directed acyclic graph (DAG). Self-links are dropped automatically, and cycles (such as A → B → A) prevent the chart from rendering. The view shows an error message until you remove the cycle.
+- **`sankey-chart` cycle rejection**: `sankey-chart` requires a directed acyclic graph (DAG). Self-links are dropped automatically, and cycles (such as A → B → A) prevent the chart from rendering. The view shows an error message until you remove the cycle. Use `chord-chart` for flows in both directions.
 - **`combo-chart` duplicate categories**: When multiple rows share the same X-axis category within a series (or overlay), `combo-chart` uses the first matching row instead of aggregating values.
 
 ## AI agent skill

@@ -31,6 +31,7 @@ import { PolarScatterChartView } from './polar-scatter-chart-view'
 import { RadarChartView } from './radar-chart-view'
 import { RadialBarChartView } from './radial-bar-chart-view'
 import { RoseChartView } from './rose-chart-view'
+import { ChordChartView } from './chord-chart-view'
 import { SankeyChartView } from './sankey-chart-view'
 import { ScatterChartView } from './scatter-chart-view'
 import { StackedBarChartView } from './stacked-bar-chart-view'
@@ -140,6 +141,7 @@ export const CHART_VIEW_REGISTRATIONS: readonly ChartViewRegistration[] = [
   ),
   standardView('boxplot-chart', () => t('views.boxplot.name'), 'box-select', BoxplotChartView),
   standardView('sankey-chart', () => t('views.sankey.name'), 'git-merge', SankeyChartView),
+  standardView('chord-chart', () => t('views.chord.name'), 'arrow-left-right', ChordChartView),
   standardView('graph-chart', () => t('views.graph.name'), 'git-fork', GraphChartView),
   standardView('sunburst-chart', () => t('views.sunburst.name'), 'disc', SunburstChartView),
   standardView('tree-chart', () => t('views.tree.name'), 'network', TreeChartView),

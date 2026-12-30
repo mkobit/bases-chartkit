@@ -144,6 +144,26 @@ views:
     highProp: note.High
 ```
 
+## chord
+![chord example](images/chart-types/chord-basic--support-ticket-handoffs-chord.webp)
+Displays flows between groups on a ring, including flows in both directions between the same two groups.
+Each note is one flow. A flow without a numeric value counts as `1`, and negative values are not shown.
+```yaml
+properties:
+  note.From:
+    displayName: From
+  note.To:
+    displayName: To
+  note.Tickets:
+    displayName: Tickets
+views:
+  - type: chord-chart
+    name: Chord Chart Sample
+    sourceProp: note.From
+    targetProp: note.To
+    valueProp: note.Tickets
+```
+
 ## combo
 _Screenshot pending._
 

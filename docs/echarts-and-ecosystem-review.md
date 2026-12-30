@@ -36,7 +36,7 @@ Relevant changes in [Apache ECharts 6.1.0](https://echarts.apache.org/en/changel
 
 ### Strengths
 
-- **Canonical view registry**: [src/charts/registered-views.ts](../src/charts/registered-views.ts) defines `REGISTERED_CHART_VIEW_TYPES` (36 registered Bases view types: 35 typed views plus `echarts`).
+- **Canonical view registry**: [src/charts/registered-views.ts](../src/charts/registered-views.ts) defines `REGISTERED_CHART_VIEW_TYPES` (37 registered Bases view types: 36 typed views plus `echarts`).
 - **Safe raw `echarts` dataset contract**: [src/charts/dataset.ts](../src/charts/dataset.ts) rejects forbidden keys (`source`, `transform`, `fromDatasetIndex`, `fromDatasetId`, `fromTransformResult`, `seriesLayoutBy`, `sourceHeader`) on the `id: 'bases'` entry and returns typed `{ ok: false; error: string }` errors. [src/views/echarts-view.ts](../src/views/echarts-view.ts) surfaces YAML parse, root-shape, dataset, and render errors in the view status container.
 - **Accessibility defaults**: [src/views/chart-accessibility.ts](../src/views/chart-accessibility.ts) sets `role="img"`, `aria-label`, and `aria-describedby` with title and summary fallbacks.
 - **Minimal plugin surface**: [src/main.ts](../src/main.ts) keeps plugin state small (`settings`, `activeCharts`) and registers two Obsidian commands via [src/views/chart-commands.ts](../src/views/chart-commands.ts) (`open-active-chart-fullscreen`, `copy-active-chart-png`).

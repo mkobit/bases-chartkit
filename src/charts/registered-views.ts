@@ -9,6 +9,7 @@ export const REGISTERED_CHART_VIEW_TYPES = [
   'bullet-chart',
   'calendar-chart',
   'candlestick-chart',
+  'chord-chart',
   'combo-chart',
   'echarts',
   'effect-scatter-chart',

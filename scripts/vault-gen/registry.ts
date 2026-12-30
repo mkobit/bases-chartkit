@@ -9,7 +9,12 @@ import {
   waterfallChartArbitrary,
 } from '../generators/distribution'
 import { candlestickChartArbitrary } from '../generators/financial'
-import { linesChartArbitrary, sankeyChartArbitrary } from '../generators/flow'
+import {
+  chordChartArbitrary,
+  linesChartArbitrary,
+  sankeyChartArbitrary,
+  type ChordSample,
+} from '../generators/flow'
 import { graphChartArbitrary, type GraphSample } from '../generators/graph'
 import { funnelChartArbitrary } from '../generators/funnel'
 import { gaugeChartArbitrary, type GaugeSample } from '../generators/gauge'
@@ -844,6 +849,76 @@ const sankeySpec = defineChartExampleSpec<SankeySample>({
         valueProp: 'note.Amount',
       },
       literalOptions: { showLegend: true },
+    },
+  ],
+})
+
+const chordSpec = defineChartExampleSpec<ChordSample>({
+  chartType: 'chord',
+  echartsExampleUrl: echartsExample('chord-simple'),
+  description:
+    'Support ticket handoffs between teams -- demonstrates a chord chart with flows in both directions.',
+  arbitrary: chordChartArbitrary,
+  notePrefix: 'Handoff',
+  toRows: sample => sample.data.map(row => ({ From: row.from, To: row.to, Tickets: row.tickets })),
+  variants: [
+    {
+      fileName: 'Basic.base',
+      viewName: 'Support ticket handoffs (chord)',
+      viewType: 'chord-chart',
+      propBindings: {
+        sourceProp: 'note.From',
+        targetProp: 'note.To',
+        valueProp: 'note.Tickets',
+      },
+      literalOptions: {},
+    },
+    {
+      fileName: 'Basic.base',
+      viewName: 'Support ticket handoffs with a side legend',
+      viewType: 'chord-chart',
+      propBindings: {
+        sourceProp: 'note.From',
+        targetProp: 'note.To',
+        valueProp: 'note.Tickets',
+      },
+      literalOptions: {
+        showLegend: true,
+        legendPosition: 'right',
+        legendOrient: 'vertical',
+        valueFormat: '{value} tickets',
+        title: 'Ticket handoffs between support teams',
+        description: 'One quarter of tickets that moved to a different team',
+      },
+    },
+    {
+      fileName: 'Basic.base',
+      viewName: 'Support ticket handoffs (gradient ribbons)',
+      viewType: 'chord-chart',
+      propBindings: {
+        sourceProp: 'note.From',
+        targetProp: 'note.To',
+        valueProp: 'note.Tickets',
+      },
+      literalOptions: {
+        echartsOption: JSON.stringify(
+          { series: [{ padAngle: 6, lineStyle: { color: 'gradient', opacity: 0.6 } }] },
+          null,
+          2,
+        ),
+      },
+    },
+    {
+      fileName: 'Basic.base',
+      viewName: 'Large ticket handoffs',
+      viewType: 'chord-chart',
+      propBindings: {
+        sourceProp: 'note.From',
+        targetProp: 'note.To',
+        valueProp: 'note.Tickets',
+      },
+      literalOptions: { showLegend: true },
+      filters: ['note.Tickets >= 20'],
     },
   ],
 })
@@ -2108,6 +2183,7 @@ export const registry: readonly ChartExampleSpec[] = [
   paretoSpec,
   waterfallSpec,
   sankeySpec,
+  chordSpec,
   graphSpec,
   linesSpec,
   treeSpec,

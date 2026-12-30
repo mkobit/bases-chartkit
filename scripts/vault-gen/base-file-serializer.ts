@@ -59,7 +59,7 @@ function serializeLiteralOption(key: string, value: string | number | boolean): 
   }
   return value.includes('\n')
     ? [`    ${key}: |-`, ...value.split('\n').map(line => `      ${line}`)]
-    : [`    ${key}: "${value}"`]
+    : [`    ${key}: ${JSON.stringify(value)}`]
 }
 
 // Merge every variant's `formulas` into one file-level block. A Bases file

@@ -1,0 +1,60 @@
+properties:
+  note.From:
+    displayName: From
+  note.Tickets:
+    displayName: Tickets
+  note.To:
+    displayName: To
+views:
+  - type: chord-chart
+    name: Support ticket handoffs (chord)
+    sourceProp: note.From
+    targetProp: note.To
+    valueProp: note.Tickets
+    filters:
+      and:
+        - file.folder == "chord/notes"
+  - type: chord-chart
+    name: Support ticket handoffs with a side legend
+    sourceProp: note.From
+    targetProp: note.To
+    valueProp: note.Tickets
+    showLegend: true
+    legendPosition: "right"
+    legendOrient: "vertical"
+    valueFormat: "{value} tickets"
+    title: "Ticket handoffs between support teams"
+    description: "One quarter of tickets that moved to a different team"
+    filters:
+      and:
+        - file.folder == "chord/notes"
+  - type: chord-chart
+    name: Support ticket handoffs (gradient ribbons)
+    sourceProp: note.From
+    targetProp: note.To
+    valueProp: note.Tickets
+    echartsOption: |-
+      {
+        "series": [
+          {
+            "padAngle": 6,
+            "lineStyle": {
+              "color": "gradient",
+              "opacity": 0.6
+            }
+          }
+        ]
+      }
+    filters:
+      and:
+        - file.folder == "chord/notes"
+  - type: chord-chart
+    name: Large ticket handoffs
+    sourceProp: note.From
+    targetProp: note.To
+    valueProp: note.Tickets
+    showLegend: true
+    filters:
+      and:
+        - file.folder == "chord/notes"
+        - note.Tickets >= 20

@@ -18,7 +18,7 @@ const ROWS = [
 ]
 
 function openedPaths(
-  chartType: 'graph' | 'sankey',
+  chartType: 'graph' | 'sankey' | 'chord',
   key: 'data' | 'links',
   matches: (item: object) => boolean,
 ): readonly string[] {
@@ -37,7 +37,7 @@ const isNode = (name: string) => (item: object) => 'name' in item && item.name =
 const isLink = (source: string, target: string) => (item: object) =>
   'source' in item && item.source === source && 'target' in item && item.target === target
 
-describe.each(['graph', 'sankey'] as const)('%s note navigation', chartType => {
+describe.each(['graph', 'sankey', 'chord'] as const)('%s note navigation', chartType => {
   it('finds each note that has the node as its source', () => {
     expect(openedPaths(chartType, 'data', isNode('A'))).toEqual(['a-to-b.md', 'a-to-c.md'])
   })
