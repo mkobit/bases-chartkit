@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'bun:test'
 import { transformDataToChartOption } from '../src/charts/transformer'
+import { init } from 'echarts'
 import type { EChartsOption, SunburstSeriesOption, TreeSeriesOption } from 'echarts'
 
 interface HierarchyNode {
@@ -204,6 +205,34 @@ describe('Transformer - Hierarchical Charts', () => {
       expect(dataRoot).toHaveLength(1)
       // @ts-expect-error - suppress strictNullChecks in tests
       expect(dataRoot[0].name).toBe('A')
+    })
+
+    it.each([300, 660, 1500])('keeps long labels inside a chart of %d px', width => {
+      const data = [
+        { path: 'Department of facilities/Maintenance/Elevator and escalator inspection' },
+        { path: 'Department of facilities/Security' },
+      ]
+      const chart = init(null, null, { renderer: 'svg', ssr: true, width, height: 400 })
+      try {
+        chart.setOption(
+          transformDataToChartOption(data, 'path', '', 'tree', { containerWidth: width }),
+        )
+        chart.renderToSVGString()
+        const labels = chart
+          .getZr()
+          .storage.getDisplayList()
+          .filter(({ style }) => String(style['text'] ?? '') !== '')
+          .map(element => {
+            const box = element.getBoundingRect().clone()
+            box.applyTransform(element.transform ?? null)
+            return { left: box.x, right: box.x + box.width }
+          })
+        expect(labels).toHaveLength(4)
+        expect(Math.min(...labels.map(({ left }) => left))).toBeGreaterThanOrEqual(0)
+        expect(Math.max(...labels.map(({ right }) => right))).toBeLessThanOrEqual(width)
+      } finally {
+        chart.dispose()
+      }
     })
   })
 })
