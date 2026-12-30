@@ -5,10 +5,14 @@ import type { BasesPropertyId } from 'obsidian'
 import type { BarChartView as BarChartViewType } from '../../src/views/bar-chart-view'
 import type { LineChartView as LineChartViewType } from '../../src/views/line-chart-view'
 
+const CHART_HEIGHT = 400
+
 interface MockDomElement {
   readonly className: string
   readonly clientWidth: number
+  readonly clientHeight: number
   readonly setWidth: (width: number) => void
+  readonly setHeight: (height: number) => void
   readonly style: Record<string, string>
   readonly classList: {
     readonly add: (cls: string) => void
@@ -26,6 +30,7 @@ interface MockDomElement {
 function createMockElement(cls = '', initialWidth = 800): MockDomElement {
   let classes: readonly string[] = cls ? cls.split(/\s+/).filter(Boolean) : []
   let width = initialWidth
+  let height = CHART_HEIGHT
   const el: MockDomElement = {
     className: cls,
     get clientWidth(): number {
@@ -33,6 +38,12 @@ function createMockElement(cls = '', initialWidth = 800): MockDomElement {
     },
     setWidth: (nextWidth: number) => {
       width = nextWidth
+    },
+    get clientHeight(): number {
+      return height
+    },
+    setHeight: (nextHeight: number) => {
+      height = nextHeight
     },
     style: {},
     classList: {
@@ -207,7 +218,7 @@ function createTrackedChart(width = 800) {
     renderer: 'svg',
     ssr: true,
     width,
-    height: 400,
+    height: CHART_HEIGHT,
   })
   const setOptionSpy = spyOn(realChart, 'setOption')
   const resizeSpy = spyOn(realChart, 'resize')
@@ -443,7 +454,15 @@ describe('BaseChartView pane resize recalculation', () => {
 
     expect(tracked.setOptionSpy).toHaveBeenCalledTimes(1)
 
-    // Same-width / height-only resize should call resize() without recalculating options.
+    // The same size must not draw the chart again, because that restarts a force layout.
+    view.onResize()
+    await waitMs(130)
+    expect(tracked.setOptionSpy).toHaveBeenCalledTimes(1)
+    expect(tracked.resizeSpy).toHaveBeenCalledTimes(0)
+
+    // A height-only change resizes the chart without recalculating options.
+    const chartEl: MockDomElement = view.chartEl
+    chartEl.setHeight(CHART_HEIGHT + 50)
     view.onResize()
     await waitMs(130)
     expect(tracked.setOptionSpy).toHaveBeenCalledTimes(1)

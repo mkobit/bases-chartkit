@@ -244,6 +244,9 @@ export function createGraphChartOption(
       },
     },
     force: {
+      // Without this, ECharts uses random start positions, and the same data gives a
+      // different layout each time.
+      initLayout: 'circular',
       repulsion: 100,
       edgeLength: 100,
       layoutAnimation: finalNodesData.length <= GRAPH_FORCE_ANIMATION_NODE_LIMIT,

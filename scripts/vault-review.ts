@@ -9,7 +9,7 @@ import {
   evaluateObsidian,
   getTooltipText,
   waitForChartDataPoint,
-  waitForChartFinished,
+  waitForChartSettled,
 } from '../e2e/helpers/evaluate'
 import type { ScreenPosition } from '../e2e/helpers/evaluate'
 import { expect } from '../e2e/helpers/poll'
@@ -102,9 +102,6 @@ async function capture(
     const client = await connectCdp(launched.port)
     try {
       const page = createObsidianPage(client)
-      await expect
-        .poll(() => page.evaluate('typeof window.app?.workspace?.onLayoutReady === "function"'))
-        .toBe(true)
       await evaluateObsidian(
         page,
         async (app, args) => {
@@ -118,7 +115,7 @@ async function capture(
         { baseFile, viewName },
       )
       const target = await waitForChartDataPoint(page, { seriesIndex: 0, dataIndex: 0 })
-      await waitForChartFinished(page)
+      await waitForChartSettled(page, { path: baseFile, viewName })
       await Bun.write(path.join(outputDir, 'idle.png'), await page.screenshot())
       return await recordAction(page, outputDir, action, () =>
         dispatchPointerAction(client, target, action),

@@ -374,7 +374,8 @@ export async function waitForCdpReady(
         const client = await connectCdp(page.webSocketDebuggerUrl)
         try {
           const isAppReady = await client.evaluate<boolean>(
-            'typeof window !== "undefined" && typeof window.app !== "undefined"',
+            // Obsidian sets window.app before it creates the workspace.
+            'typeof window.app?.workspace?.onLayoutReady === "function"',
           )
           if (isAppReady === true) {
             return
