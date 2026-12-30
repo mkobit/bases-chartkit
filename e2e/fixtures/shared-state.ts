@@ -6,11 +6,22 @@
 import type { App } from 'obsidian'
 
 // This function runs in the Obsidian renderer, so it must not use outer names.
-export function describeSharedState(app: App): readonly string[] {
+export async function describeSharedState(app: App): Promise<readonly string[]> {
+  // Obsidian loads the vault files and the plugins before the layout is ready.
+  await new Promise<void>(resolve => {
+    app.workspace.onLayoutReady(() => resolve())
+  })
   const plugin = app.plugins.plugins['bases-chartkit']
   const settings =
     typeof plugin === 'object' && plugin !== null && 'settings' in plugin ? plugin.settings : null
-  const files = app.vault.getFiles().map(file => `file ${file.path} (${file.stat.size} bytes)`)
+  // Obsidian writes a base file again, with different quotes, when it opens the file.
+  const files = app.vault
+    .getFiles()
+    .map(file =>
+      file.extension === 'base'
+        ? `file ${file.path}`
+        : `file ${file.path} (${file.stat.size} bytes)`,
+    )
   const theme = document.body.classList.contains('theme-dark') ? 'dark' : 'light'
   return [`settings ${JSON.stringify(settings)}`, `appearance ${theme}`, ...files]
 }
