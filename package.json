@@ -11,6 +11,7 @@
     "clean": "bun scripts/clean.ts",
     "dev": "bun esbuild.config.mjs",
     "docs:screenshots": "bun scripts/survey-chart-types.ts",
+    "docs:screenshots:both:headless": "SURVEY_THEME=both xvfb-run --auto-servernum --server-args='-screen 0 1920x1080x24' bun scripts/survey-chart-types.ts",
     "docs:screenshots:compare": "bun scripts/compare-screenshots.ts",
     "docs:screenshots:dark": "SURVEY_THEME=dark bun scripts/survey-chart-types.ts",
     "docs:screenshots:dark:headless": "SURVEY_THEME=dark xvfb-run --auto-servernum --server-args='-screen 0 1920x1080x24' bun scripts/survey-chart-types.ts",

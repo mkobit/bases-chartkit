@@ -121,6 +121,8 @@ The plugin resolves the active theme for each chart in strict 4-level precedence
 3. **Automatic Obsidian theme (`obsidian-auto`)**: A theme built from Obsidian CSS variables (`--text-normal`, `--background-primary`, `--interactive-accent`, and Obsidian palette colors) when available.
 4. **Fallback light or dark theme**: ECharts' built-in `'dark'` theme when Obsidian uses dark mode (`theme-dark`), or the default ECharts light theme otherwise.
 
+Charts have no entrance animation, ripple, or layout movement when the operating system setting to reduce motion is on.
+
 To add custom themes, paste theme JSON from the [ECharts Theme Builder](https://echarts.apache.org/theme-builder/) into **Settings → Bases Chart Kit → Custom themes**.
 
 ## Troubleshooting and known limitations
