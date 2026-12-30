@@ -1,8 +1,40 @@
 # Example vault coverage from the Apache ECharts gallery
 
-Add **10 original Bases views** in the first batch.
-Use eight standard Chart Kit views and two custom `echarts` views.
-Each view should exercise a behavior that the current vault does not show.
+The example vault has 63 gallery recipes that use 66 of the 329 gallery examples.
+Each recipe is an original Bases view with its own notes, and it shows a behavior that the other vault views do not show.
+
+## Status of the 329 gallery examples
+
+| Status | Examples |
+| --- | --- |
+| Built as a recipe | 66 |
+| The behavior is in a different vault view | 87 |
+| Needs a new plugin feature, or a version without JavaScript | 97 |
+| Low value for note data | 29 |
+| Needs the `echarts-gl` package (3D and WebGL) | 50 |
+
+The source IDs of the built examples are in the `sourceIds` field of each file in [recipes](../../scripts/vault-gen/gallery/recipes).
+A test makes sure that two recipes do not use the same example.
+
+### Examples that need a plugin feature
+
+| Missing feature | Examples |
+| --- | --- |
+| JavaScript callback, event handler, timer, or image | `dynamic-data2`, `line-fisheye-lens`, `line-pen`, `line-draggable`, `dataset-link`, `bar-gradient`, `bar-stack-borderRadius`, `bar-stack-normalization-and-variation`, `bar-brush`, `bar-animation-delay`, `bar-drilldown`, `bar-race`, `bar-multi-drilldown`, `bar-race-country`, `bar-rich-text`, `dynamic-data`, `watermark`, `bar-breaks-brush`, `pie-pattern`, `pie-labelLine-adjust`, `calendar-pie`, `scatter-aggregate-bar`, `scatter-label-align-right`, `scatter-symbol-morph`, `scatter-nutrients`, `scatter-nutrients-matrix`, `scatter-life-expectancy-timeline`, `scatter-painter-choice`, `matrix-stock`, `radar-custom`, `radar2`, `graph-force-dynamic`, `graph-life-expectancy`, `treemap-sunburst-transition`, `treemap-obama`, `treemap-visual`, `sunburst-book`, `parallel-nutrients`, `gauge-speed`, `gauge-stage`, `gauge-grade`, `gauge-multi-title`, `gauge-temperature`, `gauge-ring`, `gauge-barometer`, `pictorialBar-bar-transition`, `pictorialBar-body-fill`, `pictorialBar-forest`, `pictorialBar-spirit`, `pictorialBar-velocity`, `calendar-lunar`, `matrix-mbti` |
+| Custom series renderer (`renderItem`) | `scatter-clustering-process`, `custom-hexbin`, `custom-ohlc`, `custom-calendar-icon`, `matrix-confusion`, `matrix-periodic-table`, `custom-profit`, `custom-error-scatter`, `custom-bar-trend`, `custom-cartesian-polygon`, `custom-error-bar`, `custom-profile`, `cycle-plot`, `custom-gantt-flight`, `custom-polar-heatmap`, `flame-graph`, `wind-barb`, `custom-wind`, `custom-gauge`, `geo-svg-custom-effect`, `pie-parliament-transition`, `circle-packing-with-d3`, `custom-spiral-race` |
+| Statistics transform (regression, clusters, aggregate) | `scatter-clustering`, `scatter-exponential-regression`, `scatter-linear-regression`, `scatter-polynomial-regression`, `scatter-logarithmic-regression`, `data-transform-aggregate`, `bar-histogram` |
+| SVG map file | `geo-beef-cuts`, `geo-organ`, `geo-seatmap-flight`, `geo-svg-lines`, `geo-svg-map`, `geo-svg-scatter-simple`, `geo-svg-traffic` |
+| Region map in a custom `echarts` view | `matrix-mini-bar-geo`, `map-iceland-pie`, `geo-choropleth-scatter`, `geo-graph`, `map-bar-morph`, `map-usa-projection` |
+| Note data for a graph on a calendar or matrix | `calendar-graph`, `matrix-graph` |
+
+The group for callbacks, handlers, and timers includes examples that use a timer or a callback only for the demo.
+A static version of such an example can be possible, so read the source before you reject it.
+
+### Examples with low value for note data
+
+These examples show generated data, art, or performance tests: `line-function`, `line-markline`, `line-in-cartesian-coordinate-system`, `line-easing`, `line-polar`, `line-polar2`, `bar-data-color`, `polar-endAngle`, `bar-large`, `dataset-series-layout-by`, `scatter-large`, `scatter-nebula`, `scatter-stream-visual`, `lines-ny`, `candlestick-large`, `radar-multiple`, `heatmap-large`, `graph-grid`, `sunburst-monochrome`, `sankey-itemstyle`, `gauge-clock`, `gauge-car`, `pictorialBar-dotted`, `pictorialBar-hill`, `matrix-pie`, `matrix-grid-layout`, `graphic-stroke-animation`, `graphic-loading`, `graphic-wave-animation`.
+
+## Gallery survey
 
 The first survey captured 39 gallery categories, 365 cards, and 329 unique examples.
 A gallery example can appear in more than one category.
@@ -26,7 +58,7 @@ A recipe connects one or more gallery source IDs to one Bases view and its notes
 Each recipe has its own file in [recipes](../../scripts/vault-gen/gallery/recipes). The generator does not read the live gallery.
 
 1. Review the example source at the revision in [recipe.ts](../../scripts/vault-gen/gallery/recipe.ts).
-2. Add a file in `scripts/vault-gen/gallery/recipes/` with the source IDs, gallery category IDs, note data, and view options. Add the recipe to [recipes.ts](../../scripts/vault-gen/gallery/recipes.ts).
+2. Add a file in `scripts/vault-gen/gallery/recipes/` with the source IDs, gallery category IDs, note data, and view options. Add the recipe to [recipes.ts](../../scripts/vault-gen/gallery/recipes.ts). If many series differ only in a name, derive them with the helpers in [option.ts](../../scripts/vault-gen/gallery/option.ts).
 3. Generate the recipe, or all recipes in a category, into a temporary vault.
 
    ```sh
@@ -43,35 +75,12 @@ Each recipe has its own file in [recipes](../../scripts/vault-gen/gallery/recipe
    bun run docs:screenshots:dark:headless --vault "$vault"
    ```
 
-5. Generate the recipe into the example vault with `mise run vault:generate --recipe daily-reading`. Add an end-to-end test for the interaction that the example shows.
+5. Generate the recipe into the example vault with `mise run vault:generate --recipe daily-reading`. One end-to-end test makes sure that every series of every recipe has note data. Add a test only for an interaction that the example shows.
 
 If a view reads a file, such as a region file for a map, put its content in the `assets` field of the recipe. The generator writes it to `gallery/<recipe-id>/assets/`.
 
 Each recipe has the stable path `gallery/<recipe-id>/<recipe-id>.base`. Its screenshot is `gallery-<recipe-id>--<view-name>.webp`.
 `Directory.md` in the vault links to each generated recipe.
-
-## First batch
-
-Start with the combo, touch zoom, and dataset views.
-They cover a missing standard example, a phone interaction, and the custom ECharts data path.
-These three views have recipes.
-
-| Proposed vault view | Chart Kit path | What to verify in Obsidian | Upstream source |
-| --- | --- | --- | --- |
-| Monthly costs and budget variance | New combo example | Show costs as bars and variance as a line. Check both axes, the axis tooltip, and note navigation. | [Mixed line and bar](https://echarts.apache.org/examples/examples/js/mix-line-bar.js) |
-| Reading by format | New custom ECharts example | Filter the injected Bases dataset into two series. Edit a note to verify that both series use current query results. | [Dataset filter](https://echarts.apache.org/examples/examples/js/data-transform-filter.js) |
-| Daily reading time | Line variant | Touch a point to read its value. Zoom the time axis and check that a resize preserves the selected range. | [Mobile tooltip and zoom](https://echarts.apache.org/examples/examples/js/line-tooltip-touch.js) |
-| Room temperature limits | Line variant | Label a minimum, a maximum, and a threshold. Check contrast and confirm that the series still uses Bases data. | [Line markers](https://echarts.apache.org/examples/examples/js/line-marker.js) |
-| Changes to scheduled hours | Stacked bar variant | Show positive and negative values in a horizontal stack. Check that both stacks start at zero and the labels remain legible. | [Negative bars](https://echarts.apache.org/examples/examples/js/bar-negative2.js), [Horizontal stacks](https://echarts.apache.org/examples/examples/js/bar-y-category-stack.js) |
-| Price and trade volume | Custom ECharts candlestick example | Put price and volume on separate grids. Check synchronized tooltips and zoom when the grids share a date range. | [Candlestick touch and axis links](https://echarts.apache.org/examples/examples/js/candlestick-touch.js) |
-| Collection by genre | Pie variant | Use long labels and a scrollable legend. Check the labels at desktop and phone widths. | [Pie label alignment](https://echarts.apache.org/examples/examples/js/pie-alignTo.js), [Scrollable legend](https://echarts.apache.org/examples/examples/js/pie-legend.js) |
-| Library visits by district | Map variant with a local region file | Join notes to named regions and show a color scale. Include a region with no data and a note with an unmatched region name. | [Choropleth map](https://echarts.apache.org/examples/examples/js/map-usa.js) |
-| Work requests by stage | Sankey variant | Give each stage a different style. Check that links remain legible in both Obsidian themes. | [Sankey levels](https://echarts.apache.org/examples/examples/js/sankey-levels.js) |
-| Project and topic links | Graph variant | Hide overlapping labels in a dense graph. Check that a visible node still opens its note. | [Graph label overlap](https://echarts.apache.org/examples/examples/js/graph-label-overlap.js) |
-| Visits between districts | Chord example | Show visits in both directions between places, with one note for each direction. Check that the chart has the districts and links from the notes. | [Basic chord](https://echarts.apache.org/examples/examples/js/chord-simple.js) |
-
-Use original local notes, property names, and assets. Give each gallery example its own recipe and notes.
-Reuse the same view for light- and dark-mode checks. [Vault generator layout](../../scripts/vault-gen/AGENTS.md), [Palette and axis rules](../../.agents/references/dataviz.md)
 
 ## Findings from the source review
 
@@ -79,15 +88,7 @@ Reuse the same view for light- and dark-mode checks. [Vault generator layout](..
 - **A custom view can derive multiple datasets from Bases rows.** The `bases` entry holds the injected source. Put each filter in a separate dataset and point it to `bases` with `fromDatasetId`. A local ECharts render confirmed that two filtered series displayed the expected categories and legend labels. The vault view still needs a live edit check. [Dataset injection](../../src/charts/dataset.ts), [Dataset filter source](https://echarts.apache.org/examples/examples/js/data-transform-filter.js)
 - **Gallery thumbnails do not verify interaction.** Check zoom, note navigation, tooltips, and the resize behavior inside Obsidian. Use the same local data for the two theme screenshots. [Vault visual review](../visual-review.md)
 
-## Source review before more vault examples
-
-| Area | Question to resolve | Upstream source |
-| --- | --- | --- |
-| Matrix | Can a heatmap use Bases properties for both matrix dimensions? Start with the declarative heatmap. The confusion matrix uses a custom renderer. | [Correlation heatmap](https://echarts.apache.org/examples/examples/js/matrix-correlation-heatmap.js), [Confusion matrix](https://echarts.apache.org/examples/examples/js/matrix-confusion.js) |
-| SVG geography | What asset registration would a local floor plan need? The example registers SVG and the standard map view reads GeoJSON. | [SVG map](https://echarts.apache.org/examples/examples/js/geo-svg-map.js), [Map view](../../src/views/map-chart-view.ts) |
-| Custom renderers and graphic interactions | Which behavior needs a built-in adapter? The examples use JavaScript callbacks for rendering or dragging. | [Error bars](https://echarts.apache.org/examples/examples/js/custom-error-bar.js), [Draggable points](https://echarts.apache.org/examples/examples/js/line-draggable.js) |
-| Rich labels | Which labels can use a declarative format? Review label layout and theme colors after the first pie variant. | [Rich pie labels](https://echarts.apache.org/examples/examples/js/pie-rich-text.js) |
+## 3D and GL examples
 
 Keep the 11 3D and GL categories as references for a separate investigation.
-The first batch uses the existing ECharts dependency and standard chart registry.
-The current vault also covers basic scatter, radar, boxplot, heatmap, hierarchy, parallel, funnel, gauge, pictorial bar, ThemeRiver, and calendar examples. Add another view in those groups when a specific behavior needs coverage. [Plugin dependencies](../../package.json), [Chart registry](../../src/charts/registered-views.ts), [Vault index](../../bases-chartkit-example-vault/Directory.md)
+They need `echarts-gl`, which is not a dependency of this plugin. [Plugin dependencies](../../package.json)

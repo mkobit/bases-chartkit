@@ -1,0 +1,92 @@
+views:
+  - type: echarts
+    name: Greenhouse climate
+    echartsOption: |-
+      dataset:
+        - id: bases
+      legend:
+        top: 8
+      tooltip:
+        trigger: axis
+        axisPointer:
+          type: cross
+      grid:
+        left: 72
+        right: 148
+        top: 76
+        bottom: 36
+      xAxis:
+        type: category
+        axisTick:
+          alignWithLabel: true
+      yAxis:
+        - type: value
+          name: Water
+          position: left
+          offset: 0
+          alignTicks: true
+          axisLine:
+            show: true
+            lineStyle:
+              color: "#2f6db5"
+          axisLabel:
+            formatter: "{value} L"
+        - type: value
+          name: Harvest
+          position: right
+          offset: 0
+          alignTicks: true
+          axisLine:
+            show: true
+            lineStyle:
+              color: "#4d8b31"
+          axisLabel:
+            formatter: "{value} kg"
+        - type: value
+          name: Temperature
+          position: right
+          offset: 72
+          alignTicks: true
+          axisLine:
+            show: true
+            lineStyle:
+              color: "#c05a1c"
+          axisLabel:
+            formatter: "{value} °C"
+      series:
+        - type: bar
+          name: Water
+          datasetId: bases
+          yAxisIndex: 0
+          itemStyle:
+            color: "#2f6db5"
+          encode:
+            x: note.Month
+            y: note.Water
+            tooltip: note.Water
+        - type: bar
+          name: Harvest
+          datasetId: bases
+          yAxisIndex: 1
+          itemStyle:
+            color: "#4d8b31"
+          encode:
+            x: note.Month
+            y: note.Harvest
+            tooltip: note.Harvest
+        - type: line
+          name: Temperature
+          datasetId: bases
+          yAxisIndex: 2
+          itemStyle:
+            color: "#c05a1c"
+          symbolSize: 8
+          lineStyle:
+            width: 3
+          encode:
+            x: note.Month
+            y: note.Temperature
+            tooltip: note.Temperature
+    filters:
+      and:
+        - file.folder == "gallery/greenhouse-climate/notes"

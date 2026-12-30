@@ -1,0 +1,432 @@
+views:
+  - type: echarts
+    name: Weather by region
+    echartsOption: |-
+      dataset:
+        - id: bases
+        - id: coast
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Region
+              =: Coast
+        - id: valley
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Region
+              =: Valley
+        - id: mountain
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Region
+              =: Mountain
+      tooltip:
+        trigger: axis
+      matrix:
+        top: 16
+        bottom: 56
+        left: 16
+        right: 16
+        x:
+          data:
+            - Coast
+            - Valley
+            - Mountain
+          levelSize: 32
+        y:
+          data:
+            - Temperature (°C)
+            - Rainfall (mm)
+            - Wind (km/h)
+          levelSize: 112
+      grid:
+        - id: temperature-coast
+          coordinateSystem: matrix
+          coord:
+            - Coast
+            - Temperature (°C)
+          top: 14
+          bottom: 12
+          left: 34
+          right: 12
+        - id: temperature-valley
+          coordinateSystem: matrix
+          coord:
+            - Valley
+            - Temperature (°C)
+          top: 14
+          bottom: 12
+          left: 34
+          right: 12
+        - id: temperature-mountain
+          coordinateSystem: matrix
+          coord:
+            - Mountain
+            - Temperature (°C)
+          top: 14
+          bottom: 12
+          left: 34
+          right: 12
+        - id: rainfall-coast
+          coordinateSystem: matrix
+          coord:
+            - Coast
+            - Rainfall (mm)
+          top: 14
+          bottom: 12
+          left: 34
+          right: 12
+        - id: rainfall-valley
+          coordinateSystem: matrix
+          coord:
+            - Valley
+            - Rainfall (mm)
+          top: 14
+          bottom: 12
+          left: 34
+          right: 12
+        - id: rainfall-mountain
+          coordinateSystem: matrix
+          coord:
+            - Mountain
+            - Rainfall (mm)
+          top: 14
+          bottom: 12
+          left: 34
+          right: 12
+        - id: wind-coast
+          coordinateSystem: matrix
+          coord:
+            - Coast
+            - Wind (km/h)
+          top: 14
+          bottom: 12
+          left: 34
+          right: 12
+        - id: wind-valley
+          coordinateSystem: matrix
+          coord:
+            - Valley
+            - Wind (km/h)
+          top: 14
+          bottom: 12
+          left: 34
+          right: 12
+        - id: wind-mountain
+          coordinateSystem: matrix
+          coord:
+            - Mountain
+            - Wind (km/h)
+          top: 14
+          bottom: 12
+          left: 34
+          right: 12
+      xAxis:
+        - id: temperature-coast
+          gridId: temperature-coast
+          type: category
+          axisLabel:
+            show: false
+          axisTick:
+            show: false
+          axisLine:
+            show: false
+        - id: temperature-valley
+          gridId: temperature-valley
+          type: category
+          axisLabel:
+            show: false
+          axisTick:
+            show: false
+          axisLine:
+            show: false
+        - id: temperature-mountain
+          gridId: temperature-mountain
+          type: category
+          axisLabel:
+            show: false
+          axisTick:
+            show: false
+          axisLine:
+            show: false
+        - id: rainfall-coast
+          gridId: rainfall-coast
+          type: category
+          axisLabel:
+            show: false
+          axisTick:
+            show: false
+          axisLine:
+            show: false
+        - id: rainfall-valley
+          gridId: rainfall-valley
+          type: category
+          axisLabel:
+            show: false
+          axisTick:
+            show: false
+          axisLine:
+            show: false
+        - id: rainfall-mountain
+          gridId: rainfall-mountain
+          type: category
+          axisLabel:
+            show: false
+          axisTick:
+            show: false
+          axisLine:
+            show: false
+        - id: wind-coast
+          gridId: wind-coast
+          type: category
+          axisLabel:
+            show: false
+          axisTick:
+            show: false
+          axisLine:
+            show: false
+        - id: wind-valley
+          gridId: wind-valley
+          type: category
+          axisLabel:
+            show: false
+          axisTick:
+            show: false
+          axisLine:
+            show: false
+        - id: wind-mountain
+          gridId: wind-mountain
+          type: category
+          axisLabel:
+            show: false
+          axisTick:
+            show: false
+          axisLine:
+            show: false
+      yAxis:
+        - id: temperature-coast
+          gridId: temperature-coast
+          type: value
+          scale: true
+          splitNumber: 2
+          splitLine:
+            show: false
+          axisLabel:
+            fontSize: 10
+        - id: temperature-valley
+          gridId: temperature-valley
+          type: value
+          scale: true
+          splitNumber: 2
+          splitLine:
+            show: false
+          axisLabel:
+            fontSize: 10
+        - id: temperature-mountain
+          gridId: temperature-mountain
+          type: value
+          scale: true
+          splitNumber: 2
+          splitLine:
+            show: false
+          axisLabel:
+            fontSize: 10
+        - id: rainfall-coast
+          gridId: rainfall-coast
+          type: value
+          scale: true
+          splitNumber: 2
+          splitLine:
+            show: false
+          axisLabel:
+            fontSize: 10
+        - id: rainfall-valley
+          gridId: rainfall-valley
+          type: value
+          scale: true
+          splitNumber: 2
+          splitLine:
+            show: false
+          axisLabel:
+            fontSize: 10
+        - id: rainfall-mountain
+          gridId: rainfall-mountain
+          type: value
+          scale: true
+          splitNumber: 2
+          splitLine:
+            show: false
+          axisLabel:
+            fontSize: 10
+        - id: wind-coast
+          gridId: wind-coast
+          type: value
+          scale: true
+          splitNumber: 2
+          splitLine:
+            show: false
+          axisLabel:
+            fontSize: 10
+        - id: wind-valley
+          gridId: wind-valley
+          type: value
+          scale: true
+          splitNumber: 2
+          splitLine:
+            show: false
+          axisLabel:
+            fontSize: 10
+        - id: wind-mountain
+          gridId: wind-mountain
+          type: value
+          scale: true
+          splitNumber: 2
+          splitLine:
+            show: false
+          axisLabel:
+            fontSize: 10
+      dataZoom:
+        - type: inside
+          xAxisIndex: all
+        - type: slider
+          xAxisIndex: all
+          left: 128
+          right: 16
+          bottom: 12
+          height: 22
+          showDetail: false
+      series:
+        - type: line
+          name: "Coast: Temperature (°C)"
+          datasetId: coast
+          xAxisId: temperature-coast
+          yAxisId: temperature-coast
+          showSymbol: false
+          itemStyle:
+            color: "#c05a1c"
+          lineStyle:
+            width: 2
+          encode:
+            x: note.Month
+            y: note.Temperature
+            tooltip: note.Temperature
+        - type: line
+          name: "Valley: Temperature (°C)"
+          datasetId: valley
+          xAxisId: temperature-valley
+          yAxisId: temperature-valley
+          showSymbol: false
+          itemStyle:
+            color: "#c05a1c"
+          lineStyle:
+            width: 2
+          encode:
+            x: note.Month
+            y: note.Temperature
+            tooltip: note.Temperature
+        - type: line
+          name: "Mountain: Temperature (°C)"
+          datasetId: mountain
+          xAxisId: temperature-mountain
+          yAxisId: temperature-mountain
+          showSymbol: false
+          itemStyle:
+            color: "#c05a1c"
+          lineStyle:
+            width: 2
+          encode:
+            x: note.Month
+            y: note.Temperature
+            tooltip: note.Temperature
+        - type: line
+          name: "Coast: Rainfall (mm)"
+          datasetId: coast
+          xAxisId: rainfall-coast
+          yAxisId: rainfall-coast
+          showSymbol: false
+          itemStyle:
+            color: "#2f6db5"
+          lineStyle:
+            width: 2
+          encode:
+            x: note.Month
+            y: note.Rainfall
+            tooltip: note.Rainfall
+        - type: line
+          name: "Valley: Rainfall (mm)"
+          datasetId: valley
+          xAxisId: rainfall-valley
+          yAxisId: rainfall-valley
+          showSymbol: false
+          itemStyle:
+            color: "#2f6db5"
+          lineStyle:
+            width: 2
+          encode:
+            x: note.Month
+            y: note.Rainfall
+            tooltip: note.Rainfall
+        - type: line
+          name: "Mountain: Rainfall (mm)"
+          datasetId: mountain
+          xAxisId: rainfall-mountain
+          yAxisId: rainfall-mountain
+          showSymbol: false
+          itemStyle:
+            color: "#2f6db5"
+          lineStyle:
+            width: 2
+          encode:
+            x: note.Month
+            y: note.Rainfall
+            tooltip: note.Rainfall
+        - type: line
+          name: "Coast: Wind (km/h)"
+          datasetId: coast
+          xAxisId: wind-coast
+          yAxisId: wind-coast
+          showSymbol: false
+          itemStyle:
+            color: "#0f8a7e"
+          lineStyle:
+            width: 2
+          encode:
+            x: note.Month
+            y: note.Wind
+            tooltip: note.Wind
+        - type: line
+          name: "Valley: Wind (km/h)"
+          datasetId: valley
+          xAxisId: wind-valley
+          yAxisId: wind-valley
+          showSymbol: false
+          itemStyle:
+            color: "#0f8a7e"
+          lineStyle:
+            width: 2
+          encode:
+            x: note.Month
+            y: note.Wind
+            tooltip: note.Wind
+        - type: line
+          name: "Mountain: Wind (km/h)"
+          datasetId: mountain
+          xAxisId: wind-mountain
+          yAxisId: wind-mountain
+          showSymbol: false
+          itemStyle:
+            color: "#0f8a7e"
+          lineStyle:
+            width: 2
+          encode:
+            x: note.Month
+            y: note.Wind
+            tooltip: note.Wind
+    filters:
+      and:
+        - file.folder == "gallery/weather-by-region/notes"

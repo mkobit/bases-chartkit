@@ -1,0 +1,62 @@
+views:
+  - type: echarts
+    name: Open tickets in office hours
+    echartsOption: |-
+      useUTC: true
+      dataset:
+        - id: bases
+      tooltip:
+        trigger: axis
+      grid:
+        left: 60
+        right: 36
+        top: 44
+        bottom: 92
+      xAxis:
+        type: time
+        interval: 7200000
+        axisLabel:
+          hideOverlap: true
+          formatter: |-
+            {HH}:{mm}
+            {ee}
+        breaks:
+          - start: 2025-05-05T17:00:00Z
+            end: 2025-05-06T09:00:00Z
+            gap: 2%
+          - start: 2025-05-06T17:00:00Z
+            end: 2025-05-07T09:00:00Z
+            gap: 2%
+          - start: 2025-05-07T17:00:00Z
+            end: 2025-05-08T09:00:00Z
+            gap: 2%
+          - start: 2025-05-08T17:00:00Z
+            end: 2025-05-09T09:00:00Z
+            gap: 2%
+        breakArea:
+          expandOnClick: false
+          zigzagAmplitude: 0
+      yAxis:
+        type: value
+        name: Open tickets
+        min: 0
+      dataZoom:
+        - type: inside
+        - type: slider
+          bottom: 10
+          height: 22
+          showDetail: false
+      series:
+        - type: line
+          name: Open tickets
+          datasetId: bases
+          symbolSize: 5
+          areaStyle:
+            opacity: 0.3
+          encode:
+            x: note.Time
+            y: note.Open
+            tooltip: note.Open
+    filters:
+      and:
+        - file.folder == "gallery/open-tickets-in-office-hours/notes"

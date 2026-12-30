@@ -1,0 +1,64 @@
+properties:
+  note.Mode:
+    displayName: Mode
+  note.Trips:
+    displayName: Trips
+views:
+  - type: pie-chart
+    name: Travel by mode
+    xAxisProp: note.Mode
+    yAxisProp: note.Trips
+    echartsOption: |-
+      {
+        "series": {
+          "radius": [
+            "30%",
+            "58%"
+          ],
+          "labelLine": {
+            "length": 18,
+            "length2": 14
+          },
+          "label": {
+            "show": true,
+            "formatter": "{name|{b}}\n{line|}\n{trips|{@value} trips}  {share|{d}%}",
+            "backgroundColor": "#f4f6fa",
+            "borderColor": "#8c8d8e",
+            "borderWidth": 1,
+            "borderRadius": 4,
+            "padding": [
+              0,
+              8
+            ],
+            "rich": {
+              "name": {
+                "color": "#2b2f36",
+                "fontWeight": "bold",
+                "lineHeight": 24
+              },
+              "line": {
+                "borderColor": "#b8bcc4",
+                "width": "100%",
+                "borderWidth": 0.5,
+                "height": 0
+              },
+              "trips": {
+                "color": "#4c5058",
+                "lineHeight": 26
+              },
+              "share": {
+                "color": "#ffffff",
+                "backgroundColor": "#4c5058",
+                "padding": [
+                  3,
+                  5
+                ],
+                "borderRadius": 4
+              }
+            }
+          }
+        }
+      }
+    filters:
+      and:
+        - file.folder == "gallery/travel-by-mode/notes"

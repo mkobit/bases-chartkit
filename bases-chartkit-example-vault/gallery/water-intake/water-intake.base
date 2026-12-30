@@ -1,0 +1,44 @@
+properties:
+  note.Intake:
+    displayName: Intake
+formulas:
+  Day: 'Date.format("MM-DD")'
+views:
+  - type: bar-chart
+    name: Water intake
+    xAxisProp: formula.Day
+    yAxisProp: note.Intake
+    xAxisLabel: "Day"
+    yAxisLabel: "Water (mL)"
+    echartsOption: |-
+      {
+        "yAxis": {
+          "max": 3000,
+          "interval": 500
+        },
+        "series": {
+          "colorBy": "series",
+          "itemStyle": {
+            "color": "#2f8fc4",
+            "borderRadius": [
+              4,
+              4,
+              0,
+              0
+            ]
+          },
+          "showBackground": true,
+          "backgroundStyle": {
+            "color": "rgba(128, 128, 128, 0.18)",
+            "borderRadius": [
+              4,
+              4,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    filters:
+      and:
+        - file.folder == "gallery/water-intake/notes"

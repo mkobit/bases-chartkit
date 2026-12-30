@@ -1,0 +1,45 @@
+properties:
+  note.Hours:
+    displayName: Hours
+  note.Path:
+    displayName: Path
+views:
+  - type: sunburst-chart
+    name: Hours by course
+    xAxisProp: note.Path
+    valueProp: note.Hours
+    echartsOption: |-
+      {
+        "visualMap": {
+          "type": "continuous",
+          "min": 0,
+          "max": 36,
+          "calculable": true,
+          "left": 12,
+          "bottom": 12,
+          "text": [
+            "Hours",
+            ""
+          ],
+          "inRange": {
+            "color": [
+              "#dcebf7",
+              "#6fa8d6",
+              "#1f5f99"
+            ]
+          }
+        },
+        "series": {
+          "radius": [
+            0,
+            "88%"
+          ],
+          "label": {
+            "rotate": "radial",
+            "minAngle": 8
+          }
+        }
+      }
+    filters:
+      and:
+        - file.folder == "gallery/hours-by-course/notes"

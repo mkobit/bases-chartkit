@@ -1,0 +1,67 @@
+views:
+  - type: echarts
+    name: Time off groups
+    echartsOption: |-
+      dataset:
+        - id: bases
+        - id: group
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Level
+              =: Group
+        - id: item
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Level
+              =: Item
+      tooltip:
+        trigger: item
+      visualMap:
+        type: piecewise
+        show: false
+        dimension: note.Group
+        categories:
+          - Outdoors
+          - Culture
+          - Family
+        inRange:
+          color:
+            - "#2a7f76"
+            - "#7a5bc9"
+            - "#c0752a"
+      series:
+        - type: pie
+          name: Groups
+          datasetId: group
+          radius:
+            - 0
+            - 34%
+          label:
+            position: inner
+            color: "#ffffff"
+            textBorderColor: "#1c1c1c"
+            textBorderWidth: 2
+          labelLine:
+            show: false
+          encode:
+            itemName: note.Name
+            value: note.Days
+        - type: pie
+          name: Items
+          datasetId: item
+          radius:
+            - 40%
+            - 64%
+          padAngle: 1
+          label:
+            formatter: "{b}: {d}%"
+          encode:
+            itemName: note.Name
+            value: note.Days
+    filters:
+      and:
+        - file.folder == "gallery/time-off-groups/notes"

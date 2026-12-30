@@ -1,0 +1,82 @@
+properties:
+  note.Flow:
+    displayName: Flow
+  note.Rainfall:
+    displayName: Rainfall
+formulas:
+  Date: 'Day.format("YYYY-MM-DD")'
+views:
+  - type: combo-chart
+    name: Rain and river flow
+    xAxisProp: formula.Date
+    yAxisProp: note.Flow
+    overlayProp: note.Rainfall
+    showLegend: true
+    xAxisLabel: "Day"
+    primaryType: "line"
+    overlayType: "bar"
+    overlayDualAxis: true
+    yAxisLabel: "River flow (m³/s)"
+    overlayYAxisLabel: "Rainfall (mm)"
+    echartsOption: |-
+      {
+        "grid": {
+          "left": 70,
+          "right": 70,
+          "top": 64,
+          "bottom": 52
+        },
+        "yAxis": [
+          {
+            "type": "value",
+            "name": "River flow (m³/s)",
+            "max": 160,
+            "interval": 40
+          },
+          {
+            "type": "value",
+            "name": "Rainfall (mm)",
+            "nameLocation": "start",
+            "inverse": true,
+            "max": 80,
+            "interval": 20,
+            "splitLine": {
+              "show": false
+            }
+          }
+        ],
+        "series": [
+          {
+            "showSymbol": false,
+            "lineStyle": {
+              "width": 2
+            },
+            "areaStyle": {
+              "opacity": 0.35
+            }
+          },
+          {
+            "itemStyle": {
+              "color": "#0f8a7e"
+            }
+          }
+        ],
+        "dataZoom": [
+          {
+            "type": "inside",
+            "start": 0,
+            "end": 100
+          },
+          {
+            "type": "slider",
+            "start": 0,
+            "end": 100,
+            "bottom": 8,
+            "height": 22,
+            "showDetail": false
+          }
+        ]
+      }
+    filters:
+      and:
+        - file.folder == "gallery/rain-and-river-flow/notes"

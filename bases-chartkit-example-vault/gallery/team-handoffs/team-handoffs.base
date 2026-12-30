@@ -1,0 +1,42 @@
+properties:
+  note.Area:
+    displayName: Area
+  note.From:
+    displayName: From
+  note.Handoffs:
+    displayName: Handoffs
+  note.To:
+    displayName: To
+views:
+  - type: graph-chart
+    name: Team handoffs
+    sourceProp: note.From
+    targetProp: note.To
+    valueProp: note.Handoffs
+    categoryProp: note.Area
+    showLegend: true
+    echartsOption: |-
+      {
+        "series": {
+          "layout": "circular",
+          "top": 100,
+          "bottom": 64,
+          "circular": {
+            "rotateLabel": true
+          },
+          "lineStyle": {
+            "color": "source",
+            "curveness": 0.3,
+            "opacity": 0.7
+          },
+          "emphasis": {
+            "focus": "adjacency",
+            "lineStyle": {
+              "width": 6
+            }
+          }
+        }
+      }
+    filters:
+      and:
+        - file.folder == "gallery/team-handoffs/notes"

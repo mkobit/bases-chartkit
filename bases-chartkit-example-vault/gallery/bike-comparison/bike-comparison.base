@@ -1,0 +1,30 @@
+properties:
+  note.Bike:
+    displayName: Bike
+  note.Comfort:
+    displayName: Comfort
+  note.Load:
+    displayName: Load
+  note.Safety:
+    displayName: Safety
+  note.Speed:
+    displayName: Speed
+  note.Terrain:
+    displayName: Terrain
+views:
+  - type: radar-chart
+    name: Bike comparison
+    xAxisProp: note.Bike
+    metricProps: note.Comfort, note.Speed, note.Safety, note.Terrain, note.Load
+    showLegend: true
+    shape: "circle"
+    areaStyle: true
+    echartsOption: |-
+      {
+        "legend": {
+          "selectedMode": "single"
+        }
+      }
+    filters:
+      and:
+        - file.folder == "gallery/bike-comparison/notes"

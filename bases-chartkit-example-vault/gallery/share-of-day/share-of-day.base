@@ -1,0 +1,101 @@
+formulas:
+  SleepShare: '(Sleep / (Sleep + Work + Chores + Leisure) * 100).round(1)'
+  WorkShare: '(Work / (Sleep + Work + Chores + Leisure) * 100).round(1)'
+  ChoresShare: '(Chores / (Sleep + Work + Chores + Leisure) * 100).round(1)'
+  LeisureShare: '(Leisure / (Sleep + Work + Chores + Leisure) * 100).round(1)'
+views:
+  - type: echarts
+    name: Share of day
+    echartsOption: |-
+      dataset:
+        - id: bases
+      legend:
+        top: 8
+      tooltip:
+        trigger: axis
+        axisPointer:
+          type: shadow
+      grid:
+        left: 64
+        right: 24
+        top: 56
+        bottom: 36
+      xAxis:
+        type: category
+      yAxis:
+        type: value
+        max: 100
+        axisLabel:
+          formatter: "{value}%"
+      series:
+        - type: bar
+          name: Sleep
+          datasetId: bases
+          stack: day
+          barWidth: 64%
+          itemStyle:
+            color: "#35507a"
+          label:
+            show: true
+            color: "#ffffff"
+            formatter: "{@formula.SleepShare}%"
+          labelLayout:
+            hideOverlap: true
+          encode:
+            x: note.Day
+            y: formula.SleepShare
+            tooltip: formula.SleepShare
+        - type: bar
+          name: Work
+          datasetId: bases
+          stack: day
+          barWidth: 64%
+          itemStyle:
+            color: "#2a7f76"
+          label:
+            show: true
+            color: "#ffffff"
+            formatter: "{@formula.WorkShare}%"
+          labelLayout:
+            hideOverlap: true
+          encode:
+            x: note.Day
+            y: formula.WorkShare
+            tooltip: formula.WorkShare
+        - type: bar
+          name: Chores
+          datasetId: bases
+          stack: day
+          barWidth: 64%
+          itemStyle:
+            color: "#e0a458"
+          label:
+            show: true
+            color: "#1c1c1c"
+            formatter: "{@formula.ChoresShare}%"
+          labelLayout:
+            hideOverlap: true
+          encode:
+            x: note.Day
+            y: formula.ChoresShare
+            tooltip: formula.ChoresShare
+        - type: bar
+          name: Leisure
+          datasetId: bases
+          stack: day
+          barWidth: 64%
+          itemStyle:
+            color: "#c9b6e4"
+          label:
+            show: true
+            color: "#1c1c1c"
+            formatter: "{@formula.LeisureShare}%"
+          labelLayout:
+            hideOverlap: true
+          encode:
+            x: note.Day
+            y: formula.LeisureShare
+            tooltip: formula.LeisureShare
+    filters:
+      and:
+        - file.folder == "gallery/share-of-day/notes"

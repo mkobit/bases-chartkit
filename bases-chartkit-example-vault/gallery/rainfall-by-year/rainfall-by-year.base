@@ -1,0 +1,97 @@
+views:
+  - type: echarts
+    name: Rainfall by year
+    echartsOption: |-
+      dataset:
+        - id: bases
+        - id: "2024"
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Year
+              =: 2024
+        - id: "2025"
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Year
+              =: 2025
+      legend:
+        top: 4
+      tooltip:
+        trigger: axis
+        axisPointer:
+          type: cross
+      grid:
+        left: 64
+        right: 28
+        top: 84
+        bottom: 48
+      xAxis:
+        - type: category
+          position: top
+          axisTick:
+            alignWithLabel: true
+          axisLine:
+            onZero: false
+            lineStyle:
+              color: "#c05a1c"
+          axisLabel:
+            color: "#c05a1c"
+            hideOverlap: true
+        - type: category
+          position: bottom
+          axisTick:
+            alignWithLabel: true
+          axisLine:
+            onZero: false
+            lineStyle:
+              color: "#3d82cc"
+          axisLabel:
+            color: "#3d82cc"
+            hideOverlap: true
+      yAxis:
+        type: value
+        name: Rainfall (mm)
+        nameLocation: middle
+        nameGap: 42
+      series:
+        - type: line
+          name: "2024"
+          datasetId: "2024"
+          xAxisIndex: 0
+          smooth: true
+          symbol: triangle
+          symbolSize: 8
+          itemStyle:
+            color: "#c05a1c"
+          lineStyle:
+            width: 3
+          emphasis:
+            focus: series
+          encode:
+            x: note.Month
+            y: note.Rainfall
+            tooltip: note.Rainfall
+        - type: line
+          name: "2025"
+          datasetId: "2025"
+          xAxisIndex: 1
+          smooth: true
+          symbol: circle
+          symbolSize: 8
+          itemStyle:
+            color: "#3d82cc"
+          lineStyle:
+            width: 3
+          emphasis:
+            focus: series
+          encode:
+            x: note.Month
+            y: note.Rainfall
+            tooltip: note.Rainfall
+    filters:
+      and:
+        - file.folder == "gallery/rainfall-by-year/notes"

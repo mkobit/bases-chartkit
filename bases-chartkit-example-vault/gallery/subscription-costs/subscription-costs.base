@@ -1,0 +1,34 @@
+properties:
+  note.Cost:
+    displayName: Cost
+  note.Subscription:
+    displayName: Subscription
+views:
+  - type: pie-chart
+    name: Subscription costs
+    xAxisProp: note.Subscription
+    yAxisProp: note.Cost
+    echartsOption: |-
+      {
+        "series": {
+          "radius": [
+            "32%",
+            "62%"
+          ],
+          "label": {
+            "alignTo": "edge",
+            "edgeDistance": 24,
+            "minMargin": 5,
+            "lineHeight": 17,
+            "formatter": "{b}\n${@value}"
+          },
+          "labelLine": {
+            "length": 16,
+            "length2": 0,
+            "maxSurfaceAngle": 80
+          }
+        }
+      }
+    filters:
+      and:
+        - file.folder == "gallery/subscription-costs/notes"

@@ -1,0 +1,149 @@
+views:
+  - type: echarts
+    name: Distance race
+    echartsOption: |-
+      animationDuration: 6000
+      dataset:
+        - id: bases
+        - id: cycling
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Activity
+              =: Cycling
+        - id: running
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Activity
+              =: Running
+        - id: walking
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Activity
+              =: Walking
+        - id: rowing
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Activity
+              =: Rowing
+        - id: swimming
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Activity
+              =: Swimming
+      tooltip:
+        trigger: axis
+        order: valueDesc
+      grid:
+        left: 64
+        right: 110
+        top: 44
+        bottom: 56
+      xAxis:
+        type: time
+        name: Week ending
+        nameLocation: middle
+        nameGap: 32
+        axisLabel:
+          hideOverlap: true
+      yAxis:
+        type: value
+        name: Total (km)
+      series:
+        - type: line
+          name: Cycling
+          datasetId: cycling
+          showSymbol: false
+          lineStyle:
+            width: 3
+          endLabel:
+            show: true
+            formatter: "{a}"
+          labelLayout:
+            moveOverlap: shiftY
+          emphasis:
+            focus: series
+          encode:
+            x: note.Week
+            y: note.Total
+            tooltip: note.Total
+        - type: line
+          name: Running
+          datasetId: running
+          showSymbol: false
+          lineStyle:
+            width: 3
+          endLabel:
+            show: true
+            formatter: "{a}"
+          labelLayout:
+            moveOverlap: shiftY
+          emphasis:
+            focus: series
+          encode:
+            x: note.Week
+            y: note.Total
+            tooltip: note.Total
+        - type: line
+          name: Walking
+          datasetId: walking
+          showSymbol: false
+          lineStyle:
+            width: 3
+          endLabel:
+            show: true
+            formatter: "{a}"
+          labelLayout:
+            moveOverlap: shiftY
+          emphasis:
+            focus: series
+          encode:
+            x: note.Week
+            y: note.Total
+            tooltip: note.Total
+        - type: line
+          name: Rowing
+          datasetId: rowing
+          showSymbol: false
+          lineStyle:
+            width: 3
+          endLabel:
+            show: true
+            formatter: "{a}"
+          labelLayout:
+            moveOverlap: shiftY
+          emphasis:
+            focus: series
+          encode:
+            x: note.Week
+            y: note.Total
+            tooltip: note.Total
+        - type: line
+          name: Swimming
+          datasetId: swimming
+          showSymbol: false
+          lineStyle:
+            width: 3
+          endLabel:
+            show: true
+            formatter: "{a}"
+          labelLayout:
+            moveOverlap: shiftY
+          emphasis:
+            focus: series
+          encode:
+            x: note.Week
+            y: note.Total
+            tooltip: note.Total
+    filters:
+      and:
+        - file.folder == "gallery/distance-race/notes"

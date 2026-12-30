@@ -1,0 +1,29 @@
+properties:
+  note.Path:
+    displayName: Path
+views:
+  - type: tree-chart
+    name: Garden plan
+    xAxisProp: note.Path
+    echartsOption: |-
+      {
+        "series": {
+          "edgeShape": "polyline",
+          "edgeForkPosition": "63%",
+          "symbolSize": 9,
+          "label": {
+            "position": "top",
+            "align": "center",
+            "verticalAlign": "bottom"
+          },
+          "lineStyle": {
+            "width": 2
+          },
+          "emphasis": {
+            "focus": "descendant"
+          }
+        }
+      }
+    filters:
+      and:
+        - file.folder == "gallery/garden-plan/notes"

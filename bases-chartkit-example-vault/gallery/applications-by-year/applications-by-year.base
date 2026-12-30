@@ -1,0 +1,77 @@
+views:
+  - type: echarts
+    name: Applications by year
+    echartsOption: |-
+      dataset:
+        - id: bases
+        - id: "2024"
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Year
+              =: 2024
+        - id: "2025"
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Year
+              =: 2025
+      title:
+        - text: "2024"
+          left: 27%
+          top: 12
+          textAlign: center
+          textStyle:
+            fontSize: 15
+        - text: "2025"
+          left: 72%
+          top: 12
+          textAlign: center
+          textStyle:
+            fontSize: 15
+      tooltip:
+        trigger: item
+      series:
+        - type: funnel
+          name: "2024"
+          datasetId: "2024"
+          funnelAlign: right
+          left: 6%
+          top: 52
+          bottom: 20
+          width: 43%
+          min: 0
+          minSize: 2%
+          gap: 3
+          label:
+            position: left
+            formatter: "{b}: {@note.People}"
+          labelLine:
+            show: true
+          encode:
+            itemName: note.Stage
+            value: note.People
+        - type: funnel
+          name: "2025"
+          datasetId: "2025"
+          funnelAlign: left
+          left: 51%
+          top: 52
+          bottom: 20
+          width: 43%
+          min: 0
+          minSize: 2%
+          gap: 3
+          label:
+            position: right
+            formatter: "{b}: {@note.People}"
+          labelLine:
+            show: true
+          encode:
+            itemName: note.Stage
+            value: note.People
+    filters:
+      and:
+        - file.folder == "gallery/applications-by-year/notes"

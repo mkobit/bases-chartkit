@@ -1,0 +1,33 @@
+properties:
+  note.Channel:
+    displayName: Channel
+  note.Month:
+    displayName: Month
+  note.Visitors:
+    displayName: Visitors
+views:
+  - type: line-chart
+    name: Visitors by channel
+    xAxisProp: note.Month
+    yAxisProp: note.Visitors
+    seriesProp: note.Channel
+    showLegend: true
+    xAxisLabel: "Month"
+    yAxisLabel: "Visitors"
+    echartsOption: |-
+      {
+        "grid": {
+          "left": 96,
+          "right": 28
+        },
+        "yAxis": {
+          "type": "log",
+          "min": 10,
+          "minorSplitLine": {
+            "show": true
+          }
+        }
+      }
+    filters:
+      and:
+        - file.folder == "gallery/visitors-by-channel/notes"

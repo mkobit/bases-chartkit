@@ -1,0 +1,58 @@
+properties:
+  note.Amount:
+    displayName: Amount
+  note.Line:
+    displayName: Line
+  note.Year:
+    displayName: Year
+views:
+  - type: bar-chart
+    name: Budget lines
+    xAxisProp: note.Line
+    yAxisProp: note.Amount
+    seriesProp: note.Year
+    showLegend: true
+    xAxisLabel: "Budget line"
+    yAxisLabel: "Amount ($)"
+    echartsOption: |-
+      {
+        "grid": {
+          "left": 84,
+          "right": 76,
+          "bottom": 52
+        },
+        "tooltip": {
+          "axisPointer": {
+            "type": "shadow"
+          }
+        },
+        "dataZoom": [
+          {
+            "type": "slider",
+            "xAxisIndex": 0,
+            "start": 0,
+            "end": 50,
+            "bottom": 10,
+            "height": 22,
+            "showDetail": false
+          },
+          {
+            "type": "inside",
+            "xAxisIndex": 0,
+            "start": 0,
+            "end": 50
+          },
+          {
+            "type": "slider",
+            "yAxisIndex": 0,
+            "filterMode": "empty",
+            "right": 14,
+            "width": 22,
+            "showDataShadow": false,
+            "showDetail": false
+          }
+        ]
+      }
+    filters:
+      and:
+        - file.folder == "gallery/budget-lines/notes"

@@ -1,0 +1,166 @@
+views:
+  - type: echarts
+    name: Time by activity
+    echartsOption: |-
+      dataset:
+        - id: bases
+        - id: deep-work
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Activity
+              =: Deep work
+        - id: meetings
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Activity
+              =: Meetings
+        - id: learning
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Activity
+              =: Learning
+        - id: admin
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Activity
+              =: Admin
+      legend:
+        top: 8
+        icon: roundRect
+      tooltip:
+        trigger: axis
+      grid:
+        left: 60
+        right: 28
+        top: 56
+        bottom: 56
+      xAxis:
+        type: time
+        name: Week starting
+        nameLocation: middle
+        nameGap: 32
+        axisLabel:
+          hideOverlap: true
+      yAxis:
+        type: value
+        name: Hours
+      series:
+        - type: line
+          name: Deep work
+          datasetId: deep-work
+          stack: total
+          smooth: true
+          showSymbol: false
+          lineStyle:
+            width: 0
+          itemStyle:
+            color: "#2f6db5"
+          areaStyle:
+            opacity: 0.9
+            color:
+              type: linear
+              x: 0
+              y: 0
+              x2: 0
+              y2: 1
+              colorStops:
+                - offset: 0
+                  color: "#2f6db5"
+                - offset: 1
+                  color: "#9cc3ee"
+          encode:
+            x: note.Week
+            y: note.Hours
+            tooltip: note.Hours
+        - type: line
+          name: Meetings
+          datasetId: meetings
+          stack: total
+          smooth: true
+          showSymbol: false
+          lineStyle:
+            width: 0
+          itemStyle:
+            color: "#0f8a7e"
+          areaStyle:
+            opacity: 0.9
+            color:
+              type: linear
+              x: 0
+              y: 0
+              x2: 0
+              y2: 1
+              colorStops:
+                - offset: 0
+                  color: "#0f8a7e"
+                - offset: 1
+                  color: "#8fd6cc"
+          encode:
+            x: note.Week
+            y: note.Hours
+            tooltip: note.Hours
+        - type: line
+          name: Learning
+          datasetId: learning
+          stack: total
+          smooth: true
+          showSymbol: false
+          lineStyle:
+            width: 0
+          itemStyle:
+            color: "#b5681d"
+          areaStyle:
+            opacity: 0.9
+            color:
+              type: linear
+              x: 0
+              y: 0
+              x2: 0
+              y2: 1
+              colorStops:
+                - offset: 0
+                  color: "#b5681d"
+                - offset: 1
+                  color: "#efc48e"
+          encode:
+            x: note.Week
+            y: note.Hours
+            tooltip: note.Hours
+        - type: line
+          name: Admin
+          datasetId: admin
+          stack: total
+          smooth: true
+          showSymbol: false
+          lineStyle:
+            width: 0
+          itemStyle:
+            color: "#8a4a9e"
+          areaStyle:
+            opacity: 0.9
+            color:
+              type: linear
+              x: 0
+              y: 0
+              x2: 0
+              y2: 1
+              colorStops:
+                - offset: 0
+                  color: "#8a4a9e"
+                - offset: 1
+                  color: "#d3a9e0"
+          encode:
+            x: note.Week
+            y: note.Hours
+            tooltip: note.Hours
+    filters:
+      and:
+        - file.folder == "gallery/time-by-activity/notes"

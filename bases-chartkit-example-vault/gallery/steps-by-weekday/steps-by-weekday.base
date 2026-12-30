@@ -1,0 +1,26 @@
+properties:
+  note.Steps:
+    displayName: Steps
+  note.Weekday:
+    displayName: Weekday
+views:
+  - type: radial-bar-chart
+    name: Steps by weekday
+    xAxisProp: note.Weekday
+    yAxisProp: note.Steps
+    echartsOption: |-
+      {
+        "series": {
+          "label": {
+            "show": true,
+            "position": "insideEnd",
+            "formatter": "{@y}",
+            "color": "#ffffff",
+            "textBorderColor": "#1c1c1c",
+            "textBorderWidth": 2
+          }
+        }
+      }
+    filters:
+      and:
+        - file.folder == "gallery/steps-by-weekday/notes"

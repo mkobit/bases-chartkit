@@ -1,0 +1,107 @@
+views:
+  - type: echarts
+    name: Workouts in two seasons
+    echartsOption: |-
+      dataset:
+        - id: bases
+      tooltip:
+        trigger: item
+      visualMap:
+        type: piecewise
+        dimension: note.Minutes
+        orient: horizontal
+        left: center
+        bottom: 8
+        pieces:
+          - gt: 0
+            lte: 30
+            label: Up to 30 min
+            color: "#bfe3d0"
+          - gt: 30
+            lte: 60
+            label: 31–60 min
+            color: "#5fb58c"
+          - gt: 60
+            label: Over 60 min
+            color: "#1f7a55"
+      calendar:
+        - orient: vertical
+          range:
+            - 2024-03-01
+            - 2024-05-30
+          left: 72
+          top: 72
+          bottom: 56
+          width: 36%
+          cellSize:
+            - auto
+            - auto
+          itemStyle:
+            color: transparent
+            borderColor: rgba(128, 128, 128, 0.35)
+          splitLine:
+            lineStyle:
+              color: "#808080"
+          dayLabel:
+            firstDay: 1
+            color: "#808080"
+          monthLabel:
+            color: "#808080"
+          yearLabel:
+            position: top
+            margin: 34
+            fontSize: 16
+            color: "#808080"
+        - orient: vertical
+          range:
+            - 2025-03-01
+            - 2025-05-30
+          left: 56%
+          top: 72
+          bottom: 56
+          width: 36%
+          cellSize:
+            - auto
+            - auto
+          itemStyle:
+            color: transparent
+            borderColor: rgba(128, 128, 128, 0.35)
+          splitLine:
+            lineStyle:
+              color: "#808080"
+          dayLabel:
+            firstDay: 1
+            color: "#808080"
+          monthLabel:
+            color: "#808080"
+          yearLabel:
+            position: top
+            margin: 34
+            fontSize: 16
+            color: "#808080"
+      series:
+        - type: heatmap
+          name: "2024"
+          datasetId: bases
+          coordinateSystem: calendar
+          calendarIndex: 0
+          encode:
+            time: note.Date
+            value: note.Minutes
+            tooltip:
+              - note.Date
+              - note.Minutes
+        - type: heatmap
+          name: "2025"
+          datasetId: bases
+          coordinateSystem: calendar
+          calendarIndex: 1
+          encode:
+            time: note.Date
+            value: note.Minutes
+            tooltip:
+              - note.Date
+              - note.Minutes
+    filters:
+      and:
+        - file.folder == "gallery/workouts-in-two-seasons/notes"
