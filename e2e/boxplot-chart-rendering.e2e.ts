@@ -3,6 +3,8 @@ import {
   asOptionLike,
   evaluateObsidian,
   getChartOption,
+  getItemValue,
+  type DataItemLike,
   hoverChartDataPointAndGetTooltip,
   waitForVaultIndexed,
   VAULT_INDEXED_POLL_TIMEOUT_MS,
@@ -11,7 +13,7 @@ import {
 interface BoxplotSeriesLike {
   readonly type?: string
   readonly itemStyle?: { readonly color?: string }
-  readonly data?: ReadonlyArray<ReadonlyArray<string | number>>
+  readonly data?: ReadonlyArray<DataItemLike<ReadonlyArray<string | number>>>
 }
 
 interface CategoryAxisLike {
@@ -153,7 +155,7 @@ test.describe('boxplot chart rendering', () => {
     if (!categoryName || !boxTuple) {
       throw new Error('expected a resolved category name and boxData tuple at dataIndex 0')
     }
-    const [min, q1, median, q3, max] = boxTuple
+    const [min, q1, median, q3, max] = getItemValue(boxTuple)
 
     expect(tooltipText).toContain(categoryName)
     expect(tooltipText).toContain('min')

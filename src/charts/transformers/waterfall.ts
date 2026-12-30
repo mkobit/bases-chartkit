@@ -9,6 +9,7 @@ import {
 import { getNestedValue, safeToString } from './bases-values'
 import { getCartesianGridOption } from './grid'
 import { formatValue } from './formatters'
+import { withItemNotes, type NotedItemOption } from './item-notes'
 import { getLegendEntry } from './legend'
 import { COLOR_TOKENS, STYLE_TOKENS } from './tokens'
 import { OBSIDIAN_AUTO_THEME_NAME } from '../obsidian-theme'
@@ -25,6 +26,7 @@ interface WaterfallDataPoint {
   readonly name: string
   readonly value: number
   readonly isTotal: boolean
+  readonly row: unknown
 }
 
 // Neutral connector/total colors chosen per theme so the dashed link lines and
@@ -71,6 +73,7 @@ export function createWaterfallChartOption(
         readonly xVal: unknown
         readonly yVal: unknown
         readonly isTotal: boolean
+        readonly row: unknown
       }> | null => {
         const xVal = getNestedValue(item, xProp)
         const yVal = getNestedValue(item, yProp)
@@ -88,7 +91,7 @@ export function createWaterfallChartOption(
           yVal === undefined ||
           yVal === ''
           ? null
-          : { xVal, yVal, isTotal }
+          : { xVal, yVal, isTotal, row: item }
       },
     ),
     R.map(
@@ -97,6 +100,7 @@ export function createWaterfallChartOption(
           readonly xVal: unknown
           readonly yVal: unknown
           readonly isTotal: boolean
+          readonly row: unknown
         }> | null,
       ): WaterfallDataPoint | null => {
         if (item === null) {
@@ -104,7 +108,9 @@ export function createWaterfallChartOption(
         }
         const name = safeToString(item.xVal)
         const val = Number(item.yVal)
-        return !name || Number.isNaN(val) ? null : { name, value: val, isTotal: item.isTotal }
+        return !name || Number.isNaN(val)
+          ? null
+          : { name, value: val, isTotal: item.isTotal, row: item.row }
       },
     ),
     R.filter((x): x is WaterfallDataPoint => x !== null),
@@ -161,6 +167,13 @@ export function createWaterfallChartOption(
   const { baseData, riseData, fallData, totalData, xData, sums } = result
 
   const hasTotals = totalData.some(v => v !== '-')
+
+  const withNotes = (
+    values: readonly (number | string)[],
+  ): ReadonlyArray<NotedItemOption<number | string>> =>
+    values.map((value, index): NotedItemOption<number | string> =>
+      withItemNotes(value, [validData[index]?.row]),
+    )
 
   // One dashed horizontal segment per adjacent pair, at the running-sum
   // boundary they share -- the end of bar i and the start of bar i+1 are both
@@ -256,7 +269,7 @@ export function createWaterfallChartOption(
           type: 'bar',
           stack: 'total',
           ...insideBarLabel,
-          data: [...totalData],
+          data: [...withNotes(totalData)],
           ...(hasCustomTheme ? {} : { itemStyle: { color: totalBarColor(isDarkMode) } }),
         },
       ]
@@ -269,7 +282,7 @@ export function createWaterfallChartOption(
       type: 'bar',
       stack: 'total',
       ...insideBarLabel,
-      data: [...riseData],
+      data: [...withNotes(riseData)],
       ...(hasCustomTheme
         ? {}
         : { itemStyle: { color: options?.upColor ?? COLOR_TOKENS.status.up } }),
@@ -279,7 +292,7 @@ export function createWaterfallChartOption(
       type: 'bar',
       stack: 'total',
       ...insideBarLabel,
-      data: [...fallData],
+      data: [...withNotes(fallData)],
       ...(hasCustomTheme
         ? {}
         : { itemStyle: { color: options?.downColor ?? COLOR_TOKENS.status.down } }),

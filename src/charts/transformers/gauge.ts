@@ -2,6 +2,7 @@ import type { EChartsOption, GaugeSeriesOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { formatValue } from './formatters'
 import { getNestedValue, minMax } from './bases-values'
+import { getItemNotes } from './item-notes'
 import * as R from 'remeda'
 
 export type GaugeAggregation = 'sum' | 'avg' | 'min' | 'max' | 'last'
@@ -82,18 +83,45 @@ function aggregateValues(values: readonly number[], aggregation: GaugeAggregatio
   }
 }
 
+interface GaugeRow {
+  readonly value: number
+  readonly row: unknown
+}
+
+/** The minimum, maximum, and last value come from some of the rows. The others use all rows. */
+function getGaugeRows(
+  rows: readonly GaugeRow[],
+  aggregation: GaugeAggregation,
+  total: number,
+): readonly GaugeRow[] {
+  switch (aggregation) {
+    case 'min':
+    case 'max':
+      return rows.filter(d => d.value === total)
+    case 'last':
+      return rows.slice(-1)
+    case 'sum':
+    case 'avg':
+      return rows
+  }
+}
+
 export function createGaugeChartOption(
   data: BasesData,
   valueProp: string,
   options?: GaugeTransformerOptions,
 ): EChartsOption {
-  const values: readonly number[] = R.pipe(
+  const rows: readonly GaugeRow[] = R.pipe(
     data,
-    R.map(item => Number(getNestedValue(item, valueProp))),
-    R.filter(val => !Number.isNaN(val)),
+    R.map((row): GaugeRow => ({ value: Number(getNestedValue(row, valueProp)), row })),
+    R.filter(d => !Number.isNaN(d.value)),
   )
 
-  const total = aggregateValues(values, options?.aggregation ?? 'sum')
+  const aggregation = options?.aggregation ?? 'sum'
+  const total = aggregateValues(
+    rows.map(d => d.value),
+    aggregation,
+  )
 
   const min = options?.min ?? 0
   const max = options?.max ?? 100
@@ -137,6 +165,7 @@ export function createGaugeChartOption(
       {
         value: total,
         name: options?.yAxisLabel ?? valueProp,
+        ...getItemNotes(getGaugeRows(rows, aggregation, total).map(d => d.row)),
       },
     ],
   }

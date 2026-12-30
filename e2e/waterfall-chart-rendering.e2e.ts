@@ -3,13 +3,15 @@ import {
   asOptionLike,
   evaluateObsidian,
   getChartOption,
+  getItemValue,
   hoverChartDataPointAndGetTooltip,
+  type DataItemLike,
   VAULT_INDEXED_POLL_TIMEOUT_MS,
 } from './helpers/evaluate'
 
 interface WaterfallSeriesLike {
   readonly name?: string
-  readonly data?: ReadonlyArray<number | string>
+  readonly data?: ReadonlyArray<DataItemLike<number | string>>
 }
 
 interface CategoryAxisLike {
@@ -71,9 +73,10 @@ test.describe('waterfall chart rendering', () => {
     const increaseSeries = option.series[seriesIndex]
     const xAxis = Array.isArray(option.xAxis) ? option.xAxis[0] : option.xAxis
 
-    const dataIndex = (increaseSeries?.data ?? []).findIndex(v => typeof v === 'number')
+    const values = (increaseSeries?.data ?? []).map(getItemValue)
+    const dataIndex = values.findIndex(v => typeof v === 'number')
     const stepName = xAxis?.data?.[dataIndex]
-    const riseValue = increaseSeries?.data?.[dataIndex]
+    const riseValue = values[dataIndex]
     if (dataIndex < 0 || !stepName || typeof riseValue !== 'number') {
       throw new Error('expected at least one rising step with a numeric Increase value')
     }
@@ -134,9 +137,10 @@ test.describe('waterfall chart rendering', () => {
     const totalSeries = option.series[seriesIndex]
     const xAxis = Array.isArray(option.xAxis) ? option.xAxis[0] : option.xAxis
 
-    const dataIndex = (totalSeries?.data ?? []).findIndex(v => typeof v === 'number')
+    const values = (totalSeries?.data ?? []).map(getItemValue)
+    const dataIndex = values.findIndex(v => typeof v === 'number')
     const stepName = xAxis?.data?.[dataIndex]
-    const totalValue = totalSeries?.data?.[dataIndex]
+    const totalValue = values[dataIndex]
     if (dataIndex < 0 || !stepName || typeof totalValue !== 'number') {
       throw new Error('expected at least one absolute-total bar with a numeric value')
     }

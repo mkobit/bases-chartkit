@@ -65,6 +65,13 @@ export function asOptionLike<T>(option: unknown): T | null {
   return option as T
 }
 
+/** A data item: only the value, or the value together with its notes. */
+export type DataItemLike<T> = T | { readonly value: T; readonly filePaths: readonly string[] }
+
+export function getItemValue<T>(item: DataItemLike<T>): T {
+  return typeof item === 'object' && item !== null && 'filePaths' in item ? item.value : item
+}
+
 /**
  * Retrieves the ECharts Option object from the active Bases chart view or any loaded chart view.
  * This reads the live options configured on the actual ECharts instance.

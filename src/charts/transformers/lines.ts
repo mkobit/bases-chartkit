@@ -2,6 +2,7 @@ import type { EChartsOption, LinesSeriesOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { LARGE_SERIES_OPTIONS } from './base'
 import { getNestedValue, minMax, safeToString } from './bases-values'
+import { getItemNotes, type ItemNotes } from './item-notes'
 import { getLegendEntry } from './legend'
 import { roundRange } from './round-step'
 import { STYLE_TOKENS } from './tokens'
@@ -13,13 +14,18 @@ export interface LinesTransformerOptions extends BaseTransformerOptions {
   readonly seriesProp?: string
 }
 
-type NormalizedSegment = Readonly<{
-  x1: number
-  y1: number
-  x2: number
-  y2: number
-  series: string
-}>
+interface NormalizedSegment {
+  readonly x1: number
+  readonly y1: number
+  readonly x2: number
+  readonly y2: number
+  readonly series: string
+  readonly row: unknown
+}
+
+interface LineItem extends ItemNotes {
+  readonly coords: number[][]
+}
 
 export function createLinesChartOption(
   data: BasesData,
@@ -48,7 +54,7 @@ export function createLinesChartOption(
 
             return Number.isNaN(x1) || Number.isNaN(y1) || Number.isNaN(x2) || Number.isNaN(y2)
               ? null
-              : { x1, y1, x2, y2, series }
+              : { x1, y1, x2, y2, series, row: item }
           }),
           R.filter((d): d is NormalizedSegment => d !== null),
         )
@@ -81,14 +87,15 @@ export function createLinesChartOption(
           (name): LinesSeriesOption => {
             // ECharts' `lines` data wants a fresh, mutable `number[][]` per segment
             // (LinesCoords); build it here at the option boundary.
-            const seriesData: ReadonlyArray<{ readonly coords: number[][] }> = (
-              groupedData[name] ?? []
-            ).map((d): Readonly<{ readonly coords: number[][] }> => ({
-              coords: [
-                [d.x1, d.y1],
-                [d.x2, d.y2],
-              ],
-            }))
+            const seriesData: readonly LineItem[] = (groupedData[name] ?? []).map(
+              (d): LineItem => ({
+                coords: [
+                  [d.x1, d.y1],
+                  [d.x2, d.y2],
+                ],
+                ...getItemNotes([d.row]),
+              }),
+            )
 
             return {
               type: 'lines',

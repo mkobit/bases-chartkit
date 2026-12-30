@@ -2,6 +2,7 @@ import type { EChartsOption, MapSeriesOption, VisualMapComponentOption } from 'e
 import type { BaseTransformerOptions, BasesData } from './base'
 import { getNestedValue, isRecord, minMax, safeToString } from './bases-values'
 import { formatValue } from './formatters'
+import { getItemNotes, type ItemNotes } from './item-notes'
 import { getLegendEntry } from './legend'
 import { getTitleOption } from './title'
 import { asTooltipFormatter } from './tooltip'
@@ -44,10 +45,10 @@ export function formatMapTooltip(param: MapTooltipParam, valueFormat: string): s
     : param.name
 }
 
-type MapRegionValue = Readonly<{
-  name: string
-  value: number
-}>
+interface MapRegionValue extends ItemNotes {
+  readonly name: string
+  readonly value: number
+}
 
 export function createMapChartOption(
   data: BasesData,
@@ -67,6 +68,7 @@ export function createMapChartOption(
       return {
         name: nameRaw ? safeToString(nameRaw) : '',
         value: Number.isNaN(valNum) ? 0 : valNum,
+        ...getItemNotes([item]),
       }
     }),
     R.filter(item => item.name !== ''),

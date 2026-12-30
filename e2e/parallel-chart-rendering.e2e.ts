@@ -4,6 +4,8 @@ import {
   asOptionLike,
   evaluateObsidian,
   getChartOption,
+  getItemValue,
+  type DataItemLike,
   hoverChartDataPointAndGetTooltip,
   VAULT_INDEXED_POLL_TIMEOUT_MS,
 } from './helpers/evaluate'
@@ -70,15 +72,15 @@ test.describe('parallel chart rendering', () => {
     const option = asOptionLike<{
       readonly series?: ReadonlyArray<{
         readonly name?: string
-        readonly data?: ReadonlyArray<ReadonlyArray<number | string>>
+        readonly data?: ReadonlyArray<DataItemLike<ReadonlyArray<number | string>>>
       }>
     }>(await getChartOption(page))
     const rows = (option?.series ?? []).flatMap((series, seriesIndex) =>
-      (series.data ?? []).map((values, dataIndex) => ({
+      (series.data ?? []).map((item, dataIndex) => ({
         seriesIndex,
         dataIndex,
         name: series.name ?? '',
-        values,
+        values: getItemValue(item),
       })),
     )
     expect(rows.length).toBeGreaterThan(0)

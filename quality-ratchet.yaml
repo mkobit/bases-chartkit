@@ -49,11 +49,9 @@ functional/prefer-immutable-types:
 functional/readonly-type:
   - src/charts/transformers/bullet.ts
   - src/charts/transformers/candlestick.ts
-  - src/charts/transformers/funnel.ts
   - src/charts/transformers/graph.ts
   - src/charts/transformers/heatmap.ts
   - src/charts/transformers/histogram.ts
-  - src/charts/transformers/lines.ts
   - src/charts/transformers/map.ts
   - src/charts/transformers/parallel.ts
   - src/charts/transformers/waterfall.ts

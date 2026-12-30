@@ -98,13 +98,13 @@ describe('Chart interactivity', () => {
       expect(extractTargetFilePath(params, data)).toBe('Notes/2.md')
     })
 
-    it('resolves filePath via dataIndex fallback when params.data lacks path and rowIndex', () => {
+    it('returns no note when only the position of the item is known', () => {
       const params = {
         data: [10, 20],
         dataIndex: 1,
       }
       const data = [{ filePath: 'Notes/First.md' }, { filePath: 'Notes/Second.md' }]
-      expect(extractTargetFilePath(params, data)).toBe('Notes/Second.md')
+      expect(extractTargetFilePath(params, data)).toBeUndefined()
     })
 
     it('returns undefined when aggregate or branch node has no filePath or rowIndex', () => {
@@ -202,7 +202,7 @@ describe('Chart interactivity', () => {
       expect(extractTargetFilePaths(params)).toEqual(['Notes/Single.md'])
     })
 
-    it('falls back to extractTargetFilePath for nested file or rowIndex/dataIndex', () => {
+    it('falls back to extractTargetFilePath for a nested file or a rowIndex', () => {
       const nestedParams = {
         data: {
           file: { path: 'Notes/Nested.md' },
@@ -212,8 +212,7 @@ describe('Chart interactivity', () => {
 
       const data = [{ filePath: 'Notes/Indexed.md' }]
       const indexedParams = {
-        data: [1, 2],
-        dataIndex: 0,
+        data: { value: 1, rowIndex: 0 },
       }
       expect(extractTargetFilePaths(indexedParams, data)).toEqual(['Notes/Indexed.md'])
     })

@@ -723,13 +723,6 @@ describe('Transformer Modules', () => {
         'notes/dataset.md',
       )
     })
-
-    it('should preserve dataIndex fallback when data is provided for preset views', () => {
-      const data = [{ file: { path: 'notes/preset.md' } }]
-      expect(extractTargetFilePath({ dataIndex: 0, data: { value: 42 } }, data)).toBe(
-        'notes/preset.md',
-      )
-    })
   })
 
   describe('extractRowMetadata', () => {

@@ -137,8 +137,9 @@ export function populateDisambiguationMenu<T extends DisambiguationMenuLike>(
  * Extracts the source note file path from an ECharts interaction event payload.
  *
  * Checks `params.data` first for directly attached `filePath` or nested file
- * properties, falling back to resolving via `rowIndex` or `dataIndex` in the
- * underlying Bases data array.
+ * properties, falling back to resolving via `rowIndex` in the underlying Bases
+ * data array. Does not use `dataIndex`: charts sort, group, and skip rows, so the
+ * position of an item can belong to a different note.
  */
 export function extractTargetFilePath(
   params: unknown,
@@ -148,24 +149,15 @@ export function extractTargetFilePath(
     ? undefined
     : (() => {
         const itemData = params['data']
-        const fromItem = isRecord(itemData)
+        return isRecord(itemData)
           ? (extractFilePath(itemData) ??
-            (typeof itemData['rowIndex'] === 'number' &&
-            data &&
-            itemData['rowIndex'] >= 0 &&
-            itemData['rowIndex'] < data.length
-              ? extractFilePath(data[itemData['rowIndex']])
-              : undefined))
-          : undefined
-
-        return fromItem !== undefined
-          ? fromItem
-          : typeof params['dataIndex'] === 'number' &&
+              (typeof itemData['rowIndex'] === 'number' &&
               data &&
-              params['dataIndex'] >= 0 &&
-              params['dataIndex'] < data.length
-            ? extractFilePath(data[params['dataIndex']])
-            : undefined
+              itemData['rowIndex'] >= 0 &&
+              itemData['rowIndex'] < data.length
+                ? extractFilePath(data[itemData['rowIndex']])
+                : undefined))
+          : undefined
       })()
 }
 

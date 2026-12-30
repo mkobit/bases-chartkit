@@ -1,6 +1,7 @@
 import type { EChartsOption, FunnelSeriesOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { getNestedValue, isRecord, safeToString } from './bases-values'
+import { getItemNotes, type ItemNotes } from './item-notes'
 import { getLegendEntry } from './legend'
 import { asTooltipFormatter } from './tooltip'
 import { formatValue } from './formatters'
@@ -13,10 +14,16 @@ export interface FunnelTransformerOptions extends BaseTransformerOptions {
   readonly borderRadius?: number
 }
 
-type FunnelDataPoint = Readonly<{
-  name: string
-  value: number
-}>
+interface FunnelDataPoint extends ItemNotes {
+  readonly name: string
+  readonly value: number
+}
+
+interface FunnelRow {
+  readonly name: string
+  readonly value: number
+  readonly row: unknown
+}
 
 export interface FunnelTooltipParam {
   readonly name: string
@@ -38,9 +45,9 @@ export function createFunnelChartOption(
 ): EChartsOption {
   // Aggregate rows that share a name so duplicate categories sum into a
   // single funnel stage instead of one segment per row.
-  const grouped: Readonly<Record<string, ReadonlyArray<FunnelDataPoint>>> = R.pipe(
+  const grouped: Readonly<Record<string, readonly FunnelRow[]>> = R.pipe(
     data,
-    R.map((item): FunnelDataPoint => {
+    R.map((item): FunnelRow => {
       const valRaw = getNestedValue(item, nameProp)
       const name = valRaw === undefined || valRaw === null ? 'Unknown' : safeToString(valRaw)
 
@@ -48,6 +55,7 @@ export function createFunnelChartOption(
       return {
         name: name,
         value: Number.isNaN(val) ? 0 : val,
+        row: item,
       }
     }),
     R.groupBy(d => d.name),
@@ -62,6 +70,7 @@ export function createFunnelChartOption(
     R.map((name): FunnelDataPoint => ({
       name,
       value: R.sumBy(grouped[name] ?? [], d => d.value),
+      ...getItemNotes((grouped[name] ?? []).map(d => d.row)),
     })),
   )
 
