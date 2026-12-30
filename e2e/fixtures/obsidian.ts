@@ -10,6 +10,7 @@ import * as bunTest from 'bun:test'
 import { expect as augmentedExpect } from '../helpers/poll'
 import { connectCdp } from '../cdp/client'
 import type { CdpClient, ScreenshotOptions } from '../cdp/client'
+import { describeSharedState, diffSharedState } from './shared-state'
 
 declare module 'bun:test' {
   interface Matchers {
@@ -579,10 +580,18 @@ function wrapTestCallback(name: string, fn: TestCallback): () => Promise<void> {
   return async () => {
     const page = await getOrCreateObsidianPage()
     await resetWorkspace(page)
+    const stateBefore = await evaluateObsidian(page, describeSharedState)
     try {
       const outcome = fn({ obsidianPage: { page } })
       if (outcome instanceof Promise) {
         await outcome
+      }
+      const changes = diffSharedState(
+        stateBefore,
+        await evaluateObsidian(page, describeSharedState),
+      )
+      if (changes.length > 0) {
+        fail(`The test did not restore the shared Obsidian state:\n${changes.join('\n')}`)
       }
     } catch (error: unknown) {
       await captureFailureScreenshot(page, name)

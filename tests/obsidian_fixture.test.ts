@@ -17,6 +17,7 @@ import {
   VAULT_PATH,
 } from '../e2e/fixtures/obsidian'
 import { connectCdp } from '../e2e/cdp/client'
+import { diffSharedState } from '../e2e/fixtures/shared-state'
 
 interface MockServerOptions {
   readonly evaluateValue?: unknown
@@ -374,6 +375,28 @@ describe('Custom expect matchers for locators', () => {
       await client.close()
       await server.stop(true)
     }
+  })
+})
+
+describe('diffSharedState', () => {
+  test('reports nothing when the state is the same in a different order', () => {
+    expect(
+      diffSharedState(['appearance dark', 'file A.md'], ['file A.md', 'appearance dark']),
+    ).toEqual([])
+  })
+
+  test('lists removed, added, and changed entries', () => {
+    expect(
+      diffSharedState(
+        ['appearance light', 'file A.md (5 bytes)', 'file B.md (9 bytes)'],
+        ['appearance light', 'file A.md (7 bytes)', 'file C.md (1 bytes)'],
+      ),
+    ).toEqual([
+      '- file A.md (5 bytes)',
+      '- file B.md (9 bytes)',
+      '+ file A.md (7 bytes)',
+      '+ file C.md (1 bytes)',
+    ])
   })
 })
 
