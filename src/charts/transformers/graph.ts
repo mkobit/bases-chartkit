@@ -2,7 +2,7 @@ import type { EChartsOption, GraphSeriesOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { extractFilePath, getNestedValue, isRecord, minMax, safeToString } from './bases-values'
 import { formatValue } from './formatters'
-import { getLegendOption } from './legend'
+import { getLegendOption, getSideLegendInset, resolveLegendPosition } from './legend'
 import { getNodeFilePaths } from './link-notes'
 import { getCategoricalColor } from './palette'
 import { asTooltipFormatter } from './tooltip'
@@ -230,8 +230,15 @@ export function createGraphChartOption(
     (name): GraphCategory => ({ name }),
   )
 
+  const legendPosition = resolveLegendPosition(options)
+  const sideInset =
+    options?.legend && hasCategories ? getSideLegendInset(categoriesList, options) : 0
+
   const seriesItem: GraphSeriesOption = {
     type: 'graph',
+    // The force layout pulls nodes to the center of this box.
+    ...(legendPosition === 'right' ? { left: 0, right: sideInset } : {}),
+    ...(legendPosition === 'left' ? { left: sideInset, right: 0 } : {}),
     layout: 'force',
     data: [...finalNodesData],
     links: [...boundedLinks],
