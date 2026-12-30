@@ -107,4 +107,22 @@ describe('pie slice labels with a side legend', () => {
       }
     },
   )
+
+  it('gives the pie more space when the legend names are short', () => {
+    const reservedSpace = (rows: readonly { readonly name: string; readonly value: number }[]) => {
+      const option = createPieChartOption(rows, 'name', 'value', {
+        legend: true,
+        legendPosition: 'right',
+        containerWidth: 960,
+      })
+      const series = Array.isArray(option.series) ? option.series[0] : option.series
+      return series?.type === 'pie' ? Number(series.right) : Number.NaN
+    }
+    const short = reservedSpace([
+      { name: 'Design', value: 3 },
+      { name: 'Sales', value: 5 },
+    ])
+    expect(short).toBeGreaterThan(0)
+    expect(short).toBeLessThan(reservedSpace(categories))
+  })
 })
