@@ -274,8 +274,13 @@ async function main(): Promise<void> {
     )
     return
   }
-  const chrome = values.chrome ?? Bun.which('chromium') ?? Bun.which('google-chrome')
+  const chrome = values.chrome
+    ? Bun.which(values.chrome)
+    : (Bun.which('chromium') ?? Bun.which('google-chrome'))
   if (!chrome) {
+    if (values.chrome) {
+      throw new Error(`Chrome executable not found: ${values.chrome}`)
+    }
     throw new Error('Pass --chrome with the path to a Chromium or Chrome executable.')
   }
   const parent = resolve(values['out-dir'] ?? '.test-output/echarts-gallery')
