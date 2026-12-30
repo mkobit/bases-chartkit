@@ -3,6 +3,7 @@ import type { BaseTransformerOptions, BasesData } from './base'
 import { LARGE_SERIES_OPTIONS } from './base'
 import { getNestedValue, minMax, safeToString } from './bases-values'
 import { getLegendEntry } from './legend'
+import { roundRange } from './round-step'
 import { STYLE_TOKENS } from './tokens'
 import * as R from 'remeda'
 
@@ -56,7 +57,7 @@ export function createLinesChartOption(
         // ECharts, never the coords themselves, so it never contributes to
         // value-axis auto-scaling. With no other series present, both axes
         // silently default to [0, 1], clipping most segments off-canvas.
-        // Pin min/max to the real coordinate range explicitly.
+        // Set min and max from the coordinates, with round limits.
         const allX: readonly number[] = normalizedData.flatMap((d): readonly number[] => [
           d.x1,
           d.x2,
@@ -65,8 +66,10 @@ export function createLinesChartOption(
           d.y1,
           d.y2,
         ])
-        const axisRangeX = minMax(allX)
-        const axisRangeY = minMax(allY)
+        const rangeX = minMax(allX)
+        const rangeY = minMax(allY)
+        const axisRangeX = rangeX && roundRange(rangeX)
+        const axisRangeY = rangeY && roundRange(rangeY)
 
         const groupedData: Readonly<Record<string, readonly NormalizedSegment[]>> = R.groupBy(
           normalizedData,

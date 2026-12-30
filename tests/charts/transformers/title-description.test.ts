@@ -191,15 +191,27 @@ describe('Chart titles and explainability descriptions', () => {
       })
     })
 
-    test('keeps top legend at 0 and omits grid top offset when no subtitle is configured', () => {
-      const barOpt = transformDataToChartOption(dummyData, 'country', 'gdp', 'bar', {
-        title: 'Country GDP',
-        legend: true,
-        legendPosition: 'top',
-      })
-      expect(barOpt.legend).toMatchObject({ top: 0, left: 'center' })
-      expect(barOpt.grid).toMatchObject({ outerBoundsMode: 'same', outerBoundsContain: 'all' })
-      expect(barOpt.grid).not.toHaveProperty('top')
-    })
+    // A title is 18 px bold text from the top left corner, about 30 px high. A
+    // subtitle ends at about 47 px. The name of the y axis is above the grid.
+    test.each([
+      { header: { title: 'Country GDP' }, legendPosition: 'top', legendTop: 32, gridTop: 72 },
+      { header: { description: 'In 2024' }, legendPosition: 'bottom', gridTop: 70 },
+      { header: {}, legendPosition: 'top', legendTop: 0 },
+      { header: { title: 'Country GDP' }, legendPosition: 'bottom' },
+    ])(
+      'keeps a $legendPosition legend and the plot area below the header $header',
+      ({ header, legendPosition, legendTop, gridTop }) => {
+        const option = transformDataToChartOption(dummyData, 'country', 'gdp', 'bar', {
+          ...header,
+          legend: true,
+          legendPosition,
+        })
+        const legend = [option.legend ?? []].flat()[0]
+        const grid = [option.grid ?? []].flat()[0]
+
+        expect(legend?.top).toBe(legendTop)
+        expect(grid?.top).toBe(gridTop)
+      },
+    )
   })
 })

@@ -16,7 +16,7 @@ const VERTICAL_LEGEND_SIDE_MARGIN = '15%'
  * Builds a shared cartesian `grid` configuration using ECharts 6's
  * `outerBoundsMode: 'same'` and `outerBoundsContain: 'all'` so both axis
  * labels and axis names stay inside the plot bounds without clipping.
- * `top` is left unset so `applyTopLegendGridOffset` can adjust for subtitles.
+ * `top` is left unset so `applyHeaderGridOffset` can adjust for titles.
  */
 export function getCartesianGridOption(
   options?: BaseTransformerOptions,

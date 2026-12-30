@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'bun:test'
+import * as echarts from 'echarts'
 import type { GraphTransformerOptions } from '../src/charts/transformer'
 import { transformDataToChartOption } from '../src/charts/transformer'
 import { formatGraphTooltip } from '../src/charts/transformers/graph'
@@ -253,5 +254,51 @@ describe('Graph Transformer', () => {
     expect(series.links).toHaveLength(1)
     // @ts-expect-error - suppress strictNullChecks in tests
     expect(series.links[0]).toEqual({ source: 'A', target: 'B', value: undefined })
+  })
+
+  it('lets the pointer reach a node that the label of another node covers', () => {
+    const option = transformDataToChartOption(
+      [
+        { from: 'A long name that covers its neighbor', to: 'Neighbor' },
+        { from: 'A long name that covers its neighbor', to: 'Far away' },
+      ],
+      'from',
+      'to',
+      'graph',
+    )
+    const series = firstGraphSeries(option)
+    const chart = echarts.init(null, undefined, {
+      renderer: 'svg',
+      ssr: true,
+      width: 600,
+      height: 400,
+    })
+    // Fixed positions put the second node below the label of the first node. The
+    // chart has 400 px for the distance to the third node.
+    const positions = [0, 60, 400]
+    chart.setOption({
+      ...option,
+      animation: false,
+      series: [
+        {
+          ...series,
+          layout: 'none',
+          left: 100,
+          right: 100,
+          data: graphNodes(option).map((node, index) => ({
+            ...node,
+            x: positions[index],
+            y: 0,
+          })),
+        },
+      ],
+    })
+    const [x = 0, y = 0] = [chart.convertToPixel({ seriesIndex: 0 }, [60, 0])].flat()
+
+    chart.renderToSVGString()
+
+    // The symbol of a node is a path. The text of a label is a tspan.
+    expect(chart.getZr().findHover(x, y)?.target?.type).toBe('path')
+    chart.dispose()
   })
 })

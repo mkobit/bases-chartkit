@@ -9,6 +9,7 @@ import {
 import { getNestedValue } from './bases-values'
 import { getCartesianGridOption } from './grid'
 import { getLegendEntry } from './legend'
+import { roundStep } from './round-step'
 import { STYLE_TOKENS } from './tokens'
 
 export const MAX_HISTOGRAM_BINS = 500
@@ -29,19 +30,8 @@ type BinLayout = Readonly<{
   count: number
 }>
 
-const ROUND_FACTORS = [1, 2, 5, 10] as const
 // Division can give 2.9999999999999996 for a value on the limit of a bin.
 const FLOAT_TOLERANCE = 1e-9
-
-/** Finds the nearest width of the form 1, 2, or 5 times a power of ten. */
-function roundBinWidth(width: number): number {
-  const magnitude = 10 ** Math.floor(Math.log10(width))
-  const factor =
-    R.firstBy(ROUND_FACTORS, candidate =>
-      Math.abs(Math.log(candidate) - Math.log(width / magnitude)),
-    ) ?? 1
-  return factor * magnitude
-}
 
 /**
  * Selects the bins. An explicit `binWidth` or `binCount` starts at the smallest value.
@@ -71,7 +61,7 @@ function resolveBinLayout(
     ? exactLayout(Math.ceil(range / binWidth), binWidth)
     : binCount !== undefined
       ? exactLayout(binCount, range / Math.max(1, binCount))
-      : roundLayout(max === min ? 1 : roundBinWidth(range / Math.ceil(Math.log2(valueCount) + 1)))
+      : roundLayout(max === min ? 1 : roundStep(range / Math.ceil(Math.log2(valueCount) + 1)))
 }
 
 function formatBinLimit(value: number, binWidth: number): string {

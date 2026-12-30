@@ -2,7 +2,9 @@ import type { EChartsOption, BoxplotSeriesOption } from 'echarts'
 // @ts-expect-error ECharts extension imports can be tricky with type definitions
 import prepareBoxplotData from 'echarts/extension/dataTool/prepareBoxplotData'
 import type { BaseTransformerOptions, BasesData } from './base'
+import { getAxisLabelOverlapOptions } from './axis-labels'
 import { getNestedValue, isRecord, safeToString } from './bases-values'
+import { getCartesianGridOption } from './grid'
 import { getLegendEntry } from './legend'
 import { COLOR_TOKENS } from './tokens'
 import * as R from 'remeda'
@@ -105,6 +107,17 @@ export function createBoxplotChartOption(
     }),
   )
 
+  const isCompact =
+    (options?.isMobile ?? false) ||
+    (options?.containerWidth !== undefined && options.containerWidth < 600)
+  const xAxisLabelOptions = getAxisLabelOverlapOptions(
+    xAxisData.length,
+    isCompact,
+    options?.xAxisLabelRotate,
+    false,
+    { labels: xAxisData, containerWidth: options?.containerWidth },
+  )
+
   const opt: EChartsOption = {
     tooltip: {
       trigger: 'item',
@@ -112,11 +125,13 @@ export function createBoxplotChartOption(
         type: 'shadow',
       },
     },
+    grid: getCartesianGridOption(options),
     xAxis: {
       type: 'category',
       data: [...xAxisData],
       name: xAxisLabel,
       boundaryGap: true,
+      axisLabel: xAxisLabelOptions,
       splitArea: {
         show: false,
       },
