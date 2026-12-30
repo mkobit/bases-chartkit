@@ -100,6 +100,23 @@ views:
 ```
 ````
 
+### Edit `.base` files with autocomplete
+
+[base-chart-views.schema.json](docs/base-chart-views.schema.json) is a JSON Schema of all chart views and their options.
+An editor that supports YAML schemas can then suggest option names and values.
+For example, in Visual Studio Code, install the [YAML extension](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml) and add this to `settings.json`:
+
+```json
+{
+  "files.associations": { "*.base": "yaml" },
+  "yaml.schemas": {
+    "https://raw.githubusercontent.com/mkobit/bases-chartkit/main/docs/base-chart-views.schema.json": "*.base"
+  }
+}
+```
+
+The schema does not report unknown keys, because Obsidian and other plugins add their own keys.
+
 ### Note interactivity
 
 Charts link back to the source notes in your vault:

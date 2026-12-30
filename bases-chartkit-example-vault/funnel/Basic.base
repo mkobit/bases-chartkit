@@ -17,7 +17,7 @@ views:
     xAxisProp: note.FunnelStage
     yAxisProp: note.Population
     showLegend: true
-    flipAxis: true
+    sort: "ascending"
     filters:
       and:
         - file.folder == "funnel/notes"

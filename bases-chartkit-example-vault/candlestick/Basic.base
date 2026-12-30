@@ -19,7 +19,6 @@ views:
     closeProp: note.Close
     highProp: note.High
     lowProp: note.Low
-    showLegend: true
     filters:
       and:
         - file.folder == "candlestick/notes"
@@ -30,7 +29,6 @@ views:
     closeProp: note.Close
     highProp: note.High
     lowProp: note.Low
-    showLegend: true
     theme: "Vintage"
     filters:
       and:

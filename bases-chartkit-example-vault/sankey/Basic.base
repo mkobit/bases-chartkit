@@ -11,7 +11,6 @@ views:
     xAxisProp: note.Source
     yAxisProp: note.Target
     valueProp: note.Amount
-    showLegend: true
     filters:
       and:
         - file.folder == "sankey/notes"

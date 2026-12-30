@@ -2,6 +2,8 @@
 
 Use this reference when configuring common options, axis formatting, color scales (`visualMap*`), `echartsOption` overrides, or the raw `type: echarts` view.
 
+The exact options of each view type are in [base-chart-views.schema.json](https://raw.githubusercontent.com/mkobit/bases-chartkit/main/docs/base-chart-views.schema.json).
+
 ## Common view options (`BaseChartView.getCommonViewOptions`)
 
 Available on most chart views (views that override options may omit `xAxisProp`, `yAxisProp`, `seriesProp`, or axis options—see per-chart tables):

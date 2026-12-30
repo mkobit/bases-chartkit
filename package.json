@@ -26,6 +26,7 @@
     "test:e2e": "bun scripts/run-e2e.ts",
     "test:e2e:headless": "xvfb-run --auto-servernum --server-args='-screen 0 1920x1080x24' bun scripts/run-e2e.ts",
     "typecheck": "bun check --no-script",
+    "schema:generate": "bun scripts/generate-base-schema.ts",
     "vault:dev": "bun scripts/vault-dev.ts",
     "vault:eval": "bun scripts/vault-eval.ts",
     "vault:generate": "bun scripts/generate-example-vault.ts",
