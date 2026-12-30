@@ -142,6 +142,9 @@ export function createSunburstChartOption(
       minAngle: 10,
       overflow: 'truncate',
     },
+    // One root fills the center, where a radial label is vertical. The first
+    // level is for the parent node that ECharts adds.
+    ...(hierarchyData.length === 1 ? { levels: [{}, { label: { rotate: 0 } }] } : {}),
     labelLayout: {
       hideOverlap: true,
     },

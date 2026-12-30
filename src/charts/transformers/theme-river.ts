@@ -7,11 +7,7 @@ import type {
 import type { BaseTransformerOptions, BasesData } from './base'
 import { getNestedValue, minMax, safeToString } from './bases-values'
 import { parseDateToEpochMs } from './dates'
-import {
-  GRID_TOP_WITH_SUBTITLE_AND_TOP_LEGEND,
-  getLegendEntry,
-  hasTopLegendWithSubtitle,
-} from './legend'
+import { getHeaderLayout, getLegendEntry } from './legend'
 import { getTitleOption } from './title'
 import { COLOR_TOKENS, STYLE_TOKENS } from './tokens'
 import * as R from 'remeda'
@@ -326,11 +322,7 @@ export function createThemeRiverChartOption(
     type: 'time',
     orient: flip ? 'vertical' : 'horizontal',
     boundaryGap: [0, 0],
-    top: hasTopLegendWithSubtitle(options)
-      ? GRID_TOP_WITH_SUBTITLE_AND_TOP_LEGEND
-      : title
-        ? 70
-        : 50,
+    top: getHeaderLayout(options).gridTop ?? (title ? 70 : 50),
     bottom: 55,
     ...(flip ? { left: 60, right: 60, position: 'left', inverse: true } : {}),
   }

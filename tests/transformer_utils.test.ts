@@ -409,18 +409,15 @@ describe('Transformer Modules', () => {
         }
       })
 
-      it('should keep top legend at 0 when legendPosition is top without subtitle', () => {
+      it('should put a top legend below the title and use the top edge without a title', () => {
         const result = getLegendOption({
           legend: true,
           legendPosition: 'top',
           title: 'Chart Title',
           description: '',
         })
-        expect(result).toBeDefined()
-        if (result) {
-          expect(result.top).toBe(0)
-          expect(result.left).toBe('center')
-        }
+        expect(result).toMatchObject({ top: 32, left: 'center' })
+        expect(getLegendOption({ legend: true, legendPosition: 'top' })).toMatchObject({ top: 0 })
       })
 
       it('should not offset bottom legend when description is set', () => {

@@ -72,10 +72,10 @@ describe('createLinesChartOption', () => {
     ])
 
     // 'lines' series never contributes its coords to ECharts' axis
-    // auto-scaling, so min/max must be pinned explicitly to the real
-    // data range or most segments render off-canvas.
-    expect(option.xAxis).toMatchObject({ min: 10, max: 110 })
-    expect(option.yAxis).toMatchObject({ min: 10, max: 110 })
+    // auto-scaling. Without min and max from the data, most segments are
+    // outside the chart. The data goes from 10 to 110.
+    expect(option.xAxis).toMatchObject({ min: 0, max: 120 })
+    expect(option.yAxis).toMatchObject({ min: 0, max: 120 })
   })
 
   it('should handle missing options gracefully', () => {

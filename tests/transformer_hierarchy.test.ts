@@ -45,6 +45,23 @@ function hierarchyRoots(series: SunburstSeriesOption | TreeSeriesOption): readon
 
 describe('Transformer - Hierarchical Charts', () => {
   describe('Sunburst', () => {
+    it('keeps the label of a root that fills the center horizontal', () => {
+      const labelRotation = (paths: readonly string[]) => {
+        const option = transformDataToChartOption(
+          paths.map(path => ({ path, value: 1 })),
+          'path',
+          '',
+          'sunburst',
+          { valueProp: 'value' },
+        )
+        const level = firstSunburstSeries(option).levels?.[1]
+        return level && 'label' in level ? level.label : undefined
+      }
+
+      expect(labelRotation(['Website/Design', 'Website/Build'])).toEqual({ rotate: 0 })
+      expect(labelRotation(['Website/Design', 'App/Build'])).toBeUndefined()
+    })
+
     it('should build hierarchy from path property', () => {
       const data = [
         { path: 'A/B', val: 10 },

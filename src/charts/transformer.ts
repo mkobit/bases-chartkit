@@ -1,9 +1,6 @@
 import type { EChartsOption } from 'echarts'
 import { isRecord } from './transformers/bases-values'
-import {
-  GRID_TOP_WITH_SUBTITLE_AND_TOP_LEGEND,
-  hasTopLegendWithSubtitle,
-} from './transformers/legend'
+import { getHeaderLayout } from './transformers/legend'
 import { getTitleOption } from './transformers/title'
 
 import type { PieTransformerOptions } from './transformers/pie'
@@ -227,11 +224,12 @@ function applyTitleOption(
   return rawOption
 }
 
-function applyTopLegendGridOffset(
+function applyHeaderGridOffset(
   option: EChartsOption,
   options?: ChartTransformerOptions,
 ): EChartsOption {
-  if (!hasTopLegendWithSubtitle(options)) {
+  const { gridTop } = getHeaderLayout(options)
+  if (gridTop === undefined) {
     return option
   }
 
@@ -247,7 +245,7 @@ function applyTopLegendGridOffset(
       ...option,
       grid: {
         ...option.grid,
-        top: GRID_TOP_WITH_SUBTITLE_AND_TOP_LEGEND,
+        top: gridTop,
       },
     }
   }
@@ -256,7 +254,7 @@ function applyTopLegendGridOffset(
     return {
       ...option,
       grid: {
-        top: GRID_TOP_WITH_SUBTITLE_AND_TOP_LEGEND,
+        top: gridTop,
       },
     }
   }
@@ -282,7 +280,7 @@ export function transformDataToChartOption(
 
   const titleOpt = getTitleOption(options)
   const optionWithTitle: EChartsOption = applyTitleOption(rawOption, titleOpt)
-  return applyTopLegendGridOffset(optionWithTitle, options)
+  return applyHeaderGridOffset(optionWithTitle, options)
 }
 
 export {

@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'bun:test'
+import * as echarts from 'echarts'
 import { transformDataToChartOption } from '../src/charts/transformer'
 import type { EChartsOption, BoxplotSeriesOption } from 'echarts'
 
@@ -118,5 +119,27 @@ describe('Transformer: Boxplot', () => {
     const seriesNames = option.series.map(s => s.name)
     expect(seriesNames).toContain('G1')
     expect(seriesNames).toContain('G2')
+  })
+
+  it('shows the label of every category when the labels need more width', () => {
+    const products = ['Matcha Latte', 'Milk Tea', 'Walnut Brownie', 'Espresso', 'Fruit Tea']
+    const option = transformDataToChartOption(
+      products.flatMap(cat => [1, 2, 3, 4, 5].map(val => ({ cat, val }))),
+      'cat',
+      'val',
+      'boxplot',
+      { containerWidth: 610 },
+    )
+    const chart = echarts.init(null, undefined, {
+      renderer: 'svg',
+      ssr: true,
+      width: 610,
+      height: 400,
+    })
+    chart.setOption({ ...option, animation: false })
+    const svg = chart.renderToSVGString()
+    chart.dispose()
+
+    expect(products.filter(product => !svg.includes(`>${product}</text>`))).toEqual([])
   })
 })

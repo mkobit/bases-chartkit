@@ -4,6 +4,10 @@ import * as R from 'remeda'
 
 export const TOP_LEGEND_WITH_SUBTITLE_OFFSET = 56
 export const GRID_TOP_WITH_SUBTITLE_AND_TOP_LEGEND = 88
+const TOP_LEGEND_WITH_TITLE_OFFSET = 32
+const GRID_TOP_WITH_TITLE_AND_TOP_LEGEND = 72
+// The name of the y axis is above the grid, so it needs space below a subtitle.
+const GRID_TOP_WITH_SUBTITLE = 70
 // Space on each side of a centered top legend. On the right it holds the
 // copy/fullscreen toolbar (two icon buttons + 8px offset in `styles.css`).
 const TOP_LEGEND_SIDE_MARGIN_PX = 73
@@ -63,12 +67,26 @@ export function getSideLegendInset(
   return Math.min(Math.ceil(legendWidth), Math.floor(chartWidth / 3))
 }
 
-export function hasTopLegendWithSubtitle(options?: BaseTransformerOptions): boolean {
-  return (
-    Boolean(options?.legend) &&
-    Boolean(options?.description) &&
-    resolveLegendPosition(options) === 'top'
-  )
+export interface HeaderLayout {
+  /** Top of a legend that must go below the title. */
+  readonly legendTop?: number
+  /** Top of the plot area. Without it, the ECharts default has sufficient space. */
+  readonly gridTop?: number
+}
+
+/** Finds the space that the title, the subtitle, and a top legend need together. */
+export function getHeaderLayout(options?: BaseTransformerOptions): HeaderLayout {
+  const hasTopLegend = Boolean(options?.legend) && resolveLegendPosition(options) === 'top'
+  return options?.description
+    ? hasTopLegend
+      ? {
+          legendTop: TOP_LEGEND_WITH_SUBTITLE_OFFSET,
+          gridTop: GRID_TOP_WITH_SUBTITLE_AND_TOP_LEGEND,
+        }
+      : { gridTop: GRID_TOP_WITH_SUBTITLE }
+    : options?.title && hasTopLegend
+      ? { legendTop: TOP_LEGEND_WITH_TITLE_OFFSET, gridTop: GRID_TOP_WITH_TITLE_AND_TOP_LEGEND }
+      : {}
 }
 
 export function getLegendOption(
@@ -85,10 +103,12 @@ export function getLegendOption(
     type: 'scroll',
   }
 
-  // A legend below a subtitle is also below the toolbar, so it can use the full width.
-  const top: Readonly<LegendComponentOption> = hasTopLegendWithSubtitle(options)
-    ? { top: TOP_LEGEND_WITH_SUBTITLE_OFFSET, left: 'center' }
-    : { top: 0, left: 'center', width: getTopLegendWidth(options?.containerWidth) }
+  // A legend below the title is also below the toolbar, so it can use the full width.
+  const { legendTop } = getHeaderLayout(options)
+  const top: Readonly<LegendComponentOption> =
+    legendTop !== undefined
+      ? { top: legendTop, left: 'center' }
+      : { top: 0, left: 'center', width: getTopLegendWidth(options?.containerWidth) }
 
   const positionMap: Readonly<
     Record<'top' | 'bottom' | 'left' | 'right', Readonly<LegendComponentOption>>

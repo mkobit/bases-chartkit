@@ -248,6 +248,8 @@ export function createGraphChartOption(
       show: true,
       position: 'right',
       formatter: '{b}',
+      // Without this, the label of one node takes the pointer from a node below it.
+      silent: true,
     },
     labelLayout: {
       hideOverlap: true,
