@@ -1,0 +1,17 @@
+properties:
+  note.From:
+    displayName: From
+  note.To:
+    displayName: To
+  note.Visits:
+    displayName: Visits
+views:
+  - type: chord-chart
+    name: Visits between districts
+    sourceProp: note.From
+    targetProp: note.To
+    valueProp: note.Visits
+    showLegend: true
+    filters:
+      and:
+        - file.folder == "gallery/visits-between-districts/notes"
