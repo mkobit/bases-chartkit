@@ -11,7 +11,7 @@ const GRID_TOP_WITH_SUBTITLE = 70
 // Space on each side of a centered top legend. On the right it holds the
 // copy/fullscreen toolbar (two icon buttons + 8px offset in `styles.css`).
 const TOP_LEGEND_SIDE_MARGIN_PX = 73
-const DEFAULT_CHART_WIDTH_PX = 700
+export const DEFAULT_CHART_WIDTH_PX = 700
 const MIN_TOP_LEGEND_WIDTH_PERCENT = 40
 // ECharts defaults for a legend entry.
 export const LEGEND_ICON_GAP_PX = 5

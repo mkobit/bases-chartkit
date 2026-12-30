@@ -3,6 +3,7 @@ import type { BaseTransformerOptions, BasesData } from './base'
 import { extractRowMetadata, getNestedValue, safeToString } from './bases-values'
 import { asSunburstData, asTreeData } from './echarts-casts'
 import { resolveCircularLayout } from './circular-layout'
+import { DEFAULT_CHART_WIDTH_PX, estimateTextWidth } from './legend'
 import * as R from 'remeda'
 
 export interface SunburstTransformerOptions extends BaseTransformerOptions {
@@ -158,21 +159,59 @@ export function createSunburstChartOption(
   }
 }
 
+const TREE_LABEL_FONT_SIZE_PX = 9
+const TREE_LABEL_GAP_PX = 14
+const MAX_TREE_SIDE_MARGIN_PX = 200
+const MAX_TREE_SIDE_MARGIN_RATIO = 0.3
+
+function getOuterLabels(nodes: readonly HierarchyNode[]): readonly string[] {
+  return nodes.flatMap((node): readonly string[] =>
+    node.children ? getOuterLabels(node.children) : [node.name],
+  )
+}
+
+/**
+ * The root label is to the left of the tree and the leaf labels are to its right.
+ * The two margins are equal, so that a radial layout stays in the center. Labels
+ * that need more than the maximum margin get an ellipsis.
+ */
+function getTreeLabelLayout(
+  roots: readonly HierarchyNode[],
+  containerWidth: number | undefined,
+): { readonly margin: number; readonly maxLabelWidth: number | undefined } {
+  const labels: readonly string[] = [...roots.map(root => root.name), ...getOuterLabels(roots)]
+  // `estimateTextWidth` is for 12 px text.
+  const longestWidth =
+    (Math.max(0, ...labels.map(estimateTextWidth)) * TREE_LABEL_FONT_SIZE_PX) / 12
+  const neededMargin = Math.ceil(longestWidth) + TREE_LABEL_GAP_PX
+  const maxMargin = Math.min(
+    MAX_TREE_SIDE_MARGIN_PX,
+    Math.floor((containerWidth || DEFAULT_CHART_WIDTH_PX) * MAX_TREE_SIDE_MARGIN_RATIO),
+  )
+  return neededMargin <= maxMargin
+    ? { margin: neededMargin, maxLabelWidth: undefined }
+    : { margin: maxMargin, maxLabelWidth: Math.max(0, maxMargin - TREE_LABEL_GAP_PX) }
+}
+
 export function createTreeChartOption(
   data: BasesData,
   pathProp: string,
-  _options?: TreeTransformerOptions,
+  options?: TreeTransformerOptions,
 ): EChartsOption {
   const hierarchyDataRaw = buildHierarchy(data, pathProp)
 
   const hierarchyData =
     hierarchyDataRaw.length > 1 ? [{ name: 'Root', children: hierarchyDataRaw }] : hierarchyDataRaw
 
+  const { margin, maxLabelWidth } = getTreeLabelLayout(hierarchyData, options?.containerWidth)
+
   const seriesItem: TreeSeriesOption = {
     type: 'tree',
     data: [...asTreeData(hierarchyData)],
     top: '10%',
     bottom: '10%',
+    left: margin,
+    right: margin,
     layout: 'orthogonal',
     symbol: 'emptyCircle',
     symbolSize: 7,
@@ -182,7 +221,8 @@ export function createTreeChartOption(
       position: 'left',
       verticalAlign: 'middle',
       align: 'right',
-      fontSize: 9,
+      fontSize: TREE_LABEL_FONT_SIZE_PX,
+      ...(maxLabelWidth === undefined ? {} : { width: maxLabelWidth, overflow: 'truncate' }),
     },
     leaves: {
       label: {
