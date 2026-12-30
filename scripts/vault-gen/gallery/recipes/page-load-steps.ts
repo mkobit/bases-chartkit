@@ -24,7 +24,7 @@ const STEPS = [
 const OPTION = toYamlOption({
   dataset: [{ id: 'bases' }],
   tooltip: { trigger: 'item' },
-  grid: { top: 20, right: 30, bottom: 60, left: 30 },
+  grid: { top: 48, right: 30, bottom: 60, left: 30 },
   xAxis: { type: 'value', name: 'Time (ms)', nameLocation: 'middle', nameGap: 28, max: 800 },
   yAxis: { type: 'value', inverse: true, min: 0, max: 4, show: false },
   visualMap: {

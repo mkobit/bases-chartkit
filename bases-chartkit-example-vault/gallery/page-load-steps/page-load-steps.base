@@ -9,7 +9,7 @@ views:
       tooltip:
         trigger: item
       grid:
-        top: 20
+        top: 48
         right: 30
         bottom: 60
         left: 30

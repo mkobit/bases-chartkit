@@ -1,3 +1,4 @@
+import * as R from 'remeda'
 import { describe, expect, it } from 'bun:test'
 import { init, registerTheme } from 'echarts'
 import type { EChartsOption } from 'echarts'
@@ -261,6 +262,24 @@ describe('obsidian-theme', () => {
         yAxis: { min: 0, max: 10, splitArea: { show: true } },
       }).map(({ fill }) => fill)
       expect(fills).toContain(tokens.backgroundSecondary)
+    })
+
+    it('draws minor grid lines in the Obsidian border color', () => {
+      const hidden = { show: false }
+      const strokes = renderStyles({
+        xAxis: { type: 'category', data: ['A'], show: false },
+        yAxis: {
+          min: 0,
+          max: 10,
+          axisLine: hidden,
+          axisTick: hidden,
+          splitLine: hidden,
+          minorSplitLine: { show: true },
+        },
+      })
+        .map(({ stroke }) => stroke)
+        .filter(stroke => stroke !== '')
+      expect(R.unique(strokes)).toEqual([tokens.backgroundModifierBorder])
     })
 
     it('draws an axis break in the Obsidian background color', () => {

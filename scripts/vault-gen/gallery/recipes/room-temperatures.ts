@@ -12,7 +12,7 @@ const PLAN_OPTION = {
   series: [
     {
       layoutCenter: ['50%', '45%'],
-      layoutSize: '125%',
+      layoutSize: '96%',
       label: { show: true, color: '#1f2933', textBorderColor: '#ffffff', textBorderWidth: 2 },
     },
   ],

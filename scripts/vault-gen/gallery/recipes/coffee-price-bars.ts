@@ -9,7 +9,7 @@ const OPTION = toYamlOption({
   dataset: [{ id: 'bases' }],
   tooltip: { trigger: 'axis', axisPointer: { type: 'cross' } },
   grid: { top: 40, right: 30, bottom: 80, left: 60 },
-  xAxis: { type: 'time' },
+  xAxis: { type: 'time', axisLabel: { hideOverlap: true } },
   yAxis: { type: 'value', name: 'Price (cents)', scale: true },
   dataZoom: [{ type: 'slider', bottom: 14, height: 22 }, { type: 'inside' }],
   series: [

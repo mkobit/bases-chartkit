@@ -39,7 +39,7 @@ views:
           datasetId: group
           radius:
             - 0
-            - 34%
+            - 30%
           label:
             position: inner
             color: "#ffffff"
@@ -54,11 +54,13 @@ views:
           name: Items
           datasetId: item
           radius:
-            - 40%
-            - 64%
+            - 36%
+            - 58%
           padAngle: 1
           label:
-            formatter: "{b}: {d}%"
+            formatter: |-
+              {b}
+              {d}%
           encode:
             itemName: note.Name
             value: note.Days

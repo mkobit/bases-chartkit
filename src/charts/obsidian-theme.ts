@@ -96,6 +96,9 @@ interface AxisTheme {
   readonly axisTick: { readonly lineStyle: { readonly color: string } }
   readonly axisLabel: { readonly color: string }
   readonly splitLine: { readonly lineStyle: { readonly color: string } }
+  readonly minorSplitLine: {
+    readonly lineStyle: { readonly color: string; readonly opacity: number }
+  }
   readonly splitArea: SplitAreaTheme
   readonly breakArea: {
     readonly itemStyle: {
@@ -381,6 +384,13 @@ export function buildEChartsThemeFromObsidian(tokens: ObsidianCssTokens): Obsidi
     splitLine: {
       lineStyle: {
         color: backgroundModifierBorder,
+      },
+    },
+    // Without a color, ECharts draws the nearly white lines of its light theme.
+    minorSplitLine: {
+      lineStyle: {
+        color: backgroundModifierBorder,
+        opacity: 0.5,
       },
     },
     splitArea: {

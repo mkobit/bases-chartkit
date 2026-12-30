@@ -30,6 +30,7 @@ views:
           show: false
         axisLabel:
           interval: 0
+          margin: 16
       series:
         - type: bar
           name: Progress (%)

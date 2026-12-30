@@ -51,7 +51,7 @@ const OPTION = toYamlOption({
       map: `gallery/${RECIPE_ID}/assets/${PLAN_FILE}`,
       datasetId: 'bases',
       layoutCenter: ['50%', '45%'],
-      layoutSize: '130%',
+      layoutSize: '96%',
       selectedMode: false,
       encode: { itemName: 'note.Seat', value: 'note.Price' },
     },

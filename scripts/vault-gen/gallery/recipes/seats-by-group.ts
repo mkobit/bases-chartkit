@@ -18,6 +18,14 @@ const HALF_DONUT_OPTION = {
     startAngle: 180,
     endAngle: 360,
     itemStyle: { borderRadius: 4 },
+    label: {
+      position: 'inner',
+      formatter: '{c}',
+      color: '#ffffff',
+      textBorderColor: '#1c1c1c',
+      textBorderWidth: 2,
+    },
+    labelLine: { show: false },
   },
 }
 

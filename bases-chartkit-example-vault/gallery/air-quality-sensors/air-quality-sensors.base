@@ -11,7 +11,7 @@ views:
         layoutCenter:
           - 50%
           - 45%
-        layoutSize: 125%
+        layoutSize: 96%
         silent: true
       visualMap:
         type: piecewise

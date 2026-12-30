@@ -9,9 +9,9 @@ const SPECIES = [
 const TREES = R.range(0, 22)
 
 const RANGE_OPTION = {
-  xAxis: { scale: true },
+  xAxis: { scale: true, nameLocation: 'middle', nameGap: 30 },
   yAxis: { scale: true },
-  toolbox: { right: 12, feature: { brush: { type: ['rect', 'polygon', 'clear'] } } },
+  toolbox: { right: 72, top: 28, feature: { brush: { type: ['rect', 'polygon', 'clear'] } } },
   brush: {},
   // The entry has no `type`, so it changes every series and keeps the data.
   series: {

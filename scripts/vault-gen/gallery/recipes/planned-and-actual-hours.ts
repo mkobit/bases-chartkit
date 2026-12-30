@@ -36,9 +36,9 @@ const PLANNED_AND_ACTUAL_OPTION = toYamlOption({
       },
     })),
   ],
-  legend: { top: 8 },
+  legend: { top: 8, left: 12, right: 80 },
   tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-  grid: { left: 60, right: 24, top: 76, bottom: 40 },
+  grid: { left: 60, right: 24, top: 88, bottom: 40 },
   xAxis: { type: 'category', axisLabel: { hideOverlap: true } },
   yAxis: { type: 'value', name: 'Hours' },
   series: STACKS.map(({ id, kind, team }) => ({

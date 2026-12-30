@@ -4,8 +4,8 @@ import { filterDatasets, toDatasetId, toYamlOption } from '../option'
 import { defineGalleryRecipe } from '../recipe'
 
 const YEARS = [
-  { year: 2024, align: 'right', left: '6%' },
-  { year: 2025, align: 'left', left: '51%' },
+  { year: 2024, align: 'right', left: '18%', titleLeft: '33.5%' },
+  { year: 2025, align: 'left', left: '51%', titleLeft: '66.5%' },
 ] as const
 const STAGES = [
   { name: 'Applications', share: 1 },
@@ -21,9 +21,9 @@ const FUNNEL_COMPARE_OPTION = toYamlOption({
     'note.Year',
     YEARS.map(({ year }) => year),
   ),
-  title: YEARS.map(({ year, left }) => ({
+  title: YEARS.map(({ year, titleLeft }) => ({
     text: String(year),
-    left: left === '6%' ? '27%' : '72%',
+    left: titleLeft,
     top: 12,
     textAlign: 'center',
     textStyle: { fontSize: 15 },
@@ -37,7 +37,7 @@ const FUNNEL_COMPARE_OPTION = toYamlOption({
     left,
     top: 52,
     bottom: 20,
-    width: '43%',
+    width: '31%',
     min: 0,
     minSize: '2%',
     gap: 3,
