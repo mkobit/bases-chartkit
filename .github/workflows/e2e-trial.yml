@@ -1,0 +1,39 @@
+name: E2E parallel trial
+on:
+  pull_request:
+    branches: ['**']
+permissions:
+  contents: read
+jobs:
+  trial:
+    name: 'instances ${{ matrix.instances }}, run ${{ matrix.run }}'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        instances: [1, 2, 3, 4]
+        run: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Setup Environment
+        uses: $/.github/actions/setup-env
+      - name: Cache Obsidian
+        uses: actions/cache@v6.1.0
+        with:
+          path: .obsidian-cache
+          key: obsidian-cache-${{ runner.os }}-${{ hashFiles('bun.lock', 'scripts/run-e2e.ts') }}
+          restore-keys: |
+            obsidian-cache-${{ runner.os }}-
+      - run: bun esbuild.config.mjs production
+      - name: Trial
+        env:
+          E2E_CONCURRENCY: ${{ matrix.instances }}
+          E2E_SHARDS: ${{ matrix.instances }}
+        run: |
+          start=$(date +%s)
+          status=0
+          bun run test:e2e:headless > e2e.log 2>&1 || status=$?
+          echo "TRIAL instances=$E2E_CONCURRENCY status=$status seconds=$(( $(date +%s) - start )) gpu=$(grep -ci 'gpu process' e2e.log)"
+          grep -E '\(fail\)|^ *[0-9]+ (pass|fail)' e2e.log || true
+          exit $status
