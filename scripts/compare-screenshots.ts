@@ -1,19 +1,17 @@
 #!/usr/bin/env bun
-// Pixel-diffs two directories of same-named PNGs (e.g. two
+// Pixel-diffs two directories of same-named WebP or PNG images (e.g. two
 // `docs:screenshots:headless` output sets) and reports, per file, the
 // percentage of pixels that differ and the max single-channel delta seen.
 //
-// No PNG/image-diff library is a project dependency (see package.json) --
-// this decodes just enough of the PNG spec to handle what Playwright's
-// `locator.screenshot()` produces: 8-bit-depth, non-interlaced, truecolor
-// (RGB, colorType 2) or truecolor-with-alpha (RGBA, colorType 6) images.
-// That covers every screenshot this repo generates; it deliberately does not
-// handle palette/grayscale/interlaced PNGs or bit depths other than 8.
+// `Bun.Image` reads each image, but it has no raw pixel output. It converts the
+// image to PNG, and this decodes the subset of PNG that it writes: 8-bit,
+// non-interlaced, truecolor with or without alpha.
 //
 // Usage: bun scripts/compare-screenshots.ts <dirA> <dirB> [--threshold=N]
 //   threshold: per-channel delta (0-255) at or below which a pixel does NOT
 //   count as differing -- default 0 (any non-identical byte counts). This is
-//   a reporting tool, not a pass/fail gate: it always exits 0.
+//   a reporting tool, not a pass/fail gate: differences do not change the exit
+//   code. It exits 1 when the directories have no image name in common.
 //
 // Two captures of the same code must be identical. The survey waits for the last
 // frame and freezes the effect scatter ripple.
@@ -29,6 +27,8 @@ interface DecodedPng {
   // padding -- i.e. exactly `width * height * channels` bytes.
   readonly pixels: Uint8Array
 }
+
+const IMAGE_EXTENSIONS: ReadonlySet<string> = new Set(['.png', '.webp'])
 
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
 
@@ -156,8 +156,8 @@ function parseChunks(buf: Buffer, offset: number, state: ChunkParseState): Chunk
   return parseChunks(buf, nextOffset, state)
 }
 
-async function decodePng(filePath: string): Promise<DecodedPng> {
-  const buf = await fs.readFile(filePath)
+async function decodeImage(filePath: string): Promise<DecodedPng> {
+  const buf = await new Bun.Image(filePath).png({ compressionLevel: 1 }).buffer()
   if (!buf.subarray(0, 8).equals(PNG_SIGNATURE)) {
     throw new Error(`${filePath}: not a PNG (bad signature)`)
   }
@@ -249,6 +249,11 @@ function formatReport(rows: ReadonlyArray<ReportRow>, threshold: number): string
   ].join('\n')
 }
 
+async function listImages(dir: string): Promise<ReadonlySet<string>> {
+  const files = await fs.readdir(dir)
+  return new Set(files.filter(file => IMAGE_EXTENSIONS.has(path.extname(file))))
+}
+
 async function main(): Promise<void> {
   const args = process.argv.slice(2)
   const positional = args.filter(a => !a.startsWith('--'))
@@ -261,8 +266,8 @@ async function main(): Promise<void> {
     process.exit(1)
   }
 
-  const filesA = new Set((await fs.readdir(dirA)).filter(f => f.endsWith('.png')))
-  const filesB = new Set((await fs.readdir(dirB)).filter(f => f.endsWith('.png')))
+  const filesA = await listImages(dirA)
+  const filesB = await listImages(dirB)
   const common = [...filesA].filter(f => filesB.has(f)).toSorted()
   const onlyInA = [...filesA].filter(f => !filesB.has(f))
   const onlyInB = [...filesB].filter(f => !filesA.has(f))
@@ -274,11 +279,15 @@ async function main(): Promise<void> {
     console.warn(`only in ${dirB}: ${onlyInB.join(', ')}`)
   }
 
+  if (common.length === 0) {
+    throw new Error(`${dirA} and ${dirB} have no .png or .webp file name in common`)
+  }
+
   const rows = await Promise.all(
     common.map(async (file): Promise<ReportRow> => {
       const [a, b] = await Promise.all([
-        decodePng(path.join(dirA, file)),
-        decodePng(path.join(dirB, file)),
+        decodeImage(path.join(dirA, file)),
+        decodeImage(path.join(dirB, file)),
       ])
       return { file, ...comparePixels(a, b, threshold) }
     }),
