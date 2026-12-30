@@ -1,13 +1,34 @@
 properties:
-  note.Product:
-    displayName: Product
-  note.Sales:
-    displayName: Sales
+  note.Cause:
+    displayName: Cause
+  note.Tickets:
+    displayName: Tickets
 views:
   - type: pareto-chart
-    name: Product sales (pareto)
-    xAxisProp: note.Product
-    yAxisProp: note.Sales
+    name: Support ticket causes (pareto)
+    xAxisProp: note.Cause
+    yAxisProp: note.Tickets
+    showLegend: true
+    filters:
+      and:
+        - file.folder == "pareto/notes"
+  - type: pareto-chart
+    name: Support ticket causes (titled)
+    xAxisProp: note.Cause
+    yAxisProp: note.Tickets
+    showLegend: true
+    legendPosition: "bottom"
+    title: "Support tickets by cause"
+    description: "The first three causes give most of the tickets"
+    filters:
+      and:
+        - file.folder == "pareto/notes"
+  - type: pareto-chart
+    name: Support ticket causes (vintage theme)
+    xAxisProp: note.Cause
+    yAxisProp: note.Tickets
+    showLegend: true
+    theme: "Vintage"
     filters:
       and:
         - file.folder == "pareto/notes"

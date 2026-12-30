@@ -1,7 +1,7 @@
 ---
-StartX: 66.9
-StartY: 99.7
-EndX: 0.2
-EndY: 50.4
-RouteType: "Return"
+StartX: 16
+StartY: 30
+EndX: 14
+EndY: 25
+Vehicle: "Bike"
 ---

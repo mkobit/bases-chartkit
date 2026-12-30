@@ -1,5 +1,5 @@
 ---
-Product: "Oolong Tea"
-Channel: "Online"
-Score: 8
+Product: "Cold Brew"
+Channel: "In-Store"
+Score: 73
 ---

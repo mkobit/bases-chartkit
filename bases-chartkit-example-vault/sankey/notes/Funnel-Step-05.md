@@ -1,5 +1,5 @@
 ---
-Source: "Product Page"
-Target: "Cart"
-Amount: 7200
+Source: "Social Media"
+Target: "Homepage"
+Amount: 700
 ---

@@ -1,8 +1,8 @@
 ---
-Metric: "Net Promoter Score"
-Value: 165
-Target: 171
-RangeLow: 88
-RangeMid: 129
-RangeHigh: 176
+Metric: "Uptime"
+Value: 99
+Target: 99
+RangeLow: 80
+RangeMid: 95
+RangeHigh: 120
 ---

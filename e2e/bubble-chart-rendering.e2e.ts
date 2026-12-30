@@ -26,7 +26,7 @@ test.describe('bubble chart rendering', () => {
           active: true,
         })
       },
-      { path: 'bubble/Basic.base', viewName: 'Weighted point cloud (bubble)' },
+      { path: 'bubble/Basic.base', viewName: 'Project effort and value (bubble)' },
     )
 
     await expect
@@ -35,11 +35,9 @@ test.describe('bubble chart rendering', () => {
       })
       .toBeGreaterThan(0)
 
-    // Point-00.md (the vault's deterministically-generated first note for
-    // this chart type) is { PointX: 37, PointY: 5, Weight: 75 }. With no
-    // seriesProp bound, scatter.ts names the single series after yAxisLabel
-    // -- the Bases-configured display name for note.PointY, "Point Y" (see
-    // bubble/Basic.base's properties block).
+    // Project-00.md is the first note: { EffortWeeks: 37, ValueScore: 88,
+    // Budget: 210 }. The view has no seriesProp, so scatter.ts gives the one
+    // series the name of the y axis.
     const tooltipText = await hoverChartDataPointAndGetTooltip(page, {
       seriesIndex: 0,
       dataIndex: 0,
@@ -49,9 +47,9 @@ test.describe('bubble chart rendering', () => {
     // identical comment -- scatter.ts's custom formatter (shared by bubble)
     // labels each value with its axis/size name instead of ECharts' default
     // bare, unlabeled comma-joined list.
-    expect(tooltipText).toContain('Point Y')
-    expect(tooltipText).toContain('Point X: 37')
-    expect(tooltipText).toContain('Point Y: 5')
-    expect(tooltipText).toContain('Weight: 75')
+    expect(tooltipText).toContain('Value score')
+    expect(tooltipText).toContain('Effort (weeks): 37')
+    expect(tooltipText).toContain('Value score: 88')
+    expect(tooltipText).toContain('Budget: 210')
   })
 })

@@ -1,17 +1,49 @@
 properties:
-  note.PointX:
-    displayName: Point X
-  note.PointY:
-    displayName: Point Y
-  note.Weight:
-    displayName: Weight
+  note.Budget:
+    displayName: Budget
+  note.EffortWeeks:
+    displayName: Effort Weeks
+  note.Team:
+    displayName: Team
+  note.ValueScore:
+    displayName: Value Score
 views:
   - type: bubble-chart
-    name: Weighted point cloud (bubble)
-    xAxisProp: note.PointX
-    yAxisProp: note.PointY
-    sizeProp: note.Weight
+    name: Project effort and value (bubble)
+    xAxisProp: note.EffortWeeks
+    yAxisProp: note.ValueScore
+    sizeProp: note.Budget
     showLegend: true
+    xAxisLabel: "Effort (weeks)"
+    yAxisLabel: "Value score"
+    filters:
+      and:
+        - file.folder == "bubble/notes"
+  - type: bubble-chart
+    name: Project effort and value by team
+    xAxisProp: note.EffortWeeks
+    yAxisProp: note.ValueScore
+    sizeProp: note.Budget
+    seriesProp: note.Team
+    showLegend: true
+    xAxisLabel: "Effort (weeks)"
+    yAxisLabel: "Value score"
+    legendPosition: "right"
+    filters:
+      and:
+        - file.folder == "bubble/notes"
+  - type: bubble-chart
+    name: Project effort and value (vintage theme)
+    xAxisProp: note.EffortWeeks
+    yAxisProp: note.ValueScore
+    sizeProp: note.Budget
+    seriesProp: note.Team
+    showLegend: true
+    xAxisLabel: "Effort (weeks)"
+    yAxisLabel: "Value score"
+    theme: "Vintage"
+    title: "Projects by effort and value"
+    description: "A larger bubble has a larger budget"
     filters:
       and:
         - file.folder == "bubble/notes"

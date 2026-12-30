@@ -1,5 +1,5 @@
 ---
-Source: "Cart"
-Target: "Exit"
-Amount: 1600
+Source: "Blog"
+Target: "Sign-up"
+Amount: 240
 ---

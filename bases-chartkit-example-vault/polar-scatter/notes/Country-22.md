@@ -1,6 +1,6 @@
 ---
-GDP: 154.5
-LifeExpectancy: 163
-Continent: "North America"
-Population: 10
+GDP: 22.8
+LifeExpectancy: 75.8
+Continent: "Europe"
+Population: 325
 ---

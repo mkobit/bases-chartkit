@@ -1,5 +1,6 @@
 ---
-GDP: 46.9
-LifeExpectancy: 70.5
-Continent: "Oceania"
+GDP: 7.8
+LifeExpectancy: 69.5
+Continent: "Africa"
+Population: 354
 ---

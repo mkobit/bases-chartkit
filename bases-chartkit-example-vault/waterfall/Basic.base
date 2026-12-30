@@ -15,6 +15,15 @@ views:
       and:
         - file.folder == "waterfall/notes"
   - type: waterfall-chart
+    name: Budget waterfall (flipped axis)
+    xAxisProp: note.Step
+    yAxisProp: note.Change
+    totalProp: note.IsTotal
+    flipAxis: true
+    filters:
+      and:
+        - file.folder == "waterfall/notes"
+  - type: waterfall-chart
     name: Budget waterfall (vintage theme)
     xAxisProp: note.Step
     yAxisProp: note.Change

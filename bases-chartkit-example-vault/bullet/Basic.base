@@ -21,6 +21,37 @@ views:
     rangeMidProp: note.RangeMid
     rangeHighProp: note.RangeHigh
     showLegend: true
+    yAxisLabel: "Percent of goal"
+    filters:
+      and:
+        - file.folder == "bullet/notes"
+  - type: bullet-chart
+    name: KPI bullet chart (flipped axis)
+    xAxisProp: note.Metric
+    valueProp: note.Value
+    targetProp: note.Target
+    rangeLowProp: note.RangeLow
+    rangeMidProp: note.RangeMid
+    rangeHighProp: note.RangeHigh
+    showLegend: true
+    yAxisLabel: "Percent of goal"
+    flipAxis: true
+    filters:
+      and:
+        - file.folder == "bullet/notes"
+  - type: bullet-chart
+    name: KPI bullet chart (vintage theme)
+    xAxisProp: note.Metric
+    valueProp: note.Value
+    targetProp: note.Target
+    rangeLowProp: note.RangeLow
+    rangeMidProp: note.RangeMid
+    rangeHighProp: note.RangeHigh
+    showLegend: true
+    yAxisLabel: "Percent of goal"
+    theme: "Vintage"
+    legendPosition: "bottom"
+    title: "Results of the quarter"
     filters:
       and:
         - file.folder == "bullet/notes"

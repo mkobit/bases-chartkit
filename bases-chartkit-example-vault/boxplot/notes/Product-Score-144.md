@@ -1,5 +1,5 @@
 ---
 Product: "Espresso"
-Channel: "Online"
-Score: 30
+Channel: "In-Store"
+Score: 78
 ---

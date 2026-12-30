@@ -1,5 +1,5 @@
 ---
-Product: "Oolong Tea"
-Channel: "In-Store"
-Score: 15
+Product: "Fruit Tea"
+Channel: "Online"
+Score: 65
 ---

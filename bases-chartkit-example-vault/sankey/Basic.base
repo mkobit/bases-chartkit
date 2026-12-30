@@ -15,3 +15,22 @@ views:
     filters:
       and:
         - file.folder == "sankey/notes"
+  - type: sankey-chart
+    name: User funnel flow (vertical)
+    xAxisProp: note.Source
+    yAxisProp: note.Target
+    valueProp: note.Amount
+    echartsOption: "{\"series\":[{\"orient\":\"vertical\",\"top\":\"8%\",\"bottom\":\"12%\",\"nodeGap\":60,\"label\":{\"position\":\"bottom\"}}]}"
+    filters:
+      and:
+        - file.folder == "sankey/notes"
+  - type: sankey-chart
+    name: User funnel flow (vintage theme)
+    xAxisProp: note.Source
+    yAxisProp: note.Target
+    valueProp: note.Amount
+    theme: "Vintage"
+    title: "Website visits in one week"
+    filters:
+      and:
+        - file.folder == "sankey/notes"

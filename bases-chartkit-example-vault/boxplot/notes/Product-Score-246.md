@@ -1,5 +1,5 @@
 ---
-Product: "Oolong Tea"
+Product: "Cold Brew"
 Channel: "In-Store"
-Score: 38
+Score: 69
 ---

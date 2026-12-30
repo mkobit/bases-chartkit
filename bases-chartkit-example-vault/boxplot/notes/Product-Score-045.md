@@ -1,5 +1,5 @@
 ---
-Product: "Milk Tea"
-Channel: "In-Store"
-Score: 21
+Product: "Matcha Latte"
+Channel: "Online"
+Score: 72
 ---

@@ -1,7 +1,7 @@
 ---
-StartX: 20.9
-StartY: 0.1
-EndX: 78.9
-EndY: 88.4
-RouteType: "Outbound"
+StartX: 16
+StartY: 30
+EndX: 9
+EndY: 41
+Vehicle: "Van"
 ---

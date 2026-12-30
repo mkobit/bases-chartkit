@@ -1,15 +1,23 @@
 import * as fc from 'fast-check'
 
-const hierarchyData = [
-  { path: 'Company/CEO/VP Sales/Enterprise', employees: 15 },
-  { path: 'Company/CEO/VP Sales/SMB', employees: 10 },
-  { path: 'Company/CEO/VP Engineering/Frontend Lead', employees: 12 },
-  { path: 'Company/CEO/VP Engineering/Backend Lead', employees: 16 },
-  { path: 'Company/CEO/VP Engineering/DevOps', employees: 8 },
-  { path: 'Company/CEO/VP Marketing/Growth', employees: 9 },
-  { path: 'Company/CEO/VP Marketing/Brand', employees: 5 },
-  { path: 'Company/CEO/VP Product/Design System', employees: 7 },
-  { path: 'Company/CEO/VP Operations/IT Support', employees: 6 },
+// Work breakdown of one project. The value is the estimated number of hours.
+const projectTaskData = [
+  { path: 'Website/Discovery/Interviews', value: 24 },
+  { path: 'Website/Discovery/Site audit', value: 16 },
+  { path: 'Website/Discovery/Analytics review', value: 12 },
+  { path: 'Website/Design/Wireframes', value: 30 },
+  { path: 'Website/Design/Visual design', value: 44 },
+  { path: 'Website/Design/Prototype', value: 26 },
+  { path: 'Website/Build/Templates', value: 58 },
+  { path: 'Website/Build/Search', value: 36 },
+  { path: 'Website/Build/Forms', value: 22 },
+  { path: 'Website/Build/Migration', value: 40 },
+  { path: 'Website/Test/Accessibility', value: 18 },
+  { path: 'Website/Test/Performance', value: 14 },
+  { path: 'Website/Test/Browsers', value: 20 },
+  { path: 'Website/Launch/Redirects', value: 8 },
+  { path: 'Website/Launch/Training', value: 10 },
+  { path: 'Website/Launch/Monitoring', value: 12 },
 ]
 
 /**
@@ -17,7 +25,7 @@ const hierarchyData = [
  */
 export const sunburstChartArbitrary = fc.constant({
   type: 'sunburst',
-  data: hierarchyData,
+  data: projectTaskData,
 })
 
 /**
@@ -25,43 +33,41 @@ export const sunburstChartArbitrary = fc.constant({
  */
 export const treeChartArbitrary = fc.constant({
   type: 'tree',
-  data: hierarchyData,
+  data: projectTaskData,
 })
 
-// A treemap earns its keep when it shows many area-proportional leaves grouped
-// under several visibly distinct branches. The sunburst/tree sample above is a
-// single-root chain (Company -> CEO -> one branch), which renders as one big
-// box that only differentiates at the leaves -- fine for a radial/orthogonal
-// layout, thin for a treemap. This dataset is multi-root (six divisions) with
+// A treemap is most useful when it shows many leaves with different areas in
+// several branches. The project data above has only one root, which a treemap
+// shows as one large box. This dataset is multi-root (six divisions) with
 // three levels and a wide spread of headcounts (3-18), so the top level lays
 // out as several sized blocks that each subdivide.
 const treemapHierarchyData = [
-  { path: 'Engineering/Frontend/Web Platform', employees: 14 },
-  { path: 'Engineering/Frontend/Mobile', employees: 9 },
-  { path: 'Engineering/Frontend/Design Systems', employees: 5 },
-  { path: 'Engineering/Backend/API Services', employees: 18 },
-  { path: 'Engineering/Backend/Data Platform', employees: 12 },
-  { path: 'Engineering/Backend/Payments', employees: 7 },
-  { path: 'Engineering/Infrastructure/SRE', employees: 8 },
-  { path: 'Engineering/Infrastructure/Security', employees: 6 },
-  { path: 'Sales/Enterprise/West', employees: 11 },
-  { path: 'Sales/Enterprise/East', employees: 13 },
-  { path: 'Sales/SMB/Inbound', employees: 9 },
-  { path: 'Sales/SMB/Outbound', employees: 7 },
-  { path: 'Marketing/Growth/Performance', employees: 6 },
-  { path: 'Marketing/Growth/Lifecycle', employees: 4 },
-  { path: 'Marketing/Brand/Content', employees: 5 },
-  { path: 'Marketing/Brand/Events', employees: 3 },
-  { path: 'Product/Core/Product Management', employees: 5 },
-  { path: 'Product/Core/Design', employees: 6 },
-  { path: 'Product/Research/UX Research', employees: 4 },
-  { path: 'Operations/People/Recruiting', employees: 5 },
-  { path: 'Operations/People/HR', employees: 4 },
-  { path: 'Operations/Finance/Accounting', employees: 6 },
-  { path: 'Operations/Finance/FP&A', employees: 3 },
-  { path: 'Customer Success/Onboarding/Implementation', employees: 8 },
-  { path: 'Customer Success/Support/Tier 1', employees: 10 },
-  { path: 'Customer Success/Support/Tier 2', employees: 6 },
+  { path: 'Engineering/Frontend/Web Platform', value: 14 },
+  { path: 'Engineering/Frontend/Mobile', value: 9 },
+  { path: 'Engineering/Frontend/Design Systems', value: 5 },
+  { path: 'Engineering/Backend/API Services', value: 18 },
+  { path: 'Engineering/Backend/Data Platform', value: 12 },
+  { path: 'Engineering/Backend/Payments', value: 7 },
+  { path: 'Engineering/Infrastructure/SRE', value: 8 },
+  { path: 'Engineering/Infrastructure/Security', value: 6 },
+  { path: 'Sales/Enterprise/West', value: 11 },
+  { path: 'Sales/Enterprise/East', value: 13 },
+  { path: 'Sales/SMB/Inbound', value: 9 },
+  { path: 'Sales/SMB/Outbound', value: 7 },
+  { path: 'Marketing/Growth/Performance', value: 6 },
+  { path: 'Marketing/Growth/Lifecycle', value: 4 },
+  { path: 'Marketing/Brand/Content', value: 5 },
+  { path: 'Marketing/Brand/Events', value: 3 },
+  { path: 'Product/Core/Product Management', value: 5 },
+  { path: 'Product/Core/Design', value: 6 },
+  { path: 'Product/Research/UX Research', value: 4 },
+  { path: 'Operations/People/Recruiting', value: 5 },
+  { path: 'Operations/People/HR', value: 4 },
+  { path: 'Operations/Finance/Accounting', value: 6 },
+  { path: 'Operations/Finance/FP&A', value: 3 },
+  { path: 'Customer Success/Onboarding/Implementation', value: 8 },
+  { path: 'Customer Success/Support/Tier 1', value: 10 },
+  { path: 'Customer Success/Support/Tier 2', value: 6 },
 ]
 
 /**

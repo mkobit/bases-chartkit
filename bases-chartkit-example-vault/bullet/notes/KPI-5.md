@@ -1,8 +1,8 @@
 ---
-Metric: "Customer Retention"
-Value: 196
-Target: 181
-RangeLow: 107
-RangeMid: 163
-RangeHigh: 187
+Metric: "Response time"
+Value: 64
+Target: 90
+RangeLow: 45
+RangeMid: 70
+RangeHigh: 120
 ---

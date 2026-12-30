@@ -85,7 +85,9 @@ test.describe('scatter chart rendering', () => {
     // Asia"). scatter.ts's custom formatter reads the raw row directly and
     // labels each value with its axis name instead.
     expect(tooltipText).toContain(target.row.s)
-    expect(tooltipText).toContain(`GDP: ${target.row.x}`)
-    expect(tooltipText).toContain(`Life Expectancy: ${target.row.y?.toLocaleString('en-US')}`)
+    expect(tooltipText).toContain(`GDP per person (thousand USD): ${target.row.x}`)
+    expect(tooltipText).toContain(
+      `Life expectancy (years): ${target.row.y?.toLocaleString('en-US')}`,
+    )
   })
 })

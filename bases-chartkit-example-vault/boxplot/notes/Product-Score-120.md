@@ -1,5 +1,5 @@
 ---
-Product: "Espresso"
-Channel: "In-Store"
-Score: 50
+Product: "Walnut Brownie"
+Channel: "Online"
+Score: 61
 ---

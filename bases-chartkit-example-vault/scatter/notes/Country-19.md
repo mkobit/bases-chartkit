@@ -1,5 +1,6 @@
 ---
-GDP: 63.6
-LifeExpectancy: 78.8
-Continent: "Oceania"
+GDP: 30.2
+LifeExpectancy: 75.5
+Continent: "Asia"
+Population: 170
 ---

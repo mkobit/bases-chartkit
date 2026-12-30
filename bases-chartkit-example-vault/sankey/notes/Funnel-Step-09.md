@@ -1,5 +1,5 @@
 ---
-Source: "Cart"
-Target: "Checkout"
-Amount: 5600
+Source: "Blog"
+Target: "Product Page"
+Amount: 1150
 ---

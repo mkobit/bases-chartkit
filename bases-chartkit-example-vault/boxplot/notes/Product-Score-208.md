@@ -1,5 +1,5 @@
 ---
-Product: "Cold Brew"
-Channel: "Online"
-Score: 54
+Product: "Fruit Tea"
+Channel: "In-Store"
+Score: 68
 ---

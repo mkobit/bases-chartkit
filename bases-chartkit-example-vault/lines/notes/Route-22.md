@@ -1,7 +1,7 @@
 ---
-StartX: 11
-StartY: 46.8
-EndX: 0.8
-EndY: 53.7
-RouteType: "Return"
+StartX: 16
+StartY: 30
+EndX: 34
+EndY: 12
+Vehicle: "Truck"
 ---

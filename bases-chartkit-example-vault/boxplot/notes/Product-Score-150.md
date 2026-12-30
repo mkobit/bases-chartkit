@@ -1,5 +1,5 @@
 ---
-Product: "Taro Smoothie"
+Product: "Espresso"
 Channel: "In-Store"
-Score: 75
+Score: 61
 ---

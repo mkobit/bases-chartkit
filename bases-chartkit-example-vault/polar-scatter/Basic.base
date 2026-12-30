@@ -18,3 +18,24 @@ views:
     filters:
       and:
         - file.folder == "polar-scatter/notes"
+  - type: polar-scatter-chart
+    name: GDP vs life expectancy (equal sizes)
+    xAxisProp: note.GDP
+    yAxisProp: note.LifeExpectancy
+    seriesProp: note.Continent
+    showLegend: true
+    legendPosition: "bottom"
+    filters:
+      and:
+        - file.folder == "polar-scatter/notes"
+  - type: polar-scatter-chart
+    name: GDP vs life expectancy (vintage theme)
+    xAxisProp: note.GDP
+    yAxisProp: note.LifeExpectancy
+    seriesProp: note.Continent
+    sizeProp: note.Population
+    showLegend: true
+    theme: "Vintage"
+    filters:
+      and:
+        - file.folder == "polar-scatter/notes"

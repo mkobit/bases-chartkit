@@ -1,5 +1,5 @@
 ---
-Product: "Walnut Brownie"
-Channel: "In-Store"
-Score: 105
+Product: "Milk Tea"
+Channel: "Online"
+Score: 76
 ---

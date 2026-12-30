@@ -23,3 +23,25 @@ views:
     filters:
       and:
         - file.folder == "boxplot/notes"
+  - type: boxplot-chart
+    name: Product score distribution (titled)
+    xAxisProp: note.Product
+    yAxisProp: note.Score
+    seriesProp: note.Channel
+    showLegend: true
+    legendPosition: "bottom"
+    title: "Taste test scores"
+    description: "24 scores for each product and sales channel"
+    filters:
+      and:
+        - file.folder == "boxplot/notes"
+  - type: boxplot-chart
+    name: Product score distribution (vintage theme)
+    xAxisProp: note.Product
+    yAxisProp: note.Score
+    seriesProp: note.Channel
+    showLegend: true
+    theme: "Vintage"
+    filters:
+      and:
+        - file.folder == "boxplot/notes"

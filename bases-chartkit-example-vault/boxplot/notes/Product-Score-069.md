@@ -1,5 +1,5 @@
 ---
 Product: "Milk Tea"
-Channel: "Online"
-Score: 22
+Channel: "In-Store"
+Score: 41
 ---

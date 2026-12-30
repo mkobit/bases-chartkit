@@ -69,7 +69,7 @@ views:
 ```
 
 ## bubble
-![bubble example](images/chart-types/bubble-basic--weighted-point-cloud-bubble.webp)
+![bubble example](images/chart-types/bubble-basic--project-effort-and-value-bubble.webp)
 Displays three dimensions of data, where each entity with its triplet (v1, v2, v3) is plotted as a disk that expresses two of the values through the disk's xy location and the third through its size.
 ```yaml
 properties:
@@ -325,7 +325,7 @@ views:
 ```
 
 ## histogram
-![histogram example](images/chart-types/histogram-basic--score-distribution.webp)
+![histogram example](images/chart-types/histogram-basic--request-latency.webp)
 Displays the frequency distribution of continuous data by dividing the data into bins and counting the number of observations in each bin.
 ```yaml
 properties:
@@ -410,7 +410,7 @@ views:
 ```
 
 ## pareto
-![pareto example](images/chart-types/pareto-basic--product-sales-pareto.webp)
+![pareto example](images/chart-types/pareto-basic--support-ticket-causes-pareto.webp)
 Displays both individual values represented by bars in descending order, and the cumulative total represented by a line.
 ```yaml
 properties:

@@ -1,8 +1,8 @@
 ---
-Metric: "Customer Satisfaction"
-Value: 51
-Target: 134
-RangeLow: 44
-RangeMid: 100
-RangeHigh: 146
+Metric: "New customers"
+Value: 78
+Target: 95
+RangeLow: 50
+RangeMid: 80
+RangeHigh: 120
 ---

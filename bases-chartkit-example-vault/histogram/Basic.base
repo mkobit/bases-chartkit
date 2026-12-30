@@ -1,10 +1,30 @@
 properties:
-  note.Score:
-    displayName: Score
+  note.LatencyMs:
+    displayName: Latency Ms
 views:
   - type: histogram-chart
-    name: Score distribution
-    valueProp: note.Score
+    name: Request latency
+    valueProp: note.LatencyMs
+    xAxisLabel: "Latency (ms)"
+    yAxisLabel: "Requests"
+    filters:
+      and:
+        - file.folder == "histogram/notes"
+  - type: histogram-chart
+    name: Request latency (flipped axis)
+    valueProp: note.LatencyMs
+    xAxisLabel: "Latency (ms)"
+    yAxisLabel: "Requests"
+    flipAxis: true
+    filters:
+      and:
+        - file.folder == "histogram/notes"
+  - type: histogram-chart
+    name: Request latency (vintage theme)
+    valueProp: note.LatencyMs
+    xAxisLabel: "Latency (ms)"
+    yAxisLabel: "Requests"
+    theme: "Vintage"
     filters:
       and:
         - file.folder == "histogram/notes"

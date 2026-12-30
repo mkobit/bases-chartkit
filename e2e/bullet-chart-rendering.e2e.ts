@@ -115,8 +115,7 @@ test.describe('bullet chart rendering', () => {
     const valueSeriesIndex = option.series.findIndex(s => s.type === 'bar' && s.stack !== 'range')
     expect(valueSeriesIndex).toBeGreaterThanOrEqual(0)
 
-    // KPI-0.md (the vault's deterministically-generated first note for this
-    // chart type) is { Metric: "Revenue Growth", Value: 170, ... }. The value
+    // KPI-0.md is the first note: { Metric: "Revenue", Value: 104, ... }. The value
     // bar's dataset row order matches note-file order directly -- unlike
     // funnel/pie, bullet.ts's dataset is neither grouped nor sorted.
     const tooltipText = await hoverChartDataPointAndGetTooltip(page, {
@@ -124,8 +123,8 @@ test.describe('bullet chart rendering', () => {
       dataIndex: 0,
     })
 
-    expect(tooltipText).toContain('Revenue Growth')
-    expect(tooltipText).toContain('Value')
-    expect(tooltipText).toContain('170')
+    expect(tooltipText).toContain('Revenue')
+    expect(tooltipText).toContain('Percent of goal')
+    expect(tooltipText).toContain('104')
   })
 })
