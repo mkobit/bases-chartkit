@@ -131,6 +131,14 @@ test.describe('sankey chart rendering', () => {
       )
       .toEqual(['X', 'Y', 'Z'])
     expect(await cycleError.isVisible()).toBe(false)
+
+    await evaluateObsidian(page, async app => {
+      app.workspace.detachLeavesOfType('bases')
+      const folder = app.vault.getFolderByPath('sankey-cycle-regression')
+      if (folder) {
+        await app.fileManager.trashFile(folder)
+      }
+    })
   })
 
   // Regression coverage for bck-44j: SankeyView.js renders one discrete
