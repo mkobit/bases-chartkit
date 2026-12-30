@@ -75,8 +75,10 @@ describe('gallery vault generation', () => {
         expect(await generate('--category', 'line', '--out-dir', second)).toBe(0)
 
         expect((await fs.readdir(path.join(first, 'gallery'))).toSorted()).toEqual([
+          'air-quality-bands',
           'daily-reading',
           'reading-by-format',
+          'room-temperature-limits',
         ])
         expect(await readTree(first)).toEqual(await readTree(second))
       })
@@ -93,16 +95,29 @@ describe('gallery vault generation', () => {
     })
   })
 
-  test('gives each pilot view a stable path and screenshot name, and valid YAML', async () => {
+  test('gives each gallery view a stable path and screenshot name, and valid YAML', async () => {
     await withTempDir(async dir => {
-      await generate('--category', 'line', '--category', 'bar', '--out-dir', dir)
+      const categories = ['line', 'bar', 'candlestick', 'dataset', 'map', 'sankey']
+      expect(
+        await generate(...categories.flatMap(id => ['--category', id]), '--out-dir', dir),
+      ).toBe(0)
 
       const views = collectChartViews(dir)
       expect(views.map(view => [view.chartType, view.baseFile, screenshotFileName(view)])).toEqual([
         [
+          'echarts',
+          'gallery/air-quality-bands/air-quality-bands.base',
+          'gallery-air-quality-bands--air-quality-bands.webp',
+        ],
+        [
           'line-chart',
           'gallery/daily-reading/daily-reading.base',
           'gallery-daily-reading--daily-reading-time.webp',
+        ],
+        [
+          'map-chart',
+          'gallery/library-visits/library-visits.base',
+          'gallery-library-visits--library-visits-by-district.webp',
         ],
         [
           'combo-chart',
@@ -111,13 +126,43 @@ describe('gallery vault generation', () => {
         ],
         [
           'echarts',
+          'gallery/price-and-volume/price-and-volume.base',
+          'gallery-price-and-volume--price-and-trade-volume.webp',
+        ],
+        [
+          'echarts',
           'gallery/reading-by-format/reading-by-format.base',
           'gallery-reading-by-format--reading-by-format.webp',
+        ],
+        [
+          'line-chart',
+          'gallery/room-temperature-limits/room-temperature-limits.base',
+          'gallery-room-temperature-limits--room-temperature-limits.webp',
         ],
         [
           'stacked-bar-chart',
           'gallery/scheduled-hours/scheduled-hours.base',
           'gallery-scheduled-hours--changes-to-scheduled-hours.webp',
+        ],
+        [
+          'echarts',
+          'gallery/sleep-and-exercise-matrix/sleep-and-exercise-matrix.base',
+          'gallery-sleep-and-exercise-matrix--sleep-and-exercise-matrix.webp',
+        ],
+        [
+          'echarts',
+          'gallery/spending-by-year/spending-by-year.base',
+          'gallery-spending-by-year--spending-by-year.webp',
+        ],
+        [
+          'echarts',
+          'gallery/tasks-by-effort-and-score/tasks-by-effort-and-score.base',
+          'gallery-tasks-by-effort-and-score--tasks-by-effort-and-score.webp',
+        ],
+        [
+          'sankey-chart',
+          'gallery/work-requests-by-stage/work-requests-by-stage.base',
+          'gallery-work-requests-by-stage--work-requests-by-stage.webp',
         ],
       ])
     })

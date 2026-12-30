@@ -1,0 +1,77 @@
+properties:
+  note.Requests:
+    displayName: Requests
+  note.Source:
+    displayName: Source
+  note.Target:
+    displayName: Target
+views:
+  - type: sankey-chart
+    name: Work requests by stage
+    xAxisProp: note.Source
+    yAxisProp: note.Target
+    valueProp: note.Requests
+    echartsOption: |-
+      {
+        "series": [
+          {
+            "emphasis": {
+              "focus": "adjacency"
+            },
+            "levels": [
+              {
+                "depth": 0,
+                "itemStyle": {
+                  "color": "#0072b2"
+                },
+                "lineStyle": {
+                  "color": "source",
+                  "opacity": 0.95
+                }
+              },
+              {
+                "depth": 1,
+                "itemStyle": {
+                  "color": "#ba661b"
+                },
+                "lineStyle": {
+                  "color": "source",
+                  "opacity": 0.95
+                }
+              },
+              {
+                "depth": 2,
+                "itemStyle": {
+                  "color": "#008c70"
+                },
+                "lineStyle": {
+                  "color": "source",
+                  "opacity": 0.95
+                }
+              },
+              {
+                "depth": 3,
+                "itemStyle": {
+                  "color": "#b95991"
+                },
+                "lineStyle": {
+                  "color": "source",
+                  "opacity": 0.95
+                }
+              }
+            ],
+            "label": {
+              "color": "#fff",
+              "backgroundColor": "#26334a",
+              "borderRadius": 3,
+              "padding": 3
+            },
+            "lineStyle": {
+              "curveness": 0.5
+            }
+          }
+        ]
+      }
+    filters:
+      and:
+        - file.folder == "gallery/work-requests-by-stage/notes"

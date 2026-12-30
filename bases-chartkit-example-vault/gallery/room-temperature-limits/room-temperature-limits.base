@@ -1,0 +1,79 @@
+properties:
+  note.Day:
+    displayName: Day
+  note.Temperature:
+    displayName: Temperature
+views:
+  - type: line-chart
+    name: Room temperature limits
+    xAxisProp: note.Day
+    yAxisProp: note.Temperature
+    xAxisLabel: "Day"
+    yAxisLabel: "Temperature (°C)"
+    echartsOption: |-
+      {
+        "tooltip": {
+          "trigger": "axis"
+        },
+        "grid": {
+          "top": 64,
+          "bottom": 96,
+          "right": 36,
+          "left": 75
+        },
+        "xAxis": {
+          "nameLocation": "middle",
+          "nameGap": 74
+        },
+        "yAxis": {
+          "axisLabel": {
+            "formatter": "{value} °C"
+          },
+          "scale": true,
+          "boundaryGap": [
+            "15%",
+            "25%"
+          ]
+        },
+        "series": [
+          {
+            "name": "Temperature (°C)",
+            "markPoint": {
+              "itemStyle": {
+                "color": "#226ca7"
+              },
+              "data": [
+                {
+                  "type": "min",
+                  "name": "Minimum"
+                },
+                {
+                  "type": "max",
+                  "name": "Maximum"
+                }
+              ]
+            },
+            "markLine": {
+              "symbol": "none",
+              "label": {
+                "position": "insideEndTop",
+                "color": "#ffffff",
+                "backgroundColor": "#424c5e",
+                "padding": 4
+              },
+              "data": [
+                {
+                  "yAxis": 21,
+                  "name": "Comfort threshold",
+                  "label": {
+                    "formatter": "Comfort threshold: 21 °C"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    filters:
+      and:
+        - file.folder == "gallery/room-temperature-limits/notes"

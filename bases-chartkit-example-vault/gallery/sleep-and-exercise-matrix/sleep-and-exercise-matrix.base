@@ -1,0 +1,55 @@
+views:
+  - type: echarts
+    name: Sleep and exercise matrix
+    echartsOption: |-
+      dataset:
+        - id: bases
+      color: ['#7656d8', '#1274c4', '#008573', '#ba661b']
+      grid:
+        - { left: '8%', top: '10%', width: '38%', height: '31%', containLabel: true }
+        - { right: '8%', top: '10%', width: '38%', height: '31%', containLabel: true }
+        - { left: '8%', bottom: '11%', width: '38%', height: '31%', containLabel: true }
+        - { right: '8%', bottom: '11%', width: '38%', height: '31%', containLabel: true }
+      xAxis:
+        - { type: value, gridIndex: 0, nameLocation: middle, nameGap: 32, scale: true, name: 'Sleep (hours)' }
+        - { type: value, gridIndex: 1, nameLocation: middle, nameGap: 32, scale: true, name: 'Sleep (hours)' }
+        - { type: value, gridIndex: 2, nameLocation: middle, nameGap: 32, scale: true, name: 'Exercise (minutes)' }
+        - { type: value, gridIndex: 3, nameLocation: middle, nameGap: 32, scale: true, name: 'Resting pulse' }
+      yAxis:
+        - { type: value, gridIndex: 0, name: 'Exercise (minutes)' }
+        - { type: value, gridIndex: 1, name: 'Mood score' }
+        - { type: value, gridIndex: 2, name: 'Mood score' }
+        - { type: value, gridIndex: 3, name: 'Sleep (hours)' }
+      tooltip: { trigger: item }
+      series:
+        - type: scatter
+          name: Sleep and exercise
+          xAxisIndex: 0
+          yAxisIndex: 0
+          symbolSize: 9
+          itemStyle: { opacity: 1 }
+          encode: { x: note.SleepHours, y: note.ExerciseMinutes, tooltip: [note.Day, note.SleepHours, note.ExerciseMinutes] }
+        - type: scatter
+          name: Sleep and mood
+          xAxisIndex: 1
+          yAxisIndex: 1
+          symbolSize: 9
+          itemStyle: { opacity: 1 }
+          encode: { x: note.SleepHours, y: note.MoodScore, tooltip: [note.Day, note.SleepHours, note.MoodScore] }
+        - type: scatter
+          name: Exercise and mood
+          xAxisIndex: 2
+          yAxisIndex: 2
+          symbolSize: 9
+          itemStyle: { opacity: 1 }
+          encode: { x: note.ExerciseMinutes, y: note.MoodScore, tooltip: [note.Day, note.ExerciseMinutes, note.MoodScore] }
+        - type: scatter
+          name: Pulse and sleep
+          xAxisIndex: 3
+          yAxisIndex: 3
+          symbolSize: 9
+          itemStyle: { opacity: 1 }
+          encode: { x: note.RestingPulse, y: note.SleepHours, tooltip: [note.Day, note.RestingPulse, note.SleepHours] }
+    filters:
+      and:
+        - file.folder == "gallery/sleep-and-exercise-matrix/notes"
