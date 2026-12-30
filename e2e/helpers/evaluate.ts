@@ -626,6 +626,9 @@ export async function waitForVaultIndexed(
 export interface ScreenPosition {
   readonly pageX: number
   readonly pageY: number
+  // True while an entrance animation runs. A scatter point has its final
+  // position from the start but grows from size zero, so a pointer can miss it.
+  readonly animating: boolean
 }
 
 /**
@@ -683,6 +686,9 @@ export async function getSeriesItemScreenPosition(
         // by coincidence.
         readonly ignore?: boolean
         readonly invisible?: boolean
+        readonly parent?: GraphicElLike | null
+        readonly animators?: readonly unknown[]
+        readonly getClipPath?: () => GraphicElLike | null | undefined
         // zrender Sector shapes (sunburst's per-node piece extends
         // graphic.Sector, confirmed in
         // node_modules/echarts/lib/chart/sunburst/SunburstPiece.js) expose
@@ -853,18 +859,24 @@ export async function getSeriesItemScreenPosition(
         return null
       }
 
+      const isAnimating = (candidate: GraphicElLike): boolean =>
+        (candidate.animators?.length ?? 0) > 0 ||
+        (candidate.getClipPath?.()?.animators?.length ?? 0) > 0 ||
+        (candidate.parent ? isAnimating(candidate.parent) : false)
+
       const chartDomRect = chart.getDom().getBoundingClientRect()
       function toScreenPosition(
         localX: number,
         localY: number,
-        transform: GraphicElLike['transform'],
+        shape: GraphicElLike,
       ): ScreenPosition {
-        const [m0, m1, m2, m3, m4, m5] = transform ?? [1, 0, 0, 1, 0, 0]
+        const [m0, m1, m2, m3, m4, m5] = shape.transform ?? [1, 0, 0, 1, 0, 0]
         const globalX = m0 * localX + m2 * localY + m4
         const globalY = m1 * localX + m3 * localY + m5
         return {
           pageX: chartDomRect.left + globalX,
           pageY: chartDomRect.top + globalY,
+          animating: isAnimating(shape),
         }
       }
 
@@ -884,19 +896,19 @@ export async function getSeriesItemScreenPosition(
         return toScreenPosition(
           cx + midRadius * Math.cos(midAngle),
           cy + midRadius * Math.sin(midAngle),
-          target.transform,
+          target,
         )
       }
       if (isPolyline(target)) {
         const point = target.shape.points[a.vertexIndex ?? 0]
-        return point ? toScreenPosition(point[0], point[1], target.transform) : null
+        return point ? toScreenPosition(point[0], point[1], target) : null
       }
       if (!hasBoundingRect(target)) {
         return null
       }
 
       const rect = target.getBoundingRect()
-      return toScreenPosition(rect.x + rect.width / 2, rect.y + rect.height / 2, target.transform)
+      return toScreenPosition(rect.x + rect.width / 2, rect.y + rect.height / 2, target)
     },
     args,
   )
@@ -1168,6 +1180,7 @@ export async function waitForChartDataPoint(
         const current = await getSeriesItemScreenPosition(page, args)
         const stable =
           current !== null &&
+          !current.animating &&
           previous !== null &&
           Math.abs(current.pageX - previous.pageX) < 0.5 &&
           Math.abs(current.pageY - previous.pageY) < 0.5
