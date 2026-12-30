@@ -14,6 +14,11 @@ function firstBarSeries(option: EChartsOption): BarSeriesOption | undefined {
   return series
 }
 
+function binLabels(option: EChartsOption): readonly unknown[] {
+  const axis = Array.isArray(option.xAxis) ? option.xAxis[0] : option.xAxis
+  return axis?.type === 'category' ? (axis.data ?? []) : []
+}
+
 describe('createHistogramChartOption', () => {
   const data = [
     { value: 1 },
@@ -38,21 +43,36 @@ describe('createHistogramChartOption', () => {
     // @ts-expect-error - suppress strictNullChecks in tests
     expect(series.data).toBeDefined()
 
-    // Check Sturges calculation
-    // n = 5
-    // k = ceil(log2(5) + 1) = ceil(2.32 + 1) = ceil(3.32) = 4
+    // Sturges' rule gives 4 bins of 2.25, and the nearest round width is 2.
     // @ts-expect-error - suppress strictNullChecks in tests
-    expect(series.data).toHaveLength(4)
+    expect(series.data).toEqual([1, 3, 0, 0, 0, 1])
+    expect(binLabels(option)).toEqual(['0 - 2', '2 - 4', '4 - 6', '6 - 8', '8 - 10', '10 - 12'])
+  })
 
-    // Check bins cover min(1) to max(10)
-    // range = 9. width = 9/4 = 2.25
-    // Bin 0: 1.00 - 3.25. (1, 2, 2, 3) -> count 4
-    // Bin 1: 3.25 - 5.50. () -> count 0
-    // Bin 2: 5.50 - 7.75. () -> count 0
-    // Bin 3: 7.75 - 10.00. (10) -> count 1
+  it('leaves the bar color to the theme', () => {
+    expect(firstBarSeries(createHistogramChartOption(data, 'value'))?.itemStyle).toBeUndefined()
+  })
 
-    // @ts-expect-error - suppress strictNullChecks in tests
-    expect(series.data).toEqual([4, 0, 0, 1])
+  it.each([
+    { name: 'large values', values: [1200, 5400, 9800, 15_300], first: '0 - 5000' },
+    { name: 'small fractions', values: [0.011, 0.034, 0.052], first: '0.01 - 0.02' },
+    { name: 'negative values', values: [-12, -3, 4, 18], first: '-20 - -10' },
+  ])('uses round limits for $name', ({ values, first }) => {
+    const option = createHistogramChartOption(
+      values.map(value => ({ value })),
+      'value',
+    )
+    expect(binLabels(option)[0]).toBe(first)
+  })
+
+  it('puts a value on a limit in the bin that starts there', () => {
+    const values = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
+    const option = createHistogramChartOption(
+      values.map(value => ({ value })),
+      'value',
+      { binWidth: 0.1 },
+    )
+    expect(firstBarSeries(option)?.data).toEqual([1, 1, 1, 1, 1, 2])
   })
 
   it('should respect custom binCount', () => {
@@ -88,19 +108,9 @@ describe('createHistogramChartOption', () => {
     const option = createHistogramChartOption(singleData, 'value')
     const series = firstBarSeries(option)
 
-    // n=3, k=ceil(log2(3)+1) = ceil(1.58+1) = 3
     // @ts-expect-error - suppress strictNullChecks in tests
-    expect(series.data).toHaveLength(3)
-    // range=0 -> safeRange=1 -> binWidth=1/3
-    // All values 5.
-    // Bin 0: 5 - 5.33. Includes 5?
-    // Bin definition: i=0: >= min && < max (or <= max if last)
-    // If 3 bins, last is index 2.
-    // Bin 0: [5, 5.33). 5 is >= 5. Count 3.
-    // Bin 1: [5.33, 5.66). Count 0.
-    // Bin 2: [5.66, 6.00]. Count 0.
-    // @ts-expect-error - suppress strictNullChecks in tests
-    expect(series.data).toEqual([3, 0, 0])
+    expect(series.data).toEqual([3])
+    expect(binLabels(option)).toEqual(['5 - 6'])
   })
 
   it('should handle empty data', () => {
