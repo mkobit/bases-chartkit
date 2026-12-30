@@ -66,3 +66,15 @@ export interface BaseTransformerOptions extends VisualMapOptions {
   readonly yAxisFormat?: string
   readonly valueFormat?: string
 }
+
+export const LARGE_SERIES_OPTIONS = {
+  large: true,
+  largeThreshold: 2_000,
+  progressive: 4_000,
+  progressiveThreshold: 3_000,
+} as const
+
+export const PROGRESSIVE_SERIES_OPTIONS = {
+  progressive: 4_000,
+  progressiveThreshold: 3_000,
+} as const

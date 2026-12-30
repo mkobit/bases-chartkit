@@ -1,5 +1,6 @@
 import type { EChartsOption, LinesSeriesOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
+import { LARGE_SERIES_OPTIONS } from './base'
 import { getNestedValue, minMax, safeToString } from './bases-values'
 import { getLegendOption } from './legend'
 import { STYLE_TOKENS } from './tokens'
@@ -90,6 +91,7 @@ export function createLinesChartOption(
               type: 'lines',
               name: name,
               coordinateSystem: 'cartesian2d',
+              ...LARGE_SERIES_OPTIONS,
               data: [...seriesData],
               lineStyle: {
                 width: STYLE_TOKENS.strokeWidth.medium,

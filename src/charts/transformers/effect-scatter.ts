@@ -5,6 +5,7 @@ import type {
   VisualMapComponentOption,
 } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
+import { PROGRESSIVE_SERIES_OPTIONS } from './base'
 import {
   extractRowMetadata,
   getNestedValue,
@@ -183,6 +184,7 @@ export function createEffectScatterChartOption(
       return {
         name: name,
         type: 'effectScatter',
+        ...PROGRESSIVE_SERIES_OPTIONS,
         datasetIndex: datasetIndex,
         encode: {
           x: 'x',

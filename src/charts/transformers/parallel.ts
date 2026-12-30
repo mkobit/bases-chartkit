@@ -1,5 +1,6 @@
 import type { EChartsOption, ParallelSeriesOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
+import { PROGRESSIVE_SERIES_OPTIONS } from './base'
 import { getNestedValue, safeToString } from './bases-values'
 import { getLegendOption } from './legend'
 import { STYLE_TOKENS } from './tokens'
@@ -125,6 +126,7 @@ export function createParallelChartOption(
             return {
               name: name,
               type: 'parallel' as const,
+              ...PROGRESSIVE_SERIES_OPTIONS,
               ...(options?.smooth ? { smooth: true } : {}),
               lineStyle: {
                 width: options?.lineWidth ?? STYLE_TOKENS.strokeWidth.medium,

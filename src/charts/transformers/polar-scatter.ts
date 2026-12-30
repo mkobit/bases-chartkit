@@ -5,6 +5,7 @@ import type {
   VisualMapComponentOption,
 } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
+import { LARGE_SERIES_OPTIONS } from './base'
 import {
   extractRowMetadata,
   getNestedValue,
@@ -184,6 +185,7 @@ export function createPolarScatterChartOption(
         name: name,
         type: 'scatter',
         coordinateSystem: 'polar',
+        ...LARGE_SERIES_OPTIONS,
         datasetIndex: datasetIndex,
         encode: {
           angle: 'x',
