@@ -7,6 +7,10 @@ export const GRID_TOP_WITH_SUBTITLE_AND_TOP_LEGEND = 88
 // scrollable legend width, so 160 reserves ~80px on the right for the
 // copy/fullscreen toolbar (two icon buttons + 8px offset in `styles.css`).
 export const TOP_LEGEND_TOOLBAR_RIGHT_MARGIN = 160
+// A long legend on the right fills the chart height and goes below the same
+// toolbar. The legend is centered, so this keeps 12% free at the top. ECharts
+// shows page controls when the entries need more height.
+export const RIGHT_LEGEND_MAX_HEIGHT = '76%'
 
 export function resolveLegendPosition(
   options?: BaseTransformerOptions,
@@ -51,7 +55,7 @@ export function getLegendOption(
   > = {
     bottom: { bottom: 0, left: 'center' },
     left: { left: 0, top: 'middle' },
-    right: { right: 0, top: 'middle' },
+    right: { right: 0, top: 'middle', height: RIGHT_LEGEND_MAX_HEIGHT },
     top: { top: topOffset, left: 'center', right: TOP_LEGEND_TOOLBAR_RIGHT_MARGIN },
   }
 

@@ -186,6 +186,24 @@ describe('obsidian-theme', () => {
       expect(theme.legend.textStyle.color).toBe('#ffffff')
       expect(theme.legend.inactiveColor).toBe('#606060')
     })
+
+    it('makes the active legend page arrow stand out more than the inactive one', () => {
+      const { legend } = buildEChartsThemeFromObsidian({
+        darkMode: true,
+        backgroundPrimary: '#1e1e1e',
+        backgroundSecondary: '#252526',
+        backgroundModifierBorder: '#333333',
+        textNormal: '#ffffff',
+        textMuted: '#a0a0a0',
+        textFaint: '#606060',
+        textAccent: '#7b68ee',
+        interactiveAccent: '#7b68ee',
+        palette: ['#7b68ee', '#409eff', '#67c23a'],
+      })
+      expect(legend.pageIconColor).toBe('#ffffff')
+      expect(legend.pageIconInactiveColor).toBe('#333333')
+      expect(legend.pageTextStyle.color).toBe('#a0a0a0')
+    })
   })
 
   describe('resolveTheme', () => {
