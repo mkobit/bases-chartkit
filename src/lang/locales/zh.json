@@ -1,0 +1,466 @@
+{
+  "views": {
+    "common": {
+      "missing_config_prompt": "请设置以下视图选项以显示此图表。{{options}}",
+      "empty_data_prompt": "没有找到与此图表匹配的笔记。",
+      "opacity_placeholder": "0 到 1",
+      "theme": "主题",
+      "theme_default": "默认（全局）",
+      "x_axis_prop": "X 轴属性",
+      "x_axis_prop_placeholder": "选择类别属性",
+      "y_axis_prop": "Y 轴属性",
+      "y_axis_prop_placeholder": "选择数值属性",
+      "series_prop": "系列属性（可选）",
+      "series_prop_placeholder": "选择系列或分组属性",
+      "show_legend": "显示图例",
+      "legend_position": "图例位置",
+      "legend_position_options": {
+        "top": "上",
+        "bottom": "下",
+        "left": "左",
+        "right": "右"
+      },
+      "legend_orient": "图例方向",
+      "legend_orient_options": {
+        "horizontal": "水平",
+        "vertical": "垂直"
+      },
+      "height": "高度",
+      "height_placeholder": "例如 100%、500px、50vh",
+      "echarts_option": "ECharts 配置项覆盖",
+      "echarts_option_placeholder": "JSON 字符串（例如 {\"grid\": {\"bottom\": 60}}）",
+      "echarts_option_invalid_json": "echartsOption 中的 JSON 无效：{{error}}",
+      "echarts_option_non_object": "echartsOption 必须是 JSON 对象。",
+      "value_format": "数值格式",
+      "value_format_placeholder": "例如 duration、YYYY-MM-DD、currency:USD",
+      "title": "标题",
+      "title_placeholder": "图表标题（可选）",
+      "description": "说明",
+      "description_placeholder": "图表说明（可选）",
+      "fullscreen": "全屏",
+      "copy_png": "将图表复制为 PNG",
+      "copy_png_success": "图表已作为 PNG 复制到剪贴板",
+      "copy_png_unavailable": "没有可复制的图表",
+      "copy_png_error": "无法将图表复制到剪贴板",
+      "chart_name_default": "图表",
+      "rows_truncated": "显示前 {{shown}} 条笔记，共 {{total}} 条。"
+    },
+    "axis": {
+      "x_label": "X 轴名称",
+      "x_label_placeholder": "替换 X 轴名称",
+      "y_label": "Y 轴名称",
+      "y_label_placeholder": "替换 Y 轴名称",
+      "x_format": "X 轴格式",
+      "x_format_placeholder": "例如 YYYY-MM-DD、duration、Q1",
+      "y_format": "Y 轴格式",
+      "y_format_placeholder": "例如 currency:USD、compact、%",
+      "x_rotate": "X 轴标签旋转角度",
+      "x_rotate_placeholder": "度数（例如 45）",
+      "flip": "交换坐标轴"
+    },
+    "visual_map": {
+      "min": "视觉映射最小值",
+      "min_placeholder": "最小值（默认：自动）",
+      "max": "视觉映射最大值",
+      "max_placeholder": "最大值（默认：自动）",
+      "colors": "视觉映射颜色",
+      "colors_placeholder": "用英文逗号分隔的十六进制颜色（例如 #fff,#000）",
+      "orient": "视觉映射方向",
+      "orient_options": {
+        "horizontal": "水平",
+        "vertical": "垂直"
+      },
+      "type": "视觉映射类型",
+      "type_options": {
+        "continuous": "连续型",
+        "piecewise": "分段型"
+      }
+    },
+    "treemap": {
+      "name": "矩形树图",
+      "path_prop": "路径属性（例如 \"文件夹/子文件夹\"）",
+      "path_placeholder": "选择路径属性",
+      "root": "全部",
+      "value_prop": "数值属性",
+      "value_prop_placeholder": "选择数值属性"
+    },
+    "bar": {
+      "name": "柱状图",
+      "missing_axes_prompt": "请选择 X 轴和 Y 轴属性以显示此柱状图。",
+      "missing_x_axis_prompt": "请选择 X 轴属性以显示此柱状图。",
+      "missing_y_axis_prompt": "请选择 Y 轴属性以显示此柱状图。",
+      "empty_data_prompt": "没有找到与此柱状图匹配的笔记。",
+      "aria_summary_with_axes_singular": "柱状图：按{{xAxis}}显示{{yAxis}}，1 个类别。",
+      "aria_summary_with_axes_plural": "柱状图：按{{xAxis}}显示{{yAxis}}，{{count}} 个类别。",
+      "aria_summary_with_count_singular": "柱状图，1 个类别。",
+      "aria_summary_with_count_plural": "柱状图，{{count}} 个类别。",
+      "aria_summary_empty": "没有数据的柱状图。"
+    },
+    "line": {
+      "name": "折线图",
+      "smooth": "平滑曲线",
+      "show_symbol": "显示数据点标记",
+      "area_style": "填充区域"
+    },
+    "lines": {
+      "name": "线图",
+      "start_x_prop": "起点 X 属性",
+      "start_x_prop_placeholder": "选择起点 X 的属性",
+      "start_y_prop": "起点 Y 属性",
+      "start_y_prop_placeholder": "选择起点 Y 的属性",
+      "end_x_prop": "终点 X 属性",
+      "end_x_prop_placeholder": "选择终点 X 的属性",
+      "end_y_prop": "终点 Y 属性",
+      "end_y_prop_placeholder": "选择终点 Y 的属性",
+      "series_prop": "系列属性",
+      "series_prop_placeholder": "选择用于分组的属性"
+    },
+    "pie": {
+      "donut": "环形图",
+      "inner_radius": "内半径",
+      "outer_radius": "外半径",
+      "radius_placeholder": "像素或百分比，例如 40%",
+      "pad_angle": "间隔角度（度）",
+      "border_radius": "圆角半径（像素）",
+      "name": "饼图"
+    },
+    "rose": {
+      "rose_type": "玫瑰图类型",
+      "radius": "半径",
+      "area": "面积",
+      "name": "南丁格尔玫瑰图"
+    },
+    "pictorial_bar": {
+      "name": "象形柱图",
+      "symbol": "图形",
+      "symbol_options": {
+        "circle": "圆形",
+        "rect": "矩形",
+        "roundRect": "圆角矩形",
+        "triangle": "三角形",
+        "diamond": "菱形",
+        "pin": "大头针",
+        "arrow": "箭头",
+        "none": "无"
+      },
+      "symbol_repeat": "图形重复",
+      "symbol_repeat_options": {
+        "false": "不重复",
+        "true": "重复以填满",
+        "fixed": "固定重复"
+      },
+      "symbol_clip": "裁剪图形",
+      "symbol_size": "图形大小",
+      "symbol_size_placeholder": "图形的大小（数字或百分比）"
+    },
+    "stacked_bar": {
+      "name": "堆叠柱状图"
+    },
+    "combo": {
+      "name": "组合图",
+      "primary_type": "主系列类型",
+      "primary_stack": "堆叠主系列",
+      "overlay_prop": "叠加属性",
+      "overlay_prop_placeholder": "选择叠加指标的属性",
+      "overlay_type": "叠加系列类型",
+      "overlay_dual_axis": "叠加系列使用第二 Y 轴",
+      "overlay_y_label": "叠加系列 Y 轴名称",
+      "overlay_y_label_placeholder": "替换叠加系列的 Y 轴名称",
+      "overlay_y_format": "叠加系列 Y 轴格式",
+      "overlay_y_format_placeholder": "例如 %、currency:USD、compact",
+      "types": {
+        "bar": "柱",
+        "line": "折线",
+        "scatter": "散点"
+      }
+    },
+    "echarts": {
+      "name": "ECharts",
+      "option_label": "ECharts 配置项",
+      "option_placeholder": "YAML 格式的 ECharts 配置项（包含 dataset: { id: 'bases' }）",
+      "empty_option_prompt": "请添加包含 dataset: { id: 'bases' } 的 echartsOption 配置以显示图表。",
+      "error_yaml_parse": "echartsOption 中的 YAML 无效：{{error}}",
+      "error_invalid_root": "echartsOption 必须是 YAML 映射对象。",
+      "error_dataset": "Bases 数据集配置无效：{{error}}",
+      "error_render": "无法渲染 ECharts 配置项：{{- error}}",
+      "error_unknown": "未知错误"
+    },
+    "area": {
+      "name": "面积图",
+      "smooth": "平滑曲线",
+      "show_symbol": "显示数据点标记",
+      "stack": "堆叠系列"
+    },
+    "scatter": {
+      "name": "散点图",
+      "size_prop": "大小属性（可选）",
+      "size_prop_placeholder": "选择大小属性"
+    },
+    "effect_scatter": {
+      "name": "涟漪散点图",
+      "size_prop": "大小属性",
+      "size_prop_placeholder": "选择气泡大小的属性"
+    },
+    "bubble": {
+      "name": "气泡图",
+      "size_prop": "大小属性",
+      "size_prop_placeholder": "选择气泡大小的属性"
+    },
+    "radar": {
+      "value_or_metrics": "Y 轴属性或指标属性",
+      "shape": "形状",
+      "polygon": "多边形",
+      "circle": "圆形",
+      "fill_area": "填充区域",
+      "area_opacity": "区域不透明度",
+      "name": "雷达图",
+      "indicator_prop": "指示器属性",
+      "indicator_prop_placeholder": "选择指示器或类别属性",
+      "metric_props": "指标属性（用英文逗号分隔）",
+      "metric_props_placeholder": "例如 note.Strength, note.Intelligence, note.Agility"
+    },
+    "funnel": {
+      "sort": "排序方式",
+      "descending": "降序",
+      "ascending": "升序",
+      "none": "原始顺序",
+      "align": "对齐方式",
+      "center": "居中",
+      "gap": "间距（像素）",
+      "name": "漏斗图"
+    },
+    "gauge": {
+      "name": "仪表盘",
+      "value_prop": "数值属性",
+      "value_prop_placeholder": "选择数值属性",
+      "aggregation": "汇总方式",
+      "aggregation_options": {
+        "sum": "总和",
+        "avg": "平均值",
+        "min": "最小值",
+        "max": "最大值",
+        "last": "最后一个值"
+      },
+      "min_value": "最小值",
+      "max_value": "最大值",
+      "color_bands": "颜色分段",
+      "color_bands_placeholder": "阈值:颜色 对（例如 30:#67e0e3,70:#37a2da,100:#fd666d）"
+    },
+    "heatmap": {
+      "name": "热力图",
+      "x_axis_placeholder": "选择类别（列）",
+      "y_axis_placeholder": "选择类别（行）",
+      "value_prop": "数值属性",
+      "value_prop_placeholder": "选择数值属性（颜色）"
+    },
+    "candlestick": {
+      "name": "K 线图",
+      "x_axis_prop": "X 轴属性（日期/时间）",
+      "x_axis_placeholder": "选择日期属性",
+      "open_prop": "开盘属性",
+      "open_placeholder": "选择开盘价属性",
+      "close_prop": "收盘属性",
+      "close_placeholder": "选择收盘价属性",
+      "low_prop": "最低属性",
+      "low_placeholder": "选择最低价属性",
+      "high_prop": "最高属性",
+      "high_placeholder": "选择最高价属性"
+    },
+    "boxplot": {
+      "name": "盒须图",
+      "x_axis_prop": "X 轴属性（类别）",
+      "y_axis_prop": "Y 轴属性（数值）"
+    },
+    "sankey": {
+      "name": "桑基图",
+      "value_prop": "数值属性",
+      "value_placeholder": "用作连线数值的属性",
+      "cycle_error": "桑基图：源/目标数据包含循环（例如 A 指向 B，B 又指向 A），桑基图不支持循环。请修正相应的数据行，使连线构成有向无环图。"
+    },
+    "chord": {
+      "name": "和弦图",
+      "source_prop": "源属性",
+      "source_placeholder": "流向起点（地点或分组）的属性",
+      "target_prop": "目标属性",
+      "target_placeholder": "流向终点（地点或分组）的属性",
+      "value_prop": "数值属性",
+      "value_placeholder": "流量大小的属性（可选）"
+    },
+    "graph": {
+      "name": "关系图",
+      "source_prop": "源属性",
+      "source_placeholder": "源节点名称的属性",
+      "target_prop": "目标属性",
+      "target_placeholder": "目标节点名称的属性",
+      "value_prop": "数值属性（可选）",
+      "value_placeholder": "连线权重或数值的属性（可选）",
+      "category_prop": "类别属性（可选）",
+      "category_placeholder": "节点分组或颜色的属性（可选）"
+    },
+    "sunburst": {
+      "name": "旭日图",
+      "path_prop": "路径属性（例如 \"文件夹/子文件夹\"）",
+      "path_placeholder": "选择路径属性",
+      "value_prop": "数值属性",
+      "value_placeholder": "选择数值属性"
+    },
+    "tree": {
+      "name": "树图",
+      "path_prop": "路径属性（例如 \"文件夹/子文件夹\"）",
+      "path_placeholder": "选择路径属性"
+    },
+    "theme_river": {
+      "name": "主题河流图",
+      "date_prop": "日期属性",
+      "date_placeholder": "选择日期属性",
+      "value_prop": "数值属性",
+      "value_placeholder": "选择数值属性",
+      "theme_prop": "主题/类别属性",
+      "theme_placeholder": "选择类别属性"
+    },
+    "calendar": {
+      "name": "日历图",
+      "date_prop": "日期属性",
+      "date_placeholder": "选择日期属性",
+      "value_prop": "数值属性",
+      "value_placeholder": "选择数值属性"
+    },
+    "parallel": {
+      "layout": "布局",
+      "line_width": "线宽（像素）",
+      "line_opacity": "线条不透明度",
+      "name": "平行坐标图",
+      "dimensions": "维度（用英文逗号分隔）",
+      "dimensions_placeholder": "例如 price,rating,volume",
+      "series_prop": "系列属性",
+      "series_placeholder": "用于分组的属性"
+    },
+    "gantt": {
+      "name": "甘特图",
+      "task_prop": "任务属性",
+      "task_prop_placeholder": "选择任务名称属性",
+      "start_prop": "开始时间属性",
+      "start_prop_placeholder": "选择开始时间属性",
+      "end_prop": "结束时间属性",
+      "end_prop_placeholder": "选择结束时间属性",
+      "group_prop": "分组属性",
+      "group_prop_placeholder": "选择用于分组的属性"
+    },
+    "waterfall": {
+      "name": "瀑布图",
+      "category_prop": "类别属性",
+      "value_prop": "数值属性",
+      "total_prop": "总计属性",
+      "total_prop_placeholder": "用于标记总计柱的布尔属性"
+    },
+    "pareto": {
+      "name": "帕累托图",
+      "category_prop": "类别属性",
+      "value_prop": "数值属性"
+    },
+    "histogram": {
+      "name": "直方图",
+      "value_prop": "数值属性",
+      "value_placeholder": "选择数字属性",
+      "bin_count": "分组数量",
+      "bin_count_placeholder": "可选（默认：自动）"
+    },
+    "bullet": {
+      "name": "子弹图",
+      "category_prop": "类别属性",
+      "category_placeholder": "选择类别属性",
+      "value_prop": "数值属性",
+      "value_placeholder": "选择数值属性",
+      "target_prop": "目标值属性",
+      "target_placeholder": "选择目标值属性",
+      "range_low_prop": "低区间属性",
+      "range_low_placeholder": "选择低区间属性",
+      "range_mid_prop": "中区间属性",
+      "range_mid_placeholder": "选择中区间属性",
+      "range_high_prop": "高区间属性",
+      "range_high_placeholder": "选择高区间属性",
+      "target_series_name": "目标值"
+    },
+    "radial_bar": {
+      "name": "径向柱状图",
+      "category_prop": "类别属性",
+      "category_placeholder": "选择类别属性",
+      "value_prop": "数值属性",
+      "value_placeholder": "选择数值属性"
+    },
+    "polar": {
+      "angle_prop": "角度属性",
+      "radius_prop": "半径属性",
+      "series_prop": "系列属性",
+      "stack": "堆叠",
+      "size_prop": "大小属性",
+      "smooth": "平滑",
+      "area_style": "填充区域"
+    },
+    "polar_line": {
+      "name": "极坐标折线图"
+    },
+    "polar_scatter": {
+      "name": "极坐标散点图"
+    },
+    "map": {
+      "name": "地图",
+      "map_file": "地图文件路径",
+      "map_file_placeholder": "GeoJSON 文件的路径（例如 Maps/USA.json）",
+      "region_prop": "区域属性",
+      "region_placeholder": "与地图区域匹配的属性",
+      "value_prop": "数值属性",
+      "value_placeholder": "指标（例如人口）",
+      "title": "图表标题",
+      "title_placeholder": "图表标题（可选）",
+      "file_not_found": "找不到地图文件：{{file}}",
+      "file_too_large": "地图文件 {{file}} 超过了 {{maxMb}} MB 的大小限制。",
+      "load_error": "无法加载地图文件：{{error}}"
+    }
+  },
+  "commands": {
+    "open_fullscreen_chart": "全屏打开当前图表",
+    "copy_chart_png": "将当前图表复制为 PNG"
+  },
+  "settings": {
+    "default_height": {
+      "name": "默认图表高度",
+      "desc": "图表的默认高度（例如 100%、500px、50vh）。",
+      "placeholder": "100%"
+    },
+    "up_color": {
+      "name": "正值颜色",
+      "desc": "部分图表中正值（上涨）使用的颜色。",
+      "placeholder": "#14b143"
+    },
+    "down_color": {
+      "name": "负值颜色",
+      "desc": "部分图表中负值（下跌）使用的颜色。",
+      "placeholder": "#ef232a"
+    },
+    "global_theme": {
+      "name": "默认全局主题",
+      "desc": "选择应用于所有图表的默认主题。单个图表可以使用其他主题。",
+      "default_option": "默认（Obsidian 主题）"
+    },
+    "custom_themes": {
+      "title": "自定义主题",
+      "desc": "自定义 ECharts 主题",
+      "delete_tooltip": "删除主题",
+      "parse_error": "无法解析自定义 ECharts 主题：{{name}}"
+    },
+    "add_theme": {
+      "title": "添加新主题",
+      "name_label": "主题名称",
+      "name_placeholder": "我的自定义主题",
+      "json_label": "主题 JSON",
+      "json_desc": "在此处粘贴自定义 ECharts 主题的 JSON。",
+      "json_placeholder": "{\"color\": [\"#5470c6\", \"#91cc75\", ...]}",
+      "button": "添加主题",
+      "exists_error": "已存在同名主题",
+      "invalid_json_error": "ECharts 主题的 JSON 无效",
+      "missing_fields_error": "请提供主题的名称和 JSON。",
+      "success": "主题添加成功"
+    }
+  }
+}

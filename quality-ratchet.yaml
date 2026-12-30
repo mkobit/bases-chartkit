@@ -14,7 +14,6 @@ eslint-comments/no-use:
   - src/charts/transformers/echarts-casts.ts
   - src/charts/transformers/parallel.ts
   - src/charts/transformers/tooltip.ts
-  - src/lang/i18n.ts
   - src/views/base-chart-view.ts
   - src/views/map-chart-view.ts
   - tests/fixtures/chart_data.ts

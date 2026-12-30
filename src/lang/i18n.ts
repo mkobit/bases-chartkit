@@ -1,15 +1,24 @@
 import i18next from 'i18next'
 import en from './locales/en.json'
+import zh from './locales/zh.json'
 
-// eslint-disable-next-line functional/functional-parameters -- i18next.init's callback-style overload isn't used; this is a plain async function with no parameters to flag
-export async function initializeI18n(): Promise<void> {
+const DEFAULT_LANGUAGE = 'en'
+
+/** Starts the translations. A language without a locale file uses English. */
+export async function initializeI18n(language = DEFAULT_LANGUAGE): Promise<void> {
   await i18next.init({
-    lng: 'en',
-    fallbackLng: 'en',
+    lng: language,
+    fallbackLng: DEFAULT_LANGUAGE,
+    // Without this, Traditional Chinese (`zh-TW`) would use the Simplified Chinese text.
+    load: 'currentOnly',
     resources: {
-      en: {
-        translation: en,
-      },
+      en: { translation: en },
+      zh: { translation: zh },
     },
   })
+}
+
+/** The name of the ECharts locale for month names and other built-in text. */
+export function getChartLocale(language = i18next.language): 'EN' | 'ZH' {
+  return language === 'zh' ? 'ZH' : 'EN'
 }

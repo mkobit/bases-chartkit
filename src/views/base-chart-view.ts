@@ -27,6 +27,7 @@ import {
   preserveChartInteractionState,
   shouldRecalculateLayoutOnResize,
 } from './chart-resize'
+import { getChartLocale } from '../lang/i18n'
 import { t } from '../lang/text'
 import { applyOptionOverride, type OptionOverrideError } from '../charts/option-override'
 import {
@@ -416,7 +417,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
 
   protected initChart(): echarts.ECharts {
     const theme = this.getTheme()
-    const chart = echarts.init(this.chartEl, theme)
+    const chart = echarts.init(this.chartEl, theme, { locale: getChartLocale() })
     this.appliedTheme = theme
     this.setupInteractivity(chart)
     return chart
