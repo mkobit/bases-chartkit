@@ -196,7 +196,7 @@ describe('createWaterfallChartOption', () => {
       const svg = chart.renderToSVGString()
       expect(svg).toContain('>Step<')
       for (const row of budgetData) {
-        expect(svg).toContain(row.Step.replace('&', '&amp;'))
+        expect(svg).toContain(row.Step.replaceAll('&', '&amp;'))
       }
       expect(svg).toContain('>500<')
       expect(svg).toContain('>228<')
