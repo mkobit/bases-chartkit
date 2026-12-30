@@ -148,6 +148,10 @@ jobs:
             obsidian-cache-${{ runner.os }}-
 
       - name: Run E2E Tests
+        env:
+          # Two Obsidian instances use about half the time of one. More instances are not stable.
+          E2E_CONCURRENCY: '2'
+          E2E_SHARDS: '2'
         run: bun run test:e2e:headless
 
       - name: Upload Failure Screenshots
