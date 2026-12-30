@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { connectCdp, fetchCdpTargets, findPageTarget } from '../e2e/cdp/client'
 import type { CdpTarget } from '../e2e/cdp/client'
+import { expect as pollExpect } from '../e2e/helpers/poll'
 
 interface CapturedMouseEvent {
   readonly method: string
@@ -230,6 +231,47 @@ describe('Chrome DevTools Protocol target resolution', () => {
 })
 
 describe('Chrome DevTools Protocol client session', () => {
+  test('rejects open and later calls when the renderer process stops', async () => {
+    const server = Bun.serve({
+      hostname: '127.0.0.1',
+      port: 0,
+      fetch(req, s) {
+        return s.upgrade(req) ? undefined : new Response('Upgrade required', { status: 400 })
+      },
+      websocket: {
+        message(ws, message) {
+          // As Chrome does, this gives no response to the call.
+          if (String(message).includes('Runtime.evaluate')) {
+            ws.send(JSON.stringify({ method: 'Inspector.targetCrashed', params: {} }))
+          }
+        },
+      },
+    })
+
+    try {
+      const client = await connectCdp(`ws://127.0.0.1:${server.port}`)
+      const reason = 'The Obsidian renderer process stopped'
+      await Promise.resolve(expect(client.evaluate('1')).rejects.toThrow(reason))
+      await Promise.resolve(expect(client.send('Custom.other')).rejects.toThrow(reason))
+
+      let attempts = 0
+      const poll = pollExpect
+        .poll(
+          () => {
+            attempts += 1
+            return client.evaluate('1')
+          },
+          { timeout: 60_000 },
+        )
+        .toBe(1)
+      await Promise.resolve(expect(poll).rejects.toThrow(reason))
+      expect(attempts).toBe(1)
+      await client.close()
+    } finally {
+      await server.stop(true)
+    }
+  })
+
   test('sends commands and receives json-rpc results', async () => {
     const server = Bun.serve({
       hostname: '127.0.0.1',

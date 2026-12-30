@@ -101,11 +101,21 @@ interface ScreenshotResponse {
   readonly data: string
 }
 
+/** Obsidian cannot recover from this, so a new attempt has no effect. */
+export class RendererStoppedError extends Error {
+  public override readonly name = 'RendererStoppedError'
+
+  public constructor() {
+    super('The Obsidian renderer process stopped')
+  }
+}
+
 export class CdpClientSession implements CdpClient {
   public readonly wsUrl: string
   private readonly ws: WebSocket
   private nextId: number = 1
   private readonly pendingRequests: Map<number, PendingRequest> = new Map()
+  private endReason: Error | null = null
 
   public constructor(ws: WebSocket, wsUrl: string) {
     this.ws = ws
@@ -116,7 +126,7 @@ export class CdpClientSession implements CdpClient {
     })
 
     this.ws.addEventListener('close', () => {
-      this.handleClose()
+      this.end(new Error('WebSocket connection closed before response'))
     })
   }
 
@@ -131,6 +141,10 @@ export class CdpClientSession implements CdpClient {
     })
 
     return new Promise<T>((resolve, reject) => {
+      if (this.endReason !== null) {
+        reject(this.endReason)
+        return
+      }
       // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- store callback for json-rpc response resolution
       this.pendingRequests.set(id, { resolve: resolve as (value: unknown) => void, reject })
       this.ws.send(payload)
@@ -209,6 +223,12 @@ export class CdpClientSession implements CdpClient {
 
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- parse json-rpc message payload
     const parsed = JSON.parse(raw) as JsonRpcMessage
+    // The main process keeps the connection open, so a call to a stopped renderer
+    // has no response and waits for the full test timeout.
+    if (parsed.method === 'Inspector.targetCrashed') {
+      this.end(new RendererStoppedError())
+      return
+    }
     if (parsed.id === undefined) {
       return
     }
@@ -228,11 +248,13 @@ export class CdpClientSession implements CdpClient {
     pending.resolve(parsed.result)
   }
 
-  private handleClose(): void {
+  /** Rejects all open calls and all later calls. */
+  private end(reason: Error): void {
+    this.endReason ??= reason
     const remainingRequests = Array.from(this.pendingRequests.values())
     this.pendingRequests.clear()
     remainingRequests.forEach(req => {
-      req.reject(new Error('WebSocket connection closed before response'))
+      req.reject(reason)
     })
   }
 }
@@ -360,7 +382,10 @@ export async function connectCdp(
     const onOpen = (): void => {
       ws.removeEventListener('open', onOpen)
       ws.removeEventListener('error', onError)
-      resolve(new CdpClientSession(ws, wsUrl))
+      const session = new CdpClientSession(ws, wsUrl)
+      // Chrome then also reports a renderer that stopped before this connection.
+      session.send('Inspector.enable').catch(() => undefined)
+      resolve(session)
     }
 
     const onError = (event: unknown): void => {
