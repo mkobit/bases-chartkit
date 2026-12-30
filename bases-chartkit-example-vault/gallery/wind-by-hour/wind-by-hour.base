@@ -1,0 +1,69 @@
+formulas:
+  Arrow: 'Direction + 180'
+views:
+  - type: echarts
+    name: Wind by hour
+    echartsOption: |-
+      dataset:
+        - id: bases
+      tooltip:
+        trigger: axis
+      grid:
+        top: 40
+        right: 30
+        bottom: 90
+        left: 56
+      xAxis:
+        type: time
+      yAxis:
+        type: value
+        name: Wind (km/h)
+        min: 0
+      visualMap:
+        type: piecewise
+        dimension: note.Speed
+        seriesIndex: 1
+        orient: horizontal
+        left: center
+        bottom: 10
+        pieces:
+          - max: 15
+            label: Light (< 15)
+            color: "#4aa3a2"
+          - min: 15
+            max: 25
+            label: Moderate (15–25)
+            color: "#d99a2b"
+          - min: 25
+            label: Strong (> 25)
+            color: "#c8453b"
+      series:
+        - type: line
+          name: Speed
+          datasetId: bases
+          showSymbol: false
+          smooth: true
+          lineStyle:
+            color: "#8f8f8f"
+            type: dashed
+            width: 1
+          itemStyle:
+            color: "#8f8f8f"
+          encode:
+            x: note.Time
+            y: note.Speed
+        - type: custom
+          name: Direction
+          datasetId: bases
+          renderItem: chartkit:arrow
+          itemPayload:
+            size: 24
+          encode:
+            x: note.Time
+            y: note.Speed
+            angle: formula.Arrow
+            tooltip: note.Direction
+          z: 3
+    filters:
+      and:
+        - file.folder == "gallery/wind-by-hour/notes"

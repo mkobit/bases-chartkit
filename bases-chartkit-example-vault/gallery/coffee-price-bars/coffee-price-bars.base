@@ -1,0 +1,50 @@
+views:
+  - type: echarts
+    name: Coffee price bars
+    echartsOption: |-
+      dataset:
+        - id: bases
+      tooltip:
+        trigger: axis
+        axisPointer:
+          type: cross
+      grid:
+        top: 40
+        right: 30
+        bottom: 80
+        left: 60
+      xAxis:
+        type: time
+      yAxis:
+        type: value
+        name: Price (cents)
+        scale: true
+      dataZoom:
+        - type: slider
+          bottom: 14
+          height: 22
+        - type: inside
+      series:
+        - type: custom
+          name: Price
+          datasetId: bases
+          renderItem: chartkit:ohlc
+          itemPayload:
+            tickWidth: 6
+            upColor: "#2f9e5b"
+            downColor: "#d0453e"
+          encode:
+            x: note.Date
+            y:
+              - note.Open
+              - note.Close
+              - note.Low
+              - note.High
+            tooltip:
+              - note.Open
+              - note.High
+              - note.Low
+              - note.Close
+    filters:
+      and:
+        - file.folder == "gallery/coffee-price-bars/notes"

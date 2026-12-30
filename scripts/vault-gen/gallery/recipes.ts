@@ -4,12 +4,15 @@ import { airQualityByCity } from './recipes/air-quality-by-city'
 import { applicationsByYear } from './recipes/applications-by-year'
 import { bikeComparison } from './recipes/bike-comparison'
 import { budgetLines } from './recipes/budget-lines'
+import { coffeePriceBars } from './recipes/coffee-price-bars'
 import { coffeeTastings } from './recipes/coffee-tastings'
 import { collectionByGenre } from './recipes/collection-by-genre'
 import { dailyReading } from './recipes/daily-reading'
 import { deliveryTimeByCourier } from './recipes/delivery-time-by-courier'
+import { discountByOrderSize } from './recipes/discount-by-order-size'
 import { distanceRace } from './recipes/distance-race'
 import { energyByRegionTimeline } from './recipes/energy-by-region-timeline'
+import { focusByHourAndDay } from './recipes/focus-by-hour-and-day'
 import { foodAndMood } from './recipes/food-and-mood'
 import { fourGroupsOneTrend } from './recipes/four-groups-one-trend'
 import { freeTimeByYear } from './recipes/free-time-by-year'
@@ -28,6 +31,7 @@ import { noiseByRoom } from './recipes/noise-by-room'
 import { openTicketsInOfficeHours } from './recipes/open-tickets-in-office-hours'
 import { outdoorThermometer } from './recipes/outdoor-thermometer'
 import { ovenTemperature } from './recipes/oven-temperature'
+import { pageLoadSteps } from './recipes/page-load-steps'
 import { photosByPlace } from './recipes/photos-by-place'
 import { plannedAndActualHours } from './recipes/planned-and-actual-hours'
 import { plantSizeDistribution } from './recipes/plant-size-distribution'
@@ -38,17 +42,20 @@ import { projectCostForecast } from './recipes/project-cost-forecast'
 import { projectTopicLinks } from './recipes/project-topic-links'
 import { rainAndRiverFlow } from './recipes/rain-and-river-flow'
 import { rainfallByYear } from './recipes/rainfall-by-year'
+import { reactionTimeDensity } from './recipes/reaction-time-density'
 import { readingByFormat } from './recipes/reading-by-format'
 import { readingGoal } from './recipes/reading-goal'
 import { releaseConfidence } from './recipes/release-confidence'
 import { rentRangeByDistrict } from './recipes/rent-range-by-district'
 import { rideDistanceAndTime } from './recipes/ride-distance-and-time'
+import { roomBookings } from './recipes/room-bookings'
 import { roomTemperatureLimits } from './recipes/room-temperature-limits'
 import { runningStyles } from './recipes/running-styles'
 import { salesByRegionTree } from './recipes/sales-by-region-tree'
 import { savingsGrowth } from './recipes/savings-growth'
 import { scheduledHours } from './recipes/scheduled-hours'
 import { seatsByGroup } from './recipes/seats-by-group'
+import { sensorAccuracy } from './recipes/sensor-accuracy'
 import { shareOfDay } from './recipes/share-of-day'
 import { sleepAndExerciseMatrix } from './recipes/sleep-and-exercise-matrix'
 import { sleepByWeekday } from './recipes/sleep-by-weekday'
@@ -74,8 +81,10 @@ import { visitorsByChannel } from './recipes/visitors-by-channel'
 import { visitsBetweenDistricts } from './recipes/visits-between-districts'
 import { waterIntake } from './recipes/water-intake'
 import { weatherByRegion } from './recipes/weather-by-region'
+import { windByHour } from './recipes/wind-by-hour'
 import { workRequestsByStage } from './recipes/work-requests-by-stage'
 import { workoutsInTwoSeasons } from './recipes/workouts-in-two-seasons'
+import { yieldWithUncertainty } from './recipes/yield-with-uncertainty'
 
 export const galleryRecipes: readonly GalleryRecipe[] = [
   airQualityBands,
@@ -83,12 +92,15 @@ export const galleryRecipes: readonly GalleryRecipe[] = [
   applicationsByYear,
   bikeComparison,
   budgetLines,
+  coffeePriceBars,
   coffeeTastings,
   collectionByGenre,
   dailyReading,
   deliveryTimeByCourier,
+  discountByOrderSize,
   distanceRace,
   energyByRegionTimeline,
+  focusByHourAndDay,
   foodAndMood,
   fourGroupsOneTrend,
   freeTimeByYear,
@@ -107,6 +119,7 @@ export const galleryRecipes: readonly GalleryRecipe[] = [
   openTicketsInOfficeHours,
   outdoorThermometer,
   ovenTemperature,
+  pageLoadSteps,
   photosByPlace,
   plannedAndActualHours,
   plantSizeDistribution,
@@ -117,17 +130,20 @@ export const galleryRecipes: readonly GalleryRecipe[] = [
   projectTopicLinks,
   rainAndRiverFlow,
   rainfallByYear,
+  reactionTimeDensity,
   readingByFormat,
   readingGoal,
   releaseConfidence,
   rentRangeByDistrict,
   rideDistanceAndTime,
+  roomBookings,
   roomTemperatureLimits,
   runningStyles,
   salesByRegionTree,
   savingsGrowth,
   scheduledHours,
   seatsByGroup,
+  sensorAccuracy,
   shareOfDay,
   sleepAndExerciseMatrix,
   sleepByWeekday,
@@ -153,6 +169,8 @@ export const galleryRecipes: readonly GalleryRecipe[] = [
   visitsBetweenDistricts,
   waterIntake,
   weatherByRegion,
+  windByHour,
   workRequestsByStage,
   workoutsInTwoSeasons,
+  yieldWithUncertainty,
 ]
