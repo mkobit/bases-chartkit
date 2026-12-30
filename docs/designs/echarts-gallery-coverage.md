@@ -45,6 +45,8 @@ Each recipe has its own file in [recipes](../../scripts/vault-gen/gallery/recipe
 
 5. Generate the recipe into the example vault with `mise run vault:generate --recipe daily-reading`. Add an end-to-end test for the interaction that the example shows.
 
+If a view reads a file, such as a region file for a map, put its content in the `assets` field of the recipe. The generator writes it to `gallery/<recipe-id>/assets/`.
+
 Each recipe has the stable path `gallery/<recipe-id>/<recipe-id>.base`. Its screenshot is `gallery-<recipe-id>--<view-name>.webp`.
 `Directory.md` in the vault links to each generated recipe.
 

@@ -25,6 +25,7 @@ export type GalleryRecipeConfig<T> = Readonly<{
   description: string
   notePrefix: string
   view: Omit<ChartVariantSpec, 'fileName'>
+  assets?: ChartExampleSpec['assets']
   arbitrary: fc.Arbitrary<T>
 }> &
   Readonly<{
@@ -42,6 +43,7 @@ export function defineGalleryRecipe<T>(config: GalleryRecipeConfig<T>): GalleryR
       description: config.description,
       notePrefix: config.notePrefix,
       variants: [{ ...config.view, fileName: `${config.id}.base` }],
+      ...(config.assets !== undefined ? { assets: config.assets } : {}),
       arbitrary: config.arbitrary,
       toRows: config.toRows,
     }),
