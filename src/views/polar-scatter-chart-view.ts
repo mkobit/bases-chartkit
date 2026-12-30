@@ -60,8 +60,7 @@ export class PolarScatterChartView extends BaseChartView {
       },
       ...BaseChartView.getLegendViewOptions(),
       ...BaseChartView.getVisualMapViewOptions(),
-      ...BaseChartView.getHostViewOptions(),
-      ...BaseChartView.getTextViewOptions(),
+      ...BaseChartView.getStyleViewOptions(),
     ]
   }
 }

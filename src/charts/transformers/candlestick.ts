@@ -4,6 +4,7 @@ import { getAxisLabelOverlapOptions } from './axis-labels'
 import { extractRowMetadata, getNestedValue, isRecord, safeToString } from './bases-values'
 import { asDatasetSource } from './echarts-casts'
 import { asTooltipFormatter } from './tooltip'
+import { getValueFormatter } from './formatters'
 import { COLOR_TOKENS } from './tokens'
 import * as R from 'remeda'
 
@@ -65,6 +66,7 @@ function formatTooltip(
   params: CandlestickTooltipParam | ReadonlyArray<CandlestickTooltipParam>,
   upColor: string,
   downColor: string,
+  formatNumber: (value: number) => string,
 ): string {
   const p: ReadonlyArray<CandlestickTooltipParam> = Array.isArray(params) ? params : [params]
   const first = p[0]
@@ -77,10 +79,10 @@ function formatTooltip(
   // than the dataset's own open/close/low/high key order.
   return (
     `${marker}<b>${row.x}</b><br/>` +
-    `Open: ${row.open.toLocaleString('en-US')}<br/>` +
-    `High: ${row.high.toLocaleString('en-US')}<br/>` +
-    `Low: ${row.low.toLocaleString('en-US')}<br/>` +
-    `Close: ${row.close.toLocaleString('en-US')}<br/>` +
+    `Open: ${formatNumber(row.open)}<br/>` +
+    `High: ${formatNumber(row.high)}<br/>` +
+    `Low: ${formatNumber(row.low)}<br/>` +
+    `Close: ${formatNumber(row.close)}<br/>` +
     formatChangeLine(row.open, row.close, upColor, downColor)
   )
 }
@@ -205,7 +207,7 @@ export function createCandlestickChartOption(
       },
       formatter: asTooltipFormatter(
         (params: CandlestickTooltipParam | ReadonlyArray<CandlestickTooltipParam>) =>
-          formatTooltip(params, upColor, downColor),
+          formatTooltip(params, upColor, downColor, getValueFormatter(options)),
       ),
     },
     xAxis: {

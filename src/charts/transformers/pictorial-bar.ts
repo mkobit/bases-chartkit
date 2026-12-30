@@ -6,6 +6,7 @@ import { getCartesianGridOption } from './grid'
 import { getLegendEntry } from './legend'
 import { asDatasetSource } from './echarts-casts'
 import { asTooltipFormatter } from './tooltip'
+import { getValueFormatter } from './formatters'
 import * as R from 'remeda'
 
 export interface PictorialBarTransformerOptions extends BaseTransformerOptions {
@@ -47,6 +48,7 @@ interface PictorialBarTooltipRow {
 
 export function formatTooltip(
   params: PictorialBarTooltipParam | ReadonlyArray<PictorialBarTooltipParam>,
+  formatNumber: (value: number) => string = getValueFormatter(),
 ): string {
   const list: ReadonlyArray<PictorialBarTooltipParam> = Array.isArray(params) ? params : [params]
   const validRows: ReadonlyArray<PictorialBarTooltipRow> = list
@@ -62,7 +64,7 @@ export function formatTooltip(
     .map(({ param, row }) => {
       const marker = param.marker ?? ''
       const seriesLabel = param.seriesName || row.s
-      const yText = row.y === null ? '-' : row.y.toLocaleString('en-US')
+      const yText = row.y === null ? '-' : formatNumber(row.y)
       return `${marker}${seriesLabel ? `${seriesLabel}: ` : ''}${yText}`
     })
     .join('<br/>')
@@ -224,7 +226,10 @@ export function createPictorialBarChartOption(
     series: [...seriesOptions],
     tooltip: {
       trigger: 'axis',
-      formatter: asTooltipFormatter(formatTooltip),
+      formatter: asTooltipFormatter(
+        (params: PictorialBarTooltipParam | ReadonlyArray<PictorialBarTooltipParam>) =>
+          formatTooltip(params, getValueFormatter(options)),
+      ),
     },
     grid: getCartesianGridOption(options),
     ...getLegendEntry(options),

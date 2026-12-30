@@ -49,6 +49,7 @@ views:
     name: Period hydration total (sum)
     yAxisProp: note.WaterIntake
     aggregation: "sum"
+    valueFormat: "{value} ml"
     minVal: 0
     maxVal: 40000
     colorBands: "15000:#fd666d,30000:#37a2da,40000:#67e0e3"

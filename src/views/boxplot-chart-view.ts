@@ -21,7 +21,10 @@ export class BoxplotChartView extends BaseChartView {
   }
 
   static getViewOptions(): BasesOptions[] {
-    return [...BaseChartView.getCommonViewOptions()]
+    return [
+      ...BaseChartView.getCommonViewOptions(),
+      ...BaseChartView.getAxisViewOptions().filter(opt => opt.key !== BaseChartView.FLIP_AXIS_KEY),
+    ]
   }
 
   public readonly type = 'boxplot-chart'

@@ -129,7 +129,12 @@ const pictorialBarSpec = defineChartExampleSpec<BarSample>({
         xAxisProp: 'note.Department',
         yAxisProp: 'note.Spend',
       },
-      literalOptions: { showLegend: true, symbol: 'roundRect', symbolClip: true },
+      literalOptions: {
+        showLegend: true,
+        symbol: 'roundRect',
+        symbolClip: true,
+        yAxisFormat: 'compact',
+      },
     },
     {
       fileName: 'Basic.base',
@@ -772,7 +777,10 @@ const histogramSpec = defineChartExampleSpec<HistogramSample>({
         valueProp: 'note.LatencyMs',
       },
       literalOptions: {
-        xAxisLabel: 'Latency (ms)',
+        title: 'Request latency',
+        description: 'Most requests are in one of two groups: fast or slow.',
+        xAxisLabel: 'Latency',
+        xAxisFormat: '{value} ms',
         yAxisLabel: 'Requests',
         flipAxis: true,
       },
@@ -897,7 +905,7 @@ const waterfallSpec = defineChartExampleSpec<WaterfallSample>({
         yAxisProp: 'note.Change',
         totalProp: 'note.IsTotal',
       },
-      literalOptions: { flipAxis: true },
+      literalOptions: { flipAxis: true, valueFormat: 'compact' },
     },
     {
       fileName: 'Basic.base',
@@ -1435,7 +1443,8 @@ const scatterSpec = defineChartExampleSpec<ScatterWithSeriesSample>({
       },
       literalOptions: {
         showLegend: true,
-        xAxisLabel: 'GDP per person (thousand USD)',
+        xAxisLabel: 'GDP per person (USD)',
+        xAxisFormat: '{value}K',
         yAxisLabel: 'Life expectancy (years)',
         echartsOption: '{"yAxis":{"min":50}}',
         legendPosition: 'right',
@@ -1855,6 +1864,7 @@ const gaugeSpec = defineChartExampleSpec<readonly GaugeSample[]>({
       },
       literalOptions: {
         aggregation: 'sum',
+        valueFormat: '{value} ml',
         minVal: 0,
         maxVal: 40000,
         colorBands: '15000:#fd666d,30000:#37a2da,40000:#67e0e3',
@@ -2140,6 +2150,7 @@ const candlestickSpec = defineChartExampleSpec<CandlestickSample>({
       literalOptions: {
         title: 'AAPL daily prices',
         description: 'Each candle shows the open, high, low, and close price.',
+        yAxisFormat: 'currency:USD',
       },
     },
   ],
@@ -2298,6 +2309,7 @@ const bulletSpec = defineChartExampleSpec<BulletSample>({
       literalOptions: {
         showLegend: true,
         yAxisLabel: 'Percent of goal',
+        yAxisFormat: '{value}%',
         flipAxis: true,
       },
     },

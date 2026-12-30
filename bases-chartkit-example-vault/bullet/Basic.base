@@ -35,6 +35,7 @@ views:
     rangeHighProp: note.RangeHigh
     showLegend: true
     yAxisLabel: "Percent of goal"
+    yAxisFormat: "{value}%"
     flipAxis: true
     filters:
       and:

@@ -39,6 +39,7 @@ describe('formatters', () => {
       expect(formatNumericValue(0.85, 'percent')).toBe('85.0%')
       expect(formatNumericValue(1_500_000, 'compact')).toBe('1.5M')
       expect(formatNumericValue(42, '{value} ms')).toBe('42 ms')
+      expect(formatNumericValue(29250.125, '{value} ml')).toBe('29,250.125 ml')
     })
   })
 

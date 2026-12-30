@@ -8,6 +8,7 @@ import {
 } from './axis-labels'
 import { getNestedValue, safeToString } from './bases-values'
 import { getCartesianGridOption } from './grid'
+import { formatValue } from './formatters'
 import { getLegendEntry } from './legend'
 import { COLOR_TOKENS, STYLE_TOKENS } from './tokens'
 import { OBSIDIAN_AUTO_THEME_NAME } from '../obsidian-theme'
@@ -221,10 +222,19 @@ export function createWaterfallChartOption(
     containerWidth,
   })
 
+  const pattern = options?.valueFormat || options?.yAxisFormat
+  const formatNumber = (value: number): string => formatValue(value, pattern)
+
   const insideBarLabel: Readonly<Pick<BarSeriesOption, 'label' | 'labelLayout'>> = {
     label: {
       show: true,
       position: 'inside',
+      ...(pattern
+        ? {
+            formatter: ({ value }: Readonly<{ readonly value?: unknown }>) =>
+              value === '-' ? '' : formatValue(value, pattern),
+          }
+        : {}),
     },
     // Suppress inside labels when a bar is shorter or narrower than the text
     // so small deltas (e.g. -8 or -2) do not overlap thin bars and connectors.
@@ -315,7 +325,7 @@ export function createWaterfallChartOption(
           const totalColor = hasCustomTheme
             ? (totalParam.color ?? totalBarColor(isDarkMode))
             : totalBarColor(isDarkMode)
-          return `${name}<br/>Total: <span style="color:${totalColor}">${Number(totalParam.value)}</span>`
+          return `${name}<br/>Total: <span style="color:${totalColor}">${formatNumber(Number(totalParam.value))}</span>`
         }
 
         const riseParam = pList.find(p => p.seriesName === 'Increase')
@@ -337,7 +347,7 @@ export function createWaterfallChartOption(
         const color = hasCustomTheme ? (activeParam?.color ?? defaultColor) : defaultColor
         const displayValue = isRising ? value : -Math.abs(value)
 
-        return `${name}<br/>${type}: <span style="color:${color}">${displayValue}</span>`
+        return `${name}<br/>${type}: <span style="color:${color}">${formatNumber(displayValue)}</span>`
       },
     },
     ...getLegendEntry(options),

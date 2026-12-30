@@ -1,3 +1,4 @@
+import type { BaseTransformerOptions } from './base'
 import { safeToString } from './bases-values'
 import { parseDateToEpochMs } from './dates'
 
@@ -112,7 +113,8 @@ export function formatNumericValue(val: number, pattern: string): string {
     }).format(val)
   }
   if (pattern.includes('{value}')) {
-    return pattern.replace('{value}', String(val))
+    // The largest limit that all engines accept, so that no decimals are lost.
+    return pattern.replace('{value}', val.toLocaleString('en-US', { maximumFractionDigits: 20 }))
   }
   return String(val)
 }
@@ -158,4 +160,15 @@ export function formatValue(val: unknown, formatPattern?: string): string {
   }
 
   return safeToString(val)
+}
+
+/**
+ * Makes the function that shows a number in a tooltip. Without a format option,
+ * it adds thousands separators.
+ */
+export function getValueFormatter(
+  options?: Pick<BaseTransformerOptions, 'valueFormat' | 'yAxisFormat'>,
+): (value: number) => string {
+  const pattern = options?.valueFormat || options?.yAxisFormat
+  return value => (pattern ? formatValue(value, pattern) : value.toLocaleString('en-US'))
 }

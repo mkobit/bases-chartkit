@@ -20,6 +20,7 @@ views:
     yAxisProp: note.Change
     totalProp: note.IsTotal
     flipAxis: true
+    valueFormat: "compact"
     filters:
       and:
         - file.folder == "waterfall/notes"
