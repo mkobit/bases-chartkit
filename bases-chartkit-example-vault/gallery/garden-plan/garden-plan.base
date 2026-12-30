@@ -1,13 +1,10 @@
 properties:
   note.Path:
     displayName: Path
-  note.Plants:
-    displayName: Plants
 views:
   - type: tree-chart
     name: Garden plan
     xAxisProp: note.Path
-    valueProp: note.Plants
     echartsOption: |-
       {
         "series": {

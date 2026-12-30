@@ -46,7 +46,7 @@ export const bikeComparison = defineGalleryRecipe<readonly (readonly number[])[]
     literalOptions: {
       showLegend: true,
       shape: 'circle',
-      fillArea: true,
+      areaStyle: true,
       echartsOption: JSON.stringify(SINGLE_SELECT_OPTION, null, 2),
     },
   },

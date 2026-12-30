@@ -46,7 +46,7 @@ export const gardenPlan = defineGalleryRecipe<readonly number[]>({
   view: {
     viewName: 'Garden plan',
     viewType: 'tree-chart',
-    propBindings: { xAxisProp: 'note.Path', valueProp: 'note.Plants' },
+    propBindings: { xAxisProp: 'note.Path' },
     literalOptions: { echartsOption: JSON.stringify(POLYLINE_OPTION, null, 2) },
   },
 })
