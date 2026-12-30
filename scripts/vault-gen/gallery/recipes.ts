@@ -11,10 +11,12 @@ import { distanceRace } from './recipes/distance-race'
 import { energyByRegionTimeline } from './recipes/energy-by-region-timeline'
 import { foodAndMood } from './recipes/food-and-mood'
 import { fourGroupsOneTrend } from './recipes/four-groups-one-trend'
+import { freeTimeByYear } from './recipes/free-time-by-year'
 import { gardenPlan } from './recipes/garden-plan'
 import { goalRings } from './recipes/goal-rings'
 import { greenhouseClimate } from './recipes/greenhouse-climate'
 import { habitCorrelation } from './recipes/habit-correlation'
+import { habitRings } from './recipes/habit-rings'
 import { harvestByCrop } from './recipes/harvest-by-crop'
 import { hoursByCourse } from './recipes/hours-by-course'
 import { libraryVisits } from './recipes/library-visits'
@@ -22,6 +24,8 @@ import { messagesByHour } from './recipes/messages-by-hour'
 import { monthlyCosts } from './recipes/monthly-costs'
 import { noiseByRoom } from './recipes/noise-by-room'
 import { openTicketsInOfficeHours } from './recipes/open-tickets-in-office-hours'
+import { outdoorThermometer } from './recipes/outdoor-thermometer'
+import { ovenTemperature } from './recipes/oven-temperature'
 import { photosByPlace } from './recipes/photos-by-place'
 import { plannedAndActualHours } from './recipes/planned-and-actual-hours'
 import { priceAndVolume } from './recipes/price-and-volume'
@@ -32,6 +36,7 @@ import { rainAndRiverFlow } from './recipes/rain-and-river-flow'
 import { rainfallByYear } from './recipes/rainfall-by-year'
 import { readingByFormat } from './recipes/reading-by-format'
 import { readingGoal } from './recipes/reading-goal'
+import { releaseConfidence } from './recipes/release-confidence'
 import { rentRangeByDistrict } from './recipes/rent-range-by-district'
 import { roomTemperatureLimits } from './recipes/room-temperature-limits'
 import { salesByRegionTree } from './recipes/sales-by-region-tree'
@@ -53,7 +58,9 @@ import { teamHandoffs } from './recipes/team-handoffs'
 import { thermostatSchedule } from './recipes/thermostat-schedule'
 import { timeByActivity } from './recipes/time-by-activity'
 import { timeOffGroups } from './recipes/time-off-groups'
+import { topRideSpeed } from './recipes/top-ride-speed'
 import { topicRanking } from './recipes/topic-ranking'
+import { townGrowthTimeline } from './recipes/town-growth-timeline'
 import { travelByMode } from './recipes/travel-by-mode'
 import { treeHeightAndTrunk } from './recipes/tree-height-and-trunk'
 import { visitorsByChannel } from './recipes/visitors-by-channel'
@@ -76,10 +83,12 @@ export const galleryRecipes: readonly GalleryRecipe[] = [
   energyByRegionTimeline,
   foodAndMood,
   fourGroupsOneTrend,
+  freeTimeByYear,
   gardenPlan,
   goalRings,
   greenhouseClimate,
   habitCorrelation,
+  habitRings,
   harvestByCrop,
   hoursByCourse,
   libraryVisits,
@@ -87,6 +96,8 @@ export const galleryRecipes: readonly GalleryRecipe[] = [
   monthlyCosts,
   noiseByRoom,
   openTicketsInOfficeHours,
+  outdoorThermometer,
+  ovenTemperature,
   photosByPlace,
   plannedAndActualHours,
   priceAndVolume,
@@ -97,6 +108,7 @@ export const galleryRecipes: readonly GalleryRecipe[] = [
   rainfallByYear,
   readingByFormat,
   readingGoal,
+  releaseConfidence,
   rentRangeByDistrict,
   roomTemperatureLimits,
   salesByRegionTree,
@@ -118,7 +130,9 @@ export const galleryRecipes: readonly GalleryRecipe[] = [
   thermostatSchedule,
   timeByActivity,
   timeOffGroups,
+  topRideSpeed,
   topicRanking,
+  townGrowthTimeline,
   travelByMode,
   treeHeightAndTrunk,
   visitorsByChannel,

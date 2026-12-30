@@ -1,15 +1,15 @@
 # Example vault coverage from the Apache ECharts gallery
 
-The example vault has 63 gallery recipes that use 66 of the 329 gallery examples.
+The example vault has 70 gallery recipes that use 73 of the 329 gallery examples.
 Each recipe is an original Bases view with its own notes, and it shows a behavior that the other vault views do not show.
 
 ## Status of the 329 gallery examples
 
 | Status | Examples |
 | --- | --- |
-| Built as a recipe | 66 |
-| The behavior is in a different vault view | 87 |
-| Needs a new plugin feature, or a version without JavaScript | 97 |
+| Built as a recipe | 73 |
+| The behavior is in a different vault view | 89 |
+| Needs a new plugin feature, or a version without JavaScript | 88 |
 | Low value for note data | 29 |
 | Needs the `echarts-gl` package (3D and WebGL) | 50 |
 
@@ -20,7 +20,7 @@ A test makes sure that two recipes do not use the same example.
 
 | Missing feature | Examples |
 | --- | --- |
-| JavaScript callback, event handler, timer, or image | `dynamic-data2`, `line-fisheye-lens`, `line-pen`, `line-draggable`, `dataset-link`, `bar-gradient`, `bar-stack-borderRadius`, `bar-stack-normalization-and-variation`, `bar-brush`, `bar-animation-delay`, `bar-drilldown`, `bar-race`, `bar-multi-drilldown`, `bar-race-country`, `bar-rich-text`, `dynamic-data`, `watermark`, `bar-breaks-brush`, `pie-pattern`, `pie-labelLine-adjust`, `calendar-pie`, `scatter-aggregate-bar`, `scatter-label-align-right`, `scatter-symbol-morph`, `scatter-nutrients`, `scatter-nutrients-matrix`, `scatter-life-expectancy-timeline`, `scatter-painter-choice`, `matrix-stock`, `radar-custom`, `radar2`, `graph-force-dynamic`, `graph-life-expectancy`, `treemap-sunburst-transition`, `treemap-obama`, `treemap-visual`, `sunburst-book`, `parallel-nutrients`, `gauge-speed`, `gauge-stage`, `gauge-grade`, `gauge-multi-title`, `gauge-temperature`, `gauge-ring`, `gauge-barometer`, `pictorialBar-bar-transition`, `pictorialBar-body-fill`, `pictorialBar-forest`, `pictorialBar-spirit`, `pictorialBar-velocity`, `calendar-lunar`, `matrix-mbti` |
+| JavaScript callback, event handler, timer, or image | `dynamic-data2`, `line-fisheye-lens`, `line-pen`, `line-draggable`, `dataset-link`, `bar-gradient`, `bar-stack-borderRadius`, `bar-stack-normalization-and-variation`, `bar-brush`, `bar-animation-delay`, `bar-drilldown`, `bar-race`, `bar-multi-drilldown`, `bar-race-country`, `bar-rich-text`, `dynamic-data`, `watermark`, `bar-breaks-brush`, `pie-pattern`, `pie-labelLine-adjust`, `calendar-pie`, `scatter-aggregate-bar`, `scatter-label-align-right`, `scatter-symbol-morph`, `scatter-nutrients`, `scatter-nutrients-matrix`, `scatter-painter-choice`, `matrix-stock`, `radar-custom`, `graph-force-dynamic`, `graph-life-expectancy`, `treemap-sunburst-transition`, `treemap-obama`, `treemap-visual`, `sunburst-book`, `gauge-grade`, `pictorialBar-bar-transition`, `pictorialBar-body-fill`, `pictorialBar-forest`, `pictorialBar-spirit`, `pictorialBar-velocity`, `calendar-lunar`, `matrix-mbti` |
 | Custom series renderer (`renderItem`) | `scatter-clustering-process`, `custom-hexbin`, `custom-ohlc`, `custom-calendar-icon`, `matrix-confusion`, `matrix-periodic-table`, `custom-profit`, `custom-error-scatter`, `custom-bar-trend`, `custom-cartesian-polygon`, `custom-error-bar`, `custom-profile`, `cycle-plot`, `custom-gantt-flight`, `custom-polar-heatmap`, `flame-graph`, `wind-barb`, `custom-wind`, `custom-gauge`, `geo-svg-custom-effect`, `pie-parliament-transition`, `circle-packing-with-d3`, `custom-spiral-race` |
 | Statistics transform (regression, clusters, aggregate) | `scatter-clustering`, `scatter-exponential-regression`, `scatter-linear-regression`, `scatter-polynomial-regression`, `scatter-logarithmic-regression`, `data-transform-aggregate`, `bar-histogram` |
 | SVG map file | `geo-beef-cuts`, `geo-organ`, `geo-seatmap-flight`, `geo-svg-lines`, `geo-svg-map`, `geo-svg-scatter-simple`, `geo-svg-traffic` |

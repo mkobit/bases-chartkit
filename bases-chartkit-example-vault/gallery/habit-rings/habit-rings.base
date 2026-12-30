@@ -1,0 +1,147 @@
+views:
+  - type: echarts
+    name: Habit rings
+    echartsOption: |-
+      dataset:
+        - id: bases
+        - id: move
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Habit
+              =: Move
+        - id: read
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Habit
+              =: Read
+        - id: rest
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Habit
+              =: Rest
+      tooltip:
+        trigger: item
+      series:
+        - type: gauge
+          name: Move
+          datasetId: move
+          radius: 92%
+          startAngle: 90
+          endAngle: -270
+          itemStyle:
+            color: "#e0475b"
+          pointer:
+            show: false
+          progress:
+            show: true
+            roundCap: true
+            width: 24
+          axisLine:
+            lineStyle:
+              width: 24
+              color:
+                - - 1
+                  - rgba(128, 128, 128, 0.2)
+          axisTick:
+            show: false
+          splitLine:
+            show: false
+          axisLabel:
+            show: false
+          title:
+            show: false
+          detail:
+            offsetCenter:
+              - 0
+              - -26
+            fontSize: 16
+            color: "#e0475b"
+            formatter: Move {value}%
+          dimensions:
+            - note.Progress
+            - note.Habit
+        - type: gauge
+          name: Read
+          datasetId: read
+          radius: 72%
+          startAngle: 90
+          endAngle: -270
+          itemStyle:
+            color: "#3f9b4f"
+          pointer:
+            show: false
+          progress:
+            show: true
+            roundCap: true
+            width: 24
+          axisLine:
+            lineStyle:
+              width: 24
+              color:
+                - - 1
+                  - rgba(128, 128, 128, 0.2)
+          axisTick:
+            show: false
+          splitLine:
+            show: false
+          axisLabel:
+            show: false
+          title:
+            show: false
+          detail:
+            offsetCenter:
+              - 0
+              - 0
+            fontSize: 16
+            color: "#3f9b4f"
+            formatter: Read {value}%
+          dimensions:
+            - note.Progress
+            - note.Habit
+        - type: gauge
+          name: Rest
+          datasetId: rest
+          radius: 52%
+          startAngle: 90
+          endAngle: -270
+          itemStyle:
+            color: "#2f8fc4"
+          pointer:
+            show: false
+          progress:
+            show: true
+            roundCap: true
+            width: 24
+          axisLine:
+            lineStyle:
+              width: 24
+              color:
+                - - 1
+                  - rgba(128, 128, 128, 0.2)
+          axisTick:
+            show: false
+          splitLine:
+            show: false
+          axisLabel:
+            show: false
+          title:
+            show: false
+          detail:
+            offsetCenter:
+              - 0
+              - 26
+            fontSize: 16
+            color: "#2f8fc4"
+            formatter: Rest {value}%
+          dimensions:
+            - note.Progress
+            - note.Habit
+    filters:
+      and:
+        - file.folder == "gallery/habit-rings/notes"
