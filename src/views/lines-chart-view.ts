@@ -6,6 +6,15 @@ import type { BasesData } from '../charts/transformers/base'
 import { t } from '../lang/text'
 
 export class LinesChartView extends BaseChartView {
+  protected override getRequiredChartOptions(): Readonly<Record<string, string>> {
+    return {
+      [BaseChartView.X_AXIS_PROP_KEY]: t('views.lines.start_x_prop'),
+      [BaseChartView.Y_AXIS_PROP_KEY]: t('views.lines.start_y_prop'),
+      [LinesChartView.END_X_PROP_KEY]: t('views.lines.end_x_prop'),
+      [LinesChartView.END_Y_PROP_KEY]: t('views.lines.end_y_prop'),
+    }
+  }
+
   readonly type = 'lines-chart'
 
   static readonly END_X_PROP_KEY = 'end_x_prop'

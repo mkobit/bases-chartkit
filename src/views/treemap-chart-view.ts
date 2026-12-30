@@ -7,6 +7,13 @@ import type BarePlugin from '../main'
 import { t } from '../lang/text'
 
 export class TreemapChartView extends BaseChartView {
+  protected override getRequiredChartOptions(): Readonly<Record<string, string>> {
+    return {
+      [BaseChartView.X_AXIS_PROP_KEY]: t('views.treemap.path_prop'),
+      [BaseChartView.VALUE_PROP_KEY]: t('views.treemap.value_prop'),
+    }
+  }
+
   readonly type = 'treemap-chart'
   getViewType(): string {
     return 'treemap-chart'

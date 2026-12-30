@@ -5,6 +5,13 @@ import type { BasesData } from '../charts/transformers/base'
 import { t } from '../lang/text'
 
 export class WaterfallChartView extends BaseChartView {
+  protected override getRequiredChartOptions(): Readonly<Record<string, string>> {
+    return {
+      [BaseChartView.X_AXIS_PROP_KEY]: t('views.waterfall.category_prop'),
+      [BaseChartView.Y_AXIS_PROP_KEY]: t('views.waterfall.value_prop'),
+    }
+  }
+
   type = 'waterfall-chart'
 
   static getViewOptions(): BasesOptions[] {

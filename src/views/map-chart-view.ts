@@ -15,6 +15,12 @@ const geoJsonSchema = jsonParsed(z.object({}).loose())
 export const MAX_MAP_FILE_BYTES = 10 * 1024 * 1024
 
 export class MapChartView extends BaseChartView {
+  protected override getRequiredChartOptions(): Readonly<Record<string, string>> {
+    return {
+      [MapChartView.MAP_FILE_KEY]: t('views.map.map_file'),
+    }
+  }
+
   readonly type = 'map-chart'
   private registeredMapName: string | null = null
   private isUnloaded = false
@@ -71,17 +77,19 @@ export class MapChartView extends BaseChartView {
           return geoJson as unknown as Parameters<typeof echarts.registerMap>[1]
         })
 
-        if (this.isUnloaded) {
+        if (this.isUnloaded || this.getStringOption(MapChartView.MAP_FILE_KEY) !== mapFile) {
           return
         }
 
         this.registeredMapName = mapFile
         this.executeRender()
       } catch (e) {
-        if (!this.isUnloaded) {
-          new Notice(
-            t('views.map.load_error', { error: e instanceof Error ? e.message : String(e) }),
-          )
+        if (!this.isUnloaded && this.getStringOption(MapChartView.MAP_FILE_KEY) === mapFile) {
+          const message = t('views.map.load_error', {
+            error: e instanceof Error ? e.message : String(e),
+          })
+          this.showStatusError(message)
+          new Notice(message)
         }
       }
     })()

@@ -1,6 +1,9 @@
 {
   "views": {
     "common": {
+      "missing_config_prompt": "Set these view options to render this chart. {{options}}",
+      "empty_data_prompt": "No matching notes found for this chart.",
+      "opacity_placeholder": "0 to 1",
       "theme": "Theme",
       "theme_default": "Default (global)",
       "x_axis_prop": "X-axis property",
@@ -112,9 +115,18 @@
       "series_prop_placeholder": "Select property for grouping"
     },
     "pie": {
+      "donut": "Donut",
+      "inner_radius": "Inner radius",
+      "outer_radius": "Outer radius",
+      "radius_placeholder": "Pixels or percent, e.g. 40%",
+      "pad_angle": "Gap angle (degrees)",
+      "border_radius": "Corner radius (pixels)",
       "name": "Pie chart"
     },
     "rose": {
+      "rose_type": "Rose type",
+      "radius": "Radius",
+      "area": "Area",
       "name": "Rose chart"
     },
     "pictorial_bar": {
@@ -169,7 +181,7 @@
       "error_yaml_parse": "Invalid YAML in echartsOption: {{error}}",
       "error_invalid_root": "echartsOption must evaluate to a YAML mapping object.",
       "error_dataset": "Invalid Bases dataset configuration: {{error}}",
-      "error_render": "Failed to render ECharts option: {{error}}",
+      "error_render": "Failed to render ECharts option: {{- error}}",
       "error_unknown": "Unknown error"
     },
     "area": {
@@ -194,6 +206,12 @@
       "size_prop_placeholder": "Select property for bubble size"
     },
     "radar": {
+      "value_or_metrics": "Y-axis property or metric properties",
+      "shape": "Shape",
+      "polygon": "Polygon",
+      "circle": "Circle",
+      "fill_area": "Fill area",
+      "area_opacity": "Area opacity",
       "name": "Radar chart",
       "indicator_prop": "Indicator property",
       "indicator_prop_placeholder": "Select indicator/category property",
@@ -201,6 +219,13 @@
       "metric_props_placeholder": "e.g. note.Strength, note.Intelligence, note.Agility"
     },
     "funnel": {
+      "sort": "Sort order",
+      "descending": "Descending",
+      "ascending": "Ascending",
+      "none": "Original order",
+      "align": "Alignment",
+      "center": "Center",
+      "gap": "Gap (pixels)",
       "name": "Funnel chart"
     },
     "gauge": {
@@ -291,6 +316,9 @@
       "value_placeholder": "Select value property"
     },
     "parallel": {
+      "layout": "Layout",
+      "line_width": "Line width (pixels)",
+      "line_opacity": "Line opacity",
       "name": "Parallel chart",
       "dimensions": "Dimensions (comma-separated)",
       "dimensions_placeholder": "e.g. price,rating,volume",

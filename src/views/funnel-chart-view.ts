@@ -5,6 +5,8 @@ import type { FunnelTransformerOptions } from '../charts/transformers/funnel'
 import type { EChartsOption } from 'echarts'
 import type { BasesData } from '../charts/transformers/base'
 
+import { t } from '../lang/text'
+
 export class FunnelChartView extends BaseChartView {
   public static readonly SORT_KEY = 'sort'
   public static readonly FUNNEL_ALIGN_KEY = 'funnelAlign'
@@ -63,12 +65,38 @@ export class FunnelChartView extends BaseChartView {
   }
 
   static getViewOptions(): BasesOptions[] {
-    // Strip Series Prop; the funnel transformer doesn't support multi-series yet.
-    return BaseChartView.getCommonViewOptions().filter(o => {
-      if ('key' in o) {
-        return o.key !== BaseChartView.SERIES_PROP_KEY
-      }
-      return true
-    })
+    return [
+      ...BaseChartView.getCommonViewOptions().filter(o => o.key !== BaseChartView.SERIES_PROP_KEY),
+      {
+        displayName: t('views.funnel.sort'),
+        key: FunnelChartView.SORT_KEY,
+        type: 'dropdown',
+        options: {
+          descending: t('views.funnel.descending'),
+          ascending: t('views.funnel.ascending'),
+          none: t('views.funnel.none'),
+        },
+      },
+      {
+        displayName: t('views.funnel.align'),
+        key: FunnelChartView.FUNNEL_ALIGN_KEY,
+        type: 'dropdown',
+        options: {
+          left: t('views.common.legend_position_options.left'),
+          center: t('views.funnel.center'),
+          right: t('views.common.legend_position_options.right'),
+        },
+      },
+      {
+        displayName: t('views.funnel.gap'),
+        key: FunnelChartView.GAP_KEY,
+        type: 'text',
+      },
+      {
+        displayName: t('views.pie.border_radius'),
+        key: FunnelChartView.BORDER_RADIUS_KEY,
+        type: 'text',
+      },
+    ]
   }
 }

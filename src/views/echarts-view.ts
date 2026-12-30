@@ -11,7 +11,7 @@ import {
   type BasesDatasetEntryLike,
 } from '../charts/dataset'
 import { t } from '../lang/text'
-import { BaseChartView } from './base-chart-view'
+import { BaseChartView, formatEChartsErrorMessage } from './base-chart-view'
 
 export type EChartsViewState =
   | { readonly kind: 'empty' }
@@ -28,16 +28,6 @@ function isEmptyYamlOption(raw: string): boolean {
     const trimmed = line.trim()
     return trimmed.length === 0 || trimmed.startsWith('#')
   })
-}
-
-export function formatEChartsErrorMessage(err: unknown, fallback: string): string {
-  if (err instanceof Error && err.message.trim().length > 0) {
-    return err.message
-  }
-  if (typeof err === 'string' && err.trim().length > 0) {
-    return err
-  }
-  return fallback
 }
 
 export function mergeOrderedProperties(
@@ -156,31 +146,24 @@ export class EChartsView extends BaseChartView {
     return result.option
   }
 
-  protected override applyResolvedChartOption(option: EChartsOption | null): void {
+  protected override getEmptyOrMissingConfigMessage(_data: BasesData | undefined): null {
+    return null
+  }
+
+  protected override applyResolvedChartOption(option: EChartsOption | null): boolean {
     if (option) {
-      this.clearStatus()
-      try {
-        this.ensureChart().setOption(option, true)
-      } catch (err: unknown) {
-        this.chart?.dispose()
-        this.chart = null
-        this.showStatusError(
-          t('views.echarts.error_render', {
-            error: formatEChartsErrorMessage(err, t('views.echarts.error_unknown')),
-          }),
-        )
-      }
-      return
+      return super.applyResolvedChartOption(option)
     }
 
     this.chart?.dispose()
     this.chart = null
     if (this.viewState.kind === 'error') {
       this.showStatusError(this.viewState.message)
-      return
+      return false
     }
 
     this.showStatusPrompt(t('views.echarts.empty_option_prompt'))
+    return false
   }
 
   static getViewOptions(plugin?: BarePlugin): BasesOptions[] {

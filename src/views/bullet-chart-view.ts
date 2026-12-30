@@ -6,6 +6,13 @@ import type { EChartsOption } from 'echarts'
 import { t } from '../lang/text'
 
 export class BulletChartView extends BaseChartView {
+  protected override getRequiredChartOptions(): Readonly<Record<string, string>> {
+    return {
+      [BaseChartView.X_AXIS_PROP_KEY]: t('views.bullet.category_prop'),
+      [BaseChartView.VALUE_PROP_KEY]: t('views.bullet.value_prop'),
+    }
+  }
+
   public static readonly TARGET_PROP_KEY = 'targetProp'
   public static readonly RANGE_LOW_PROP_KEY = 'rangeLowProp'
   public static readonly RANGE_MID_PROP_KEY = 'rangeMidProp'

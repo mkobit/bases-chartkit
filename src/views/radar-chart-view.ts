@@ -13,6 +13,24 @@ export class RadarChartView extends BaseChartView {
   public static readonly AREA_OPACITY_KEY = 'areaOpacity'
 
   readonly type = 'radar-chart'
+  protected override getRequiredChartOptions(): Readonly<Record<string, string>> {
+    const metricProps = this.getStringOption(RadarChartView.METRIC_PROPS_KEY)?.trim()
+    return {
+      [BaseChartView.X_AXIS_PROP_KEY]: t('views.radar.indicator_prop'),
+      ...(!metricProps
+        ? { [BaseChartView.Y_AXIS_PROP_KEY]: t('views.radar.value_or_metrics') }
+        : {}),
+    }
+  }
+
+  protected override getEmptyOrMissingConfigMessage(data: BasesData | undefined): string | null {
+    const metricProps = this.getStringOption(RadarChartView.METRIC_PROPS_KEY)?.trim()
+    if (metricProps && metricProps.split(',').every(prop => !prop.trim())) {
+      return t('views.common.missing_config_prompt', { options: t('views.radar.metric_props') })
+    }
+    return super.getEmptyOrMissingConfigMessage(data)
+  }
+
   protected getChartOption(data: BasesData): EChartsOption | null {
     const xProp = this.config.get(BaseChartView.X_AXIS_PROP_KEY)
     const metricPropsRaw = this.config.get(RadarChartView.METRIC_PROPS_KEY)
@@ -85,6 +103,26 @@ export class RadarChartView extends BaseChartView {
         type: 'text',
         key: RadarChartView.METRIC_PROPS_KEY,
         placeholder: t('views.radar.metric_props_placeholder'),
+      },
+      {
+        displayName: t('views.radar.shape'),
+        key: RadarChartView.SHAPE_KEY,
+        type: 'dropdown',
+        options: {
+          polygon: t('views.radar.polygon'),
+          circle: t('views.radar.circle'),
+        },
+      },
+      {
+        displayName: t('views.radar.fill_area'),
+        key: RadarChartView.AREA_STYLE_KEY,
+        type: 'toggle',
+      },
+      {
+        displayName: t('views.radar.area_opacity'),
+        key: RadarChartView.AREA_OPACITY_KEY,
+        type: 'text',
+        placeholder: t('views.common.opacity_placeholder'),
       },
     ]
   }

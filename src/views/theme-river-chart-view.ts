@@ -6,6 +6,13 @@ import type { BasesData } from '../charts/transformers/base'
 import { t } from '../lang/text'
 
 export class ThemeRiverChartView extends BaseChartView {
+  protected override getRequiredChartOptions(): Readonly<Record<string, string>> {
+    return {
+      [BaseChartView.X_AXIS_PROP_KEY]: t('views.theme_river.date_prop'),
+      [BaseChartView.VALUE_PROP_KEY]: t('views.theme_river.value_prop'),
+    }
+  }
+
   readonly type = 'theme-river-chart'
   getViewType(): string {
     return 'theme-river-chart'

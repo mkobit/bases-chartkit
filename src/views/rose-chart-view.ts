@@ -4,6 +4,8 @@ import { transformDataToChartOption } from '../charts/transformer'
 import type { EChartsOption } from 'echarts'
 import type { BasesData } from '../charts/transformers/base'
 
+import { t } from '../lang/text'
+
 export class RoseChartView extends BaseChartView {
   public static readonly ROSE_TYPE_KEY = 'roseType'
   public static readonly INNER_RADIUS_KEY = 'innerRadius'
@@ -37,6 +39,39 @@ export class RoseChartView extends BaseChartView {
   }
 
   static getViewOptions(): BasesOptions[] {
-    return BaseChartView.getCommonViewOptions()
+    return [
+      ...BaseChartView.getCommonViewOptions(),
+      {
+        displayName: t('views.rose.rose_type'),
+        key: RoseChartView.ROSE_TYPE_KEY,
+        type: 'dropdown',
+        options: {
+          radius: t('views.rose.radius'),
+          area: t('views.rose.area'),
+        },
+      },
+      {
+        displayName: t('views.pie.inner_radius'),
+        key: RoseChartView.INNER_RADIUS_KEY,
+        type: 'text',
+        placeholder: t('views.pie.radius_placeholder'),
+      },
+      {
+        displayName: t('views.pie.outer_radius'),
+        key: RoseChartView.OUTER_RADIUS_KEY,
+        type: 'text',
+        placeholder: t('views.pie.radius_placeholder'),
+      },
+      {
+        displayName: t('views.pie.pad_angle'),
+        key: RoseChartView.PAD_ANGLE_KEY,
+        type: 'text',
+      },
+      {
+        displayName: t('views.pie.border_radius'),
+        key: RoseChartView.BORDER_RADIUS_KEY,
+        type: 'text',
+      },
+    ]
   }
 }

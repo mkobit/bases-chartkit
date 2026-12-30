@@ -12,19 +12,21 @@ export class ParallelChartView extends BaseChartView {
   public static readonly LINE_WIDTH_KEY = 'lineWidth'
   public static readonly LINE_OPACITY_KEY = 'lineOpacity'
 
+  private static readonly DIMENSIONS_KEY = 'xProp'
+
   readonly type = 'parallel'
 
   static getViewOptions(): BasesOptions[] {
     return [
       {
         displayName: t('views.parallel.dimensions'),
-        key: 'xProp', // repurpose xProp for dimensions list
+        key: ParallelChartView.DIMENSIONS_KEY,
         type: 'text',
         placeholder: t('views.parallel.dimensions_placeholder'),
       },
       {
         displayName: t('views.parallel.series_prop'),
-        key: 'seriesProp',
+        key: BaseChartView.SERIES_PROP_KEY,
         type: 'property',
         placeholder: t('views.parallel.series_placeholder'),
       },
@@ -33,16 +35,46 @@ export class ParallelChartView extends BaseChartView {
         key: ParallelChartView.SMOOTH_KEY,
         type: 'toggle',
       },
-      ...BaseChartView.getCommonViewOptions(),
+      {
+        displayName: t('views.parallel.layout'),
+        key: ParallelChartView.LAYOUT_KEY,
+        type: 'dropdown',
+        options: {
+          horizontal: t('views.common.legend_orient_options.horizontal'),
+          vertical: t('views.common.legend_orient_options.vertical'),
+        },
+      },
+      {
+        displayName: t('views.parallel.line_width'),
+        key: ParallelChartView.LINE_WIDTH_KEY,
+        type: 'text',
+      },
+      {
+        displayName: t('views.parallel.line_opacity'),
+        key: ParallelChartView.LINE_OPACITY_KEY,
+        type: 'text',
+        placeholder: t('views.common.opacity_placeholder'),
+      },
+      ...BaseChartView.getCommonViewOptions().filter(
+        ({ key }) =>
+          key !== BaseChartView.X_AXIS_PROP_KEY &&
+          key !== BaseChartView.Y_AXIS_PROP_KEY &&
+          key !== BaseChartView.SERIES_PROP_KEY,
+      ),
     ]
   }
 
+  protected override getEmptyOrMissingConfigMessage(data: BasesData | undefined): string | null {
+    const dimensions = this.getStringOption(ParallelChartView.DIMENSIONS_KEY)
+    if (!dimensions?.split(',').some(dimension => dimension.trim())) {
+      return t('views.common.missing_config_prompt', { options: t('views.parallel.dimensions') })
+    }
+    return data?.length ? null : t('views.common.empty_data_prompt')
+  }
+
   getChartOption(data: BasesData): EChartsOption {
-    // '' is a safe fallback for the required xProp positional slot below --
-    // dims then parses to an empty list, matching the "no dimensions" branch
-    // the transformer already handles for a blank config value.
-    const xProp = this.getStringOption('xProp') ?? ''
-    const seriesProp = this.getStringOption('seriesProp')
+    const xProp = this.getStringOption(ParallelChartView.DIMENSIONS_KEY) ?? ''
+    const seriesProp = this.getStringOption(BaseChartView.SERIES_PROP_KEY)
     const smooth = this.getBooleanOption(ParallelChartView.SMOOTH_KEY)
     const layout = this.getLiteralOption(ParallelChartView.LAYOUT_KEY, [
       'horizontal',

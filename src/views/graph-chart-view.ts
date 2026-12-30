@@ -6,6 +6,13 @@ import type { BasesData } from '../charts/transformers/base'
 import { t } from '../lang/text'
 
 export class GraphChartView extends BaseChartView {
+  protected override getRequiredChartOptions(): Readonly<Record<string, string>> {
+    return {
+      ['sourceProp']: t('views.graph.source_prop'),
+      ['targetProp']: t('views.graph.target_prop'),
+    }
+  }
+
   readonly type: ChartType = 'graph'
 
   static getViewOptions(): BasesOptions[] {

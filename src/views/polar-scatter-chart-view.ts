@@ -6,6 +6,13 @@ import { transformDataToChartOption } from '../charts/transformer'
 import { t } from '../lang/text'
 
 export class PolarScatterChartView extends BaseChartView {
+  protected override getRequiredChartOptions(): Readonly<Record<string, string>> {
+    return {
+      [BaseChartView.X_AXIS_PROP_KEY]: t('views.polar.angle_prop'),
+      [BaseChartView.Y_AXIS_PROP_KEY]: t('views.polar.radius_prop'),
+    }
+  }
+
   type = 'polar-scatter-chart'
 
   getChartOption(data: BasesData): EChartsOption {

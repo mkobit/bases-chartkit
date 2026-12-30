@@ -7,6 +7,12 @@ import { t } from '../lang/text'
 import { isAggregation, parseColorBands } from '../charts/transformers/gauge'
 
 export class GaugeChartView extends BaseChartView {
+  protected override getRequiredChartOptions(): Readonly<Record<string, string>> {
+    return {
+      [BaseChartView.Y_AXIS_PROP_KEY]: t('views.gauge.value_prop'),
+    }
+  }
+
   public static readonly AGGREGATION_KEY = 'aggregation'
   public static readonly COLOR_BANDS_KEY = 'colorBands'
 
