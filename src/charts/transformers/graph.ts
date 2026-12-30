@@ -1,8 +1,9 @@
 import type { EChartsOption, GraphSeriesOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
-import { getNestedValue, isRecord, minMax, safeToString } from './bases-values'
+import { extractFilePath, getNestedValue, isRecord, minMax, safeToString } from './bases-values'
 import { formatValue } from './formatters'
 import { getLegendOption } from './legend'
+import { getNodeFilePaths } from './link-notes'
 import { getCategoricalColor } from './palette'
 import { asTooltipFormatter } from './tooltip'
 import * as R from 'remeda'
@@ -37,12 +38,14 @@ type GraphLinkRow = Readonly<{
   target: string
   value: number | undefined
   category: string | undefined
+  filePath?: string
 }>
 
 type GraphLink = Readonly<{
   source: string
   target: string
   value?: number
+  filePath?: string
 }>
 
 type GraphNodeRef = Readonly<{
@@ -55,6 +58,7 @@ type GraphNode = Readonly<{
   category?: string
   symbolSize: number
   draggable: boolean
+  filePaths?: readonly string[]
   itemStyle?: Readonly<{
     color: string
   }>
@@ -140,7 +144,15 @@ export function createGraphChartOption(
             const cRaw = categoryProp ? getNestedValue(item, categoryProp) : undefined
             const cat = cRaw !== undefined && cRaw !== null ? safeToString(cRaw) : undefined
 
-            return { source, target, value: val, category: cat }
+            const filePath = extractFilePath(item)
+
+            return {
+              source,
+              target,
+              value: val,
+              category: cat,
+              ...(filePath !== undefined ? { filePath } : {}),
+            }
           })()
         : null
     }),
@@ -149,10 +161,11 @@ export function createGraphChartOption(
 
   const links: ReadonlyArray<GraphLink> = R.map(
     processedData,
-    ({ source, target, value }): GraphLink => ({
+    ({ source, target, value, filePath }): GraphLink => ({
       source,
       target,
       ...(value !== undefined ? { value } : {}),
+      ...(filePath !== undefined ? { filePath } : {}),
     }),
   )
 
@@ -177,16 +190,19 @@ export function createGraphChartOption(
   )
 
   const symbolSizes = computeNodeSymbolSizes(allNodeNames, boundedLinks)
+  const nodeFilePaths = getNodeFilePaths(processedData)
 
   // Merge nodes by name, preferring the one with category
   const nodesData: ReadonlyArray<GraphNode> = allNodeNames.map((name): GraphNode => {
     const group: ReadonlyArray<GraphNodeRef> = groupedNodes[name] ?? []
     const withCat = group.find(x => x.category !== undefined)
+    const filePaths = nodeFilePaths[name] ?? []
     return {
       name,
       ...(withCat?.category !== undefined ? { category: withCat.category } : {}),
       symbolSize: symbolSizes[name] ?? DEFAULT_NODE_SYMBOL_SIZE,
       draggable: true,
+      ...(filePaths.length > 0 ? { filePaths } : {}),
     }
   })
 

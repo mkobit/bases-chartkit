@@ -1,7 +1,8 @@
 import type { EChartsOption, SankeySeriesOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
-import { getNestedValue, safeToString } from './bases-values'
+import { extractFilePath, getNestedValue, safeToString } from './bases-values'
 import { hasDirectedCycle } from './dag-cycle'
+import { getNodeFilePaths } from './link-notes'
 import * as R from 'remeda'
 
 export interface SankeyTransformerOptions extends BaseTransformerOptions {
@@ -12,6 +13,12 @@ interface SankeyLink {
   readonly source: string
   readonly target: string
   readonly value: number
+  readonly filePath?: string
+}
+
+interface SankeyNode {
+  readonly name: string
+  readonly filePaths?: readonly string[]
 }
 
 function buildLinks(
@@ -37,7 +44,9 @@ function buildLinks(
             const valNum = valueProp ? Number(getNestedValue(item, valueProp)) : Number.NaN
             const value = Number.isNaN(valNum) ? 1 : valNum
 
-            return { source, target, value }
+            const filePath = extractFilePath(item)
+
+            return { source, target, value, ...(filePath !== undefined ? { filePath } : {}) }
           })()
         : null
     }),
@@ -64,11 +73,16 @@ export function createSankeyChartOption(
 ): EChartsOption {
   const links = buildLinks(data, sourceProp, targetProp, options?.valueProp)
 
-  const nodes: ReadonlyArray<{ readonly name: string }> = R.pipe(
+  const nodeFilePaths = getNodeFilePaths(links)
+
+  const nodes: readonly SankeyNode[] = R.pipe(
     links,
     R.flatMap((l): readonly string[] => [l.source, l.target]),
     R.unique(),
-    R.map((name): { readonly name: string } => ({ name })),
+    R.map((name): SankeyNode => {
+      const filePaths = nodeFilePaths[name] ?? []
+      return filePaths.length > 0 ? { name, filePaths } : { name }
+    }),
   )
 
   const seriesItem: SankeySeriesOption = {
