@@ -1,7 +1,12 @@
 import type { EChartsOption, PieSeriesOption, DatasetComponentOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { getNestedValue, isRecord, safeToString } from './bases-values'
-import { getLegendOption, resolveLegendPosition } from './legend'
+import {
+  estimateTextWidth,
+  getLegendOption,
+  LEGEND_ICON_GAP_PX,
+  resolveLegendPosition,
+} from './legend'
 import { resolveCircularLayout } from './circular-layout'
 import { asTooltipFormatter } from './tooltip'
 import { formatValue } from './formatters'
@@ -79,15 +84,7 @@ function resolveRadius(
   return '50%'
 }
 
-const LEGEND_ICON_GAP_PX = 5
 const MIN_PAGE_CONTROLS_WIDTH_PX = 75
-
-/** Estimates the width of 12 px text. Capital and non-ASCII characters are wider. */
-function estimateTextWidth(text: string): number {
-  return R.sumBy(Array.from(text), char =>
-    /[^\x20-\x7e]/.test(char) ? 13 : /[A-Z]/.test(char) ? 9 : 7.2,
-  )
-}
 
 export function createPieChartOption(
   data: BasesData,
