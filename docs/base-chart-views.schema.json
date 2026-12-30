@@ -1,0 +1,2946 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Obsidian base with Bases Chart Kit views",
+  "type": "object",
+  "properties": {
+    "views": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "description": "View type",
+            "anyOf": [
+              {
+                "enum": [
+                  "area-chart",
+                  "bar-chart",
+                  "boxplot-chart",
+                  "bubble-chart",
+                  "bullet-chart",
+                  "calendar-chart",
+                  "candlestick-chart",
+                  "chord-chart",
+                  "combo-chart",
+                  "echarts",
+                  "effect-scatter-chart",
+                  "funnel-chart",
+                  "gantt-chart",
+                  "gauge-chart",
+                  "graph-chart",
+                  "heatmap-chart",
+                  "histogram-chart",
+                  "line-chart",
+                  "lines-chart",
+                  "map-chart",
+                  "parallel-chart",
+                  "pareto-chart",
+                  "pictorial-bar-chart",
+                  "pie-chart",
+                  "polar-line-chart",
+                  "polar-scatter-chart",
+                  "radar-chart",
+                  "radial-bar-chart",
+                  "rose-chart",
+                  "sankey-chart",
+                  "scatter-chart",
+                  "stacked-bar-chart",
+                  "sunburst-chart",
+                  "theme-river-chart",
+                  "tree-chart",
+                  "treemap-chart",
+                  "waterfall-chart"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "View name"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "area-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Area chart",
+              "properties": {
+                "xAxisProp": {
+                  "$ref": "#/definitions/xAxisProp"
+                },
+                "yAxisProp": {
+                  "$ref": "#/definitions/yAxisProp"
+                },
+                "seriesProp": {
+                  "$ref": "#/definitions/seriesProp"
+                },
+                "showLegend": {
+                  "$ref": "#/definitions/showLegend"
+                },
+                "legendPosition": {
+                  "$ref": "#/definitions/legendPosition"
+                },
+                "legendOrient": {
+                  "$ref": "#/definitions/legendOrient"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                },
+                "xAxisLabel": {
+                  "$ref": "#/definitions/xAxisLabel"
+                },
+                "yAxisLabel": {
+                  "$ref": "#/definitions/yAxisLabel"
+                },
+                "xAxisFormat": {
+                  "$ref": "#/definitions/xAxisFormat"
+                },
+                "yAxisFormat": {
+                  "$ref": "#/definitions/yAxisFormat"
+                },
+                "xAxisLabelRotate": {
+                  "$ref": "#/definitions/xAxisLabelRotate"
+                },
+                "flipAxis": {
+                  "$ref": "#/definitions/flipAxis"
+                },
+                "smooth": {
+                  "$ref": "#/definitions/smooth"
+                },
+                "showSymbol": {
+                  "$ref": "#/definitions/showSymbol"
+                },
+                "stack": {
+                  "$ref": "#/definitions/stack"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "bar-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Bar chart",
+              "properties": {
+                "xAxisProp": {
+                  "$ref": "#/definitions/xAxisProp"
+                },
+                "yAxisProp": {
+                  "$ref": "#/definitions/yAxisProp"
+                },
+                "seriesProp": {
+                  "$ref": "#/definitions/seriesProp"
+                },
+                "showLegend": {
+                  "$ref": "#/definitions/showLegend"
+                },
+                "legendPosition": {
+                  "$ref": "#/definitions/legendPosition"
+                },
+                "legendOrient": {
+                  "$ref": "#/definitions/legendOrient"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                },
+                "xAxisLabel": {
+                  "$ref": "#/definitions/xAxisLabel"
+                },
+                "yAxisLabel": {
+                  "$ref": "#/definitions/yAxisLabel"
+                },
+                "xAxisFormat": {
+                  "$ref": "#/definitions/xAxisFormat"
+                },
+                "yAxisFormat": {
+                  "$ref": "#/definitions/yAxisFormat"
+                },
+                "xAxisLabelRotate": {
+                  "$ref": "#/definitions/xAxisLabelRotate"
+                },
+                "flipAxis": {
+                  "$ref": "#/definitions/flipAxis"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "boxplot-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Boxplot chart",
+              "properties": {
+                "xAxisProp": {
+                  "$ref": "#/definitions/xAxisProp"
+                },
+                "yAxisProp": {
+                  "$ref": "#/definitions/yAxisProp"
+                },
+                "seriesProp": {
+                  "$ref": "#/definitions/seriesProp"
+                },
+                "showLegend": {
+                  "$ref": "#/definitions/showLegend"
+                },
+                "legendPosition": {
+                  "$ref": "#/definitions/legendPosition"
+                },
+                "legendOrient": {
+                  "$ref": "#/definitions/legendOrient"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                },
+                "xAxisLabel": {
+                  "$ref": "#/definitions/xAxisLabel"
+                },
+                "yAxisLabel": {
+                  "$ref": "#/definitions/yAxisLabel"
+                },
+                "xAxisFormat": {
+                  "$ref": "#/definitions/xAxisFormat"
+                },
+                "yAxisFormat": {
+                  "$ref": "#/definitions/yAxisFormat"
+                },
+                "xAxisLabelRotate": {
+                  "$ref": "#/definitions/xAxisLabelRotate"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "bubble-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Bubble chart",
+              "properties": {
+                "xAxisProp": {
+                  "$ref": "#/definitions/xAxisProp"
+                },
+                "yAxisProp": {
+                  "$ref": "#/definitions/yAxisProp"
+                },
+                "seriesProp": {
+                  "$ref": "#/definitions/seriesProp"
+                },
+                "showLegend": {
+                  "$ref": "#/definitions/showLegend"
+                },
+                "legendPosition": {
+                  "$ref": "#/definitions/legendPosition"
+                },
+                "legendOrient": {
+                  "$ref": "#/definitions/legendOrient"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                },
+                "xAxisLabel": {
+                  "$ref": "#/definitions/xAxisLabel"
+                },
+                "yAxisLabel": {
+                  "$ref": "#/definitions/yAxisLabel"
+                },
+                "xAxisFormat": {
+                  "$ref": "#/definitions/xAxisFormat"
+                },
+                "yAxisFormat": {
+                  "$ref": "#/definitions/yAxisFormat"
+                },
+                "xAxisLabelRotate": {
+                  "$ref": "#/definitions/xAxisLabelRotate"
+                },
+                "sizeProp": {
+                  "$ref": "#/definitions/sizeProp"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "bullet-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Bullet chart",
+              "properties": {
+                "xAxisProp": {
+                  "$ref": "#/definitions/xAxisProp-2"
+                },
+                "valueProp": {
+                  "$ref": "#/definitions/valueProp"
+                },
+                "targetProp": {
+                  "$ref": "#/definitions/targetProp"
+                },
+                "rangeLowProp": {
+                  "$ref": "#/definitions/rangeLowProp"
+                },
+                "rangeMidProp": {
+                  "$ref": "#/definitions/rangeMidProp"
+                },
+                "rangeHighProp": {
+                  "$ref": "#/definitions/rangeHighProp"
+                },
+                "showLegend": {
+                  "$ref": "#/definitions/showLegend"
+                },
+                "legendPosition": {
+                  "$ref": "#/definitions/legendPosition"
+                },
+                "legendOrient": {
+                  "$ref": "#/definitions/legendOrient"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                },
+                "xAxisLabel": {
+                  "$ref": "#/definitions/xAxisLabel"
+                },
+                "yAxisLabel": {
+                  "$ref": "#/definitions/yAxisLabel"
+                },
+                "xAxisFormat": {
+                  "$ref": "#/definitions/xAxisFormat"
+                },
+                "yAxisFormat": {
+                  "$ref": "#/definitions/yAxisFormat"
+                },
+                "xAxisLabelRotate": {
+                  "$ref": "#/definitions/xAxisLabelRotate"
+                },
+                "flipAxis": {
+                  "$ref": "#/definitions/flipAxis"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "calendar-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Calendar chart",
+              "properties": {
+                "xAxisProp": {
+                  "$ref": "#/definitions/xAxisProp-3"
+                },
+                "valueProp": {
+                  "$ref": "#/definitions/valueProp"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                },
+                "visualMapMin": {
+                  "$ref": "#/definitions/visualMapMin"
+                },
+                "visualMapMax": {
+                  "$ref": "#/definitions/visualMapMax"
+                },
+                "visualMapColor": {
+                  "$ref": "#/definitions/visualMapColor"
+                },
+                "visualMapOrient": {
+                  "$ref": "#/definitions/visualMapOrient"
+                },
+                "visualMapType": {
+                  "$ref": "#/definitions/visualMapType"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "candlestick-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Candlestick chart",
+              "properties": {
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "xAxisProp": {
+                  "$ref": "#/definitions/xAxisProp-4"
+                },
+                "openProp": {
+                  "$ref": "#/definitions/openProp"
+                },
+                "closeProp": {
+                  "$ref": "#/definitions/closeProp"
+                },
+                "lowProp": {
+                  "$ref": "#/definitions/lowProp"
+                },
+                "highProp": {
+                  "$ref": "#/definitions/highProp"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                },
+                "xAxisLabel": {
+                  "$ref": "#/definitions/xAxisLabel"
+                },
+                "yAxisLabel": {
+                  "$ref": "#/definitions/yAxisLabel"
+                },
+                "xAxisFormat": {
+                  "$ref": "#/definitions/xAxisFormat"
+                },
+                "yAxisFormat": {
+                  "$ref": "#/definitions/yAxisFormat"
+                },
+                "xAxisLabelRotate": {
+                  "$ref": "#/definitions/xAxisLabelRotate"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "chord-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Chord chart",
+              "properties": {
+                "showLegend": {
+                  "$ref": "#/definitions/showLegend"
+                },
+                "legendPosition": {
+                  "$ref": "#/definitions/legendPosition"
+                },
+                "legendOrient": {
+                  "$ref": "#/definitions/legendOrient"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                },
+                "sourceProp": {
+                  "$ref": "#/definitions/sourceProp"
+                },
+                "targetProp": {
+                  "$ref": "#/definitions/targetProp-2"
+                },
+                "valueProp": {
+                  "$ref": "#/definitions/valueProp-2"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "combo-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Combo chart",
+              "properties": {
+                "xAxisProp": {
+                  "$ref": "#/definitions/xAxisProp"
+                },
+                "yAxisProp": {
+                  "$ref": "#/definitions/yAxisProp"
+                },
+                "seriesProp": {
+                  "$ref": "#/definitions/seriesProp"
+                },
+                "showLegend": {
+                  "$ref": "#/definitions/showLegend"
+                },
+                "legendPosition": {
+                  "$ref": "#/definitions/legendPosition"
+                },
+                "legendOrient": {
+                  "$ref": "#/definitions/legendOrient"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                },
+                "xAxisLabel": {
+                  "$ref": "#/definitions/xAxisLabel"
+                },
+                "yAxisLabel": {
+                  "$ref": "#/definitions/yAxisLabel"
+                },
+                "xAxisFormat": {
+                  "$ref": "#/definitions/xAxisFormat"
+                },
+                "yAxisFormat": {
+                  "$ref": "#/definitions/yAxisFormat"
+                },
+                "xAxisLabelRotate": {
+                  "$ref": "#/definitions/xAxisLabelRotate"
+                },
+                "primaryType": {
+                  "$ref": "#/definitions/primaryType"
+                },
+                "primaryStack": {
+                  "$ref": "#/definitions/primaryStack"
+                },
+                "overlayProp": {
+                  "$ref": "#/definitions/overlayProp"
+                },
+                "overlayType": {
+                  "$ref": "#/definitions/overlayType"
+                },
+                "overlayDualAxis": {
+                  "$ref": "#/definitions/overlayDualAxis"
+                },
+                "overlayYAxisLabel": {
+                  "$ref": "#/definitions/overlayYAxisLabel"
+                },
+                "overlayYAxisFormat": {
+                  "$ref": "#/definitions/overlayYAxisFormat"
+                },
+                "smooth": {
+                  "$ref": "#/definitions/smooth"
+                },
+                "showSymbol": {
+                  "$ref": "#/definitions/showSymbol"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "echarts"
+                }
+              }
+            },
+            "then": {
+              "title": "ECharts",
+              "properties": {
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption-2"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "effect-scatter-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Effect scatter chart",
+              "properties": {
+                "xAxisProp": {
+                  "$ref": "#/definitions/xAxisProp"
+                },
+                "yAxisProp": {
+                  "$ref": "#/definitions/yAxisProp"
+                },
+                "seriesProp": {
+                  "$ref": "#/definitions/seriesProp"
+                },
+                "showLegend": {
+                  "$ref": "#/definitions/showLegend"
+                },
+                "legendPosition": {
+                  "$ref": "#/definitions/legendPosition"
+                },
+                "legendOrient": {
+                  "$ref": "#/definitions/legendOrient"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                },
+                "xAxisLabel": {
+                  "$ref": "#/definitions/xAxisLabel"
+                },
+                "yAxisLabel": {
+                  "$ref": "#/definitions/yAxisLabel"
+                },
+                "xAxisFormat": {
+                  "$ref": "#/definitions/xAxisFormat"
+                },
+                "yAxisFormat": {
+                  "$ref": "#/definitions/yAxisFormat"
+                },
+                "xAxisLabelRotate": {
+                  "$ref": "#/definitions/xAxisLabelRotate"
+                },
+                "sizeProp": {
+                  "$ref": "#/definitions/sizeProp"
+                },
+                "visualMapMin": {
+                  "$ref": "#/definitions/visualMapMin"
+                },
+                "visualMapMax": {
+                  "$ref": "#/definitions/visualMapMax"
+                },
+                "visualMapColor": {
+                  "$ref": "#/definitions/visualMapColor"
+                },
+                "visualMapOrient": {
+                  "$ref": "#/definitions/visualMapOrient"
+                },
+                "visualMapType": {
+                  "$ref": "#/definitions/visualMapType"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "funnel-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Funnel chart",
+              "properties": {
+                "xAxisProp": {
+                  "$ref": "#/definitions/xAxisProp"
+                },
+                "yAxisProp": {
+                  "$ref": "#/definitions/yAxisProp"
+                },
+                "showLegend": {
+                  "$ref": "#/definitions/showLegend"
+                },
+                "legendPosition": {
+                  "$ref": "#/definitions/legendPosition"
+                },
+                "legendOrient": {
+                  "$ref": "#/definitions/legendOrient"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                },
+                "sort": {
+                  "$ref": "#/definitions/sort"
+                },
+                "funnelAlign": {
+                  "$ref": "#/definitions/funnelAlign"
+                },
+                "gap": {
+                  "$ref": "#/definitions/gap"
+                },
+                "borderRadius": {
+                  "$ref": "#/definitions/borderRadius"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "gantt-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Gantt chart",
+              "properties": {
+                "taskProp": {
+                  "$ref": "#/definitions/taskProp"
+                },
+                "startProp": {
+                  "$ref": "#/definitions/startProp"
+                },
+                "endProp": {
+                  "$ref": "#/definitions/endProp"
+                },
+                "seriesProp": {
+                  "$ref": "#/definitions/seriesProp-2"
+                },
+                "showLegend": {
+                  "$ref": "#/definitions/showLegend"
+                },
+                "legendPosition": {
+                  "$ref": "#/definitions/legendPosition"
+                },
+                "legendOrient": {
+                  "$ref": "#/definitions/legendOrient"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                },
+                "xAxisFormat": {
+                  "$ref": "#/definitions/xAxisFormat"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "gauge-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Gauge chart",
+              "properties": {
+                "yAxisProp": {
+                  "$ref": "#/definitions/yAxisProp-2"
+                },
+                "aggregation": {
+                  "$ref": "#/definitions/aggregation"
+                },
+                "minVal": {
+                  "$ref": "#/definitions/minVal"
+                },
+                "maxVal": {
+                  "$ref": "#/definitions/maxVal"
+                },
+                "colorBands": {
+                  "$ref": "#/definitions/colorBands"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "graph-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Graph chart",
+              "properties": {
+                "showLegend": {
+                  "$ref": "#/definitions/showLegend"
+                },
+                "legendPosition": {
+                  "$ref": "#/definitions/legendPosition"
+                },
+                "legendOrient": {
+                  "$ref": "#/definitions/legendOrient"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                },
+                "sourceProp": {
+                  "$ref": "#/definitions/sourceProp-2"
+                },
+                "targetProp": {
+                  "$ref": "#/definitions/targetProp-3"
+                },
+                "valueProp": {
+                  "$ref": "#/definitions/valueProp-3"
+                },
+                "categoryProp": {
+                  "$ref": "#/definitions/categoryProp"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "heatmap-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Heatmap",
+              "properties": {
+                "xAxisProp": {
+                  "$ref": "#/definitions/xAxisProp-5"
+                },
+                "yAxisProp": {
+                  "$ref": "#/definitions/yAxisProp-3"
+                },
+                "valueProp": {
+                  "$ref": "#/definitions/valueProp-4"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                },
+                "xAxisLabel": {
+                  "$ref": "#/definitions/xAxisLabel"
+                },
+                "yAxisLabel": {
+                  "$ref": "#/definitions/yAxisLabel"
+                },
+                "xAxisFormat": {
+                  "$ref": "#/definitions/xAxisFormat"
+                },
+                "yAxisFormat": {
+                  "$ref": "#/definitions/yAxisFormat"
+                },
+                "xAxisLabelRotate": {
+                  "$ref": "#/definitions/xAxisLabelRotate"
+                },
+                "visualMapMin": {
+                  "$ref": "#/definitions/visualMapMin"
+                },
+                "visualMapMax": {
+                  "$ref": "#/definitions/visualMapMax"
+                },
+                "visualMapColor": {
+                  "$ref": "#/definitions/visualMapColor"
+                },
+                "visualMapOrient": {
+                  "$ref": "#/definitions/visualMapOrient"
+                },
+                "visualMapType": {
+                  "$ref": "#/definitions/visualMapType"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "histogram-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Histogram chart",
+              "properties": {
+                "valueProp": {
+                  "$ref": "#/definitions/valueProp-5"
+                },
+                "binCount": {
+                  "$ref": "#/definitions/binCount"
+                },
+                "showLegend": {
+                  "$ref": "#/definitions/showLegend"
+                },
+                "legendPosition": {
+                  "$ref": "#/definitions/legendPosition"
+                },
+                "legendOrient": {
+                  "$ref": "#/definitions/legendOrient"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                },
+                "xAxisLabel": {
+                  "$ref": "#/definitions/xAxisLabel"
+                },
+                "yAxisLabel": {
+                  "$ref": "#/definitions/yAxisLabel"
+                },
+                "xAxisFormat": {
+                  "$ref": "#/definitions/xAxisFormat"
+                },
+                "yAxisFormat": {
+                  "$ref": "#/definitions/yAxisFormat"
+                },
+                "xAxisLabelRotate": {
+                  "$ref": "#/definitions/xAxisLabelRotate"
+                },
+                "flipAxis": {
+                  "$ref": "#/definitions/flipAxis"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "line-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Line chart",
+              "properties": {
+                "xAxisProp": {
+                  "$ref": "#/definitions/xAxisProp"
+                },
+                "yAxisProp": {
+                  "$ref": "#/definitions/yAxisProp"
+                },
+                "seriesProp": {
+                  "$ref": "#/definitions/seriesProp"
+                },
+                "showLegend": {
+                  "$ref": "#/definitions/showLegend"
+                },
+                "legendPosition": {
+                  "$ref": "#/definitions/legendPosition"
+                },
+                "legendOrient": {
+                  "$ref": "#/definitions/legendOrient"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                },
+                "xAxisLabel": {
+                  "$ref": "#/definitions/xAxisLabel"
+                },
+                "yAxisLabel": {
+                  "$ref": "#/definitions/yAxisLabel"
+                },
+                "xAxisFormat": {
+                  "$ref": "#/definitions/xAxisFormat"
+                },
+                "yAxisFormat": {
+                  "$ref": "#/definitions/yAxisFormat"
+                },
+                "xAxisLabelRotate": {
+                  "$ref": "#/definitions/xAxisLabelRotate"
+                },
+                "flipAxis": {
+                  "$ref": "#/definitions/flipAxis"
+                },
+                "smooth": {
+                  "$ref": "#/definitions/smooth"
+                },
+                "showSymbol": {
+                  "$ref": "#/definitions/showSymbol"
+                },
+                "areaStyle": {
+                  "$ref": "#/definitions/areaStyle"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "lines-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Lines chart",
+              "properties": {
+                "xAxisProp": {
+                  "$ref": "#/definitions/xAxisProp-6"
+                },
+                "yAxisProp": {
+                  "$ref": "#/definitions/yAxisProp-4"
+                },
+                "end_x_prop": {
+                  "$ref": "#/definitions/end_x_prop"
+                },
+                "end_y_prop": {
+                  "$ref": "#/definitions/end_y_prop"
+                },
+                "seriesProp": {
+                  "$ref": "#/definitions/seriesProp-3"
+                },
+                "showLegend": {
+                  "$ref": "#/definitions/showLegend"
+                },
+                "legendPosition": {
+                  "$ref": "#/definitions/legendPosition"
+                },
+                "legendOrient": {
+                  "$ref": "#/definitions/legendOrient"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                },
+                "xAxisLabel": {
+                  "$ref": "#/definitions/xAxisLabel"
+                },
+                "yAxisLabel": {
+                  "$ref": "#/definitions/yAxisLabel"
+                },
+                "xAxisFormat": {
+                  "$ref": "#/definitions/xAxisFormat"
+                },
+                "yAxisFormat": {
+                  "$ref": "#/definitions/yAxisFormat"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "map-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Map chart",
+              "properties": {
+                "mapFile": {
+                  "$ref": "#/definitions/mapFile"
+                },
+                "regionProp": {
+                  "$ref": "#/definitions/regionProp"
+                },
+                "valueProp": {
+                  "$ref": "#/definitions/valueProp-6"
+                },
+                "showLegend": {
+                  "$ref": "#/definitions/showLegend"
+                },
+                "legendPosition": {
+                  "$ref": "#/definitions/legendPosition"
+                },
+                "legendOrient": {
+                  "$ref": "#/definitions/legendOrient"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                },
+                "visualMapMin": {
+                  "$ref": "#/definitions/visualMapMin"
+                },
+                "visualMapMax": {
+                  "$ref": "#/definitions/visualMapMax"
+                },
+                "visualMapColor": {
+                  "$ref": "#/definitions/visualMapColor"
+                },
+                "visualMapOrient": {
+                  "$ref": "#/definitions/visualMapOrient"
+                },
+                "visualMapType": {
+                  "$ref": "#/definitions/visualMapType"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "parallel-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Parallel chart",
+              "properties": {
+                "xProp": {
+                  "$ref": "#/definitions/xProp"
+                },
+                "seriesProp": {
+                  "$ref": "#/definitions/seriesProp-4"
+                },
+                "smooth": {
+                  "$ref": "#/definitions/smooth"
+                },
+                "layout": {
+                  "$ref": "#/definitions/layout"
+                },
+                "lineWidth": {
+                  "$ref": "#/definitions/lineWidth"
+                },
+                "lineOpacity": {
+                  "$ref": "#/definitions/lineOpacity"
+                },
+                "showLegend": {
+                  "$ref": "#/definitions/showLegend"
+                },
+                "legendPosition": {
+                  "$ref": "#/definitions/legendPosition"
+                },
+                "legendOrient": {
+                  "$ref": "#/definitions/legendOrient"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "pareto-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Pareto chart",
+              "properties": {
+                "xAxisProp": {
+                  "$ref": "#/definitions/xAxisProp-2"
+                },
+                "yAxisProp": {
+                  "$ref": "#/definitions/yAxisProp-2"
+                },
+                "showLegend": {
+                  "$ref": "#/definitions/showLegend"
+                },
+                "legendPosition": {
+                  "$ref": "#/definitions/legendPosition"
+                },
+                "legendOrient": {
+                  "$ref": "#/definitions/legendOrient"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                },
+                "xAxisLabel": {
+                  "$ref": "#/definitions/xAxisLabel"
+                },
+                "yAxisLabel": {
+                  "$ref": "#/definitions/yAxisLabel"
+                },
+                "xAxisFormat": {
+                  "$ref": "#/definitions/xAxisFormat"
+                },
+                "yAxisFormat": {
+                  "$ref": "#/definitions/yAxisFormat"
+                },
+                "xAxisLabelRotate": {
+                  "$ref": "#/definitions/xAxisLabelRotate"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "pictorial-bar-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Pictorial bar chart",
+              "properties": {
+                "xAxisProp": {
+                  "$ref": "#/definitions/xAxisProp"
+                },
+                "yAxisProp": {
+                  "$ref": "#/definitions/yAxisProp"
+                },
+                "seriesProp": {
+                  "$ref": "#/definitions/seriesProp"
+                },
+                "showLegend": {
+                  "$ref": "#/definitions/showLegend"
+                },
+                "legendPosition": {
+                  "$ref": "#/definitions/legendPosition"
+                },
+                "legendOrient": {
+                  "$ref": "#/definitions/legendOrient"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                },
+                "xAxisLabel": {
+                  "$ref": "#/definitions/xAxisLabel"
+                },
+                "yAxisLabel": {
+                  "$ref": "#/definitions/yAxisLabel"
+                },
+                "xAxisFormat": {
+                  "$ref": "#/definitions/xAxisFormat"
+                },
+                "yAxisFormat": {
+                  "$ref": "#/definitions/yAxisFormat"
+                },
+                "xAxisLabelRotate": {
+                  "$ref": "#/definitions/xAxisLabelRotate"
+                },
+                "flipAxis": {
+                  "$ref": "#/definitions/flipAxis"
+                },
+                "symbol": {
+                  "$ref": "#/definitions/symbol"
+                },
+                "symbolRepeat": {
+                  "$ref": "#/definitions/symbolRepeat"
+                },
+                "symbolClip": {
+                  "$ref": "#/definitions/symbolClip"
+                },
+                "symbolSize": {
+                  "$ref": "#/definitions/symbolSize"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "pie-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Pie chart",
+              "properties": {
+                "xAxisProp": {
+                  "$ref": "#/definitions/xAxisProp"
+                },
+                "yAxisProp": {
+                  "$ref": "#/definitions/yAxisProp"
+                },
+                "showLegend": {
+                  "$ref": "#/definitions/showLegend"
+                },
+                "legendPosition": {
+                  "$ref": "#/definitions/legendPosition"
+                },
+                "legendOrient": {
+                  "$ref": "#/definitions/legendOrient"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                },
+                "donut": {
+                  "$ref": "#/definitions/donut"
+                },
+                "innerRadius": {
+                  "$ref": "#/definitions/innerRadius"
+                },
+                "outerRadius": {
+                  "$ref": "#/definitions/outerRadius"
+                },
+                "padAngle": {
+                  "$ref": "#/definitions/padAngle"
+                },
+                "borderRadius": {
+                  "$ref": "#/definitions/borderRadius"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "polar-line-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Polar line chart",
+              "properties": {
+                "xAxisProp": {
+                  "$ref": "#/definitions/xAxisProp-7"
+                },
+                "valueProp": {
+                  "$ref": "#/definitions/valueProp-7"
+                },
+                "seriesProp": {
+                  "$ref": "#/definitions/seriesProp-5"
+                },
+                "smooth": {
+                  "$ref": "#/definitions/smooth-2"
+                },
+                "areaStyle": {
+                  "$ref": "#/definitions/areaStyle"
+                },
+                "stack": {
+                  "$ref": "#/definitions/stack-2"
+                },
+                "showLegend": {
+                  "$ref": "#/definitions/showLegend"
+                },
+                "legendPosition": {
+                  "$ref": "#/definitions/legendPosition"
+                },
+                "legendOrient": {
+                  "$ref": "#/definitions/legendOrient"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                },
+                "xAxisLabel": {
+                  "$ref": "#/definitions/xAxisLabel"
+                },
+                "yAxisLabel": {
+                  "$ref": "#/definitions/yAxisLabel"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "polar-scatter-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Polar scatter chart",
+              "properties": {
+                "xAxisProp": {
+                  "$ref": "#/definitions/xAxisProp-7"
+                },
+                "yAxisProp": {
+                  "$ref": "#/definitions/yAxisProp-5"
+                },
+                "seriesProp": {
+                  "$ref": "#/definitions/seriesProp-5"
+                },
+                "sizeProp": {
+                  "$ref": "#/definitions/sizeProp-2"
+                },
+                "showLegend": {
+                  "$ref": "#/definitions/showLegend"
+                },
+                "legendPosition": {
+                  "$ref": "#/definitions/legendPosition"
+                },
+                "legendOrient": {
+                  "$ref": "#/definitions/legendOrient"
+                },
+                "visualMapMin": {
+                  "$ref": "#/definitions/visualMapMin"
+                },
+                "visualMapMax": {
+                  "$ref": "#/definitions/visualMapMax"
+                },
+                "visualMapColor": {
+                  "$ref": "#/definitions/visualMapColor"
+                },
+                "visualMapOrient": {
+                  "$ref": "#/definitions/visualMapOrient"
+                },
+                "visualMapType": {
+                  "$ref": "#/definitions/visualMapType"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "radar-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Radar chart",
+              "properties": {
+                "xAxisProp": {
+                  "$ref": "#/definitions/xAxisProp-8"
+                },
+                "yAxisProp": {
+                  "$ref": "#/definitions/yAxisProp"
+                },
+                "seriesProp": {
+                  "$ref": "#/definitions/seriesProp"
+                },
+                "showLegend": {
+                  "$ref": "#/definitions/showLegend"
+                },
+                "legendPosition": {
+                  "$ref": "#/definitions/legendPosition"
+                },
+                "legendOrient": {
+                  "$ref": "#/definitions/legendOrient"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                },
+                "metricProps": {
+                  "$ref": "#/definitions/metricProps"
+                },
+                "shape": {
+                  "$ref": "#/definitions/shape"
+                },
+                "areaStyle": {
+                  "$ref": "#/definitions/areaStyle-2"
+                },
+                "areaOpacity": {
+                  "$ref": "#/definitions/areaOpacity"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "radial-bar-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Radial bar chart",
+              "properties": {
+                "xAxisProp": {
+                  "$ref": "#/definitions/xAxisProp-2"
+                },
+                "yAxisProp": {
+                  "$ref": "#/definitions/yAxisProp-2"
+                },
+                "seriesProp": {
+                  "$ref": "#/definitions/seriesProp"
+                },
+                "stack": {
+                  "$ref": "#/definitions/stack-2"
+                },
+                "flipAxis": {
+                  "$ref": "#/definitions/flipAxis"
+                },
+                "showLegend": {
+                  "$ref": "#/definitions/showLegend"
+                },
+                "legendPosition": {
+                  "$ref": "#/definitions/legendPosition"
+                },
+                "legendOrient": {
+                  "$ref": "#/definitions/legendOrient"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "rose-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Rose chart",
+              "properties": {
+                "xAxisProp": {
+                  "$ref": "#/definitions/xAxisProp"
+                },
+                "yAxisProp": {
+                  "$ref": "#/definitions/yAxisProp"
+                },
+                "showLegend": {
+                  "$ref": "#/definitions/showLegend"
+                },
+                "legendPosition": {
+                  "$ref": "#/definitions/legendPosition"
+                },
+                "legendOrient": {
+                  "$ref": "#/definitions/legendOrient"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                },
+                "roseType": {
+                  "$ref": "#/definitions/roseType"
+                },
+                "innerRadius": {
+                  "$ref": "#/definitions/innerRadius"
+                },
+                "outerRadius": {
+                  "$ref": "#/definitions/outerRadius"
+                },
+                "padAngle": {
+                  "$ref": "#/definitions/padAngle"
+                },
+                "borderRadius": {
+                  "$ref": "#/definitions/borderRadius"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "sankey-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Sankey chart",
+              "properties": {
+                "xAxisProp": {
+                  "$ref": "#/definitions/xAxisProp"
+                },
+                "yAxisProp": {
+                  "$ref": "#/definitions/yAxisProp"
+                },
+                "valueProp": {
+                  "$ref": "#/definitions/valueProp-8"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "scatter-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Scatter chart",
+              "properties": {
+                "xAxisProp": {
+                  "$ref": "#/definitions/xAxisProp"
+                },
+                "yAxisProp": {
+                  "$ref": "#/definitions/yAxisProp"
+                },
+                "seriesProp": {
+                  "$ref": "#/definitions/seriesProp"
+                },
+                "showLegend": {
+                  "$ref": "#/definitions/showLegend"
+                },
+                "legendPosition": {
+                  "$ref": "#/definitions/legendPosition"
+                },
+                "legendOrient": {
+                  "$ref": "#/definitions/legendOrient"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                },
+                "xAxisLabel": {
+                  "$ref": "#/definitions/xAxisLabel"
+                },
+                "yAxisLabel": {
+                  "$ref": "#/definitions/yAxisLabel"
+                },
+                "xAxisFormat": {
+                  "$ref": "#/definitions/xAxisFormat"
+                },
+                "yAxisFormat": {
+                  "$ref": "#/definitions/yAxisFormat"
+                },
+                "xAxisLabelRotate": {
+                  "$ref": "#/definitions/xAxisLabelRotate"
+                },
+                "sizeProp": {
+                  "$ref": "#/definitions/sizeProp-3"
+                },
+                "visualMapMin": {
+                  "$ref": "#/definitions/visualMapMin"
+                },
+                "visualMapMax": {
+                  "$ref": "#/definitions/visualMapMax"
+                },
+                "visualMapColor": {
+                  "$ref": "#/definitions/visualMapColor"
+                },
+                "visualMapOrient": {
+                  "$ref": "#/definitions/visualMapOrient"
+                },
+                "visualMapType": {
+                  "$ref": "#/definitions/visualMapType"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "stacked-bar-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Stacked bar chart",
+              "properties": {
+                "xAxisProp": {
+                  "$ref": "#/definitions/xAxisProp"
+                },
+                "yAxisProp": {
+                  "$ref": "#/definitions/yAxisProp"
+                },
+                "seriesProp": {
+                  "$ref": "#/definitions/seriesProp"
+                },
+                "showLegend": {
+                  "$ref": "#/definitions/showLegend"
+                },
+                "legendPosition": {
+                  "$ref": "#/definitions/legendPosition"
+                },
+                "legendOrient": {
+                  "$ref": "#/definitions/legendOrient"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                },
+                "xAxisLabel": {
+                  "$ref": "#/definitions/xAxisLabel"
+                },
+                "yAxisLabel": {
+                  "$ref": "#/definitions/yAxisLabel"
+                },
+                "xAxisFormat": {
+                  "$ref": "#/definitions/xAxisFormat"
+                },
+                "yAxisFormat": {
+                  "$ref": "#/definitions/yAxisFormat"
+                },
+                "xAxisLabelRotate": {
+                  "$ref": "#/definitions/xAxisLabelRotate"
+                },
+                "flipAxis": {
+                  "$ref": "#/definitions/flipAxis"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "sunburst-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Sunburst chart",
+              "properties": {
+                "xAxisProp": {
+                  "$ref": "#/definitions/xAxisProp-9"
+                },
+                "valueProp": {
+                  "$ref": "#/definitions/valueProp"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "theme-river-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "ThemeRiver chart",
+              "properties": {
+                "xAxisProp": {
+                  "$ref": "#/definitions/xAxisProp-3"
+                },
+                "valueProp": {
+                  "$ref": "#/definitions/valueProp"
+                },
+                "seriesProp": {
+                  "$ref": "#/definitions/seriesProp-6"
+                },
+                "showLegend": {
+                  "$ref": "#/definitions/showLegend"
+                },
+                "legendPosition": {
+                  "$ref": "#/definitions/legendPosition"
+                },
+                "legendOrient": {
+                  "$ref": "#/definitions/legendOrient"
+                },
+                "flipAxis": {
+                  "$ref": "#/definitions/flipAxis"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "tree-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Tree chart",
+              "properties": {
+                "xAxisProp": {
+                  "$ref": "#/definitions/xAxisProp-9"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "treemap-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Treemap",
+              "properties": {
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "xAxisProp": {
+                  "$ref": "#/definitions/xAxisProp-9"
+                },
+                "valueProp": {
+                  "$ref": "#/definitions/valueProp"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "waterfall-chart"
+                }
+              }
+            },
+            "then": {
+              "title": "Waterfall chart",
+              "properties": {
+                "xAxisProp": {
+                  "$ref": "#/definitions/xAxisProp-2"
+                },
+                "yAxisProp": {
+                  "$ref": "#/definitions/yAxisProp-2"
+                },
+                "showLegend": {
+                  "$ref": "#/definitions/showLegend"
+                },
+                "legendPosition": {
+                  "$ref": "#/definitions/legendPosition"
+                },
+                "legendOrient": {
+                  "$ref": "#/definitions/legendOrient"
+                },
+                "theme": {
+                  "$ref": "#/definitions/theme"
+                },
+                "height": {
+                  "$ref": "#/definitions/height"
+                },
+                "valueFormat": {
+                  "$ref": "#/definitions/valueFormat"
+                },
+                "title": {
+                  "$ref": "#/definitions/title"
+                },
+                "description": {
+                  "$ref": "#/definitions/description"
+                },
+                "echartsOption": {
+                  "$ref": "#/definitions/echartsOption"
+                },
+                "totalProp": {
+                  "$ref": "#/definitions/totalProp"
+                },
+                "xAxisLabel": {
+                  "$ref": "#/definitions/xAxisLabel"
+                },
+                "yAxisLabel": {
+                  "$ref": "#/definitions/yAxisLabel"
+                },
+                "xAxisFormat": {
+                  "$ref": "#/definitions/xAxisFormat"
+                },
+                "yAxisFormat": {
+                  "$ref": "#/definitions/yAxisFormat"
+                },
+                "xAxisLabelRotate": {
+                  "$ref": "#/definitions/xAxisLabelRotate"
+                },
+                "flipAxis": {
+                  "$ref": "#/definitions/flipAxis"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "xAxisProp": {
+      "type": "string",
+      "description": "X-axis property (Select category property). Use a property ID, such as note.Amount."
+    },
+    "yAxisProp": {
+      "type": "string",
+      "description": "Y-axis property (Select value property). Use a property ID, such as note.Amount."
+    },
+    "seriesProp": {
+      "type": "string",
+      "description": "Series property (optional) (Select series/group property). Use a property ID, such as note.Amount."
+    },
+    "showLegend": {
+      "type": "boolean",
+      "description": "Show legend"
+    },
+    "legendPosition": {
+      "enum": [
+        "top",
+        "bottom",
+        "left",
+        "right"
+      ],
+      "description": "Legend position"
+    },
+    "legendOrient": {
+      "enum": [
+        "horizontal",
+        "vertical"
+      ],
+      "description": "Legend orientation"
+    },
+    "theme": {
+      "type": "string",
+      "description": "Theme"
+    },
+    "height": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "Height (e.g., 100%, 500px, 50vh)"
+    },
+    "valueFormat": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "Value format (e.g. duration, YYYY-MM-DD, currency:USD)"
+    },
+    "title": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "Title (Optional chart title)"
+    },
+    "description": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "Description (Optional chart description / caption)"
+    },
+    "echartsOption": {
+      "type": [
+        "string",
+        "object"
+      ],
+      "description": "ECharts option override (JSON string (e.g. {\"grid\": {\"bottom\": 60}}))"
+    },
+    "xAxisLabel": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "X-axis label (Override X-axis label)"
+    },
+    "yAxisLabel": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "Y-axis label (Override Y-axis label)"
+    },
+    "xAxisFormat": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "X-axis format (e.g. YYYY-MM-DD, duration, Q1)"
+    },
+    "yAxisFormat": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "Y-axis format (e.g. currency:USD, compact, %)"
+    },
+    "xAxisLabelRotate": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "X-axis label rotation (Degrees (e.g. 45))"
+    },
+    "flipAxis": {
+      "type": "boolean",
+      "description": "Flip axis"
+    },
+    "smooth": {
+      "type": "boolean",
+      "description": "Smooth line"
+    },
+    "showSymbol": {
+      "type": "boolean",
+      "description": "Show symbol"
+    },
+    "stack": {
+      "type": "boolean",
+      "description": "Stack series"
+    },
+    "sizeProp": {
+      "type": "string",
+      "description": "Size property (Select property for bubble size). Use a property ID, such as note.Amount."
+    },
+    "xAxisProp-2": {
+      "type": "string",
+      "description": "Category property (Select category property). Use a property ID, such as note.Amount."
+    },
+    "valueProp": {
+      "type": "string",
+      "description": "Value property (Select value property). Use a property ID, such as note.Amount."
+    },
+    "targetProp": {
+      "type": "string",
+      "description": "Target property (Select target property). Use a property ID, such as note.Amount."
+    },
+    "rangeLowProp": {
+      "type": "string",
+      "description": "Range low property (Select range low property). Use a property ID, such as note.Amount."
+    },
+    "rangeMidProp": {
+      "type": "string",
+      "description": "Range mid property (Select range mid property). Use a property ID, such as note.Amount."
+    },
+    "rangeHighProp": {
+      "type": "string",
+      "description": "Range high property (Select range high property). Use a property ID, such as note.Amount."
+    },
+    "xAxisProp-3": {
+      "type": "string",
+      "description": "Date property (Select date property). Use a property ID, such as note.Amount."
+    },
+    "visualMapMin": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "Visual map min (Min value (default: auto))"
+    },
+    "visualMapMax": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "Visual map max (Max value (default: auto))"
+    },
+    "visualMapColor": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "Visual map colors (Comma-separated hex colors (e.g. #fff,#000))"
+    },
+    "visualMapOrient": {
+      "enum": [
+        "horizontal",
+        "vertical"
+      ],
+      "description": "Visual map orientation"
+    },
+    "visualMapType": {
+      "enum": [
+        "continuous",
+        "piecewise"
+      ],
+      "description": "Visual map type"
+    },
+    "xAxisProp-4": {
+      "type": "string",
+      "description": "X-axis property (Date/Time) (Select date property). Use a property ID, such as note.Amount."
+    },
+    "openProp": {
+      "type": "string",
+      "description": "Open property (Select open price property). Use a property ID, such as note.Amount."
+    },
+    "closeProp": {
+      "type": "string",
+      "description": "Close property (Select close price property). Use a property ID, such as note.Amount."
+    },
+    "lowProp": {
+      "type": "string",
+      "description": "Lowest property (Select low price property). Use a property ID, such as note.Amount."
+    },
+    "highProp": {
+      "type": "string",
+      "description": "Highest property (Select high price property). Use a property ID, such as note.Amount."
+    },
+    "sourceProp": {
+      "type": "string",
+      "description": "Source property (Property for the place or group where a flow starts). Use a property ID, such as note.Amount."
+    },
+    "targetProp-2": {
+      "type": "string",
+      "description": "Target property (Property for the place or group where a flow ends). Use a property ID, such as note.Amount."
+    },
+    "valueProp-2": {
+      "type": "string",
+      "description": "Value property (Property for the size of a flow (optional)). Use a property ID, such as note.Amount."
+    },
+    "primaryType": {
+      "enum": [
+        "bar",
+        "line"
+      ],
+      "description": "Primary series type"
+    },
+    "primaryStack": {
+      "type": "boolean",
+      "description": "Stack primary series"
+    },
+    "overlayProp": {
+      "type": "string",
+      "description": "Overlay property (Select overlay metric property). Use a property ID, such as note.Amount."
+    },
+    "overlayType": {
+      "enum": [
+        "line",
+        "bar",
+        "scatter"
+      ],
+      "description": "Overlay series type"
+    },
+    "overlayDualAxis": {
+      "type": "boolean",
+      "description": "Overlay on secondary Y-axis"
+    },
+    "overlayYAxisLabel": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "Overlay Y-axis label (Override overlay Y-axis label)"
+    },
+    "overlayYAxisFormat": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "Overlay Y-axis format (e.g. %, currency:USD, compact)"
+    },
+    "echartsOption-2": {
+      "type": [
+        "string",
+        "object"
+      ],
+      "description": "ECharts option (YAML ECharts option (with dataset: { id: 'bases' }))"
+    },
+    "sort": {
+      "enum": [
+        "descending",
+        "ascending",
+        "none"
+      ],
+      "description": "Sort order"
+    },
+    "funnelAlign": {
+      "enum": [
+        "left",
+        "center",
+        "right"
+      ],
+      "description": "Alignment"
+    },
+    "gap": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "Gap (pixels)"
+    },
+    "borderRadius": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "Corner radius (pixels)"
+    },
+    "taskProp": {
+      "type": "string",
+      "description": "Task property (Select task name property). Use a property ID, such as note.Amount."
+    },
+    "startProp": {
+      "type": "string",
+      "description": "Start time property (Select start time property). Use a property ID, such as note.Amount."
+    },
+    "endProp": {
+      "type": "string",
+      "description": "End time property (Select end time property). Use a property ID, such as note.Amount."
+    },
+    "seriesProp-2": {
+      "type": "string",
+      "description": "Group by property (Select property for grouping). Use a property ID, such as note.Amount."
+    },
+    "yAxisProp-2": {
+      "type": "string",
+      "description": "Value property (Select value property). Use a property ID, such as note.Amount."
+    },
+    "aggregation": {
+      "enum": [
+        "sum",
+        "avg",
+        "min",
+        "max",
+        "last"
+      ],
+      "description": "Aggregation"
+    },
+    "minVal": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "Min value (0)"
+    },
+    "maxVal": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "Max value (100)"
+    },
+    "colorBands": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "Color bands (threshold:color pairs (e.g. 30:#67e0e3,70:#37a2da,100:#fd666d))"
+    },
+    "sourceProp-2": {
+      "type": "string",
+      "description": "Source property (Property for the source node name). Use a property ID, such as note.Amount."
+    },
+    "targetProp-3": {
+      "type": "string",
+      "description": "Target property (Property for the target node name). Use a property ID, such as note.Amount."
+    },
+    "valueProp-3": {
+      "type": "string",
+      "description": "Value property (optional) (Optional property for link weight/value). Use a property ID, such as note.Amount."
+    },
+    "categoryProp": {
+      "type": "string",
+      "description": "Category property (optional) (Optional property for node grouping/color). Use a property ID, such as note.Amount."
+    },
+    "xAxisProp-5": {
+      "type": "string",
+      "description": "X-axis property (Select category (columns)). Use a property ID, such as note.Amount."
+    },
+    "yAxisProp-3": {
+      "type": "string",
+      "description": "Y-axis property (Select category (rows)). Use a property ID, such as note.Amount."
+    },
+    "valueProp-4": {
+      "type": "string",
+      "description": "Value property (Select value property (color)). Use a property ID, such as note.Amount."
+    },
+    "valueProp-5": {
+      "type": "string",
+      "description": "Value property (Select numeric property). Use a property ID, such as note.Amount."
+    },
+    "binCount": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "Bin count (Optional (default: auto))"
+    },
+    "areaStyle": {
+      "type": "boolean",
+      "description": "Area style"
+    },
+    "xAxisProp-6": {
+      "type": "string",
+      "description": "Start X property (Select property for Start X). Use a property ID, such as note.Amount."
+    },
+    "yAxisProp-4": {
+      "type": "string",
+      "description": "Start Y property (Select property for Start Y). Use a property ID, such as note.Amount."
+    },
+    "end_x_prop": {
+      "type": "string",
+      "description": "End X property (Select property for End X). Use a property ID, such as note.Amount."
+    },
+    "end_y_prop": {
+      "type": "string",
+      "description": "End Y property (Select property for End Y). Use a property ID, such as note.Amount."
+    },
+    "seriesProp-3": {
+      "type": "string",
+      "description": "Series property (Select property for grouping). Use a property ID, such as note.Amount."
+    },
+    "mapFile": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "Map file path (Path to GeoJSON (e.g. Maps/USA.json))"
+    },
+    "regionProp": {
+      "type": "string",
+      "description": "Region property (Property matching map regions). Use a property ID, such as note.Amount."
+    },
+    "valueProp-6": {
+      "type": "string",
+      "description": "Value property (Metric (e.g. Population)). Use a property ID, such as note.Amount."
+    },
+    "xProp": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "Dimensions (comma-separated) (e.g. price,rating,volume)"
+    },
+    "seriesProp-4": {
+      "type": "string",
+      "description": "Series property (Property to group by). Use a property ID, such as note.Amount."
+    },
+    "layout": {
+      "enum": [
+        "horizontal",
+        "vertical"
+      ],
+      "description": "Layout"
+    },
+    "lineWidth": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "Line width (pixels)"
+    },
+    "lineOpacity": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "Line opacity (0 to 1)"
+    },
+    "symbol": {
+      "enum": [
+        "circle",
+        "rect",
+        "roundRect",
+        "triangle",
+        "diamond",
+        "pin",
+        "arrow",
+        "none"
+      ],
+      "description": "Symbol"
+    },
+    "symbolRepeat": {
+      "enum": [
+        "false",
+        "true",
+        "fixed"
+      ],
+      "description": "Symbol repeat"
+    },
+    "symbolClip": {
+      "type": "boolean",
+      "description": "Symbol clip"
+    },
+    "symbolSize": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "Symbol size (Size of the symbol (number or percentage))"
+    },
+    "donut": {
+      "type": "boolean",
+      "description": "Donut"
+    },
+    "innerRadius": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "Inner radius (Pixels or percent, e.g. 40%)"
+    },
+    "outerRadius": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "Outer radius (Pixels or percent, e.g. 40%)"
+    },
+    "padAngle": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "Gap angle (degrees)"
+    },
+    "xAxisProp-7": {
+      "type": "string",
+      "description": "Angle property. Use a property ID, such as note.Amount."
+    },
+    "valueProp-7": {
+      "type": "string",
+      "description": "Radius property. Use a property ID, such as note.Amount."
+    },
+    "seriesProp-5": {
+      "type": "string",
+      "description": "Series property. Use a property ID, such as note.Amount."
+    },
+    "smooth-2": {
+      "type": "boolean",
+      "description": "Smooth"
+    },
+    "stack-2": {
+      "type": "boolean",
+      "description": "Stack"
+    },
+    "yAxisProp-5": {
+      "type": "string",
+      "description": "Radius property. Use a property ID, such as note.Amount."
+    },
+    "sizeProp-2": {
+      "type": "string",
+      "description": "Size property. Use a property ID, such as note.Amount."
+    },
+    "xAxisProp-8": {
+      "type": "string",
+      "description": "Indicator property (Select indicator/category property). Use a property ID, such as note.Amount."
+    },
+    "metricProps": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "Metric properties (comma-separated) (e.g. note.Strength, note.Intelligence, note.Agility)"
+    },
+    "shape": {
+      "enum": [
+        "polygon",
+        "circle"
+      ],
+      "description": "Shape"
+    },
+    "areaStyle-2": {
+      "type": "boolean",
+      "description": "Fill area"
+    },
+    "areaOpacity": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "description": "Area opacity (0 to 1)"
+    },
+    "roseType": {
+      "enum": [
+        "radius",
+        "area"
+      ],
+      "description": "Rose type"
+    },
+    "valueProp-8": {
+      "type": "string",
+      "description": "Value property (Property to use for link value). Use a property ID, such as note.Amount."
+    },
+    "sizeProp-3": {
+      "type": "string",
+      "description": "Size property (optional) (Select size property). Use a property ID, such as note.Amount."
+    },
+    "xAxisProp-9": {
+      "type": "string",
+      "description": "Path property (e.g. \"Folder/Subfolder\") (Select path property). Use a property ID, such as note.Amount."
+    },
+    "seriesProp-6": {
+      "type": "string",
+      "description": "Theme/category property (Select category property). Use a property ID, such as note.Amount."
+    },
+    "totalProp": {
+      "type": "string",
+      "description": "Total property (Boolean property marking absolute-total bars). Use a property ID, such as note.Amount."
+    }
+  }
+}

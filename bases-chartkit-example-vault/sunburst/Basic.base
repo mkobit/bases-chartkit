@@ -8,7 +8,6 @@ views:
     name: Project tasks sunburst
     xAxisProp: note.Path
     valueProp: note.Hours
-    showLegend: true
     filters:
       and:
         - file.folder == "sunburst/notes"

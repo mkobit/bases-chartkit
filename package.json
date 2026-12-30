@@ -21,6 +21,7 @@
     "fmt": "bun fmt --no-script",
     "fmt:check": "bun fmt --no-script --check",
     "lint": "eslint . && bun run fmt:check",
+    "schema:generate": "bun scripts/generate-base-schema.ts",
     "test": "bun test ./tests",
     "test:coverage": "bun test ./tests --isolate --coverage --coverage-reporter=lcov",
     "test:e2e": "bun scripts/run-e2e.ts",

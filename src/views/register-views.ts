@@ -55,12 +55,13 @@ export interface ChartViewRegistration {
     containerEl: HTMLElement,
     plugin: BarePlugin,
   ) => BasesView
-  readonly options: (plugin: BarePlugin) => BasesOptions[]
+  /** Without a plugin, the theme option has no custom themes. */
+  readonly options: (plugin?: BarePlugin) => BasesOptions[]
 }
 
 function withPluginThemeOptions(
   options: readonly BasesOptions[],
-  plugin: BarePlugin,
+  plugin?: BarePlugin,
 ): BasesOptions[] {
   const [themeHostOption] = BaseChartView.getHostViewOptions(plugin)
   if (!themeHostOption || themeHostOption.type !== 'dropdown') {

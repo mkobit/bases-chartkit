@@ -963,9 +963,7 @@ const sankeySpec = defineChartExampleSpec<SankeySample>({
         yAxisProp: 'note.Target',
         valueProp: 'note.Amount',
       },
-      literalOptions: {
-        showLegend: true,
-      },
+      literalOptions: {},
     },
     {
       fileName: 'Basic.base',
@@ -1016,7 +1014,6 @@ const chordSpec = defineChartExampleSpec<ChordSample>({
         targetProp: 'note.To',
         valueProp: 'note.Tickets',
       },
-      literalOptions: {},
     },
     {
       fileName: 'Basic.base',
@@ -1255,9 +1252,7 @@ const treeSpec = defineChartExampleSpec<HierarchySample>({
       propBindings: {
         xAxisProp: 'note.Path',
       },
-      literalOptions: {
-        showLegend: true,
-      },
+      literalOptions: {},
     },
     {
       fileName: 'Basic.base',
@@ -1318,9 +1313,7 @@ const sunburstSpec = defineChartExampleSpec<HierarchySample>({
         xAxisProp: 'note.Path',
         valueProp: 'note.Hours',
       },
-      literalOptions: {
-        showLegend: true,
-      },
+      literalOptions: {},
     },
     {
       fileName: 'Basic.base',
@@ -1372,7 +1365,6 @@ const treemapSpec = defineChartExampleSpec<HierarchySample>({
         xAxisProp: 'note.Path',
         valueProp: 'note.Value',
       },
-      literalOptions: { showLegend: true },
     },
     {
       fileName: 'Basic.base',
@@ -1775,7 +1767,7 @@ const funnelSpec = defineChartExampleSpec<FunnelSample>({
         xAxisProp: 'note.FunnelStage',
         yAxisProp: 'note.Population',
       },
-      literalOptions: { showLegend: true, flipAxis: true },
+      literalOptions: { showLegend: true, sort: 'ascending' },
     },
     {
       fileName: 'Basic.base',
@@ -1906,7 +1898,6 @@ const heatmapSpec = defineChartExampleSpec<HeatmapSample>({
         yAxisProp: 'note.Server',
         valueProp: 'note.Load',
       },
-      literalOptions: { showLegend: true },
     },
     {
       fileName: 'Basic.base',
@@ -1917,7 +1908,7 @@ const heatmapSpec = defineChartExampleSpec<HeatmapSample>({
         yAxisProp: 'note.Server',
         valueProp: 'note.Load',
       },
-      literalOptions: { showLegend: true, theme: 'Vintage' },
+      literalOptions: { theme: 'Vintage' },
     },
     {
       // Demonstrates the visualMapColor override -- the same hook a future
@@ -2050,7 +2041,6 @@ const calendarSpec = defineChartExampleSpec<CalendarSample>({
         xAxisProp: 'note.Date',
         valueProp: 'note.Mood',
       },
-      literalOptions: { showLegend: true },
     },
     {
       fileName: 'Basic.base',
@@ -2060,7 +2050,7 @@ const calendarSpec = defineChartExampleSpec<CalendarSample>({
         xAxisProp: 'note.Date',
         valueProp: 'note.Mood',
       },
-      literalOptions: { showLegend: true, theme: 'Vintage' },
+      literalOptions: { theme: 'Vintage' },
     },
     {
       // Overrides the default sequential blue with a sequential green ramp
@@ -2074,7 +2064,6 @@ const calendarSpec = defineChartExampleSpec<CalendarSample>({
         valueProp: 'note.Mood',
       },
       literalOptions: {
-        showLegend: true,
         visualMapColor: '#e5f5e0,#a1d99b,#41ab5d,#238b45,#005a32',
       },
     },
@@ -2117,7 +2106,6 @@ const candlestickSpec = defineChartExampleSpec<CandlestickSample>({
         highProp: 'note.High',
         lowProp: 'note.Low',
       },
-      literalOptions: { showLegend: true },
     },
     {
       fileName: 'Basic.base',
@@ -2130,7 +2118,7 @@ const candlestickSpec = defineChartExampleSpec<CandlestickSample>({
         highProp: 'note.High',
         lowProp: 'note.Low',
       },
-      literalOptions: { showLegend: true, theme: 'Vintage' },
+      literalOptions: { theme: 'Vintage' },
     },
     {
       fileName: 'Basic.base',
@@ -2534,7 +2522,6 @@ const mapSpec = defineChartExampleSpec<MapSample>({
       },
       literalOptions: {
         mapFile: 'map/assets/chicago-landmarks.geo.json',
-        xAxisLabel: 'Chicago landmarks',
         title: 'Chicago Landmarks by Event Count',
         description: 'Annual scheduled events across major Chicago cultural and civic landmarks',
       },
