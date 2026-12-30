@@ -7,6 +7,8 @@ import { getCartesianGridOption } from './grid'
 import { getLegendOption } from './legend'
 import { COLOR_TOKENS, STYLE_TOKENS } from './tokens'
 
+export const MAX_HISTOGRAM_BINS = 500
+
 export interface HistogramTransformerOptions extends BaseTransformerOptions {
   readonly binCount?: number
   readonly binWidth?: number
@@ -43,33 +45,42 @@ export function createHistogramChartOption(
   const rangeVal = max - min
   const safeRange = rangeVal === 0 ? 1 : rangeVal
 
-  // Precedence: binWidth > binCount > Sturges
+  // Precedence: binWidth > binCount > Sturges (clamped to MAX_HISTOGRAM_BINS)
   const sturges = Math.ceil(Math.log2(n) + 1)
-  const defaultBinCount = Math.max(1, options?.binCount ?? sturges)
+  const defaultBinCount = Math.min(MAX_HISTOGRAM_BINS, Math.max(1, options?.binCount ?? sturges))
 
   const hasBinWidth = (options?.binWidth ?? 0) > 0
-  const binCountFromWidth = hasBinWidth
-    ? Math.max(1, Math.ceil(safeRange / (options?.binWidth ?? 1)))
+  const requestedBinWidth = options?.binWidth ?? 1
+  const rawBinCountFromWidth = hasBinWidth
+    ? Math.max(1, Math.ceil(safeRange / requestedBinWidth))
     : defaultBinCount
+  const binCountFromWidth = Math.min(MAX_HISTOGRAM_BINS, rawBinCountFromWidth)
 
-  const finalBinWidth = hasBinWidth ? (options?.binWidth ?? 1) : safeRange / defaultBinCount
+  // If binWidth was clamped to MAX_HISTOGRAM_BINS, widen bins so all values
+  // stay within [0, binCountFromWidth - 1].
+  const finalBinWidth = hasBinWidth
+    ? rawBinCountFromWidth > MAX_HISTOGRAM_BINS
+      ? safeRange / binCountFromWidth
+      : requestedBinWidth
+    : safeRange / defaultBinCount
+
+  const binCounts: Readonly<Record<number, number>> = R.pipe(
+    values,
+    R.map(v => {
+      const rawIndex = Math.floor((v - min) / finalBinWidth)
+      return Math.min(binCountFromWidth - 1, Math.max(0, rawIndex))
+    }),
+    R.groupBy(idx => idx),
+    R.mapValues((group: readonly number[]) => group.length),
+  )
 
   const bins: ReadonlyArray<HistogramBin> = R.pipe(
     R.range(0, binCountFromWidth),
     R.map((i): HistogramBin => {
       const binMin = min + i * finalBinWidth
       const binMax = min + (i + 1) * finalBinWidth
-      const isLast = i === binCountFromWidth - 1
-
-      const count = R.pipe(
-        values,
-        R.filter(v => (isLast ? v >= binMin && v <= binMax : v >= binMin && v < binMax)),
-        (vals: readonly number[]) => vals.length,
-      )
-
       const label = `${binMin.toFixed(2)} - ${binMax.toFixed(2)}`
-
-      return { label, count }
+      return { label, count: binCounts[i] ?? 0 }
     }),
   )
 

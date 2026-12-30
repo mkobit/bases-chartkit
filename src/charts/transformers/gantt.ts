@@ -1,7 +1,7 @@
 import type { BarSeriesOption, EChartsOption } from 'echarts'
 import * as R from 'remeda'
 import type { BaseTransformerOptions, BasesData } from './base'
-import { extractRowMetadata, getNestedValue, safeToString } from './bases-values'
+import { extractRowMetadata, getNestedValue, minMax, safeToString } from './bases-values'
 import { parseDateToEpochMs } from './dates'
 import { getLegendOption } from './legend'
 import { asTooltipFormatter } from './tooltip'
@@ -78,6 +78,8 @@ function formatTooltip(
 }
 
 const MS_PER_DAY = 86_400_000
+export const MAX_GANTT_CUSTOM_TICKS = 200
+export const MAX_GANTT_LANES = 20
 
 function isQuarterFormat(xAxisFormat: string): boolean {
   return xAxisFormat === 'quarter' || xAxisFormat === 'Q' || /\[Q\]|Q/.test(xAxisFormat)
@@ -124,6 +126,9 @@ function getTimeAxisCustomValues(
     const startQ = startZdt.year * 4 + Math.floor((startZdt.month - 1) / 3)
     const endQ = endZdt.year * 4 + Math.floor((endZdt.month - 1) / 3)
     const count = endQ - startQ + 1
+    if (count > MAX_GANTT_CUSTOM_TICKS) {
+      return undefined
+    }
     const rawTicks = Array.from({ length: count }, (_, i) => {
       const qIndex = startQ + i
       const year = Math.floor(qIndex / 4)
@@ -144,6 +149,9 @@ function getTimeAxisCustomValues(
     const startM = startZdt.year * 12 + (startZdt.month - 1)
     const endM = endZdt.year * 12 + (endZdt.month - 1)
     const count = endM - startM + 1
+    if (count > MAX_GANTT_CUSTOM_TICKS) {
+      return undefined
+    }
     return Array.from({ length: count }, (_, i) => {
       const mIndex = startM + i
       const year = Math.floor(mIndex / 12)
@@ -203,13 +211,15 @@ export function createGanttChartOption(
   // The invisible '_start' series stacks from 0, so ECharts' default time-axis
   // auto-range spans [epoch, max end] instead of the actual task window —
   // pin min/max to the real data range explicitly.
+  const startRange = minMax(validData.map(d => d.start))
+  const endRange = minMax(validData.map(d => d.end))
   const axisRange =
-    validData.length === 0
-      ? undefined
-      : {
-          min: Math.min(...validData.map(d => d.start)),
-          max: Math.max(...validData.map(d => d.end)),
+    startRange && endRange
+      ? {
+          min: startRange.min,
+          max: endRange.max,
         }
+      : undefined
 
   const labelClearanceMs = axisRange ? (axisRange.max - axisRange.min) * 0.15 : 0
   const tasksWithMultipleBars = R.pipe(
@@ -232,7 +242,8 @@ export function createGanttChartOption(
         [...items].sort((a, b) => a.start - b.start || a.end - b.end || a.dataIndex - b.dataIndex),
       ),
     )
-    const maxLanes = Math.max(1, ...Object.values(byTask).map(items => items.length))
+    const maxTaskIntervals = minMax(Object.values(byTask).map(items => items.length))?.max ?? 1
+    const maxLanes = Math.min(MAX_GANTT_LANES, Math.max(1, maxTaskIntervals))
     return { sName, byTask, maxLanes, groupIndex }
   })
   const hasRepeatedIntervals = groupedLanes.some(group => group.maxLanes > 1)

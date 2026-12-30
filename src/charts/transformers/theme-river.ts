@@ -5,7 +5,7 @@ import type {
   ThemeRiverSeriesOption,
 } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
-import { getNestedValue, safeToString } from './bases-values'
+import { getNestedValue, minMax, safeToString } from './bases-values'
 import { parseDateToEpochMs } from './dates'
 import {
   GRID_TOP_WITH_SUBTITLE_AND_TOP_LEGEND,
@@ -160,7 +160,7 @@ function buildVerticalThemeRiverSeries(
   const dateTotals: readonly number[] = dates.map(date =>
     R.sumBy(themes, theme => valueByKey[`${date}\0${theme}`] ?? 0),
   )
-  const maxTotal = Math.max(...dateTotals, 0)
+  const maxTotal = Math.max(minMax(dateTotals)?.max ?? 0, 0)
 
   const slicesByDate: readonly (readonly NormalizedSlice[])[] = dates.map((date, k) => {
     const total = dateTotals[k] ?? 0

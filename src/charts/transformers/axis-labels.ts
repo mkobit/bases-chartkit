@@ -1,3 +1,5 @@
+import { minMax } from './bases-values'
+
 // Beyond this many categories, forcing every x-axis label to render
 // (axisLabel.interval: 0) reliably overlaps into illegible, garbled text --
 // switch to ECharts' own overlap-avoiding auto-thinning instead, the same
@@ -33,7 +35,7 @@ function estimateHorizontalLabelOverlap(
     containerWidth !== undefined && containerWidth > 0 ? containerWidth : DEFAULT_CONTAINER_WIDTH
   const plotWidth = Math.max(effectiveWidth - ESTIMATED_SIDE_CHROME_PX, MIN_ESTIMATED_PLOT_WIDTH_PX)
   const slotWidth = plotWidth / categoryCount
-  const maxLabelLength = Math.max(...labels.map(label => label.length))
+  const maxLabelLength = minMax(labels.map(label => label.length))?.max ?? 0
   return maxLabelLength * ESTIMATED_CHAR_WIDTH_PX + LABEL_PADDING_PX > slotWidth
 }
 

@@ -1,6 +1,6 @@
 import type { EChartsOption, GraphSeriesOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
-import { getNestedValue, isRecord, safeToString } from './bases-values'
+import { getNestedValue, isRecord, minMax, safeToString } from './bases-values'
 import { formatValue } from './formatters'
 import { getLegendOption } from './legend'
 import { getCategoricalColor } from './palette'
@@ -28,6 +28,8 @@ export function formatGraphTooltip(param: GraphTooltipParam, valueFormat: string
 const DEFAULT_NODE_SYMBOL_SIZE = 20
 const MIN_NODE_SYMBOL_SIZE = 16
 const MAX_NODE_SYMBOL_SIZE = 32
+export const MAX_GRAPH_NODES = 500
+export const GRAPH_FORCE_ANIMATION_NODE_LIMIT = 200
 
 type GraphLinkRow = Readonly<{
   source: string
@@ -61,6 +63,11 @@ type GraphCategory = Readonly<{
   name: string
 }>
 
+type GraphNodeWeightEntry = Readonly<{
+  name: string
+  weight: number
+}>
+
 function computeNodeSymbolSizes(
   nodeNames: readonly string[],
   links: ReadonlyArray<GraphLink>,
@@ -69,15 +76,27 @@ function computeNodeSymbolSizes(
   return !hasWeights
     ? R.fromKeys(nodeNames, _name => DEFAULT_NODE_SYMBOL_SIZE)
     : ((): Readonly<Record<string, number>> => {
-        const weightsByNode: Readonly<Record<string, number>> = R.fromKeys(nodeNames, name =>
-          R.sumBy(
-            links.filter(l => l.source === name || l.target === name),
-            l => l.value ?? 0,
+        const groupedWeights: Readonly<Record<string, number>> = R.pipe(
+          links,
+          R.flatMap((l): readonly GraphNodeWeightEntry[] => {
+            const weight = l.value ?? 0
+            return [
+              { name: l.source, weight },
+              { name: l.target, weight },
+            ]
+          }),
+          R.groupBy(entry => entry.name),
+          R.mapValues((entries: readonly GraphNodeWeightEntry[]) =>
+            R.sumBy(entries, e => e.weight),
           ),
         )
-        const weights: readonly number[] = R.values(weightsByNode)
-        const minWeight = Math.min(...weights)
-        const maxWeight = Math.max(...weights)
+        const weightsByNode: Readonly<Record<string, number>> = R.fromKeys(
+          nodeNames,
+          name => groupedWeights[name] ?? 0,
+        )
+        const weightRange = minMax(R.values(weightsByNode))
+        const minWeight = weightRange?.min ?? 0
+        const maxWeight = weightRange?.max ?? 0
 
         return maxWeight <= minWeight
           ? R.fromKeys(nodeNames, _name => DEFAULT_NODE_SYMBOL_SIZE)
@@ -146,22 +165,25 @@ export function createGraphChartOption(
     R.groupBy(x => x.name),
   )
 
-  const symbolSizes = computeNodeSymbolSizes(R.keys(groupedNodes), links)
+  const allNodeNames: readonly string[] = R.pipe(R.keys(groupedNodes), R.take(MAX_GRAPH_NODES))
+  const allowedNodeSet: ReadonlySet<string> = new Set<string>(allNodeNames)
+  const boundedLinks: ReadonlyArray<GraphLink> = links.filter(
+    l => allowedNodeSet.has(l.source) && allowedNodeSet.has(l.target),
+  )
+
+  const symbolSizes = computeNodeSymbolSizes(allNodeNames, boundedLinks)
 
   // Merge nodes by name, preferring the one with category
-  const nodesData: ReadonlyArray<GraphNode> = R.pipe(
-    groupedNodes,
-    R.mapValues((group: ReadonlyArray<GraphNodeRef>, name: string): GraphNode => {
-      const withCat = group.find(x => x.category !== undefined)
-      return {
-        name,
-        category: withCat?.category,
-        symbolSize: symbolSizes[name] ?? DEFAULT_NODE_SYMBOL_SIZE,
-        draggable: true,
-      }
-    }),
-    R.values(),
-  )
+  const nodesData: ReadonlyArray<GraphNode> = allNodeNames.map((name): GraphNode => {
+    const group: ReadonlyArray<GraphNodeRef> = groupedNodes[name] ?? []
+    const withCat = group.find(x => x.category !== undefined)
+    return {
+      name,
+      category: withCat?.category,
+      symbolSize: symbolSizes[name] ?? DEFAULT_NODE_SYMBOL_SIZE,
+      draggable: true,
+    }
+  })
 
   const categoriesList: readonly string[] = R.pipe(
     nodesData,
@@ -191,7 +213,7 @@ export function createGraphChartOption(
     type: 'graph',
     layout: 'force',
     data: [...finalNodesData],
-    links: [...links],
+    links: [...boundedLinks],
     categories: [...categoriesData],
     roam: true,
     label: {
@@ -219,6 +241,7 @@ export function createGraphChartOption(
     force: {
       repulsion: 100,
       edgeLength: 100,
+      layoutAnimation: finalNodesData.length <= GRAPH_FORCE_ANIMATION_NODE_LIMIT,
     },
   }
 

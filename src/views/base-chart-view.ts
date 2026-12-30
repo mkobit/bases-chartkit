@@ -36,6 +36,7 @@ import {
 } from '../charts/obsidian-theme'
 import { copyChartAsPng, resolveExportBackgroundColor } from '../charts/export-png'
 import * as R from 'remeda'
+import { DEFAULT_MAX_CHART_ROWS } from '../constants'
 import {
   extractTargetFilePath,
   extractTargetFilePaths,
@@ -56,6 +57,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
   readonly chartEl: HTMLElement
   readonly summaryEl: HTMLElement
   readonly statusEl: HTMLElement
+  readonly truncationEl: HTMLElement
   readonly plugin: BarePlugin
   protected chart: echarts.ECharts | null = null
   private resizeController: ChartResizeController | null = null
@@ -123,6 +125,12 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
       })
     this.chartEl = this.containerEl.createDiv({ cls: 'bases-echarts' })
     this.statusEl = this.containerEl.createDiv({ cls: 'bases-echarts-prompt bases-echarts-hidden' })
+    this.truncationEl = this.containerEl.createDiv({
+      cls: 'bases-chart-truncation bases-echarts-hidden',
+    })
+    if (typeof this.truncationEl.setAttribute === 'function') {
+      this.truncationEl.setAttribute('role', 'status')
+    }
     this.summaryEl = this.containerEl.createDiv({ cls: 'bases-chart-sr-only' })
     applyChartAccessibility(this.chartEl, this.summaryEl, {
       name: this.getChartDisplayName(),
@@ -324,8 +332,9 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     // any record-like row (both BasesEntry instances at runtime and plain objects
     // in unit tests). Widen to readonly unknown[] and narrow via isRecord so the
     // original BasesEntry references pass through with zero type assertions.
+    // Lazy R.pipe + R.take caps memory and transform work on large vaults.
     const entries: readonly unknown[] = this.data.data
-    return entries.filter(isRecord)
+    return R.pipe(entries, R.filter(isRecord), R.take(DEFAULT_MAX_CHART_ROWS))
   }
 
   protected getInteractivityData(): BasesData | undefined {
@@ -526,8 +535,25 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     const statusMessage = this.getEmptyOrMissingConfigMessage(data)
     const option = statusMessage === null && data ? this.resolveChartOption(data) : null
     this.applyResolvedChartOption(option, statusMessage)
+    this.updateTruncationNotice(option !== null)
     this.lastRenderedWidth = option ? this.getContainerWidth() : null
     this.updateChartAccessibility(data, option)
+  }
+
+  private updateTruncationNotice(hasChart: boolean): void {
+    const totalRows = this.data?.data?.length ?? 0
+    if (hasChart && totalRows > DEFAULT_MAX_CHART_ROWS) {
+      this.truncationEl.setText(
+        t('views.common.rows_truncated', {
+          shown: DEFAULT_MAX_CHART_ROWS.toLocaleString('en-US'),
+          total: totalRows.toLocaleString('en-US'),
+        }),
+      )
+      this.truncationEl.classList.remove('bases-echarts-hidden')
+      return
+    }
+    this.truncationEl.classList.add('bases-echarts-hidden')
+    this.truncationEl.setText('')
   }
 
   protected getEmptyOrMissingConfigMessage(_data: BasesData | undefined): string | null {

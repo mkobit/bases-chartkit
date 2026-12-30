@@ -1,6 +1,7 @@
 import type { EChartsOption, SankeySeriesOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { getNestedValue, safeToString } from './bases-values'
+import { hasDirectedCycle } from './dag-cycle'
 import * as R from 'remeda'
 
 export interface SankeyTransformerOptions extends BaseTransformerOptions {
@@ -47,73 +48,12 @@ function buildLinks(
   )
 }
 
-interface CycleVisitState {
-  readonly visiting: ReadonlySet<string>
-  readonly visited: ReadonlySet<string>
-}
-
-interface CycleSearchResult {
-  readonly hasCycle: boolean
-  readonly state: CycleVisitState
-}
-
-function detectCycleFrom(
-  node: string,
-  adjacency: ReadonlyMap<string, readonly string[]>,
-  state: CycleVisitState,
-): CycleSearchResult {
-  return state.visited.has(node)
-    ? { hasCycle: false, state }
-    : state.visiting.has(node)
-      ? { hasCycle: true, state }
-      : (() => {
-          const nextState: CycleVisitState = {
-            visiting: new Set([...state.visiting, node]),
-            visited: state.visited,
-          }
-          const neighbors = adjacency.get(node) ?? []
-
-          const result = neighbors.reduce<CycleSearchResult>(
-            (acc, neighbor) =>
-              acc.hasCycle ? acc : detectCycleFrom(neighbor, adjacency, acc.state),
-            { hasCycle: false, state: nextState },
-          )
-
-          return result.hasCycle
-            ? result
-            : {
-                hasCycle: false,
-                state: {
-                  visiting: state.visiting,
-                  visited: new Set([...result.state.visited, node]),
-                },
-              }
-        })()
-}
-
 // ECharts' sankey series requires a DAG and throws ("sankey is a directed
 // acyclic graph") at render time otherwise -- callers must check this before
 // handing links to ECharts, since a cycle can't be filtered row-by-row the
 // way a self-loop can.
 export function hasSankeyCycle(data: BasesData, sourceProp: string, targetProp: string): boolean {
-  const links = buildLinks(data, sourceProp, targetProp)
-
-  const adjacency = links.reduce<ReadonlyMap<string, readonly string[]>>(
-    (acc, link): ReadonlyMap<string, readonly string[]> =>
-      new Map([...acc, [link.source, [...(acc.get(link.source) ?? []), link.target]]]),
-    new Map<string, readonly string[]>(),
-  )
-
-  const nodeNames: readonly string[] = R.pipe(
-    links,
-    R.flatMap((l): readonly string[] => [l.source, l.target]),
-    R.unique(),
-  )
-
-  return nodeNames.reduce<CycleSearchResult>(
-    (acc, name) => (acc.hasCycle ? acc : detectCycleFrom(name, adjacency, acc.state)),
-    { hasCycle: false, state: { visiting: new Set<string>(), visited: new Set<string>() } },
-  ).hasCycle
+  return hasDirectedCycle(buildLinks(data, sourceProp, targetProp))
 }
 
 // A stable string identifying the current set of (post-self-loop-filter)

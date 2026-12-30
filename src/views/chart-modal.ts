@@ -11,6 +11,8 @@ import {
 
 export class ChartModal extends Modal {
   private chart: echarts.ECharts | null = null
+  private rafId: number | null = null
+  private isClosed = false
   private readonly option: EChartsOption
   private readonly theme?: string
   private readonly accessibility?: ChartAccessibilityText
@@ -28,6 +30,7 @@ export class ChartModal extends Modal {
   }
 
   onOpen() {
+    this.isClosed = false
     const { contentEl } = this
     contentEl.empty()
 
@@ -45,7 +48,11 @@ export class ChartModal extends Modal {
     applyChartAccessibility(chartEl, summaryEl, accessibility)
 
     // Wait for layout paint
-    window.requestAnimationFrame(() => {
+    this.rafId = window.requestAnimationFrame(() => {
+      this.rafId = null
+      if (this.isClosed) {
+        return
+      }
       this.chart = echarts.init(chartEl, this.theme)
       this.chart.setOption(this.option)
 
@@ -54,6 +61,11 @@ export class ChartModal extends Modal {
   }
 
   onClose() {
+    this.isClosed = true
+    if (this.rafId !== null) {
+      window.cancelAnimationFrame(this.rafId)
+      this.rafId = null
+    }
     activeWindow.removeEventListener('resize', this.handleResize)
     this.chart?.dispose()
     this.chart = null

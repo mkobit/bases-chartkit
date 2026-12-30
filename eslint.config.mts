@@ -497,6 +497,19 @@ export default tseslint.config(
     },
   },
   {
+    // Iterative O(V + E) Kahn's topological sort requires local mutable Map/queue
+    // state and loops to avoid O(E^2) immutable Map/Set cloning and recursive
+    // DFS stack overflow on large graphs. The exported API remains pure.
+    files: ['src/charts/transformers/dag-cycle.ts'],
+    rules: {
+      'functional/no-let': 'off',
+      'functional/no-loop-statements': 'off',
+      'functional/no-conditional-statements': 'off',
+      'functional/immutable-data': 'off',
+      'functional/prefer-immutable-types': 'off',
+    },
+  },
+  {
     // InjectBasesDatasetResult embeds EChartsOption (which is not ReadonlyDeep).
     // Disable rather than setting ReadonlyShallow here because is-immutable-type
     // shares a global WeakMap cache across files and leaks ReadonlyShallow into
