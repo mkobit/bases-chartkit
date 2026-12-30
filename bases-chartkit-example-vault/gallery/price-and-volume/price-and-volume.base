@@ -1,0 +1,95 @@
+formulas:
+  TradingDay: 'Date.format("YYYY-MM-DD")'
+views:
+  - type: echarts
+    name: Price and trade volume
+    echartsOption: |-
+      dataset:
+        - id: bases
+      legend:
+        top: 8
+      tooltip:
+        trigger: axis
+        axisPointer:
+          type: cross
+      axisPointer:
+        link:
+          - xAxisIndex: all
+      grid:
+        - left: 64
+          right: 24
+          top: 48
+          height: 46%
+        - left: 64
+          right: 24
+          top: 63%
+          height: 18%
+      xAxis:
+        - type: category
+          gridIndex: 0
+          boundaryGap: true
+          axisLine: { onZero: false }
+          axisTick: { show: false }
+          splitLine: { show: false }
+          axisLabel: { show: false }
+        - type: category
+          gridIndex: 1
+          boundaryGap: true
+          axisLine: { onZero: false }
+          splitLine: { show: false }
+          axisLabel: { hideOverlap: true }
+      yAxis:
+        - type: value
+          gridIndex: 0
+          name: Price ($)
+          scale: true
+          splitArea: { show: true }
+        - type: value
+          gridIndex: 1
+          name: Volume
+          min: 0
+          splitNumber: 2
+          splitLine: { show: false }
+      dataZoom:
+        - type: inside
+          xAxisIndex: [0, 1]
+          start: 40
+          end: 100
+        - type: slider
+          xAxisIndex: [0, 1]
+          left: 64
+          right: 24
+          bottom: 12
+          height: 24
+          start: 40
+          end: 100
+          showDetail: false
+      series:
+        - name: Price
+          type: candlestick
+          datasetId: bases
+          xAxisIndex: 0
+          yAxisIndex: 0
+          itemStyle:
+            color: '#0072b2'
+            color0: '#d55e00'
+            borderColor: '#0072b2'
+            borderColor0: '#d55e00'
+          encode:
+            x: formula.TradingDay
+            y: [note.Open, note.Close, note.Low, note.High]
+            tooltip: [note.Open, note.Close, note.Low, note.High]
+        - name: Volume
+          type: bar
+          datasetId: bases
+          xAxisIndex: 1
+          yAxisIndex: 1
+          itemStyle:
+            color: '#5470c6'
+          encode:
+            x: formula.TradingDay
+            y: note.Volume
+            tooltip: note.Volume
+    filters:
+      and:
+        - file.folder == "gallery/price-and-volume/notes"

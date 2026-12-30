@@ -65,4 +65,6 @@ views:
 
 - **[[gallery/daily-reading/daily-reading.base|Daily reading time]]** — Daily reading time with a touch handle for the tooltip and a zoomable time axis. ([ECharts example](https://echarts.apache.org/examples/en/editor.html?c=line-tooltip-touch))
 - **[[gallery/monthly-costs/monthly-costs.base|Monthly costs and budget variance]]** — Monthly costs as stacked bars, with the budget variance as a line on a second axis. ([ECharts example](https://echarts.apache.org/examples/en/editor.html?c=mix-line-bar))
+- **[[gallery/price-and-volume/price-and-volume.base|Price and trade volume]]** — Daily price candlesticks and trade volume on separate grids with synchronized zoom and crosshair. ([ECharts example](https://echarts.apache.org/examples/en/editor.html?c=candlestick-touch))
 - **[[gallery/reading-by-format/reading-by-format.base|Reading by format]]** — Two filtered series from one Bases query, written as a custom ECharts option. ([ECharts example](https://echarts.apache.org/examples/en/editor.html?c=data-transform-filter))
+- **[[gallery/scheduled-hours/scheduled-hours.base|Changes to scheduled hours]]** — Weekly changes to scheduled hours as a horizontal stack with positive and negative series. ([ECharts example](https://echarts.apache.org/examples/en/editor.html?c=bar-negative2))

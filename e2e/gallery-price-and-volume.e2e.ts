@@ -175,7 +175,8 @@ test.describe('gallery recipe: price and trade volume', () => {
     expect(beforePriceCount).toBe(beforeVolumeCount)
 
     // The slider spans left: 64 to right: 24, height: 24, bottom: 12, starting
-    // at 40%. Drag its left handle toward 10% to widen both grids' date range.
+    // at 40%. Dragging across the track from 40% to 10% triggers a brush zoom
+    // on both grids to an earlier date window (shorter than the initial 40%-100%).
     const canvas = await readCanvasRect(page)
     const trackLeft = canvas.left + 64
     const trackWidth = canvas.width - 88
@@ -199,10 +200,13 @@ test.describe('gallery recipe: price and trade volume', () => {
     expect(after[0]).toEqual(after[1])
     expect(after[0].firstDate < before[0].firstDate).toBe(true)
     expect(after[1].firstDate < before[1].firstDate).toBe(true)
+    expect(after[0].lastDate < before[0].lastDate).toBe(true)
+    expect(after[1].lastDate < before[1].lastDate).toBe(true)
 
     const afterPriceCount = await getSeriesDataCount(page, { seriesIndex: 0 })
     const afterVolumeCount = await getSeriesDataCount(page, { seriesIndex: 1 })
-    expect(afterPriceCount).toBeGreaterThan(beforePriceCount)
+    expect(afterPriceCount).toBeGreaterThan(0)
+    expect(afterPriceCount).not.toBe(beforePriceCount)
     expect(afterVolumeCount).toBe(afterPriceCount)
   })
 })

@@ -1,0 +1,20 @@
+properties:
+  note.Hours:
+    displayName: Hours
+  note.Reason:
+    displayName: Reason
+  note.Week:
+    displayName: Week
+views:
+  - type: stacked-bar-chart
+    name: Changes to scheduled hours
+    xAxisProp: note.Week
+    yAxisProp: note.Hours
+    seriesProp: note.Reason
+    showLegend: true
+    flipAxis: true
+    xAxisLabel: "Week"
+    yAxisLabel: "Change in hours"
+    filters:
+      and:
+        - file.folder == "gallery/scheduled-hours/notes"
