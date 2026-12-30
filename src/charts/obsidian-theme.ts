@@ -1,6 +1,6 @@
 import * as R from 'remeda'
 import { DEFAULT_CATEGORICAL_PALETTE } from './transformers/palette'
-import { parseTheme } from '../theme-validation'
+import { parseTheme, withSizeScaleColor } from '../theme-validation'
 
 export interface ObsidianCssTokens {
   readonly darkMode: boolean
@@ -209,6 +209,12 @@ export interface ObsidianEChartsTheme {
       readonly borderColor: string
     }
   }
+  readonly sunburst: {
+    readonly itemStyle: { readonly borderColor: string }
+  }
+  readonly tree: {
+    readonly lineStyle: { readonly color: string }
+  }
 }
 
 export const OBSIDIAN_AUTO_THEME_NAME = 'obsidian-auto'
@@ -337,6 +343,7 @@ export function extractObsidianCssTokens(
 export function buildEChartsThemeFromObsidian(tokens: ObsidianCssTokens): ObsidianEChartsTheme {
   const {
     darkMode,
+    backgroundPrimary,
     backgroundSecondary,
     backgroundModifierBorder,
     textNormal,
@@ -511,6 +518,17 @@ export function buildEChartsThemeFromObsidian(tokens: ObsidianCssTokens): Obsidi
         borderColor: '#ccc',
       },
     },
+    // ECharts draws white borders and bright lines, also on a dark background.
+    sunburst: {
+      itemStyle: {
+        borderColor: backgroundPrimary,
+      },
+    },
+    tree: {
+      lineStyle: {
+        color: textFaint,
+      },
+    },
   }
 }
 
@@ -582,10 +600,10 @@ export interface ParsedCustomThemes {
 export function partitionCustomThemes(
   customThemes: readonly CustomThemeInput[],
 ): ParsedCustomThemes {
-  const parsed = R.map(customThemes, entry => ({
-    name: entry.name,
-    theme: parseTheme(entry.json),
-  }))
+  const parsed = R.map(customThemes, entry => {
+    const theme = parseTheme(entry.json)
+    return { name: entry.name, theme: theme && withSizeScaleColor(theme) }
+  })
 
   const [valid, invalid] = R.partition(
     parsed,

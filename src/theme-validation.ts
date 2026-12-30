@@ -14,3 +14,22 @@ export const parseTheme = (json: string): object | null => {
 export const validateTheme = (json: string): boolean => {
   return parseTheme(json) !== null
 }
+
+const paletteThemeSchema = z.object({
+  color: z.tuple([z.string()], z.unknown()),
+  visualMap: z.object({}).loose().optional(),
+})
+
+/**
+ * Most ECharts themes do not set the color of a visual map without a color range, such as a
+ * bubble size scale. ECharts then uses its default blue, so use the first palette color.
+ */
+export const withSizeScaleColor = (theme: object): object => {
+  const result = paletteThemeSchema.safeParse(theme)
+  return result.success
+    ? {
+        ...theme,
+        visualMap: { contentColor: result.data.color[0], ...result.data.visualMap },
+      }
+    : theme
+}
