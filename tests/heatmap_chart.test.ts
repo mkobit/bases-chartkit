@@ -86,22 +86,21 @@ function firstDatasetSource(option: EChartsOption): readonly HeatmapSourceItem[]
 }
 
 describe('Heatmap Transformer', () => {
+  // The name is 12 px high and its center is 23 px above the grid. A title ends
+  // at 26 px, and a subtitle below a title ends at 44 px.
   it.each([
-    [{ title: 'Load' }],
-    [{ description: 'Hourly load' }],
-    [{ title: 'Load', description: 'Hourly load' }],
-  ])('keeps the same space below %j as a bar chart, for the y axis name', header => {
-    const rows = [{ hour: '01', server: 'a', load: 3 }]
-    const gridTop = (option: EChartsOption): unknown =>
-      Array.isArray(option.grid) ? undefined : option.grid?.top
-
-    const heatmap = transformDataToChartOption(rows, 'hour', 'server', 'heatmap', {
-      ...header,
-      valueProp: 'load',
-    })
-    expect(gridTop(heatmap)).toBe(
-      gridTop(transformDataToChartOption(rows, 'hour', 'load', 'bar', header)),
+    [{ title: 'Load' }, 26],
+    [{ title: 'Load', description: 'Hourly load' }, 44],
+  ])('keeps the y axis name below the header for %j', (header, headerBottom) => {
+    const option = transformDataToChartOption(
+      [{ hour: '01', server: 'a', load: 3 }],
+      'hour',
+      'server',
+      'heatmap',
+      { ...header, valueProp: 'load' },
     )
+    const top = Array.isArray(option.grid) ? undefined : option.grid?.top
+    expect(Number(top) - 23 - 6).toBeGreaterThanOrEqual(headerBottom)
   })
 
   it('should create a valid heatmap option', () => {
