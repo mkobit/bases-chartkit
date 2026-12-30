@@ -29,7 +29,9 @@ function isDateLike(val: unknown): val is { readonly getTime: () => number } {
 // value with no diagnostic.
 // Numeric inputs (and Date-like getTime() values) must be finite, in-range
 // (±8.64e15 ms) integer epoch milliseconds; fractional values return null.
-export function parseDateToEpochMs(val: unknown): number | null {
+// `timeZone` applies to dates without a zone. Preset charts parse and format in
+// UTC; ECharts itself reads and shows such dates in local time.
+export function parseDateToEpochMs(val: unknown, timeZone = 'UTC'): number | null {
   if (typeof val === 'number') {
     return validateEpochMs(val)
   }
@@ -47,10 +49,10 @@ export function parseDateToEpochMs(val: unknown): number | null {
     return Temporal.Instant.from(str).epochMilliseconds
   } catch {
     try {
-      return Temporal.PlainDateTime.from(str).toZonedDateTime('UTC').epochMilliseconds
+      return Temporal.PlainDateTime.from(str).toZonedDateTime(timeZone).epochMilliseconds
     } catch {
       try {
-        return Temporal.PlainDate.from(str).toZonedDateTime('UTC').epochMilliseconds
+        return Temporal.PlainDate.from(str).toZonedDateTime(timeZone).epochMilliseconds
       } catch {
         return null
       }

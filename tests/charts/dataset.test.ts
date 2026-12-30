@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'bun:test'
+import { number as echartsNumber } from 'echarts'
 import type { BasesPropertyId } from 'obsidian'
 import {
   unwrapBasesValue,
@@ -162,6 +163,23 @@ describe('Shared Bases dataset layer', () => {
         Temporal.Instant.from('2025-03-15T10:30:00Z').epochMilliseconds,
       )
       expect(unwrapBasesValue(makeDateValue('invalid-date'))).toBeNull()
+    })
+
+    it('reads dates without a zone as local time, as ECharts does', () => {
+      const originalTimeZone = process.env['TZ']
+      Reflect.set(process.env, 'TZ', 'America/Chicago')
+      try {
+        ;['2025-03-15T10:30:00', '2025-01-10', '2025-07-01T00:00'].forEach(text => {
+          expect(unwrapBasesValue(makeDateValue(text))).toBe(
+            echartsNumber.parseDate(text).getTime(),
+          )
+        })
+        expect(unwrapBasesValue(makeDateValue('2025-03-15T10:30:00Z', true))).toBe(
+          Temporal.Instant.from('2025-03-15T10:30:00Z').epochMilliseconds,
+        )
+      } finally {
+        Reflect.set(process.env, 'TZ', originalTimeZone ?? 'UTC')
+      }
     })
 
     it('recursively unwraps ListValue elements', () => {

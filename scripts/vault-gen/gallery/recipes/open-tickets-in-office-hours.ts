@@ -9,10 +9,7 @@ const OPEN_HOUR = 9
 const CLOSE_HOUR = 17
 const HOURS = R.range(OPEN_HOUR, CLOSE_HOUR + 1)
 
-// Chart Kit gives note times to the dataset as UTC, so the breaks and the axis
-// labels also use UTC.
 const OFFICE_HOURS_OPTION = toYamlOption({
-  useUTC: true,
   dataset: [{ id: 'bases' }],
   tooltip: { trigger: 'axis' },
   grid: { left: 60, right: 36, top: 44, bottom: 92 },
@@ -24,8 +21,8 @@ const OFFICE_HOURS_OPTION = toYamlOption({
       formatter: '{HH}:{mm}\n{ee}',
     },
     breaks: DAYS.slice(0, -1).map(day => ({
-      start: `${FIRST_DAY.add({ days: day }).toString()}T${CLOSE_HOUR}:00:00Z`,
-      end: `${FIRST_DAY.add({ days: day + 1 }).toString()}T0${OPEN_HOUR}:00:00Z`,
+      start: `${FIRST_DAY.add({ days: day }).toString()}T${CLOSE_HOUR}:00:00`,
+      end: `${FIRST_DAY.add({ days: day + 1 }).toString()}T0${OPEN_HOUR}:00:00`,
       gap: '2%',
     })),
     breakArea: { expandOnClick: false, zigzagAmplitude: 0 },
