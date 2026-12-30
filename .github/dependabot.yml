@@ -3,7 +3,7 @@ updates:
   - package-ecosystem: 'github-actions'
     directory: '/'
     schedule:
-      interval: 'monthly'
+      interval: 'weekly'
     assignees:
       - 'mkobit'
     open-pull-requests-limit: 10
@@ -19,7 +19,7 @@ updates:
   - package-ecosystem: 'bun'
     directory: '/'
     schedule:
-      interval: 'monthly'
+      interval: 'weekly'
     assignees:
       - 'mkobit'
     open-pull-requests-limit: 10
