@@ -102,6 +102,33 @@ describe('Treemap Transformer', () => {
     }
   })
 
+  it('outlines leaf labels, also when an override changes their format', () => {
+    const option = transformDataToChartOption(
+      [{ path: 'A/B', val: 10 }],
+      'path',
+      'val',
+      'treemap',
+      {},
+    )
+    const chart = init(null, undefined, { renderer: 'svg', ssr: true, width: 600, height: 400 })
+    try {
+      chart.setOption({ ...option, animation: false })
+      chart.setOption({ series: [{ type: 'treemap', label: { formatter: '{b}: {c} GB' } }] })
+      chart.renderToSVGString()
+      const label = chart
+        .getZr()
+        .storage.getDisplayList()
+        .find(({ style }) => style['text'] === 'B: 10 GB')
+      // White on black has the highest contrast, so the outline makes the text
+      // readable on every tile color.
+      expect(String(label?.style['fill'])).toBe('#ffffff')
+      expect(String(label?.style['stroke'])).toMatch(/^rgba\(0, 0, 0, 0\.[7-9]/)
+      expect(Number(label?.style['lineWidth'])).toBeGreaterThan(0)
+    } finally {
+      chart.dispose()
+    }
+  })
+
   it("should use a transparent border instead of ECharts' hardcoded white default", () => {
     const data = [{ path: 'A/B', val: 10 }]
 
