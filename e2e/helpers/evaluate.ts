@@ -301,38 +301,55 @@ export async function getSeriesDataCount(
   )
 }
 
+// 'animating': the chart still draws at the timeout. 'missing': the requested
+// view has no chart.
+export type ChartSettleStatus = 'settled' | 'animating' | 'missing'
+
 /**
- * Waits for the active chart view's ECharts instance to fire its 'finished'
- * event -- ECharts' own signal that the current option has fully rendered,
- * including entrance/update animations. Screenshotting before this fires
- * captures whatever animation frame happened to be on-canvas at that instant,
- * which varies run-to-run even with identical, deterministically-seeded data.
+ * Waits until the requested view is active and its ECharts instance has drawn
+ * no frame for `quietMs`. ECharts triggers 'rendered' for each frame, so this
+ * includes animation, force layout steps, and a later `setOption`. The
+ * 'finished' event is not sufficient: a listener misses it if it fired earlier,
+ * and a force layout can trigger it after each layout step.
  *
- * Resolves immediately if no chart instance is found. Falls back to
- * `timeoutMs` if 'finished' never fires (e.g. it already fired before this
- * attached), so a stuck render can't hang the caller indefinitely.
+ * The view check is necessary because a reused tab can show the previous chart
+ * for a moment after `setViewState`.
+ *
+ * An effect scatter ripple never stops. `freezeRippleAfterMs` sets a ripple
+ * period so long that each ring stays at a fixed phase, then returns 'settled'.
  */
-export async function waitForChartFinished(page: Page, timeoutMs = 1_500): Promise<void> {
+export async function waitForChartSettled(
+  page: Page,
+  view: { readonly path: string; readonly viewName: string },
+  options: {
+    readonly timeoutMs?: number
+    readonly quietMs?: number
+    readonly freezeRippleAfterMs?: number
+  } = {},
+): Promise<ChartSettleStatus> {
   return evaluateObsidian(
     page,
-    (app, a: { timeoutMs: number }) => {
+    async (app, a) => {
       interface EChartsInstanceLike {
         readonly on: (event: string, handler: () => void) => void
         readonly off: (event: string, handler: () => void) => void
+        readonly getOption: () => { readonly series?: ReadonlyArray<{ readonly type?: string }> }
+        readonly setOption: (option: object) => void
       }
       interface ChartLike {
         readonly chart: EChartsInstanceLike | null
+        readonly config: { readonly name: string }
       }
 
-      const isChartView = (obj: unknown): obj is ChartLike => {
-        if (obj === null || typeof obj !== 'object') {
-          return false
-        }
-        if (!('getChartOption' in obj) || !('chart' in obj)) {
-          return false
-        }
-        return typeof obj.getChartOption === 'function' && obj.chart !== undefined
-      }
+      const isChartView = (obj: unknown): obj is ChartLike =>
+        obj !== null &&
+        typeof obj === 'object' &&
+        'getChartOption' in obj &&
+        typeof obj.getChartOption === 'function' &&
+        'chart' in obj &&
+        obj.chart !== undefined &&
+        'config' in obj &&
+        obj.config !== undefined
 
       const findChartView = (
         obj: unknown,
@@ -365,41 +382,65 @@ export async function waitForChartFinished(page: Page, timeoutMs = 1_500): Promi
         )
       }
 
-      const leaves = [app.workspace.getLeaf(false), ...app.workspace.getLeavesOfType('bases')]
-
-      const chartView = leaves.reduce<ChartLike | undefined>(
-        (found, leaf) => found ?? (leaf ? findChartView(leaf.view, 0, []) : undefined),
-        undefined,
-      )
-
-      const chart = chartView?.chart
-      if (!chart) {
-        return Promise.resolve()
+      const findRequestedChart = (): EChartsInstanceLike | null => {
+        const leaf = app.workspace.getLeaf(false)
+        if (leaf.getViewState().state?.['file'] !== a.path) {
+          return null
+        }
+        const chartView = findChartView(leaf.view, 0, [])
+        return chartView?.config.name === a.viewName ? chartView.chart : null
       }
 
-      return new Promise<void>(resolve => {
-        let settled = false
-        const onFinished = () => {
-          if (settled) {
-            return
+      let chart: EChartsInstanceLike | null = null
+      let foundAt = performance.now()
+      let lastFrame = performance.now()
+      const onRendered = () => {
+        lastFrame = performance.now()
+      }
+      const deadline = performance.now() + a.timeoutMs
+      try {
+        while (performance.now() < deadline) {
+          const current = findRequestedChart()
+          if (current !== chart) {
+            chart?.off('rendered', onRendered)
+            current?.on('rendered', onRendered)
+            chart = current
+            foundAt = performance.now()
+            lastFrame = foundAt
           }
-          settled = true
-          chart.off('finished', onFinished)
-          resolve()
-        }
-        const onTimeout = () => {
-          if (settled) {
-            return
+          if (
+            chart &&
+            a.freezeRippleAfterMs !== null &&
+            performance.now() - foundAt >= a.freezeRippleAfterMs
+          ) {
+            chart.setOption({
+              animation: false,
+              series: (chart.getOption().series ?? []).map(series =>
+                series.type === 'effectScatter'
+                  ? { type: series.type, rippleEffect: { period: 1e9 } }
+                  : {},
+              ),
+            })
+            // Hidden windows can pause requestAnimationFrame, so wait on time.
+            await new Promise(resolve => setTimeout(resolve, a.quietMs))
+            return 'settled'
           }
-          settled = true
-          chart.off('finished', onFinished)
-          resolve()
+          if (chart && performance.now() - lastFrame >= a.quietMs) {
+            return 'settled'
+          }
+          await new Promise(resolve => setTimeout(resolve, 50))
         }
-        chart.on('finished', onFinished)
-        setTimeout(onTimeout, a.timeoutMs)
-      })
+        return chart ? 'animating' : 'missing'
+      } finally {
+        chart?.off('rendered', onRendered)
+      }
     },
-    { timeoutMs },
+    {
+      ...view,
+      timeoutMs: options.timeoutMs ?? 20_000,
+      quietMs: options.quietMs ?? 300,
+      freezeRippleAfterMs: options.freezeRippleAfterMs ?? null,
+    },
   )
 }
 
@@ -585,6 +626,9 @@ export async function waitForVaultIndexed(
 export interface ScreenPosition {
   readonly pageX: number
   readonly pageY: number
+  // True while an entrance animation runs. A scatter point has its final
+  // position from the start but grows from size zero, so a pointer can miss it.
+  readonly animating: boolean
 }
 
 /**
@@ -642,6 +686,9 @@ export async function getSeriesItemScreenPosition(
         // by coincidence.
         readonly ignore?: boolean
         readonly invisible?: boolean
+        readonly parent?: GraphicElLike | null
+        readonly animators?: readonly unknown[]
+        readonly getClipPath?: () => GraphicElLike | null | undefined
         // zrender Sector shapes (sunburst's per-node piece extends
         // graphic.Sector, confirmed in
         // node_modules/echarts/lib/chart/sunburst/SunburstPiece.js) expose
@@ -812,18 +859,24 @@ export async function getSeriesItemScreenPosition(
         return null
       }
 
+      const isAnimating = (candidate: GraphicElLike): boolean =>
+        (candidate.animators?.length ?? 0) > 0 ||
+        (candidate.getClipPath?.()?.animators?.length ?? 0) > 0 ||
+        (candidate.parent ? isAnimating(candidate.parent) : false)
+
       const chartDomRect = chart.getDom().getBoundingClientRect()
       function toScreenPosition(
         localX: number,
         localY: number,
-        transform: GraphicElLike['transform'],
+        shape: GraphicElLike,
       ): ScreenPosition {
-        const [m0, m1, m2, m3, m4, m5] = transform ?? [1, 0, 0, 1, 0, 0]
+        const [m0, m1, m2, m3, m4, m5] = shape.transform ?? [1, 0, 0, 1, 0, 0]
         const globalX = m0 * localX + m2 * localY + m4
         const globalY = m1 * localX + m3 * localY + m5
         return {
           pageX: chartDomRect.left + globalX,
           pageY: chartDomRect.top + globalY,
+          animating: isAnimating(shape),
         }
       }
 
@@ -843,19 +896,19 @@ export async function getSeriesItemScreenPosition(
         return toScreenPosition(
           cx + midRadius * Math.cos(midAngle),
           cy + midRadius * Math.sin(midAngle),
-          target.transform,
+          target,
         )
       }
       if (isPolyline(target)) {
         const point = target.shape.points[a.vertexIndex ?? 0]
-        return point ? toScreenPosition(point[0], point[1], target.transform) : null
+        return point ? toScreenPosition(point[0], point[1], target) : null
       }
       if (!hasBoundingRect(target)) {
         return null
       }
 
       const rect = target.getBoundingRect()
-      return toScreenPosition(rect.x + rect.width / 2, rect.y + rect.height / 2, target.transform)
+      return toScreenPosition(rect.x + rect.width / 2, rect.y + rect.height / 2, target)
     },
     args,
   )
@@ -1127,6 +1180,7 @@ export async function waitForChartDataPoint(
         const current = await getSeriesItemScreenPosition(page, args)
         const stable =
           current !== null &&
+          !current.animating &&
           previous !== null &&
           Math.abs(current.pageX - previous.pageX) < 0.5 &&
           Math.abs(current.pageY - previous.pageY) < 0.5

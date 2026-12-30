@@ -21,7 +21,7 @@ Before you commit changes to documentation screenshots:
 2. Generate candidate docs images: `bun run docs:screenshots:docs` (or `bun run docs:screenshots:docs:headless`). Full surveys write to `.test-output/chart-types-light` / `.test-output/chart-types-dark` via `bun run docs:screenshots` / `bun run docs:screenshots:dark`.
 3. Inspect changed `.webp` images in `docs/images/chart-types/` for shapes, colors, layout, and label readability.
 4. Compare pixel differences: `bun run docs:screenshots:compare /tmp/chart-baseline docs/images/chart-types`.
-5. Keep deterministic chart differences under 1%. Ignore expected differences in `graph` (iterative physics) and `effect-scatter` (continuous ripple).
+5. Two captures of the same code are byte-identical for all chart types, also on a busy computer. Find the cause of each difference that your change does not explain.
 
 ## Dependency installation
 

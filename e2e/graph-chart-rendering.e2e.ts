@@ -13,11 +13,9 @@ interface GraphOptionLike {
 }
 
 test.describe('graph chart rendering', () => {
-  // The force layout gives each node a random start position, so the final
-  // positions are different in each run. In some runs the label of a different
-  // node covers the target node, and a pointer then hits that label and shows
-  // the tooltip of the wrong node. Address each node by its data index instead
-  // of by its position.
+  // The label of a different node can cover the target node, and a pointer then
+  // hits that label and shows the tooltip of the wrong node. Address each node by
+  // its data index instead of by its position.
   test('the tooltip of a graph node shows the name of that node', async ({
     obsidianPage: { page },
   }) => {

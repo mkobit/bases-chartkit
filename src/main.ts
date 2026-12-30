@@ -9,6 +9,7 @@ import type { BaseChartView } from './views/base-chart-view'
 import { registerChartCliHandlers } from './views/cli-handlers'
 import { ActiveChartRegistry, registerChartCommands } from './views/chart-commands'
 import { registerChartViews } from './views/register-views'
+import { installTextMeasurement } from './views/text-measure'
 
 export default class BarePlugin extends Plugin {
   public override settings: BarePluginSettings = DEFAULT_SETTINGS
@@ -32,6 +33,7 @@ export default class BarePlugin extends Plugin {
 
   override async onload() {
     await this.loadSettings()
+    installTextMeasurement()
     this.applyTheme()
     await initializeI18n()
     this.registerHoverLinkSource('bases-chartkit', {

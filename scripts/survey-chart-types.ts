@@ -18,11 +18,7 @@ import type { ViewMode } from '../shared/appearance'
 import { connectCdp } from '../e2e/cdp/client'
 import { createObsidianPage } from '../e2e/fixtures/obsidian'
 import type { ObsidianPage } from '../e2e/fixtures/obsidian'
-import {
-  evaluateObsidian,
-  waitForChartFinished,
-  waitForVaultIndexed,
-} from '../e2e/helpers/evaluate'
+import { evaluateObsidian, waitForChartSettled, waitForVaultIndexed } from '../e2e/helpers/evaluate'
 import { launchObsidianForSuite, stopObsidian, waitForCdpReady } from './run-e2e'
 
 type SurveyPage = ObsidianPage['page']
@@ -235,6 +231,10 @@ export interface CaptureResult {
 export const PER_VIEW_TIMEOUT_MS = 45_000
 export const CANVAS_MOUNT_TIMEOUT_MS = 30_000
 
+// The ripple never stops, so the survey freezes it at a fixed phase.
+const RIPPLE_CHART_TYPE = 'effect-scatter-chart'
+const RIPPLE_FREEZE_AFTER_MS = 2_000
+
 function fail(message: string): never {
   throw new Error(message)
 }
@@ -355,11 +355,19 @@ export async function captureView(
 
         await waitForCanvasPresent(page)
 
-        // Without this, the screenshot can land mid entrance-animation --
-        // the same deterministically-seeded data still renders a different
-        // frame depending on capture timing, producing spurious pixel diffs
-        // between runs (see waitForChartFinished's doc comment).
-        await waitForChartFinished(page)
+        const status = await waitForChartSettled(
+          page,
+          { path: entry.baseFile, viewName: entry.viewName },
+          entry.chartType === RIPPLE_CHART_TYPE
+            ? { freezeRippleAfterMs: RIPPLE_FREEZE_AFTER_MS }
+            : {},
+        )
+        if (status === 'missing') {
+          fail('The requested view did not show a chart')
+        }
+        if (status === 'animating') {
+          fail('The chart did not stop drawing')
+        }
 
         await captureCanvasScreenshot(page, path.join(outputDir, fileName), format)
       })(),
