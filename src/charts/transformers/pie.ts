@@ -1,7 +1,7 @@
 import type { EChartsOption, PieSeriesOption, DatasetComponentOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { getNestedValue, isRecord, safeToString } from './bases-values'
-import { getLegendEntry } from './legend'
+import { getLegendOption, resolveLegendPosition } from './legend'
 import { resolveCircularLayout } from './circular-layout'
 import { asTooltipFormatter } from './tooltip'
 import { formatValue } from './formatters'
@@ -118,8 +118,24 @@ export function createPieChartOption(
     defaultRadius: '75%',
     sideLegendRadius: '55%',
   })
-  const hasChrome =
-    Boolean(options?.legend) || Boolean(options?.title) || Boolean(options?.description)
+  const legend = getLegendOption(options)
+  const legendPosition = resolveLegendPosition(options)
+  const hasSideLegend =
+    legend !== undefined && (legendPosition === 'left' || legendPosition === 'right')
+  const hasChrome = legend !== undefined || Boolean(options?.title) || Boolean(options?.description)
+  const isHorizontalLegend = legend?.orient === 'horizontal'
+  const chartWidth = options?.containerWidth || (options?.isMobile ? 360 : 600)
+  // ECharts bounds outside labels by the pie's layout rectangle. Reserve a
+  // separate band for the legend, including its icon, padding, and a gap.
+  const sideInset = Math.min(240, Math.floor(chartWidth * (isHorizontalLegend ? 0.48 : 1 / 3)))
+  const legendPadding = 5
+  const legendGap = 12
+  const legendWidth = Math.max(0, sideInset - legendGap - 2 * legendPadding)
+  const legendItemWidth = isHorizontalLegend ? 14 : 18
+  // On the horizontal scroll axis, page buttons and the current/total text
+  // share the band with each name. Keep the name inside the scrolling area.
+  const pageLabelLength = 2 * String(normalizedData.length).length + 1
+  const pageControlsWidth = isHorizontalLegend ? 48 + 8 * pageLabelLength : 0
 
   const resolvedRadius = resolveRadius(options, circularLayout.radius)
 
@@ -130,7 +146,17 @@ export function createPieChartOption(
       itemName: 'name',
       value: 'value',
     },
-    ...(hasChrome ? { center: circularLayout.center } : {}),
+    ...(hasSideLegend
+      ? {
+          left: legendPosition === 'left' ? sideInset : 0,
+          right: legendPosition === 'right' ? sideInset : 0,
+          center: ['50%', circularLayout.center[1]],
+          label: { bleedMargin: 6 },
+          labelLine: { length: 8, length2: 8 },
+        }
+      : hasChrome
+        ? { center: circularLayout.center }
+        : {}),
     radius:
       typeof resolvedRadius === 'string' || typeof resolvedRadius === 'number'
         ? resolvedRadius
@@ -162,7 +188,23 @@ export function createPieChartOption(
         formatTooltip(param, options?.valueFormat),
       ),
     },
-    ...getLegendEntry(options),
+    ...(legend
+      ? {
+          legend: hasSideLegend
+            ? {
+                ...legend,
+                width: legendWidth,
+                padding: legendPadding,
+                itemWidth: legendItemWidth,
+                textStyle: {
+                  width: Math.max(0, legendWidth - legendItemWidth - 5 - pageControlsWidth),
+                  overflow: 'truncate',
+                },
+                tooltip: { show: true },
+              }
+            : legend,
+        }
+      : {}),
     ...(options?.theme ? { theme: options.theme } : {}),
   }
 
