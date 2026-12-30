@@ -86,6 +86,15 @@ function isStyleContextView(view: unknown): view is StyleContextView {
   )
 }
 
+interface MatrixCellTheme {
+  readonly label: { readonly color: string }
+  readonly itemStyle: { readonly borderColor: string }
+}
+
+interface MatrixHeaderTheme extends MatrixCellTheme {
+  readonly dividerLineStyle: { readonly color: string }
+}
+
 export interface ObsidianEChartsTheme {
   readonly darkMode: boolean
   readonly backgroundColor: string
@@ -140,6 +149,13 @@ export interface ObsidianEChartsTheme {
   }
   readonly grid: {
     readonly borderColor: string
+  }
+  readonly matrix: {
+    readonly x: MatrixHeaderTheme
+    readonly y: MatrixHeaderTheme
+    readonly body: MatrixCellTheme
+    readonly corner: { readonly label: { readonly color: string } }
+    readonly backgroundStyle: { readonly borderColor: string }
   }
   readonly visualMap: {
     readonly textStyle: {
@@ -337,6 +353,22 @@ export function buildEChartsThemeFromObsidian(tokens: ObsidianCssTokens): Obsidi
     },
   }
 
+  const matrixCell = {
+    label: {
+      color: textMuted,
+    },
+    itemStyle: {
+      borderColor: backgroundModifierBorder,
+    },
+  }
+
+  const matrixHeader = {
+    ...matrixCell,
+    dividerLineStyle: {
+      color: backgroundModifierBorder,
+    },
+  }
+
   return {
     darkMode,
     backgroundColor: 'transparent',
@@ -374,6 +406,20 @@ export function buildEChartsThemeFromObsidian(tokens: ObsidianCssTokens): Obsidi
     logAxis: axisCommon,
     grid: {
       borderColor: backgroundModifierBorder,
+    },
+    matrix: {
+      x: matrixHeader,
+      y: matrixHeader,
+      body: matrixCell,
+      // The corner has no border by default, so set only its text color.
+      corner: {
+        label: {
+          color: textMuted,
+        },
+      },
+      backgroundStyle: {
+        borderColor: backgroundModifierBorder,
+      },
     },
     visualMap: {
       textStyle: {
