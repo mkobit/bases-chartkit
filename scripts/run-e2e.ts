@@ -615,6 +615,15 @@ export type LaunchedObsidian = Readonly<{
     removeSignalHandlers: () => void
   }>
 
+// By default, Obsidian moves the files that a test deletes to the system trash of
+// the user. A container has no system trash, so there the files stay in the vault.
+async function deleteFilesPermanently(vaultPath: string): Promise<void> {
+  const settingsPath = path.join(vaultPath, '.obsidian', 'app.json')
+  const existing = await fs.readFile(settingsPath, 'utf8').catch(() => '{}')
+  const settings: Record<string, unknown> = JSON.parse(existing)
+  await fs.writeFile(settingsPath, JSON.stringify({ ...settings, trashOption: 'none' }))
+}
+
 /**
  * Launches an Obsidian instance configured for the specified suite.
  */
@@ -637,6 +646,7 @@ export async function launchObsidianForSuite(
     plugins: [rootDir],
   })
   await writeExampleSettings(copiedVault)
+  await deleteFilesPermanently(copiedVault)
 
   if (suite.theme !== undefined) {
     await applyViewMode(copiedVault, suite.theme)

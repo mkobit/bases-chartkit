@@ -30,6 +30,12 @@ Restore each change that a test makes.
 To run a suite with a different Obsidian version, set `OBSIDIAN_APP_VERSION` and `OBSIDIAN_INSTALLER_VERSION`.
 The scheduled workflow [e2e-latest.yml](../.github/workflows/e2e-latest.yml) sets both to `latest`.
 
+## Containers
+
+The headless suite runs in a plain Docker container that has the Electron libraries and `xvfb`.
+Start the container with `--init`, or `xvfb-run` does not start the tests.
+Use `--shm-size=2g`: with the default 64 MB of shared memory, the renderer process stops during the suite.
+
 ## Internal API types
 
 [obsidian-internal.d.ts](obsidian-internal.d.ts) augments `App` with internal members (`app.plugins`, `app.setting`, `app.internalPlugins`). Add new internal API declarations there when a test needs them.
