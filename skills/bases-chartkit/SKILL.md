@@ -1,6 +1,6 @@
 ---
 name: bases-chartkit
-description: Configure Bases Chart Kit views in Obsidian .base files and structure note frontmatter for its 36 ECharts-based chart types. Use when choosing a chart view type, writing chart view options (xAxisProp, yAxisProp, valueProp, echartsOption, etc.), or designing note properties for charts, or when the user mentions Bases Chart Kit, chart views, or ECharts in Obsidian Bases.
+description: Configure Bases Chart Kit views in Obsidian .base files and structure note frontmatter for its 37 ECharts-based chart types. Use when choosing a chart view type, writing chart view options (xAxisProp, yAxisProp, valueProp, echartsOption, etc.), or designing note properties for charts, or when the user mentions Bases Chart Kit, chart views, or ECharts in Obsidian Bases.
 ---
 
 # Bases Chart Kit
@@ -9,7 +9,7 @@ Author `.base` chart views and compatible note frontmatter for the **Bases Chart
 
 ## Scope and boundaries
 
-- **This skill owns**: Bases Chart Kit's 36 registered `type` IDs, chart view YAML config keys, expected note frontmatter shapes, value/axis formatters, `echartsOption` overrides, and the raw `echarts` view dataset contract.
+- **This skill owns**: Bases Chart Kit's 37 registered `type` IDs, chart view YAML config keys, expected note frontmatter shapes, value/axis formatters, `echartsOption` overrides, and the raw `echarts` view dataset contract.
 - **Assume `obsidian-bases`** for general `.base` YAML (`filters`, `formulas`, `properties`, `summaries`, `sort`, `limit`, `groupBy`) and built-in views (`table`, `cards`, `list`, `map`, `kanban`).
 - **Assume `obsidian-markdown`** for general note syntax (frontmatter delimiters, property types, wikilinks, tags).
 
@@ -25,6 +25,7 @@ Author `.base` chart views and compatible note frontmatter for the **Bases Chart
 3. **Escape hatches**:
    - Add `echartsOption` (JSON string or YAML mapping) to any chart view to deep-merge custom ECharts options.
    - Use `type: echarts` for full custom ECharts specs; its `dataset` must include an entry with `id: "bases"` and must not set `source` or `transform` on that entry.
+4. **Charts inside a note**: Write the same view YAML in a `base` code block, or embed one view with `![[File.base#View name]]`. Set `height` (for example `320px`) in a code block.
 
 ## Choose a chart family and open its reference
 
