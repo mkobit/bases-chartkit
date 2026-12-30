@@ -1,0 +1,73 @@
+properties:
+  note.TopSpeed:
+    displayName: Top Speed
+views:
+  - type: gauge-chart
+    name: Top ride speed
+    yAxisProp: note.TopSpeed
+    aggregation: "max"
+    minVal: 0
+    maxVal: 60
+    echartsOption: |-
+      {
+        "series": {
+          "center": [
+            "50%",
+            "66%"
+          ],
+          "radius": "96%",
+          "startAngle": 180,
+          "endAngle": 0,
+          "splitNumber": 6,
+          "itemStyle": {
+            "color": "#2f8fc4"
+          },
+          "progress": {
+            "show": true,
+            "roundCap": true,
+            "width": 18
+          },
+          "pointer": {
+            "length": "66%",
+            "width": 10
+          },
+          "axisLine": {
+            "roundCap": true,
+            "lineStyle": {
+              "width": 18
+            }
+          },
+          "axisLabel": {
+            "distance": 28
+          },
+          "title": {
+            "show": false
+          },
+          "detail": {
+            "offsetCenter": [
+              0,
+              "30%"
+            ],
+            "formatter": "{number|{value}}{unit|km/h}",
+            "rich": {
+              "number": {
+                "fontSize": 42,
+                "fontWeight": "bold"
+              },
+              "unit": {
+                "fontSize": 16,
+                "color": "#808080",
+                "padding": [
+                  0,
+                  0,
+                  -14,
+                  8
+                ]
+              }
+            }
+          }
+        }
+      }
+    filters:
+      and:
+        - file.folder == "gallery/top-ride-speed/notes"

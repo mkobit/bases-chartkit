@@ -1,0 +1,65 @@
+properties:
+  note.Temperature:
+    displayName: Temperature
+views:
+  - type: gauge-chart
+    name: Oven temperature
+    yAxisProp: note.Temperature
+    aggregation: "last"
+    minVal: 0
+    maxVal: 300
+    echartsOption: |-
+      {
+        "series": {
+          "center": [
+            "50%",
+            "62%"
+          ],
+          "radius": "88%",
+          "startAngle": 200,
+          "endAngle": -20,
+          "splitNumber": 6,
+          "itemStyle": {
+            "color": "#e2694a"
+          },
+          "pointer": {
+            "show": false
+          },
+          "progress": {
+            "show": true,
+            "width": 30
+          },
+          "axisLine": {
+            "lineStyle": {
+              "width": 30
+            }
+          },
+          "axisTick": {
+            "distance": -42,
+            "length": 6,
+            "splitNumber": 5
+          },
+          "splitLine": {
+            "distance": -48,
+            "length": 12
+          },
+          "axisLabel": {
+            "distance": -26,
+            "fontSize": 13
+          },
+          "title": {
+            "show": false
+          },
+          "detail": {
+            "offsetCenter": [
+              0,
+              "-8%"
+            ],
+            "fontSize": 44,
+            "formatter": "{value} °C"
+          }
+        }
+      }
+    filters:
+      and:
+        - file.folder == "gallery/oven-temperature/notes"

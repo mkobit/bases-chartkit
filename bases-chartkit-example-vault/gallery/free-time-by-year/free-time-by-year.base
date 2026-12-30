@@ -1,0 +1,53 @@
+properties:
+  note.Cooking:
+    displayName: Cooking
+  note.Games:
+    displayName: Games
+  note.Reading:
+    displayName: Reading
+  note.Sport:
+    displayName: Sport
+  note.Television:
+    displayName: Television
+  note.Year:
+    displayName: Year
+views:
+  - type: radar-chart
+    name: Free time by year
+    xAxisProp: note.Year
+    metricProps: note.Television, note.Reading, note.Sport, note.Cooking, note.Games
+    showLegend: true
+    echartsOption: |-
+      {
+        "visualMap": {
+          "type": "continuous",
+          "show": false,
+          "dimension": 4,
+          "min": 30,
+          "max": 185,
+          "inRange": {
+            "color": [
+              "#f0c27a",
+              "#d9643a",
+              "#7a1f4f"
+            ]
+          }
+        },
+        "legend": {
+          "type": "scroll"
+        },
+        "series": {
+          "symbol": "none",
+          "emphasis": {
+            "lineStyle": {
+              "width": 4
+            },
+            "areaStyle": {
+              "opacity": 0.3
+            }
+          }
+        }
+      }
+    filters:
+      and:
+        - file.folder == "gallery/free-time-by-year/notes"

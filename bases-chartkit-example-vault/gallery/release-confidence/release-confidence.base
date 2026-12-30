@@ -1,0 +1,174 @@
+views:
+  - type: echarts
+    name: Release confidence
+    echartsOption: |-
+      dataset:
+        - id: bases
+        - id: tests
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Area
+              =: Tests
+        - id: docs
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Area
+              =: Docs
+        - id: reviews
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Area
+              =: Reviews
+      tooltip:
+        trigger: item
+      series:
+        - type: gauge
+          name: Tests
+          datasetId: tests
+          center:
+            - 50%
+            - 46%
+          radius: 80%
+          itemStyle:
+            color: "#2f6db5"
+          anchor:
+            show: true
+            showAbove: true
+            size: 16
+            itemStyle:
+              color: "#808080"
+              borderWidth: 0
+          pointer:
+            length: 74%
+            width: 7
+          axisLine:
+            show: true
+            roundCap: true
+            lineStyle:
+              width: 10
+          axisTick:
+            show: true
+          splitLine:
+            show: true
+          axisLabel:
+            show: true
+          title:
+            show: false
+          detail:
+            offsetCenter:
+              - -60%
+              - 108%
+            fontSize: 14
+            color: "#ffffff"
+            backgroundColor: "#2f6db5"
+            borderRadius: 3
+            padding:
+              - 4
+              - 8
+            formatter: Tests {value}%
+          dimensions:
+            - note.Confidence
+            - note.Area
+        - type: gauge
+          name: Docs
+          datasetId: docs
+          center:
+            - 50%
+            - 46%
+          radius: 80%
+          itemStyle:
+            color: "#c0752a"
+          anchor:
+            show: true
+            showAbove: true
+            size: 16
+            itemStyle:
+              color: "#808080"
+              borderWidth: 0
+          pointer:
+            length: 64%
+            width: 7
+          axisLine:
+            show: false
+            roundCap: true
+            lineStyle:
+              width: 10
+          axisTick:
+            show: false
+          splitLine:
+            show: false
+          axisLabel:
+            show: false
+          title:
+            show: false
+          detail:
+            offsetCenter:
+              - 0%
+              - 108%
+            fontSize: 14
+            color: "#ffffff"
+            backgroundColor: "#c0752a"
+            borderRadius: 3
+            padding:
+              - 4
+              - 8
+            formatter: Docs {value}%
+          dimensions:
+            - note.Confidence
+            - note.Area
+        - type: gauge
+          name: Reviews
+          datasetId: reviews
+          center:
+            - 50%
+            - 46%
+          radius: 80%
+          itemStyle:
+            color: "#2a7f76"
+          anchor:
+            show: true
+            showAbove: true
+            size: 16
+            itemStyle:
+              color: "#808080"
+              borderWidth: 0
+          pointer:
+            length: 54%
+            width: 7
+          axisLine:
+            show: false
+            roundCap: true
+            lineStyle:
+              width: 10
+          axisTick:
+            show: false
+          splitLine:
+            show: false
+          axisLabel:
+            show: false
+          title:
+            show: false
+          detail:
+            offsetCenter:
+              - 60%
+              - 108%
+            fontSize: 14
+            color: "#ffffff"
+            backgroundColor: "#2a7f76"
+            borderRadius: 3
+            padding:
+              - 4
+              - 8
+            formatter: Reviews {value}%
+          dimensions:
+            - note.Confidence
+            - note.Area
+    filters:
+      and:
+        - file.folder == "gallery/release-confidence/notes"
