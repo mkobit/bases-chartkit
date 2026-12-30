@@ -3,6 +3,8 @@ import {
   asOptionLike,
   evaluateObsidian,
   getChartOption,
+  getItemValue,
+  type DataItemLike,
   hoverChartDataPointAndGetTooltip,
   waitForVaultIndexed,
   VAULT_INDEXED_POLL_TIMEOUT_MS,
@@ -11,7 +13,7 @@ import {
 interface HistogramSeriesLike {
   readonly type?: string
   readonly name?: string
-  readonly data?: readonly number[]
+  readonly data?: ReadonlyArray<DataItemLike<number>>
 }
 
 interface CategoryAxisLike {
@@ -79,7 +81,7 @@ test.describe('histogram chart rendering', () => {
     const seriesIndex = option.series.findIndex(s => s.type === 'bar')
     const histogramSeries = option.series[seriesIndex]
     const xAxis = Array.isArray(option.xAxis) ? option.xAxis[0] : option.xAxis
-    const counts = histogramSeries?.data ?? []
+    const counts = (histogramSeries?.data ?? []).map(getItemValue)
 
     const dataIndex = counts.reduce(
       (maxIdx, count, idx) => (count > (counts[maxIdx] ?? -Infinity) ? idx : maxIdx),
