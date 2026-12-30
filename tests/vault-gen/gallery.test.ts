@@ -97,7 +97,17 @@ describe('gallery vault generation', () => {
 
   test('gives each gallery view a stable path and screenshot name, and valid YAML', async () => {
     await withTempDir(async dir => {
-      const categories = ['line', 'bar', 'candlestick', 'dataset', 'map', 'pie', 'sankey']
+      const categories = [
+        'line',
+        'bar',
+        'candlestick',
+        'dataset',
+        'map',
+        'matrix',
+        'pie',
+        'sankey',
+        'treemap',
+      ]
       expect(
         await generate(...categories.flatMap(id => ['--category', id]), '--out-dir', dir),
       ).toBe(0)
@@ -118,6 +128,11 @@ describe('gallery vault generation', () => {
           'line-chart',
           'gallery/daily-reading/daily-reading.base',
           'gallery-daily-reading--daily-reading-time.webp',
+        ],
+        [
+          'echarts',
+          'gallery/habit-correlation/habit-correlation.base',
+          'gallery-habit-correlation--habit-correlation.webp',
         ],
         [
           'map-chart',
@@ -158,6 +173,11 @@ describe('gallery vault generation', () => {
           'echarts',
           'gallery/spending-by-year/spending-by-year.base',
           'gallery-spending-by-year--spending-by-year.webp',
+        ],
+        [
+          'treemap-chart',
+          'gallery/storage-by-folder/storage-by-folder.base',
+          'gallery-storage-by-folder--storage-by-folder.webp',
         ],
         [
           'echarts',

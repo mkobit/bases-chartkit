@@ -1,0 +1,42 @@
+views:
+  - type: echarts
+    name: Habit correlation
+    echartsOption: |-
+      dataset:
+        - id: bases
+      matrix:
+        left: 96
+        right: 24
+        top: 56
+        bottom: 88
+        x:
+          data: ['Sleep', 'Movement', 'Reading', 'Planning', 'Hydration', 'Focus']
+        y:
+          data: ['Sleep', 'Movement', 'Reading', 'Planning', 'Hydration', 'Focus']
+      tooltip:
+        trigger: item
+      visualMap:
+        type: continuous
+        min: -1
+        max: 1
+        dimension: note.Correlation
+        calculable: true
+        orient: horizontal
+        left: center
+        bottom: 8
+        inRange:
+          color: ['#2166ac', '#f7f7f7', '#b2182b']
+      series:
+        - type: heatmap
+          coordinateSystem: matrix
+          datasetId: bases
+          label: { show: true, formatter: '{@note.Correlation}', color: '#182437', backgroundColor: '#fff', borderRadius: 3, padding: [2, 4] }
+          itemStyle: { borderColor: '#ffffff', borderWidth: 1 }
+          encode:
+            x: note.HabitX
+            y: note.HabitY
+            value: note.Correlation
+            tooltip: [note.HabitX, note.HabitY, note.Correlation]
+    filters:
+      and:
+        - file.folder == "gallery/habit-correlation/notes"
