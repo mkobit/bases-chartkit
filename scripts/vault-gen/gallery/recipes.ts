@@ -6,6 +6,7 @@ import { habitCorrelation } from './recipes/habit-correlation'
 import { libraryVisits } from './recipes/library-visits'
 import { monthlyCosts } from './recipes/monthly-costs'
 import { priceAndVolume } from './recipes/price-and-volume'
+import { projectTopicLinks } from './recipes/project-topic-links'
 import { readingByFormat } from './recipes/reading-by-format'
 import { roomTemperatureLimits } from './recipes/room-temperature-limits'
 import { scheduledHours } from './recipes/scheduled-hours'
@@ -23,6 +24,7 @@ export const galleryRecipes: readonly GalleryRecipe[] = [
   libraryVisits,
   monthlyCosts,
   priceAndVolume,
+  projectTopicLinks,
   readingByFormat,
   roomTemperatureLimits,
   scheduledHours,
