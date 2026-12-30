@@ -37,7 +37,8 @@ export interface MapTooltipParam {
 }
 
 export function formatMapTooltip(param: MapTooltipParam, valueFormat: string): string {
-  const rawValue = isRecord(param.value) && 'value' in param.value ? param.value.value : param.value
+  const rawValue =
+    isRecord(param.value) && 'value' in param.value ? param.value['value'] : param.value
   return rawValue !== undefined && rawValue !== null && !Number.isNaN(Number(rawValue))
     ? `${param.name} : ${formatValue(rawValue, valueFormat)}`
     : param.name

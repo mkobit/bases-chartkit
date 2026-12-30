@@ -90,7 +90,7 @@ function fail(message: string): never {
  * Reads and validates the Chrome DevTools Protocol port from environment variables.
  */
 export function getCdpPort(env: NodeJS.ProcessEnv = process.env): number {
-  const rawPort = env.OBSIDIAN_CDP_PORT
+  const rawPort = env['OBSIDIAN_CDP_PORT']
   if (rawPort === undefined || rawPort.trim() === '') {
     fail('OBSIDIAN_CDP_PORT environment variable is missing')
   }

@@ -41,7 +41,7 @@ export interface PieTooltipParam {
 }
 
 function isPieDataRow(val: unknown): val is PieDataPoint {
-  return isRecord(val) && typeof val.value === 'number'
+  return isRecord(val) && typeof val['value'] === 'number'
 }
 
 // The default tooltip (no formatter) shows only "name: value" -- for

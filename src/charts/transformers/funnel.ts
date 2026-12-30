@@ -24,7 +24,8 @@ export interface FunnelTooltipParam {
 }
 
 export function formatTooltip(param: FunnelTooltipParam, valueFormat: string): string {
-  const rawValue = isRecord(param.value) && 'value' in param.value ? param.value.value : param.value
+  const rawValue =
+    isRecord(param.value) && 'value' in param.value ? param.value['value'] : param.value
   const formatted = formatValue(rawValue, valueFormat)
   return `${param.name} : ${formatted}`
 }

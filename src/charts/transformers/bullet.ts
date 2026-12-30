@@ -165,8 +165,8 @@ export function createBulletChartOption(
       readonly style: Readonly<{ readonly fill: string }>
     }> | null => {
       const encode: Readonly<Record<string, readonly number[]>> | undefined = params.encode
-      const xDim = encode?.x?.[0] ?? 0
-      const yDim = encode?.y?.[0] ?? 1
+      const xDim = encode?.['x']?.[0] ?? 0
+      const yDim = encode?.['y']?.[0] ?? 1
       const xVal = api.value(xDim)
       const yVal = api.value(yDim)
       const targetVal = flipAxis ? xVal : yVal

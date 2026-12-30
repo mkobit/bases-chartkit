@@ -48,7 +48,7 @@ function extractLegendSelected(legend: unknown): Readonly<Record<string, boolean
   const entries = Array.isArray(legend) ? legend : legend ? [legend] : []
   const firstWithSelected = entries.find(
     (entry): entry is { readonly selected: Record<string, unknown> } =>
-      isRecord(entry) && isRecord(entry.selected),
+      isRecord(entry) && isRecord(entry['selected']),
   )
   if (!firstWithSelected) {
     return undefined
@@ -62,20 +62,20 @@ function extractDataZoomWindow(entry: unknown): DataZoomWindow | undefined {
     return undefined
   }
   if (
-    typeof entry.start === 'number' &&
-    Number.isFinite(entry.start) &&
-    typeof entry.end === 'number' &&
-    Number.isFinite(entry.end)
+    typeof entry['start'] === 'number' &&
+    Number.isFinite(entry['start']) &&
+    typeof entry['end'] === 'number' &&
+    Number.isFinite(entry['end'])
   ) {
-    return { start: entry.start, end: entry.end }
+    return { start: entry['start'], end: entry['end'] }
   }
   const startValue =
-    typeof entry.startValue === 'number' || typeof entry.startValue === 'string'
-      ? entry.startValue
+    typeof entry['startValue'] === 'number' || typeof entry['startValue'] === 'string'
+      ? entry['startValue']
       : undefined
   const endValue =
-    typeof entry.endValue === 'number' || typeof entry.endValue === 'string'
-      ? entry.endValue
+    typeof entry['endValue'] === 'number' || typeof entry['endValue'] === 'string'
+      ? entry['endValue']
       : undefined
   if (startValue !== undefined && endValue !== undefined) {
     return { startValue, endValue }
@@ -100,7 +100,7 @@ function mergeLegendSelection(
         ? {
             ...entry,
             selected: {
-              ...toBooleanRecord(entry.selected),
+              ...toBooleanRecord(entry['selected']),
               ...preservedSelected,
             },
           }
@@ -111,7 +111,7 @@ function mergeLegendSelection(
     return {
       ...nextLegend,
       selected: {
-        ...toBooleanRecord(nextLegend.selected),
+        ...toBooleanRecord(nextLegend['selected']),
         ...preservedSelected,
       },
     }
@@ -149,8 +149,8 @@ export function preserveChartInteractionState(
     return { ...nextOption }
   }
 
-  const preservedSelected = extractLegendSelected(currentOption.legend)
-  const preservedZoomWindows = extractDataZoomWindows(currentOption.dataZoom)
+  const preservedSelected = extractLegendSelected(currentOption['legend'])
+  const preservedZoomWindows = extractDataZoomWindows(currentOption['dataZoom'])
 
   return {
     ...nextOption,

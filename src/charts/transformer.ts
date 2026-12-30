@@ -201,12 +201,12 @@ function applyTitleOption(
 
   if (isRecord(rawOption.title)) {
     const text =
-      typeof rawOption.title.text === 'string' && rawOption.title.text.length > 0
-        ? rawOption.title.text
+      typeof rawOption.title['text'] === 'string' && rawOption.title['text'].length > 0
+        ? rawOption.title['text']
         : titleOpt.text
     const subtext =
-      typeof rawOption.title.subtext === 'string' && rawOption.title.subtext.length > 0
-        ? rawOption.title.subtext
+      typeof rawOption.title['subtext'] === 'string' && rawOption.title['subtext'].length > 0
+        ? rawOption.title['subtext']
         : titleOpt.subtext
     return {
       ...rawOption,
@@ -235,7 +235,7 @@ function applyTopLegendGridOffset(
   }
 
   if (isRecord(option.grid)) {
-    if (option.grid.top !== undefined) {
+    if (option.grid['top'] !== undefined) {
       return option
     }
     return {
