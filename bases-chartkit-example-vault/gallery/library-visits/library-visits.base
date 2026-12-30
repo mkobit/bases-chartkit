@@ -1,0 +1,34 @@
+properties:
+  note.District:
+    displayName: District
+  note.Visits:
+    displayName: Visits
+views:
+  - type: map-chart
+    name: Library visits by district
+    regionProp: note.District
+    valueProp: note.Visits
+    mapFile: "gallery/library-visits/assets/districts.geo.json"
+    visualMapColor: "#deebf7,#9ecae1,#4292c6,#08519c"
+    valueFormat: "compact"
+    description: "Gray districts have no visit data"
+    echartsOption: |-
+      {
+        "series": [
+          {
+            "aspectScale": 1,
+            "layoutCenter": [
+              "50%",
+              "47%"
+            ],
+            "layoutSize": "75%",
+            "itemStyle": {
+              "areaColor": "#999999",
+              "borderColor": "#6b7280"
+            }
+          }
+        ]
+      }
+    filters:
+      and:
+        - file.folder == "gallery/library-visits/notes"
