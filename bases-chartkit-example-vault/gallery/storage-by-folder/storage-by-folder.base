@@ -1,0 +1,37 @@
+properties:
+  note.Path:
+    displayName: Path
+  note.StorageGB:
+    displayName: Storage GB
+views:
+  - type: treemap-chart
+    name: Storage by folder
+    xAxisProp: note.Path
+    valueProp: note.StorageGB
+    echartsOption: |-
+      {
+        "series": [
+          {
+            "upperLabel": {
+              "show": true,
+              "height": 32,
+              "formatter": "{b}",
+              "fontSize": 12,
+              "fontWeight": "bold"
+            },
+            "label": {
+              "show": true,
+              "formatter": "{b}\n{c} GB",
+              "fontSize": 11,
+              "overflow": "break",
+              "padding": [
+                3,
+                4
+              ]
+            }
+          }
+        ]
+      }
+    filters:
+      and:
+        - file.folder == "gallery/storage-by-folder/notes"
