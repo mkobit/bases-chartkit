@@ -52,11 +52,11 @@ test.describe('sankey chart rendering', () => {
   // graph") on any source/target cycle -- a single bad row in the underlying
   // Bases data used to silently break the whole chart with no user-facing
   // error. SankeyChartView now detects a cycle before handing links to
-  // ECharts and clears the chart with a Notice instead of crashing.
+  // ECharts and shows an error in the view instead of the chart.
   // Fixture notes are created at runtime (rather than committed to the
   // example vault) so the showcase vault never ships intentionally-cyclic
   // data alongside its documented, visually-verified examples.
-  test('cyclic source/target data shows a Notice and clears the chart instead of crashing', async ({
+  test('cyclic source/target data shows an inline message until the cycle is removed', async ({
     obsidianPage: { page },
   }) => {
     await evaluateObsidian(page, async app => {
@@ -108,16 +108,29 @@ test.describe('sankey chart rendering', () => {
       })
     })
 
-    const cycleNotice = page.locator('.notice', { hasText: 'cycle' })
-    await expect(cycleNotice).toBeVisible({ timeout: VAULT_INDEXED_POLL_TIMEOUT_MS })
+    const cycleError = page.locator('.bases-echarts-error', { hasText: 'cycle' })
+    await expect(cycleError).toBeVisible({ timeout: VAULT_INDEXED_POLL_TIMEOUT_MS })
+    expect(await getChartOption(page)).toBeNull()
 
-    // chart.clear() (the base view's empty-state path for a null
-    // getChartOption) resets ECharts to no series at all, not a sankey
-    // series with empty arrays -- assert on that directly rather than
-    // defaulting through optional chaining, which would pass even if
-    // `series` were missing for an unrelated reason.
-    const option = asOptionLike<SankeyOptionLike>(await getChartOption(page))
-    expect(option?.series ?? []).toHaveLength(0)
+    // Y -> Z removes the cycle.
+    await evaluateObsidian(page, async app => {
+      const file = app.vault.getFileByPath('sankey-cycle-regression/notes/B.md')
+      if (!file) {
+        throw new Error('expected the cyclic Sankey note')
+      }
+      await app.vault.process(file, text => text.replace('Target: "X"', 'Target: "Z"'))
+    })
+
+    await expect
+      .poll(
+        async () => {
+          const option = asOptionLike<SankeyOptionLike>(await getChartOption(page))
+          return option?.series?.[0]?.data?.map(node => node.name) ?? []
+        },
+        { timeout: 15_000 },
+      )
+      .toEqual(['X', 'Y', 'Z'])
+    expect(await cycleError.isVisible()).toBe(false)
   })
 
   // Regression coverage for bck-44j: SankeyView.js renders one discrete

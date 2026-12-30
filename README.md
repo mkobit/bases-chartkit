@@ -127,7 +127,7 @@ To add custom themes, paste theme JSON from the [ECharts Theme Builder](https://
 
 - **Malformed `echartsOption` on preset views**: Preset views show an Obsidian notice for invalid JSON or non-object `echartsOption` values. The chart still renders with the base option so the view stays usable. The generic `echarts` view shows YAML parse, dataset, and render errors directly inside the view.
 - **`map-chart` GeoJSON requirement**: `map-chart` requires a valid GeoJSON file in your vault specified by `mapFile`, and region values in `regionProp` must match the feature names in that file.
-- **`sankey-chart` cycle rejection**: `sankey-chart` requires a directed acyclic graph (DAG). Self-links are dropped automatically, and cycles (such as A → B → A) prevent the chart from rendering and show an error notice.
+- **`sankey-chart` cycle rejection**: `sankey-chart` requires a directed acyclic graph (DAG). Self-links are dropped automatically, and cycles (such as A → B → A) prevent the chart from rendering. The view shows an error message until you remove the cycle.
 - **`combo-chart` duplicate categories**: When multiple rows share the same X-axis category within a series (or overlay), `combo-chart` uses the first matching row instead of aggregating values.
 
 ## AI agent skill
