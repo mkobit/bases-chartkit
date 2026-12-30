@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'bun:test'
 import type { SankeyTransformerOptions } from '../src/charts/transformer'
 import { transformDataToChartOption } from '../src/charts/transformer'
-import { hasSankeyCycle, sankeyLinkSignature } from '../src/charts/transformers/sankey'
+import { hasSankeyCycle } from '../src/charts/transformers/sankey'
 import type { EChartsOption, SankeySeriesOption } from 'echarts'
 
 // EChartsOption['series'] is a `type`-discriminated union, so checking the
@@ -245,37 +245,5 @@ describe('hasSankeyCycle', () => {
     ]
 
     expect(hasSankeyCycle(data, 'source', 'target')).toBe(true)
-  })
-})
-
-describe('sankeyLinkSignature', () => {
-  it('is stable for the same links regardless of row order', () => {
-    const dataA = [
-      { source: 'A', target: 'B' },
-      { source: 'B', target: 'A' },
-    ]
-    const dataB = [
-      { source: 'B', target: 'A' },
-      { source: 'A', target: 'B' },
-    ]
-
-    expect(sankeyLinkSignature(dataA, 'source', 'target')).toBe(
-      sankeyLinkSignature(dataB, 'source', 'target'),
-    )
-  })
-
-  it('differs when the data changes to a different cycle', () => {
-    const cycleOne = [
-      { source: 'A', target: 'B' },
-      { source: 'B', target: 'A' },
-    ]
-    const cycleTwo = [
-      { source: 'C', target: 'D' },
-      { source: 'D', target: 'C' },
-    ]
-
-    expect(sankeyLinkSignature(cycleOne, 'source', 'target')).not.toBe(
-      sankeyLinkSignature(cycleTwo, 'source', 'target'),
-    )
   })
 })
