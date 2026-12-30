@@ -1,9 +1,7 @@
-import type { BasesOptions } from 'obsidian'
 import { BaseChartView } from './base-chart-view'
 import { transformDataToChartOption } from '../charts/transformer'
 import type { EChartsOption } from 'echarts'
 import type { BasesData } from '../charts/transformers/base'
-import { t } from '../lang/text'
 
 export class AreaChartView extends BaseChartView {
   readonly type = 'area-chart'
@@ -29,27 +27,5 @@ export class AreaChartView extends BaseChartView {
       areaStyle,
       seriesProp: typeof seriesProp === 'string' ? seriesProp : undefined,
     })
-  }
-
-  static getViewOptions(): BasesOptions[] {
-    return [
-      ...BaseChartView.getCommonViewOptions(),
-      ...BaseChartView.getAxisViewOptions(),
-      {
-        displayName: t('views.area.smooth'),
-        type: 'toggle',
-        key: 'smooth',
-      },
-      {
-        displayName: t('views.area.show_symbol'),
-        type: 'toggle',
-        key: 'showSymbol',
-      },
-      {
-        displayName: t('views.area.stack'),
-        type: 'toggle',
-        key: 'stack',
-      },
-    ]
   }
 }

@@ -1,9 +1,7 @@
-import type { BasesOptions } from 'obsidian'
 import { BaseChartView } from './base-chart-view'
 import { transformDataToChartOption } from '../charts/transformer'
 import type { EChartsOption } from 'echarts'
 import type { BasesData } from '../charts/transformers/base'
-import { t } from '../lang/text'
 
 export class ScatterChartView extends BaseChartView {
   readonly type = 'scatter-chart'
@@ -24,19 +22,5 @@ export class ScatterChartView extends BaseChartView {
       sizeLabel: this.getPropDisplayName(BaseChartView.SIZE_PROP_KEY),
       ...this.getVisualMapTransformerOptions(),
     })
-  }
-
-  static getViewOptions(): BasesOptions[] {
-    return [
-      ...BaseChartView.getCommonViewOptions(),
-      ...BaseChartView.getAxisViewOptions().filter(opt => opt.key !== BaseChartView.FLIP_AXIS_KEY),
-      {
-        displayName: t('views.scatter.size_prop'),
-        type: 'property',
-        key: BaseChartView.SIZE_PROP_KEY,
-        placeholder: t('views.scatter.size_prop_placeholder'),
-      },
-      ...BaseChartView.getVisualMapViewOptions(),
-    ]
   }
 }

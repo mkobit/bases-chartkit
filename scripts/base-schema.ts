@@ -1,81 +1,58 @@
-import type { BasesOptions } from 'obsidian'
-
-export interface SchemaView {
-  readonly type: string
-  readonly name: string
-  readonly options: readonly BasesOptions[]
-}
+import { z } from 'zod'
+import type { ViewOption } from '../src/views/options/view-option'
+import { VIEW_OPTIONS } from '../src/views/options/view-options'
 
 type JsonSchema = Readonly<Record<string, unknown>>
 
-const OPTION_SCHEMAS: Readonly<Record<string, JsonSchema>> = {
-  echartsOption: { type: ['string', 'object'] },
+function describeOption(option: ViewOption): JsonSchema {
+  const { $schema: _dialect, ...schema } = z.toJSONSchema(option.schema, {
+    io: 'input',
+    target: 'draft-7',
+    unrepresentable: 'any',
+  })
+  // Zod drops the default value of a schema that converts its input.
+  const { default: defaultValue } = option.schema.meta() ?? {}
+  return defaultValue === undefined ? schema : { ...schema, default: defaultValue }
 }
 
-function describeOption(option: BasesOptions): JsonSchema {
-  const placeholder =
-    'placeholder' in option && option.placeholder !== undefined ? ` (${option.placeholder})` : ''
-  const description = `${option.displayName}${placeholder}`
-  switch (option.type) {
-    case 'toggle':
-      return { type: 'boolean', description }
-    case 'dropdown':
-      // A theme can also be a custom theme from the plugin settings.
-      return option.key === 'theme'
-        ? { type: 'string', description }
-        : { enum: Object.keys(option.options), description }
-    case 'slider':
-      return { type: 'number', description }
-    case 'property':
-      return {
-        type: 'string',
-        description: `${description}. Use a property ID, such as note.Amount.`,
-      }
-    default:
-      return { ...(OPTION_SCHEMAS[option.key] ?? { type: ['string', 'number'] }), description }
+type OptionDefinitions = ReadonlyMap<ViewOption, string>
+
+/** Gives a name to each option that more than one view uses. */
+function nameDefinitions(options: readonly ViewOption[]): OptionDefinitions {
+  const shared = [...new Set(options)].filter(
+    option => options.indexOf(option) !== options.lastIndexOf(option),
+  )
+  return new Map(
+    shared.map((option, index) => {
+      const count = shared.slice(0, index).filter(({ key }) => key === option.key).length
+      return [option, count === 0 ? option.key : `${option.key}-${count + 1}`]
+    }),
+  )
+}
+
+function describeView(options: readonly ViewOption[], definitions: OptionDefinitions): JsonSchema {
+  const required = options.filter(({ isRequired }) => isRequired).map(({ key }) => key)
+  return {
+    ...(required.length > 0 ? { required } : {}),
+    properties: Object.fromEntries(
+      options.map(option => {
+        const name = definitions.get(option)
+        return [
+          option.key,
+          name === undefined ? describeOption(option) : { $ref: `#/definitions/${name}` },
+        ]
+      }),
+    ),
   }
-}
-
-interface OptionDefinition {
-  readonly name: string
-  readonly schema: JsonSchema
-}
-
-type OptionDefinitions = ReadonlyMap<string, OptionDefinition>
-
-function getOptionId(option: BasesOptions): string {
-  return JSON.stringify([option.key, describeOption(option)])
-}
-
-/** Gives one name to each different option, such as `title` or `valueProp-2`. */
-function nameDefinitions(views: readonly SchemaView[]): OptionDefinitions {
-  const definitions = new Map<string, OptionDefinition>()
-  const counts = new Map<string, number>()
-  views
-    .flatMap(view => view.options)
-    .forEach(option => {
-      const id = getOptionId(option)
-      if (!definitions.has(id)) {
-        const count = (counts.get(option.key) ?? 0) + 1
-        counts.set(option.key, count)
-        const name = count === 1 ? option.key : `${option.key}-${count}`
-        definitions.set(id, { name, schema: describeOption(option) })
-      }
-    })
-  return definitions
-}
-
-function referToOption(option: BasesOptions, definitions: OptionDefinitions): JsonSchema {
-  return { $ref: `#/definitions/${definitions.get(getOptionId(option))?.name ?? option.key}` }
 }
 
 /**
  * Makes a JSON Schema for the chart views of a `.base` file. The schema accepts
  * the keys of Obsidian, and the views of other plugins, without a check.
  */
-export function buildBaseSchema(views: readonly SchemaView[]): JsonSchema {
-  const sorted = views.toSorted((a, b) => a.type.localeCompare(b.type))
-  const definitions = nameDefinitions(sorted)
+export function buildBaseSchema(): JsonSchema {
+  const views = Object.entries(VIEW_OPTIONS)
+  const definitions = nameDefinitions(views.flatMap(([, options]) => options))
   return {
     $schema: 'http://json-schema.org/draft-07/schema#',
     title: 'Obsidian base with Bases Chart Kit views',
@@ -89,28 +66,23 @@ export function buildBaseSchema(views: readonly SchemaView[]): JsonSchema {
           properties: {
             type: {
               description: 'View type',
-              anyOf: [{ enum: sorted.map(view => view.type) }, { type: 'string' }],
+              anyOf: [{ enum: Object.keys(VIEW_OPTIONS) }, { type: 'string' }],
             },
             name: { type: 'string', description: 'View name' },
           },
-          allOf: sorted.map(view => ({
-            if: { properties: { type: { const: view.type } } },
-            then: {
-              title: view.name,
-              properties: Object.fromEntries(
-                view.options.map(option => [option.key, referToOption(option, definitions)]),
-              ),
-            },
+          allOf: views.map(([type, options]) => ({
+            if: { properties: { type: { const: type } } },
+            then: describeView(options, definitions),
           })),
         },
       },
     },
     definitions: Object.fromEntries(
-      Array.from(definitions.values(), ({ name, schema }) => [name, schema]),
+      Array.from(definitions, ([option, name]) => [name, describeOption(option)]),
     ),
   }
 }
 
-export function formatBaseSchema(views: readonly SchemaView[]): string {
-  return `${JSON.stringify(buildBaseSchema(views), null, 2)}\n`
+export function formatBaseSchema(): string {
+  return `${JSON.stringify(buildBaseSchema(), null, 2)}\n`
 }

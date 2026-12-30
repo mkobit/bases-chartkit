@@ -1,17 +1,9 @@
-import type { BasesOptions } from 'obsidian'
 import { BaseChartView } from './base-chart-view'
 import { transformDataToChartOption } from '../charts/transformer'
 import type { EChartsOption } from 'echarts'
 import type { BasesData } from '../charts/transformers/base'
-import { t } from '../lang/text'
 
 export class SunburstChartView extends BaseChartView {
-  protected override getRequiredChartOptions(): Readonly<Record<string, string>> {
-    return {
-      [BaseChartView.X_AXIS_PROP_KEY]: t('views.sunburst.path_prop'),
-    }
-  }
-
   readonly type = 'sunburst-chart'
   getViewType(): string {
     return 'sunburst-chart'
@@ -23,24 +15,6 @@ export class SunburstChartView extends BaseChartView {
 
   getIcon(): string {
     return 'disc'
-  }
-
-  static getViewOptions(): BasesOptions[] {
-    return [
-      {
-        displayName: t('views.sunburst.path_prop'),
-        type: 'property',
-        key: BaseChartView.X_AXIS_PROP_KEY,
-        placeholder: t('views.sunburst.path_placeholder'),
-      },
-      {
-        displayName: t('views.sunburst.value_prop'),
-        type: 'property',
-        key: BaseChartView.VALUE_PROP_KEY,
-        placeholder: t('views.sunburst.value_placeholder'),
-      },
-      ...BaseChartView.getStyleViewOptions(),
-    ]
   }
 
   protected getChartOption(data: BasesData): EChartsOption | null {

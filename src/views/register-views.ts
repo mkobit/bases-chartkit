@@ -4,7 +4,6 @@ import type { RegisteredChartViewType } from '../charts/registered-views'
 import { t } from '../lang/text'
 import { AreaChartView } from './area-chart-view'
 import { BarChartView } from './bar-chart-view'
-import { BaseChartView } from './base-chart-view'
 import { BoxplotChartView } from './boxplot-chart-view'
 import { BubbleChartView } from './bubble-chart-view'
 import { BulletChartView } from './bullet-chart-view'
@@ -40,10 +39,10 @@ import { ThemeRiverChartView } from './theme-river-chart-view'
 import { TreeChartView } from './tree-chart-view'
 import { TreemapChartView } from './treemap-chart-view'
 import { WaterfallChartView } from './waterfall-chart-view'
+import { makeViewControls } from './options/view-options'
 
 interface ChartViewConstructor {
   new (controller: QueryController, containerEl: HTMLElement, plugin: BarePlugin): BasesView
-  getViewOptions: () => BasesOptions[]
 }
 
 export interface ChartViewRegistration {
@@ -59,31 +58,12 @@ export interface ChartViewRegistration {
   readonly options: (plugin?: BarePlugin) => BasesOptions[]
 }
 
-function withPluginThemeOptions(
-  options: readonly BasesOptions[],
-  plugin?: BarePlugin,
-): BasesOptions[] {
-  const [themeHostOption] = BaseChartView.getHostViewOptions(plugin)
-  if (!themeHostOption || themeHostOption.type !== 'dropdown') {
-    return [...options]
-  }
-
-  const hasThemeOption = options.some(
-    option => option.key === BaseChartView.THEME_KEY && option.type === 'dropdown',
-  )
-
-  if (!hasThemeOption) {
-    return [themeHostOption, ...options]
-  }
-
-  return options.map(option =>
-    option.key === BaseChartView.THEME_KEY && option.type === 'dropdown'
-      ? {
-          ...option,
-          options: themeHostOption.options,
-        }
-      : option,
-  )
+function makeOptions(type: RegisteredChartViewType): ChartViewRegistration['options'] {
+  return plugin =>
+    makeViewControls(
+      type,
+      plugin?.settings.customThemes.map(({ name }) => name),
+    )
 }
 
 function standardView(
@@ -97,7 +77,7 @@ function standardView(
     getName,
     icon,
     factory: (controller, containerEl, plugin) => new ViewClass(controller, containerEl, plugin),
-    options: plugin => withPluginThemeOptions(ViewClass.getViewOptions(), plugin),
+    options: makeOptions(type),
   }
 }
 
@@ -203,7 +183,7 @@ export const CHART_VIEW_REGISTRATIONS: readonly ChartViewRegistration[] = [
     getName: () => t('views.echarts.name'),
     icon: 'code-2',
     factory: (controller, containerEl, plugin) => new EChartsView(controller, containerEl, plugin),
-    options: plugin => EChartsView.getViewOptions(plugin),
+    options: makeOptions('echarts'),
   },
 ]
 

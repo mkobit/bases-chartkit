@@ -4,7 +4,7 @@ Use this reference when configuring common options, axis formatting, color scale
 
 The exact options of each view type are in [base-chart-views.schema.json](https://raw.githubusercontent.com/mkobit/bases-chartkit/main/docs/base-chart-views.schema.json).
 
-## Common view options (`BaseChartView.getCommonViewOptions`)
+## Common view options
 
 Available on most chart views (views that override options may omit `xAxisProp`, `yAxisProp`, `seriesProp`, or axis options—see per-chart tables):
 
@@ -23,7 +23,7 @@ Available on most chart views (views that override options may omit `xAxisProp`,
 | `description` | string | Plain text | Chart subtitle / screen-reader summary. |
 | `echartsOption` | string \| object | JSON string or YAML object | Deep-merged into generated `EChartsOption` via `R.mergeDeep`. |
 
-## Axis view options (`BaseChartView.getAxisViewOptions`)
+## Axis view options
 
 Included on cartesian and selected axis-based views (some views like `scatter-chart`, `bubble-chart`, `effect-scatter-chart`, `candlestick-chart`, `heatmap-chart`, `pareto-chart`, and `combo-chart` omit `flipAxis`):
 

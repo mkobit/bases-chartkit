@@ -1,10 +1,7 @@
-import type { BasesOptions } from 'obsidian'
 import { BaseChartView } from './base-chart-view'
 import { transformDataToChartOption } from '../charts/transformer'
 import type { EChartsOption } from 'echarts'
 import type { BasesData } from '../charts/transformers/base'
-
-import { t } from '../lang/text'
 
 export class PieChartView extends BaseChartView {
   public static readonly INNER_RADIUS_KEY = 'innerRadius'
@@ -36,38 +33,5 @@ export class PieChartView extends BaseChartView {
       ...(padAngle !== undefined ? { padAngle } : {}),
       ...(borderRadius !== undefined ? { borderRadius } : {}),
     })
-  }
-
-  static getViewOptions(): BasesOptions[] {
-    return [
-      ...BaseChartView.getCommonViewOptions().filter(o => o.key !== BaseChartView.SERIES_PROP_KEY),
-      {
-        displayName: t('views.pie.donut'),
-        key: PieChartView.DONUT_KEY,
-        type: 'toggle',
-      },
-      {
-        displayName: t('views.pie.inner_radius'),
-        key: PieChartView.INNER_RADIUS_KEY,
-        type: 'text',
-        placeholder: t('views.pie.radius_placeholder'),
-      },
-      {
-        displayName: t('views.pie.outer_radius'),
-        key: PieChartView.OUTER_RADIUS_KEY,
-        type: 'text',
-        placeholder: t('views.pie.radius_placeholder'),
-      },
-      {
-        displayName: t('views.pie.pad_angle'),
-        key: PieChartView.PAD_ANGLE_KEY,
-        type: 'text',
-      },
-      {
-        displayName: t('views.pie.border_radius'),
-        key: PieChartView.BORDER_RADIUS_KEY,
-        type: 'text',
-      },
-    ]
   }
 }

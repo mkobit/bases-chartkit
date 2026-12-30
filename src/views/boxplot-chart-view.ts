@@ -1,4 +1,3 @@
-import type { BasesOptions } from 'obsidian'
 import type { EChartsOption } from 'echarts'
 import { BaseChartView } from './base-chart-view'
 import { transformDataToChartOption } from '../charts/transformer'
@@ -20,12 +19,5 @@ export class BoxplotChartView extends BaseChartView {
     })
   }
 
-  static getViewOptions(): BasesOptions[] {
-    return [
-      ...BaseChartView.getCommonViewOptions(),
-      ...BaseChartView.getAxisViewOptions().filter(opt => opt.key !== BaseChartView.FLIP_AXIS_KEY),
-    ]
-  }
-
-  public readonly type = 'boxplot-chart'
+  readonly type = 'boxplot-chart'
 }

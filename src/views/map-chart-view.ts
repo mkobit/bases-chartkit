@@ -1,4 +1,3 @@
-import type { BasesOptions } from 'obsidian'
 import { Notice } from 'obsidian'
 import { BaseChartView } from './base-chart-view'
 import { transformDataToChartOption } from '../charts/transformer'
@@ -9,12 +8,6 @@ import { formatErrorMessage } from './error-message'
 import { loadMapFile } from './map-files'
 
 export class MapChartView extends BaseChartView {
-  protected override getRequiredChartOptions(): Readonly<Record<string, string>> {
-    return {
-      [MapChartView.MAP_FILE_KEY]: t('views.map.map_file'),
-    }
-  }
-
   readonly type = 'map-chart'
   private registeredMapName: string | null = null
   private isUnloaded = false
@@ -94,31 +87,5 @@ export class MapChartView extends BaseChartView {
         ...this.getVisualMapTransformerOptions(),
       },
     )
-  }
-
-  static getViewOptions(): BasesOptions[] {
-    return [
-      {
-        displayName: t('views.map.map_file'),
-        type: 'text',
-        key: MapChartView.MAP_FILE_KEY,
-        placeholder: t('views.map.map_file_placeholder'),
-      },
-      {
-        displayName: t('views.map.region_prop'),
-        type: 'property',
-        key: MapChartView.REGION_PROP_KEY,
-        placeholder: t('views.map.region_placeholder'),
-      },
-      {
-        displayName: t('views.map.value_prop'),
-        type: 'property',
-        key: BaseChartView.VALUE_PROP_KEY,
-        placeholder: t('views.map.value_placeholder'),
-      },
-      ...BaseChartView.getLegendViewOptions(),
-      ...BaseChartView.getStyleViewOptions(),
-      ...BaseChartView.getVisualMapViewOptions(),
-    ]
   }
 }

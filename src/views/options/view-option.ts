@@ -26,6 +26,7 @@ interface OptionBase<Key extends string> extends OptionText {
 }
 
 export const PROPERTY_ID_PATTERN = String.raw`^(note|file|formula)\..+$`
+const SIZE_PATTERN = String.raw`^\s*\d+(\.\d+)?%?\s*$`
 const NUMBER_PATTERN = /^\s*[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?\s*$/i
 
 function toTexts({ key, label, placeholder }: OptionBase<string>) {
@@ -53,7 +54,10 @@ export function propertyOption<const Key extends string>(
 }
 
 export function textOption<const Key extends string>(
-  config: OptionBase<Key> & { readonly examples?: readonly string[] },
+  config: OptionBase<Key> & {
+    readonly examples?: readonly string[]
+    readonly required?: boolean
+  },
 ): ViewOption<Key, string> {
   return {
     key: config.key,
@@ -61,7 +65,7 @@ export function textOption<const Key extends string>(
       description: config.description,
       ...(config.examples ? { examples: [...config.examples] } : {}),
     }),
-    isRequired: false,
+    isRequired: config.required ?? false,
     toControl: () => ({ type: 'text', ...toTexts(config) }),
   }
 }
@@ -87,6 +91,31 @@ export function numberOption<const Key extends string>(
       ])
       .meta({
         description: config.description,
+        ...(config.default === undefined ? {} : { default: config.default }),
+      }),
+    isRequired: false,
+    toControl: () => ({ type: 'text', ...toTexts(config) }),
+  }
+}
+
+/** A size in pixels, or a percentage such as `40%`. */
+export function sizeOption<const Key extends string>(
+  config: OptionBase<Key> & { readonly default?: number | string },
+): ViewOption<Key, number | string> {
+  return {
+    key: config.key,
+    schema: z
+      .union([
+        z.number().meta({ minimum: 0 }),
+        // Only the JSON Schema has the pattern, because ECharts reads other texts.
+        z
+          .string()
+          .refine(text => text.trim() !== '')
+          .meta({ pattern: SIZE_PATTERN }),
+      ])
+      .meta({
+        description: config.description,
+        examples: [20, '40%'],
         ...(config.default === undefined ? {} : { default: config.default }),
       }),
     isRequired: false,
@@ -137,6 +166,31 @@ export function choiceOption<const Key extends string, const Choice extends stri
         Object.entries<() => string>(config.choices).map(([value, label]) => [value, label()]),
       ),
     }),
+  }
+}
+
+/** A dropdown for known values that also accepts other text in the file. */
+export function openChoiceOption<const Key extends string>(
+  config: OptionBase<Key> & {
+    readonly choices: Readonly<Record<string, () => string>>
+    /** The format of the other text. */
+    readonly otherText?: string
+    readonly default?: string
+  },
+): ViewOption<Key, string> {
+  const { toControl } = choiceOption(config)
+  return {
+    key: config.key,
+    schema: z.string().meta({
+      description: config.description,
+      ...(config.default === undefined ? {} : { default: config.default }),
+      anyOf: [
+        { enum: Object.keys(config.choices) },
+        config.otherText === undefined ? { type: 'string' } : { pattern: config.otherText },
+      ],
+    }),
+    isRequired: false,
+    toControl,
   }
 }
 

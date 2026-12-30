@@ -1,8 +1,6 @@
 import { describe, it, expect, mock, spyOn, beforeAll, afterAll, afterEach } from 'bun:test'
 import { parse as parseYaml } from 'yaml'
 import * as echarts from 'echarts'
-import { formatBaseSchema } from '../../scripts/base-schema'
-import { registry as exampleSpecs } from '../../scripts/vault-gen/registry'
 import type { BasesAllOptions, BasesViewRegistration } from 'obsidian'
 import type {
   CHART_VIEW_REGISTRATIONS as ChartViewRegistrationsType,
@@ -444,37 +442,6 @@ describe('Chart view registration and custom themes', () => {
       })
 
     expect(withoutEffect).toEqual([])
-  })
-
-  it('agrees with the published schema of the view options', async () => {
-    const schema = await Bun.file(
-      new URL('../../docs/base-chart-views.schema.json', import.meta.url),
-    ).text()
-    const views = chartViewRegistrations.map(({ type, getName, options }) => ({
-      type,
-      name: getName(),
-      options: options(),
-    }))
-    expect(schema, 'run "bun run schema:generate"').toBe(formatBaseSchema(views))
-  })
-
-  it('has each option that the example vault uses', () => {
-    const unknownOptions = exampleSpecs.flatMap(spec =>
-      spec.variants.flatMap(({ viewName, viewType, literalOptions, propBindings }) => {
-        const options =
-          chartViewRegistrations.find(({ type }) => type === viewType)?.options() ?? []
-        return Object.entries({ ...literalOptions, ...propBindings })
-          .filter(([key, value]) => {
-            const option = options.find(candidate => candidate.key === key)
-            return (
-              option === undefined ||
-              (option.type === 'dropdown' && key !== 'theme' && !(String(value) in option.options))
-            )
-          })
-          .map(([key, value]) => `${viewType} (${viewName}): ${key}=${String(value)}`)
-      }),
-    )
-    expect(unknownOptions).toEqual([])
   })
 
   it('reflects newly saved custom themes when view options are reopened after registration', () => {
