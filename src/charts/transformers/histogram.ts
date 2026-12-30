@@ -7,8 +7,9 @@ import {
   type FlippableCategoryAxis,
   type FlippableValueAxis,
 } from './axis-labels'
-import { getNestedValue } from './bases-values'
+import { getNestedValue, minMax } from './bases-values'
 import { getCartesianGridOption } from './grid'
+import { withItemNotes, type NotedItemOption } from './item-notes'
 import { getLegendEntry } from './legend'
 import { roundStep } from './round-step'
 import { STYLE_TOKENS } from './tokens'
@@ -20,10 +21,15 @@ export interface HistogramTransformerOptions extends BaseTransformerOptions {
   readonly binWidth?: number
 }
 
-type HistogramBin = Readonly<{
-  label: string
-  count: number
-}>
+interface HistogramRow {
+  readonly value: number
+  readonly row: unknown
+}
+
+interface HistogramBin {
+  readonly label: string
+  readonly rows: readonly HistogramRow[]
+}
 
 type BinLayout = Readonly<{
   start: number
@@ -80,30 +86,22 @@ export function createHistogramChartOption(
   // number — it does support numeric coercion via its own valueOf(), but
   // `typeof` on the wrapper itself is always 'object'. null/undefined are
   // filtered before coercion since Number(null) is 0, not NaN.
-  const values: readonly number[] = R.pipe(
+  const rows: readonly HistogramRow[] = R.pipe(
     data,
-    R.map(row => getNestedValue(row, valueProp)),
-    R.filter(v => v !== null && v !== undefined),
-    R.map(Number),
-    R.filter((v): v is number => !Number.isNaN(v)),
+    R.filter(row => R.isNonNullish(getNestedValue(row, valueProp))),
+    R.map((row): HistogramRow => ({ value: Number(getNestedValue(row, valueProp)), row })),
+    R.filter(d => !Number.isNaN(d.value)),
   )
 
-  const n = values.length
+  const n = rows.length
 
-  const sortedValues: readonly number[] = R.sortBy(values, v => v)
-  const min = R.first(sortedValues) ?? 0
-  const max = R.last(sortedValues) ?? 0
+  const { min, max } = minMax(rows.map(d => d.value)) ?? { min: 0, max: 0 }
   const layout = resolveBinLayout(min, max, n, options)
 
-  const binCounts: Readonly<Record<number, number>> = R.pipe(
-    values,
-    R.map(v => {
-      const rawIndex = Math.floor((v - layout.start) / layout.width + FLOAT_TOLERANCE)
-      return Math.min(layout.count - 1, Math.max(0, rawIndex))
-    }),
-    R.groupBy(idx => idx),
-    R.mapValues((group: readonly number[]) => group.length),
-  )
+  const rowsByBin: Readonly<Record<number, readonly HistogramRow[]>> = R.groupBy(rows, d => {
+    const rawIndex = Math.floor((d.value - layout.start) / layout.width + FLOAT_TOLERANCE)
+    return Math.min(layout.count - 1, Math.max(0, rawIndex))
+  })
 
   const bins: ReadonlyArray<HistogramBin> = R.pipe(
     R.range(0, layout.count),
@@ -111,12 +109,19 @@ export function createHistogramChartOption(
       const [from, to] = [i, i + 1].map(step =>
         formatBinLimit(layout.start + step * layout.width, layout.width, options?.xAxisFormat),
       )
-      return { label: `${from} - ${to}`, count: binCounts[i] ?? 0 }
+      return { label: `${from} - ${to}`, rows: rowsByBin[i] ?? [] }
     }),
   )
 
   const xAxisData: readonly string[] = R.map(bins, b => b.label)
-  const seriesData: readonly number[] = R.map(bins, b => b.count)
+  const seriesData: ReadonlyArray<NotedItemOption<number>> = R.map(
+    bins,
+    (b): NotedItemOption<number> =>
+      withItemNotes(
+        b.rows.length,
+        b.rows.map(d => d.row),
+      ),
+  )
 
   const flipAxis = options?.flipAxis ?? false
   const isMobile = options?.isMobile ?? false

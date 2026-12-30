@@ -1,6 +1,7 @@
 import type { EChartsOption, RadarSeriesOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { getNestedValue, minMax, safeToString } from './bases-values'
+import { getItemNotes, type ItemNotes } from './item-notes'
 import { getLegendOption } from './legend'
 import { resolveCircularLayout } from './circular-layout'
 import * as R from 'remeda'
@@ -21,9 +22,21 @@ interface IndicatorRange {
   readonly max: number
 }
 
-interface RadarSeriesDatum {
+interface RadarSeriesDatum extends ItemNotes {
   readonly name: string
   readonly value: readonly number[]
+}
+
+// ECharts needs a mutable list of values.
+interface MutableRadarDataItemOption extends ItemNotes {
+  readonly name: string
+  readonly value: number[]
+}
+
+interface RadarRow {
+  readonly indVal: string
+  readonly val: number
+  readonly row: unknown
 }
 
 interface RadarIndicator {
@@ -83,7 +96,7 @@ function createWideFormatRadarOption(
       const val = Number(getNestedValue(item, prop))
       return Number.isNaN(val) ? 0 : val
     })
-    return { value: values, name }
+    return { value: values, name, ...getItemNotes([item]) }
   })
 
   const radarIndicators: readonly RadarIndicator[] = metricProps.map(
@@ -101,10 +114,7 @@ function createWideFormatRadarOption(
 
   const seriesItem: RadarSeriesOption = {
     type: 'radar',
-    data: seriesData.map((d): { readonly name: string; readonly value: number[] } => ({
-      name: d.name,
-      value: [...d.value],
-    })),
+    data: seriesData.map((d): MutableRadarDataItemOption => ({ ...d, value: [...d.value] })),
     ...(areaStyle !== undefined ? { areaStyle } : {}),
   }
 
@@ -165,17 +175,16 @@ function createLongFormatRadarOption(
   const seriesData: readonly RadarSeriesDatum[] = uniqueSeries.map((sName): RadarSeriesDatum => {
     const items = groupedData[sName] || []
 
-    const valueMap: Readonly<Record<string, { readonly indVal: string; readonly val: number }>> =
-      R.pipe(
-        items,
-        R.map((item): { readonly indVal: string; readonly val: number } => {
-          const indRaw = getNestedValue(item, indicatorProp)
-          const indVal = indRaw === undefined || indRaw === null ? 'Unknown' : safeToString(indRaw)
-          const val = Number(getNestedValue(item, valueProp))
-          return { indVal, val }
-        }),
-        R.indexBy(x => x.indVal),
-      )
+    const valueMap: Readonly<Record<string, RadarRow>> = R.pipe(
+      items,
+      R.map((item): RadarRow => {
+        const indRaw = getNestedValue(item, indicatorProp)
+        const indVal = indRaw === undefined || indRaw === null ? 'Unknown' : safeToString(indRaw)
+        const val = Number(getNestedValue(item, valueProp))
+        return { indVal, val, row: item }
+      }),
+      R.indexBy(x => x.indVal),
+    )
 
     const values: readonly number[] = indicatorsList.map(ind => {
       const found = valueMap[ind]
@@ -185,6 +194,7 @@ function createLongFormatRadarOption(
     return {
       value: values,
       name: sName,
+      ...getItemNotes(R.values(valueMap).map(d => d.row)),
     }
   })
 
@@ -202,10 +212,7 @@ function createLongFormatRadarOption(
 
   const seriesItem: RadarSeriesOption = {
     type: 'radar',
-    data: seriesData.map((d): { readonly name: string; readonly value: number[] } => ({
-      name: d.name,
-      value: [...d.value],
-    })),
+    data: seriesData.map((d): MutableRadarDataItemOption => ({ ...d, value: [...d.value] })),
     ...(areaStyle !== undefined ? { areaStyle } : {}),
   }
 

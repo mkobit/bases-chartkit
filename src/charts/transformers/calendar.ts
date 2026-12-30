@@ -8,6 +8,7 @@ import * as R from 'remeda'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { formatValue } from './formatters'
 import { getNestedValue, safeToString } from './bases-values'
+import { withItemNotes, type NotedItemOption } from './item-notes'
 import { formatCompactVisualMapLabel, getVisualMapVerticalPosition } from './visual-map'
 import { DEFAULT_SEQUENTIAL_COLOR_GRADIENT } from './palette'
 import { STYLE_TOKENS } from './tokens'
@@ -19,6 +20,7 @@ export interface CalendarTransformerOptions extends BaseTransformerOptions {
 interface CalendarPoint {
   readonly date: string
   readonly value: number
+  readonly row: unknown
 }
 
 // ECharts heatmap data values are `[date, value]` pairs and must stay mutable
@@ -27,6 +29,7 @@ interface CalendarPoint {
 // out of `prefer-immutable-types` (which exempts echarts option types via
 // `ignoreTypePattern`).
 type MutableCalendarHeatmapValueOption = (string | number)[]
+type MutableCalendarItemOption = NotedItemOption<MutableCalendarHeatmapValueOption>
 
 interface TooltipItem {
   readonly value?: unknown
@@ -56,7 +59,7 @@ export function createCalendarChartOption(
         : ((): CalendarPoint => {
             const val = valueProp ? Number(getNestedValue(item, valueProp)) : Number.NaN
             const finalVal = Number.isNaN(val) ? 0 : val
-            return { date: dateVal, value: finalVal }
+            return { date: dateVal, value: finalVal, row: item }
           })()
     }),
     R.filter((d): d is CalendarPoint => d !== null),
@@ -95,9 +98,9 @@ export function createCalendarChartOption(
         const maxVal = options?.visualMapMax !== undefined ? options.visualMapMax : dataMax
 
         // ECharts expects [date, value] pairs.
-        const seriesData: ReadonlyArray<MutableCalendarHeatmapValueOption> = R.map(
+        const seriesData: ReadonlyArray<MutableCalendarItemOption> = R.map(
           sortedData,
-          (d): MutableCalendarHeatmapValueOption => [d.date, d.value],
+          (d): MutableCalendarItemOption => withItemNotes([d.date, d.value], [d.row]),
         )
 
         const calendarItem: CalendarComponentOption = {

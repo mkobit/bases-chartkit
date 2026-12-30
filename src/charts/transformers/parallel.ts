@@ -2,6 +2,7 @@ import type { EChartsOption, ParallelSeriesOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { PROGRESSIVE_SERIES_OPTIONS } from './base'
 import { getNestedValue, safeToString } from './bases-values'
+import { withItemNotes } from './item-notes'
 import { getLegendOption } from './legend'
 import { STYLE_TOKENS } from './tokens'
 import * as R from 'remeda'
@@ -26,7 +27,10 @@ type ParallelAxisSpec = Readonly<{
   data?: readonly string[]
 }>
 
-type ParallelRow = ReadonlyArray<number | string | null>
+interface ParallelRow {
+  readonly values: ReadonlyArray<number | string | null>
+  readonly row: unknown
+}
 
 export function createParallelChartOption(
   data: BasesData,
@@ -102,8 +106,9 @@ export function createParallelChartOption(
               : 'Series 1'
           }),
           R.mapValues((items: BasesData): ReadonlyArray<ParallelRow> =>
-            R.map(items, (item): ParallelRow => {
-              return R.map(dims, (dim, index): number | string | null => {
+            R.map(items, (item): ParallelRow => ({
+              row: item,
+              values: R.map(dims, (dim, index): number | string | null => {
                 const valRaw = getNestedValue(item, dim)
 
                 return valRaw === null || valRaw === undefined || valRaw === ''
@@ -116,8 +121,8 @@ export function createParallelChartOption(
                       const isNum = axis?.type === 'value'
                       return isNum ? Number(valRaw) : safeToString(valRaw)
                     })()
-              })
-            }),
+              }),
+            })),
           ),
         )
 
@@ -138,7 +143,7 @@ export function createParallelChartOption(
               // ECharts wants a fresh mutable row array per line; build it here
               // at the option boundary from the readonly pipeline rows.
               // eslint-disable-next-line functional/prefer-immutable-types -- genuine ECharts mutable-array boundary, see comment above.
-              data: sData.map(row => [...row]),
+              data: sData.map(({ values, row }) => withItemNotes([...values], [row])),
               // Without this, ECharts' default dimension inference flags only
               // the LAST axis column as `defaultedTooltip` (confirmed live:
               // hovering any point along a 3-axis row's line showed only the

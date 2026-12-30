@@ -3,6 +3,7 @@ import type { BaseTransformerOptions, BasesData } from './base'
 import { extractRowMetadata, getNestedValue, safeToString } from './bases-values'
 import { asSunburstData, asTreeData } from './echarts-casts'
 import { resolveCircularLayout } from './circular-layout'
+import { getItemNotes, type ItemNotes } from './item-notes'
 import { DEFAULT_CHART_WIDTH_PX, estimateTextWidth } from './legend'
 import * as R from 'remeda'
 
@@ -12,7 +13,7 @@ export interface SunburstTransformerOptions extends BaseTransformerOptions {
 
 export type TreeTransformerOptions = BaseTransformerOptions
 
-export interface HierarchyNode {
+export interface HierarchyNode extends ItemNotes {
   readonly name: string
   readonly value?: number
   readonly children?: readonly HierarchyNode[]
@@ -102,7 +103,7 @@ export function buildHierarchy(
                 rowIndex: singleLeaf.rowIndex,
                 ...(singleLeaf.filePath !== undefined ? { filePath: singleLeaf.filePath } : {}),
               }
-            : {}),
+            : getItemNotes(leafItems)),
         }
 
         const nodeWithValue =

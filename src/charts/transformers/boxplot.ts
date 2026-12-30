@@ -5,6 +5,7 @@ import type { BaseTransformerOptions, BasesData } from './base'
 import { getAxisLabelOverlapOptions } from './axis-labels'
 import { getNestedValue, isRecord, safeToString } from './bases-values'
 import { getCartesianGridOption } from './grid'
+import { withItemNotes, type NotedItemOption } from './item-notes'
 import { getLegendEntry } from './legend'
 import { COLOR_TOKENS } from './tokens'
 import * as R from 'remeda'
@@ -15,8 +16,17 @@ export interface BoxplotTransformerOptions extends BaseTransformerOptions {
 
 type BoxplotRow = Readonly<Record<string, unknown>>
 
+interface BoxplotValue {
+  readonly value: number
+  readonly row: BoxplotRow
+}
+
+// The five values of one box. ECharts needs a mutable list.
+type MutableBoxValuesOption = number[]
+type MutableBoxOption = NotedItemOption<MutableBoxValuesOption>
+
 interface BoxplotResult {
-  readonly boxData: number[][]
+  readonly boxData: ReadonlyArray<MutableBoxValuesOption>
 }
 
 function isBoxplotResult(data: unknown): data is BoxplotResult {
@@ -42,43 +52,48 @@ export function createBoxplotChartOption(
     R.unique(),
   )
 
-  const seriesMap: Readonly<Record<string, Readonly<Record<string, readonly number[]>>>> = R.pipe(
-    data,
-    R.groupBy(item => {
-      return !seriesProp
-        ? yAxisLabel
-        : (() => {
-            const sRaw = getNestedValue(item, seriesProp)
-            return sRaw === undefined || sRaw === null ? 'Unknown' : safeToString(sRaw)
-          })()
-    }),
-    R.mapValues((items: readonly BoxplotRow[]): Readonly<Record<string, readonly number[]>> => {
-      return R.pipe(
-        items,
-        R.groupBy(item => {
-          const xValRaw = getNestedValue(item, xProp)
-          return xValRaw === undefined || xValRaw === null ? 'Unknown' : safeToString(xValRaw)
-        }),
-        R.mapValues((catItems: readonly BoxplotRow[]): readonly number[] => {
+  const seriesMap: Readonly<Record<string, Readonly<Record<string, readonly BoxplotValue[]>>>> =
+    R.pipe(
+      data,
+      R.groupBy(item => {
+        return !seriesProp
+          ? yAxisLabel
+          : (() => {
+              const sRaw = getNestedValue(item, seriesProp)
+              return sRaw === undefined || sRaw === null ? 'Unknown' : safeToString(sRaw)
+            })()
+      }),
+      R.mapValues(
+        (items: readonly BoxplotRow[]): Readonly<Record<string, readonly BoxplotValue[]>> => {
           return R.pipe(
-            catItems,
-            R.map(item => Number(getNestedValue(item, yProp))),
-            R.filter(val => !Number.isNaN(val)),
+            items,
+            R.groupBy(item => {
+              const xValRaw = getNestedValue(item, xProp)
+              return xValRaw === undefined || xValRaw === null ? 'Unknown' : safeToString(xValRaw)
+            }),
+            R.mapValues((catItems: readonly BoxplotRow[]): readonly BoxplotValue[] => {
+              return R.pipe(
+                catItems,
+                R.map((row): BoxplotValue => ({ value: Number(getNestedValue(row, yProp)), row })),
+                R.filter(d => !Number.isNaN(d.value)),
+              )
+            }),
           )
-        }),
-      )
-    }),
-  )
+        },
+      ),
+    )
 
   const seriesOptions: ReadonlyArray<BoxplotSeriesOption> = R.pipe(
     R.keys(seriesMap),
     R.map((sName): BoxplotSeriesOption => {
-      const catMap: Readonly<Record<string, readonly number[]>> = seriesMap[sName] ?? {}
-      const rawData: readonly (readonly number[])[] = xAxisData.map(
-        (xVal): readonly number[] => catMap[xVal] || [],
+      const catMap: Readonly<Record<string, readonly BoxplotValue[]>> = seriesMap[sName] ?? {}
+      const boxes: readonly (readonly BoxplotValue[])[] = xAxisData.map(
+        (xVal): readonly BoxplotValue[] => catMap[xVal] ?? [],
       )
 
-      const result: unknown = prepareBoxplotData(rawData)
+      const result: unknown = prepareBoxplotData(
+        boxes.map((box): readonly number[] => box.map(d => d.value)),
+      )
 
       // ECharts' boxplot defaultOption hardcodes itemStyle.color to an
       // opaque white design token (no dark-theme override exists), while
@@ -101,7 +116,12 @@ export function createBoxplotChartOption(
         : {
             name: sName,
             type: 'boxplot' as const,
-            data: result.boxData,
+            data: result.boxData.map((box: MutableBoxValuesOption, index): MutableBoxOption =>
+              withItemNotes(
+                box,
+                (boxes[index] ?? []).map(d => d.row),
+              ),
+            ),
             itemStyle,
           }
     }),

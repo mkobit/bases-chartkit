@@ -8,6 +8,7 @@ import {
   resolveLegendPosition,
 } from './legend'
 import { resolveCircularLayout } from './circular-layout'
+import { getItemNotes, type ItemNotes } from './item-notes'
 import { asTooltipFormatter } from './tooltip'
 import { formatValue } from './formatters'
 import { COLOR_TOKENS, STYLE_TOKENS } from './tokens'
@@ -24,9 +25,15 @@ export interface PieTransformerOptions extends BaseTransformerOptions {
   readonly theme?: string
 }
 
-interface PieDataPoint {
+interface PieDataPoint extends ItemNotes {
   readonly name: string
   readonly value: number
+}
+
+interface PieRow {
+  readonly name: string
+  readonly value: number
+  readonly row: unknown
 }
 
 export interface PieTooltipParam {
@@ -95,9 +102,9 @@ export function createPieChartOption(
   // Aggregate rows that share a name so duplicate categories sum into a
   // single slice instead of one per row. Iterate via keys + lookup rather than
   // R.entries() tuples, which eslint-plugin-functional reports as mutable.
-  const grouped: Readonly<Record<string, readonly PieDataPoint[]>> = R.pipe(
+  const grouped: Readonly<Record<string, readonly PieRow[]>> = R.pipe(
     data,
-    R.map((item): PieDataPoint => {
+    R.map((item): PieRow => {
       const valRaw = getNestedValue(item, nameProp)
       const name = valRaw === undefined || valRaw === null ? 'Unknown' : safeToString(valRaw)
 
@@ -105,6 +112,7 @@ export function createPieChartOption(
       return {
         name: name,
         value: Number.isNaN(val) ? 0 : val,
+        row: item,
       }
     }),
     R.groupBy(d => d.name),
@@ -114,6 +122,7 @@ export function createPieChartOption(
     (name): PieDataPoint => ({
       name,
       value: R.sumBy(grouped[name] ?? [], d => d.value),
+      ...getItemNotes((grouped[name] ?? []).map(d => d.row)),
     }),
   )
 

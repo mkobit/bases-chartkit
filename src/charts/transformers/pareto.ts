@@ -3,10 +3,20 @@ import type { BaseTransformerOptions, BasesData } from './base'
 import { getAxisLabelOverlapOptions } from './axis-labels'
 import { getNestedValue, safeToString } from './bases-values'
 import { getCartesianGridOption } from './grid'
+import { getItemNotes, type ItemNotes } from './item-notes'
 import { getLegendEntry } from './legend'
 import * as R from 'remeda'
 
 export type ParetoTransformerOptions = BaseTransformerOptions
+
+interface ParetoItem extends ItemNotes {
+  readonly name: string
+  readonly value: number
+}
+
+interface ParetoRow extends ParetoItem {
+  readonly cumulative: number
+}
 
 export function createParetoChartOption(
   data: BasesData,
@@ -20,11 +30,12 @@ export function createParetoChartOption(
   const containerWidth = options?.containerWidth ?? 1000
   const isCompact = isMobile || containerWidth < 600
 
-  const normalizedData: ReadonlyArray<{ readonly name: string; readonly value: number }> = R.pipe(
+  const normalizedData: readonly ParetoItem[] = R.pipe(
     data,
-    R.map((item): { readonly name: string; readonly value: number } => ({
+    R.map((item): ParetoItem => ({
       name: safeToString(getNestedValue(item, xProp)),
       value: Number(getNestedValue(item, yProp)),
+      ...getItemNotes([item]),
     })),
     R.filter(item => !Number.isNaN(item.value)),
     R.sortBy([item => item.value, 'desc']),
@@ -34,11 +45,7 @@ export function createParetoChartOption(
 
   interface ParetoAccumulator {
     readonly sum: number
-    readonly result: ReadonlyArray<{
-      readonly name: string
-      readonly value: number
-      readonly cumulative: number
-    }>
+    readonly result: readonly ParetoRow[]
   }
 
   const initialAcc: ParetoAccumulator = { sum: 0, result: [] }
@@ -53,8 +60,7 @@ export function createParetoChartOption(
         result: [
           ...acc.result,
           {
-            name: item.name,
-            value: item.value,
+            ...item,
             cumulative: cumulativePercentage,
           },
         ],
