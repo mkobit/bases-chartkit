@@ -18,6 +18,12 @@ import {
   loadQualityRatchetForConfig,
 } from './shared/quality-ratchet'
 
+// eslint-plugin-functional shares one cache of type results between all files. A
+// result depends on the immutability level of the file that asks first, and ESLint
+// does not lint files in a fixed order, so errors change between runs. This is the
+// only switch that turns the shared cache off.
+Reflect.set(process.env, 'NODE_ENV', 'test')
+
 const jsFiles = ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.mjs', '**/*.cjs', '**/*.mts', '**/*.cts']
 
 function restrictToJs(config: Config): Config {
@@ -511,19 +517,7 @@ export default tseslint.config(
   },
   {
     // InjectBasesDatasetResult embeds EChartsOption (which is not ReadonlyDeep).
-    // Disable rather than setting ReadonlyShallow here because is-immutable-type
-    // shares a global WeakMap cache across files and leaks ReadonlyShallow into
-    // subsequent strict files (like src/charts/obsidian-theme.ts).
     files: ['src/charts/dataset.ts'],
-    rules: {
-      'functional/type-declaration-immutability': 'off',
-    },
-  },
-  {
-    // BarePluginSettings is genuinely ReadonlyDeep, but src/charts/transformers/**
-    // runs earlier in `eslint .` with ReadonlyShallow and poisons is-immutable-type's
-    // global WeakMap cache for ReadonlyArray before src/settings-model.ts is checked.
-    files: ['src/settings-model.ts'],
     rules: {
       'functional/type-declaration-immutability': [
         'error',
