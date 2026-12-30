@@ -61,7 +61,7 @@ function handleListViews(): string {
 }
 
 function handleDescribeView(plugin: BarePlugin, params: CliData): string {
-  const viewType = typeof params.view === 'string' ? params.view.trim() : ''
+  const viewType = typeof params['view'] === 'string' ? params['view'].trim() : ''
   const availableViews = [...CHART_VIEW_REGISTRATIONS].map(r => r.type).sort()
 
   if (!viewType) {
@@ -89,7 +89,7 @@ function handleDescribeView(plugin: BarePlugin, params: CliData): string {
 }
 
 function handleValidateOption(params: CliData): string {
-  const rawOption = params.option
+  const rawOption = params['option']
   if (rawOption === undefined) {
     return formatJson({
       ok: false,

@@ -29,11 +29,11 @@ export function getCategoricalColor(key: string | number): string {
  * Helper to safely extract a node name or string key from callback params.
  */
 export function getParamKey(params: unknown): string {
-  if (isRecord(params) && typeof params.name === 'string' && params.name.length > 0) {
-    return params.name
+  if (isRecord(params) && typeof params['name'] === 'string' && params['name'].length > 0) {
+    return params['name']
   }
-  if (isRecord(params) && typeof params.dataIndex === 'number') {
-    return String(params.dataIndex)
+  if (isRecord(params) && typeof params['dataIndex'] === 'number') {
+    return String(params['dataIndex'])
   }
   return ''
 }

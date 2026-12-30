@@ -2,7 +2,7 @@ import type { EChartsOption, LinesSeriesOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { LARGE_SERIES_OPTIONS } from './base'
 import { getNestedValue, minMax, safeToString } from './bases-values'
-import { getLegendOption } from './legend'
+import { getLegendEntry } from './legend'
 import { STYLE_TOKENS } from './tokens'
 import * as R from 'remeda'
 
@@ -118,7 +118,7 @@ export function createLinesChartOption(
             ...axisRangeY,
           },
           series: [...seriesOptions],
-          ...(getLegendOption(options) ? { legend: getLegendOption(options) } : {}),
+          ...getLegendEntry(options),
         }
       })()
 }

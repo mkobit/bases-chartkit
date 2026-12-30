@@ -246,9 +246,9 @@ describe('createComboChartOption', () => {
     if (!isRecord(option.tooltip)) {
       return
     }
-    expect(option.tooltip.trigger).toBe('axis')
+    expect(option.tooltip['trigger']).toBe('axis')
 
-    const formatter = option.tooltip.formatter
+    const formatter = option.tooltip['formatter']
     expect(isTooltipFormatter(formatter)).toBe(true)
     if (isTooltipFormatter(formatter)) {
       const mockParams = [

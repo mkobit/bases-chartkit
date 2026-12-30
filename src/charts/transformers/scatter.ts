@@ -15,10 +15,10 @@ import {
   safeToString,
   toFiniteNumber,
 } from './bases-values'
-import { getLegendOption } from './legend'
+import { getLegendEntry } from './legend'
 import { asDatasetSource, asDimensionName } from './echarts-casts'
 import { asTooltipFormatter } from './tooltip'
-import { formatCompactVisualMapLabel } from './visual-map'
+import { formatCompactVisualMapLabel, getVisualMapVerticalPosition } from './visual-map'
 import * as R from 'remeda'
 
 export interface ScatterTransformerOptions extends BaseTransformerOptions {
@@ -114,7 +114,7 @@ export function createScatterChartOption(
             : safeToString(xRaw),
         y: Number.isNaN(yRaw) ? null : yRaw,
         s: seriesProp && sRaw !== undefined && sRaw !== null ? safeToString(sRaw) : yAxisLabel,
-        ...(sizeProp ? { size: Number.isNaN(sizeRaw) ? 0 : sizeRaw } : {}),
+        ...(sizeRaw !== undefined ? { size: Number.isNaN(sizeRaw) ? 0 : sizeRaw } : {}),
         rowIndex: meta.rowIndex,
         ...(meta.filePath !== undefined ? { filePath: meta.filePath } : {}),
       }
@@ -175,11 +175,10 @@ export function createScatterChartOption(
             calculable: true,
             orient: options?.visualMapOrient ?? 'horizontal',
             left: options?.visualMapLeft ?? 'center',
-            bottom: options?.visualMapTop !== undefined ? undefined : '0%',
-            top: options?.visualMapTop,
+            ...getVisualMapVerticalPosition(options?.visualMapTop, '0%'),
             type: options?.visualMapType ?? 'continuous',
             formatter: formatCompactVisualMapLabel,
-            dimension: sizeProp ? asDimensionName('size') : undefined,
+            ...(sizeProp ? { dimension: asDimensionName('size') } : {}),
             inRange: {
               ...(options?.visualMapColor ? { color: [...options.visualMapColor] } : {}),
               ...(sizeProp ? { symbolSize: [10, 50] } : {}),
@@ -247,7 +246,7 @@ export function createScatterChartOption(
         ),
       ),
     },
-    ...(getLegendOption(options) ? { legend: getLegendOption(options) } : {}),
+    ...getLegendEntry(options),
 
     ...(visualMapOption ? { visualMap: visualMapOption } : {}),
   }

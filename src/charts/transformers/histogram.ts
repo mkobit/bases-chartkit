@@ -4,13 +4,13 @@ import type { BasesData, BaseTransformerOptions } from './base'
 import { getAxisLabelOverlapOptions } from './axis-labels'
 import { getNestedValue } from './bases-values'
 import { getCartesianGridOption } from './grid'
-import { getLegendOption } from './legend'
+import { getLegendEntry } from './legend'
 import { COLOR_TOKENS, STYLE_TOKENS } from './tokens'
 
 export const MAX_HISTOGRAM_BINS = 500
 
 export interface HistogramTransformerOptions extends BaseTransformerOptions {
-  readonly binCount?: number
+  readonly binCount?: number | undefined
   readonly binWidth?: number
 }
 
@@ -115,12 +115,12 @@ export function createHistogramChartOption(
       trigger: 'axis',
       axisPointer: { type: 'shadow' },
     },
-    legend: getLegendOption(options),
+    ...getLegendEntry(options),
     grid: getCartesianGridOption(options),
     xAxis: {
       type: 'category',
       data: [...xAxisData],
-      name: options?.xAxisLabel,
+      ...(options?.xAxisLabel !== undefined ? { name: options.xAxisLabel } : {}),
       axisLabel: {
         rotate: xAxisRotate,
         interval: xAxisInterval,

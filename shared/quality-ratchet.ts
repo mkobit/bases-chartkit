@@ -76,7 +76,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isYamlNode(value: unknown): value is YamlNode {
-  return isRecord(value) && typeof value.type === 'string'
+  return isRecord(value) && typeof value['type'] === 'string'
 }
 
 function isYamlDocument(value: unknown): value is YamlDocument {

@@ -40,7 +40,7 @@ function pieDatasetSource(option: EChartsOption): readonly PieSourceRow[] {
 
 function optionTheme(option: EChartsOption): unknown {
   return typeof option === 'object' && option !== null && 'theme' in option
-    ? option.theme
+    ? option['theme']
     : undefined
 }
 

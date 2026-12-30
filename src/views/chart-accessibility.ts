@@ -7,17 +7,17 @@ export interface ChartAccessibilityText {
 }
 
 export interface DefaultChartAccessibilityInput {
-  readonly title?: string
-  readonly description?: string
+  readonly title?: string | undefined
+  readonly description?: string | undefined
   readonly option: EChartsOption | null
   readonly fallbackName: string
 }
 
 export interface BarChartAccessibilityInput {
-  readonly title?: string
-  readonly description?: string
-  readonly xAxisLabel?: string
-  readonly yAxisLabel?: string
+  readonly title?: string | undefined
+  readonly description?: string | undefined
+  readonly xAxisLabel?: string | undefined
+  readonly yAxisLabel?: string | undefined
   readonly option: EChartsOption | null
   readonly fallbackName: string
 }
@@ -49,11 +49,11 @@ export function extractOptionTitleText(option: EChartsOption | null): ExtractedO
     : [option.title]
 
   const firstText = titleCandidates
-    .map(item => (isRecord(item) ? normalizeAccessibleText(item.text) : undefined))
+    .map(item => (isRecord(item) ? normalizeAccessibleText(item['text']) : undefined))
     .find((val): val is string => val !== undefined)
 
   const firstSubtext = titleCandidates
-    .map(item => (isRecord(item) ? normalizeAccessibleText(item.subtext) : undefined))
+    .map(item => (isRecord(item) ? normalizeAccessibleText(item['subtext']) : undefined))
     .find((val): val is string => val !== undefined)
 
   return {
@@ -69,15 +69,17 @@ function findCategoryDataLength(axisValue: unknown): number | undefined {
   const axes: readonly unknown[] = Array.isArray(axisValue) ? axisValue : [axisValue]
   const categoryAxis = axes.find(
     (axis): axis is Record<string, unknown> =>
-      isRecord(axis) && axis.type === 'category' && Array.isArray(axis.data),
+      isRecord(axis) && axis['type'] === 'category' && Array.isArray(axis['data']),
   )
-  if (categoryAxis && Array.isArray(categoryAxis.data)) {
-    return categoryAxis.data.length
+  if (categoryAxis && Array.isArray(categoryAxis['data'])) {
+    return categoryAxis['data'].length
   }
   const axisWithData = axes.find(
-    (axis): axis is Record<string, unknown> => isRecord(axis) && Array.isArray(axis.data),
+    (axis): axis is Record<string, unknown> => isRecord(axis) && Array.isArray(axis['data']),
   )
-  return axisWithData && Array.isArray(axisWithData.data) ? axisWithData.data.length : undefined
+  return axisWithData && Array.isArray(axisWithData['data'])
+    ? axisWithData['data'].length
+    : undefined
 }
 
 export function extractCategoryCount(option: EChartsOption | null): number {

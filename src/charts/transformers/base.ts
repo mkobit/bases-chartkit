@@ -37,34 +37,34 @@ export type BasesData = ReadonlyArray<Readonly<Record<string, unknown>>>
 export type { RowMetadata } from './bases-values'
 
 export interface VisualMapOptions {
-  readonly visualMapMin?: number
-  readonly visualMapMax?: number
-  readonly visualMapColor?: readonly string[]
-  readonly visualMapOrient?: 'horizontal' | 'vertical'
-  readonly visualMapType?: 'continuous' | 'piecewise'
-  readonly visualMapLeft?: string | number
-  readonly visualMapTop?: string | number
+  readonly visualMapMin?: number | undefined
+  readonly visualMapMax?: number | undefined
+  readonly visualMapColor?: readonly string[] | undefined
+  readonly visualMapOrient?: 'horizontal' | 'vertical' | undefined
+  readonly visualMapType?: 'continuous' | 'piecewise' | undefined
+  readonly visualMapLeft?: string | number | undefined
+  readonly visualMapTop?: string | number | undefined
 }
 
 export interface BaseTransformerOptions extends VisualMapOptions {
-  readonly title?: string
-  readonly description?: string
-  readonly legend?: boolean
-  readonly legendPosition?: 'top' | 'bottom' | 'left' | 'right'
-  readonly legendOrient?: 'horizontal' | 'vertical'
-  readonly xAxisLabel?: string
-  readonly yAxisLabel?: string
-  readonly xAxisLabelRotate?: number
-  readonly flipAxis?: boolean
-  readonly isMobile?: boolean
-  readonly containerWidth?: number
-  readonly upColor?: string
-  readonly downColor?: string
-  readonly isDarkMode?: boolean
-  readonly theme?: string
-  readonly xAxisFormat?: string
-  readonly yAxisFormat?: string
-  readonly valueFormat?: string
+  readonly title?: string | undefined
+  readonly description?: string | undefined
+  readonly legend?: boolean | undefined
+  readonly legendPosition?: 'top' | 'bottom' | 'left' | 'right' | undefined
+  readonly legendOrient?: 'horizontal' | 'vertical' | undefined
+  readonly xAxisLabel?: string | undefined
+  readonly yAxisLabel?: string | undefined
+  readonly xAxisLabelRotate?: number | undefined
+  readonly flipAxis?: boolean | undefined
+  readonly isMobile?: boolean | undefined
+  readonly containerWidth?: number | undefined
+  readonly upColor?: string | undefined
+  readonly downColor?: string | undefined
+  readonly isDarkMode?: boolean | undefined
+  readonly theme?: string | undefined
+  readonly xAxisFormat?: string | undefined
+  readonly yAxisFormat?: string | undefined
+  readonly valueFormat?: string | undefined
 }
 
 export const LARGE_SERIES_OPTIONS = {

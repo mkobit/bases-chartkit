@@ -17,8 +17,9 @@ export const ROOT_DIR = path.resolve(import.meta.dirname, '..')
 export const VAULT_PATH = path.join(ROOT_DIR, 'bases-chartkit-example-vault')
 export const CACHE_DIR = path.join(ROOT_DIR, '.obsidian-cache')
 
-export const DEFAULT_OBSIDIAN_APP_VERSION = process.env.OBSIDIAN_APP_VERSION ?? '1.15.1'
-export const DEFAULT_OBSIDIAN_INSTALLER_VERSION = process.env.OBSIDIAN_INSTALLER_VERSION ?? '1.15.1'
+export const DEFAULT_OBSIDIAN_APP_VERSION = process.env['OBSIDIAN_APP_VERSION'] ?? '1.15.1'
+export const DEFAULT_OBSIDIAN_INSTALLER_VERSION =
+  process.env['OBSIDIAN_INSTALLER_VERSION'] ?? '1.15.1'
 
 export const SIGTERM_GRACE_PERIOD_MS = 5_000
 export const DEFAULT_CDP_TIMEOUT_MS = 60_000
@@ -659,7 +660,7 @@ export async function launchObsidianForSuite(
 
   if (proc.stderr) {
     proc.stderr.on('data', (data: Buffer) => {
-      if (process.env.DEBUG_OBSIDIAN) {
+      if (process.env['DEBUG_OBSIDIAN']) {
         process.stderr.write(`[obsidian] ${data.toString()}`)
       }
     })
@@ -684,7 +685,7 @@ export async function launchObsidianForSuite(
 export interface RunBunTestOptions {
   readonly cdpPort: number
   readonly testFiles: readonly string[]
-  readonly passthroughArgs?: readonly string[]
+  readonly passthroughArgs?: readonly string[] | undefined
   readonly env?: Record<string, string | undefined>
   readonly stdio?: [
     'inherit' | 'pipe' | 'ignore',
@@ -736,9 +737,9 @@ export async function runBunTest(options: RunBunTestOptions): Promise<number> {
 }
 
 export type RunSuiteOptions = Readonly<{
-  launchOptions?: LaunchSuiteOptions
-  passthroughArgs?: readonly string[]
-  cdpTimeoutMs?: number
+  launchOptions?: LaunchSuiteOptions | undefined
+  passthroughArgs?: readonly string[] | undefined
+  cdpTimeoutMs?: number | undefined
 }> &
   Readonly<{
     runner?: (options: RunBunTestOptions) => Promise<number>
@@ -847,7 +848,7 @@ export async function runOrchestrator(
       ? matchedFiles
       : await resolveExistingFiles(parsed.fileFilters)
   const env = options?.env ?? process.env
-  const envShards = env.E2E_SHARDS
+  const envShards = env['E2E_SHARDS']
   const requestedShards =
     parsed.shards ??
     (envShards !== undefined && envShards.trim() !== ''
@@ -863,7 +864,7 @@ export async function runOrchestrator(
 
   console.log(`Planned suites: ${suites.map(suiteDisplayName).join(', ')}`)
 
-  const envConcurrency = env.E2E_CONCURRENCY
+  const envConcurrency = env['E2E_CONCURRENCY']
   const requestedConcurrency =
     parsed.concurrency ??
     (envConcurrency !== undefined && envConcurrency.trim() !== ''

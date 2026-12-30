@@ -19,7 +19,8 @@ export interface GraphTooltipParam {
 }
 
 export function formatGraphTooltip(param: GraphTooltipParam, valueFormat: string): string {
-  const rawValue = isRecord(param.value) && 'value' in param.value ? param.value.value : param.value
+  const rawValue =
+    isRecord(param.value) && 'value' in param.value ? param.value['value'] : param.value
   return rawValue !== undefined && rawValue !== null && !Number.isNaN(Number(rawValue))
     ? `${param.name} : ${formatValue(rawValue, valueFormat)}`
     : param.name
@@ -41,7 +42,7 @@ type GraphLinkRow = Readonly<{
 type GraphLink = Readonly<{
   source: string
   target: string
-  value: number | undefined
+  value?: number
 }>
 
 type GraphNodeRef = Readonly<{
@@ -51,7 +52,7 @@ type GraphNodeRef = Readonly<{
 
 type GraphNode = Readonly<{
   name: string
-  category: string | undefined
+  category?: string
   symbolSize: number
   draggable: boolean
   itemStyle?: Readonly<{
@@ -148,7 +149,11 @@ export function createGraphChartOption(
 
   const links: ReadonlyArray<GraphLink> = R.map(
     processedData,
-    ({ source, target, value }): GraphLink => ({ source, target, value }),
+    ({ source, target, value }): GraphLink => ({
+      source,
+      target,
+      ...(value !== undefined ? { value } : {}),
+    }),
   )
 
   const sources: ReadonlyArray<GraphNodeRef> = R.map(processedData, (x): GraphNodeRef => ({
@@ -179,7 +184,7 @@ export function createGraphChartOption(
     const withCat = group.find(x => x.category !== undefined)
     return {
       name,
-      category: withCat?.category,
+      ...(withCat?.category !== undefined ? { category: withCat.category } : {}),
       symbolSize: symbolSizes[name] ?? DEFAULT_NODE_SYMBOL_SIZE,
       draggable: true,
     }

@@ -53,7 +53,10 @@ export interface ObsidianPageObject {
   ) => Promise<T>
   readonly mouse: Mouse
   readonly keyboard: Keyboard
-  readonly locator: (selector: string, options?: { readonly hasText?: string }) => Locator
+  readonly locator: (
+    selector: string,
+    options?: { readonly hasText?: string | undefined },
+  ) => Locator
   readonly screenshot: (options?: ScreenshotOptions) => Promise<Buffer>
   readonly waitForFunction: (
     fn: (() => boolean | Promise<boolean>) | string,
@@ -87,7 +90,7 @@ function fail(message: string): never {
  * Reads and validates the Chrome DevTools Protocol port from environment variables.
  */
 export function getCdpPort(env: NodeJS.ProcessEnv = process.env): number {
-  const rawPort = env.OBSIDIAN_CDP_PORT
+  const rawPort = env['OBSIDIAN_CDP_PORT']
   if (rawPort === undefined || rawPort.trim() === '') {
     fail('OBSIDIAN_CDP_PORT environment variable is missing')
   }
@@ -261,7 +264,7 @@ export function createObsidianPage(client: CdpClient): ObsidianPageObject {
 
   const createLocatorInstance = (
     selector: string,
-    options?: { readonly hasText?: string; readonly index?: number },
+    options?: { readonly hasText?: string | undefined; readonly index?: number },
   ): Locator => {
     const hasText = options?.hasText
     const targetIndex = options?.index
@@ -269,7 +272,7 @@ export function createObsidianPage(client: CdpClient): ObsidianPageObject {
     const count = async (): Promise<number> => {
       const elementsCount = await evaluate<
         number,
-        { readonly selector: string; readonly hasText?: string }
+        { readonly selector: string; readonly hasText?: string | undefined }
       >(
         args => {
           const list = Array.from(document.querySelectorAll(args.selector))
@@ -294,7 +297,11 @@ export function createObsidianPage(client: CdpClient): ObsidianPageObject {
       const pollForElement = async (): Promise<{ readonly x: number; readonly y: number }> => {
         const coords = await evaluate<
           { readonly x: number; readonly y: number } | null,
-          { readonly selector: string; readonly hasText?: string; readonly index: number }
+          {
+            readonly selector: string
+            readonly hasText?: string | undefined
+            readonly index: number
+          }
         >(
           args => {
             const list = Array.from(document.querySelectorAll(args.selector))
@@ -336,7 +343,7 @@ export function createObsidianPage(client: CdpClient): ObsidianPageObject {
     const isVisible = async (): Promise<boolean> => {
       return evaluate<
         boolean,
-        { readonly selector: string; readonly hasText?: string; readonly index: number }
+        { readonly selector: string; readonly hasText?: string | undefined; readonly index: number }
       >(
         args => {
           const list = Array.from(document.querySelectorAll(args.selector))

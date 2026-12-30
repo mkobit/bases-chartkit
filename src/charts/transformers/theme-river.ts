@@ -9,7 +9,7 @@ import { getNestedValue, minMax, safeToString } from './bases-values'
 import { parseDateToEpochMs } from './dates'
 import {
   GRID_TOP_WITH_SUBTITLE_AND_TOP_LEGEND,
-  getLegendOption,
+  getLegendEntry,
   hasTopLegendWithSubtitle,
 } from './legend'
 import { getTitleOption } from './title'
@@ -202,7 +202,7 @@ function buildVerticalThemeRiverSeries(
     ): {
       readonly type: 'path'
       readonly shape: { readonly pathData: string }
-      readonly style: { readonly fill: string | undefined }
+      readonly style: { readonly fill: string }
       readonly emphasis: {
         readonly style: {
           readonly shadowBlur: number
@@ -251,7 +251,7 @@ function buildVerticalThemeRiverSeries(
         type: 'path',
         shape: { pathData },
         style: {
-          fill: typeof fill === 'string' ? fill : undefined,
+          fill: typeof fill === 'string' ? fill : 'none',
         },
         emphasis: {
           style: {
@@ -369,6 +369,6 @@ export function createThemeRiverChartOption(
     },
     singleAxis,
     series: [...series],
-    ...(getLegendOption(options) ? { legend: getLegendOption(options) } : {}),
+    ...getLegendEntry(options),
   }
 }

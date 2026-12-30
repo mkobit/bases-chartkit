@@ -57,3 +57,11 @@ export function getLegendOption(
 
   return showLegend ? { ...base, ...positionMap[position] } : undefined
 }
+
+/** Spread into an option object so a hidden legend adds no `legend` key. */
+export function getLegendEntry(options?: BaseTransformerOptions): {
+  readonly legend?: Readonly<LegendComponentOption>
+} {
+  const legend = getLegendOption(options)
+  return legend ? { legend } : {}
+}

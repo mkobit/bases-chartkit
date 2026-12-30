@@ -86,7 +86,9 @@ export function defineChartExampleSpec<T>(config: ChartExampleSpecConfig<T>): Ch
     description: config.description,
     notePrefix: config.notePrefix,
     variants: config.variants,
-    echartsExampleUrl: config.echartsExampleUrl,
+    ...(config.echartsExampleUrl !== undefined
+      ? { echartsExampleUrl: config.echartsExampleUrl }
+      : {}),
     sampleRows: seed => {
       const subSeed = deriveSubSeed(seed, config.chartType)
       const sample = getDeterministicSample(config.arbitrary, subSeed)

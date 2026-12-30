@@ -61,7 +61,7 @@ function readCategories(prefix: string): readonly Category[] {
         const thumbnail = card.querySelector<HTMLSourceElement>('source[data-srcset]')
         const editorUrl = new URL(link?.href ?? '', location.href)
         const exampleId = editorUrl.searchParams.get('c')
-        if (!exampleId || !title || !thumbnail?.dataset.srcset) {
+        if (!exampleId || !title || !thumbnail?.dataset['srcset']) {
           throw new Error(`Incomplete gallery card in ${id}.`)
         }
         const sourceRoot = editorUrl.searchParams.has('gl')
@@ -72,7 +72,7 @@ function readCategories(prefix: string): readonly Category[] {
           title,
           editorUrl: editorUrl.href,
           sourceUrl: new URL(`${sourceRoot}${encodeURIComponent(exampleId)}.js`, editorUrl).href,
-          thumbnailUrl: new URL(thumbnail.dataset.srcset, location.href).href,
+          thumbnailUrl: new URL(thumbnail.dataset['srcset'], location.href).href,
         }
       },
     )
@@ -114,7 +114,7 @@ async function loadThumbnails(headingId: string): Promise<{
     throw new Error(`Could not find gallery heading ${headingId}.`)
   }
   category.querySelectorAll<HTMLSourceElement>('source[data-srcset]').forEach(source => {
-    source.srcset = source.dataset.srcset ?? ''
+    source.srcset = source.dataset['srcset'] ?? ''
   })
   const images = Array.from(category.querySelectorAll<HTMLImageElement>('img.chart-area'))
   await Promise.race([

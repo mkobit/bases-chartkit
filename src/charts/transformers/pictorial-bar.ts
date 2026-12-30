@@ -3,18 +3,18 @@ import type { BaseTransformerOptions, BasesData } from './base'
 import { getAxisLabelOverlapOptions } from './axis-labels'
 import { extractRowMetadata, getNestedValue, isRecord, safeToString } from './bases-values'
 import { getCartesianGridOption } from './grid'
-import { getLegendOption } from './legend'
+import { getLegendEntry } from './legend'
 import { asDatasetSource } from './echarts-casts'
 import { asTooltipFormatter } from './tooltip'
 import * as R from 'remeda'
 
 export interface PictorialBarTransformerOptions extends BaseTransformerOptions {
-  readonly symbol?: string
+  readonly symbol?: string | undefined
   // BasesOptions dropdowns hand back their raw string key ('true'/'false'), not a boolean.
-  readonly symbolRepeat?: boolean | 'fixed' | 'true' | 'false'
-  readonly symbolClip?: boolean
-  readonly symbolSize?: number | string
-  readonly seriesProp?: string
+  readonly symbolRepeat?: boolean | 'fixed' | 'true' | 'false' | undefined
+  readonly symbolClip?: boolean | undefined
+  readonly symbolSize?: number | string | undefined
+  readonly seriesProp?: string | undefined
 }
 
 interface PictorialBarDataPoint {
@@ -227,7 +227,7 @@ export function createPictorialBarChartOption(
       formatter: asTooltipFormatter(formatTooltip),
     },
     grid: getCartesianGridOption(options),
-    ...(getLegendOption(options) ? { legend: getLegendOption(options) } : {}),
+    ...getLegendEntry(options),
   }
 
   return opt
