@@ -4,6 +4,7 @@ import type { BarePluginSettings } from './settings'
 import { DEFAULT_SETTINGS, SettingTab } from './settings'
 import { initializeI18n } from './lang/i18n'
 import { t } from './lang/text'
+import { CUSTOM_SERIES } from './charts/custom-series/custom-series'
 import { partitionCustomThemes } from './charts/obsidian-theme'
 import { DATASET_TRANSFORMS } from './charts/transforms/dataset-transforms'
 import type { BaseChartView } from './views/base-chart-view'
@@ -37,6 +38,9 @@ export default class BarePlugin extends Plugin {
     installTextMeasurement()
     DATASET_TRANSFORMS.forEach(transform => {
       echarts.registerTransform(transform)
+    })
+    CUSTOM_SERIES.forEach(({ name, renderItem }) => {
+      echarts.registerCustomSeries(name, renderItem)
     })
     this.applyTheme()
     await initializeI18n(getLanguage())

@@ -1,0 +1,49 @@
+views:
+  - type: echarts
+    name: Yield with uncertainty
+    echartsOption: |-
+      dataset:
+        - id: bases
+      legend:
+        bottom: 4
+      tooltip:
+        trigger: axis
+        axisPointer:
+          type: shadow
+      grid:
+        top: 40
+        right: 30
+        bottom: 70
+        left: 56
+      xAxis:
+        type: category
+      yAxis:
+        type: value
+        name: Harvest (kg)
+      series:
+        - type: bar
+          name: Average
+          datasetId: bases
+          barWidth: 55%
+          itemStyle:
+            opacity: 0.75
+          encode:
+            x: note.Plot
+            y: note.Average
+        - type: custom
+          name: Lowest to highest
+          datasetId: bases
+          renderItem: chartkit:errorBar
+          itemPayload:
+            capWidth: 16
+          itemStyle:
+            color: "#d9822b"
+          z: 3
+          encode:
+            x: note.Plot
+            y:
+              - note.Low
+              - note.High
+    filters:
+      and:
+        - file.folder == "gallery/yield-with-uncertainty/notes"

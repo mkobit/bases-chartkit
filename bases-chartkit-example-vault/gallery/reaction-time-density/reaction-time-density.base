@@ -1,0 +1,64 @@
+views:
+  - type: echarts
+    name: Reaction time density
+    echartsOption: |-
+      dataset:
+        - id: bases
+        - id: cells
+          fromDatasetId: bases
+          transform:
+            type: chartkit:hexbin
+            config:
+              x: note.Sleep
+              y: note.Reaction
+              width: 0.5
+              height: 18
+      tooltip:
+        trigger: item
+      grid:
+        top: 30
+        right: 110
+        bottom: 60
+        left: 64
+      xAxis:
+        type: value
+        name: Sleep (hours)
+        nameLocation: middle
+        nameGap: 28
+        min: 3
+        max: 11
+      yAxis:
+        type: value
+        name: Reaction time (ms)
+        nameLocation: middle
+        nameGap: 44
+        min: 180
+        max: 400
+      visualMap:
+        type: continuous
+        dimension: Count
+        min: 1
+        max: 16
+        right: 14
+        top: middle
+        calculable: true
+        inRange:
+          color:
+            - "#cfe3f7"
+            - "#4a90d0"
+            - "#0f3b70"
+      series:
+        - type: custom
+          name: Results
+          datasetId: cells
+          renderItem: chartkit:hexagon
+          itemPayload:
+            width: 0.5
+            height: 18
+          encode:
+            x: note.Sleep
+            y: note.Reaction
+            tooltip: Count
+    filters:
+      and:
+        - file.folder == "gallery/reaction-time-density/notes"

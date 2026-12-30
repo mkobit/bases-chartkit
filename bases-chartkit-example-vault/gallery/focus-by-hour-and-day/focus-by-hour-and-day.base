@@ -1,0 +1,97 @@
+views:
+  - type: echarts
+    name: Focus by hour and day
+    echartsOption: |-
+      dataset:
+        - id: bases
+      tooltip:
+        trigger: item
+      polar:
+        center:
+          - 50%
+          - 46%
+        radius:
+          - 14%
+          - 84%
+      angleAxis:
+        type: category
+        data:
+          - 00:00
+          - 01:00
+          - 02:00
+          - 03:00
+          - 04:00
+          - 05:00
+          - 06:00
+          - 07:00
+          - 08:00
+          - 09:00
+          - 10:00
+          - 11:00
+          - 12:00
+          - 13:00
+          - 14:00
+          - 15:00
+          - 16:00
+          - 17:00
+          - 18:00
+          - 19:00
+          - 20:00
+          - 21:00
+          - 22:00
+          - 23:00
+        boundaryGap: false
+        startAngle: 90
+        axisLine:
+          show: false
+        axisTick:
+          show: false
+      radiusAxis:
+        type: category
+        data:
+          - Mon
+          - Tue
+          - Wed
+          - Thu
+          - Fri
+          - Sat
+          - Sun
+        z: 5
+        axisLine:
+          show: false
+        axisTick:
+          show: false
+        axisLabel:
+          interval: 0
+          color: "#222222"
+          textBorderColor: "#ffffff"
+          textBorderWidth: 3
+      visualMap:
+        type: continuous
+        dimension: note.Minutes
+        min: 0
+        max: 45
+        orient: horizontal
+        left: center
+        bottom: 2
+        text:
+          - 45 min
+          - "0"
+        inRange:
+          color:
+            - "#dbe7f5"
+            - "#5b9bd5"
+            - "#123f73"
+      series:
+        - type: custom
+          name: Focus
+          datasetId: bases
+          coordinateSystem: polar
+          renderItem: chartkit:sector
+          encode:
+            radius: note.Day
+            angle: note.Hour
+            tooltip: note.Minutes
+    filters:
+      and:
+        - file.folder == "gallery/focus-by-hour-and-day/notes"

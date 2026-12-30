@@ -1,0 +1,66 @@
+views:
+  - type: echarts
+    name: Sensor accuracy
+    echartsOption: |-
+      dataset:
+        - id: bases
+      legend:
+        bottom: 4
+      tooltip:
+        trigger: item
+      grid:
+        top: 40
+        right: 40
+        bottom: 80
+        left: 60
+      xAxis:
+        type: value
+        name: Temperature (°C)
+        nameLocation: middle
+        nameGap: 28
+        scale: true
+      yAxis:
+        type: value
+        name: Humidity (%)
+        nameLocation: middle
+        nameGap: 40
+        scale: true
+      series:
+        - type: custom
+          name: Temperature range
+          datasetId: bases
+          renderItem: chartkit:errorBar
+          itemPayload:
+            capWidth: 8
+          itemStyle:
+            color: "#d9822b"
+          encode:
+            x:
+              - note.Temperature low
+              - note.Temperature high
+            y: note.Humidity
+        - type: custom
+          name: Humidity range
+          datasetId: bases
+          renderItem: chartkit:errorBar
+          itemPayload:
+            capWidth: 8
+          itemStyle:
+            color: "#3a87c8"
+          encode:
+            x: note.Temperature
+            y:
+              - note.Humidity low
+              - note.Humidity high
+        - type: scatter
+          name: Sensor
+          datasetId: bases
+          symbolSize: 9
+          z: 3
+          encode:
+            x: note.Temperature
+            y: note.Humidity
+            itemName: note.Sensor
+    filters:
+      and:
+        - file.folder == "gallery/sensor-accuracy/notes"

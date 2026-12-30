@@ -1,0 +1,139 @@
+views:
+  - type: echarts
+    name: Room bookings
+    echartsOption: |-
+      dataset:
+        - id: bases
+        - id: design
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Team
+              =: Design
+        - id: sales
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Team
+              =: Sales
+        - id: support
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Team
+              =: Support
+        - id: research
+          fromDatasetId: bases
+          transform:
+            type: filter
+            config:
+              dimension: note.Team
+              =: Research
+      legend:
+        bottom: 4
+      tooltip:
+        trigger: item
+      grid:
+        top: 24
+        right: 30
+        bottom: 90
+        left: 90
+      xAxis:
+        type: time
+        min: 2026-09-14T08:00:00
+        max: 2026-09-14T19:00:00
+        axisLabel:
+          formatter: "{HH}:{mm}"
+      yAxis:
+        type: category
+        data:
+          - Atlas
+          - Birch
+          - Cedar
+          - Delta
+          - Ember
+        inverse: true
+        splitLine:
+          show: true
+      dataZoom:
+        - type: slider
+          bottom: 38
+          height: 16
+          filterMode: weakFilter
+        - type: inside
+          filterMode: weakFilter
+      series:
+        - type: custom
+          name: Design
+          datasetId: design
+          renderItem: chartkit:rect
+          itemPayload:
+            bandWidth: 0.62
+            radius: 4
+          clip: true
+          encode:
+            x:
+              - note.Start
+              - note.End
+            y: note.Room
+            text: note.Team
+            tooltip:
+              - note.Start
+              - note.End
+        - type: custom
+          name: Sales
+          datasetId: sales
+          renderItem: chartkit:rect
+          itemPayload:
+            bandWidth: 0.62
+            radius: 4
+          clip: true
+          encode:
+            x:
+              - note.Start
+              - note.End
+            y: note.Room
+            text: note.Team
+            tooltip:
+              - note.Start
+              - note.End
+        - type: custom
+          name: Support
+          datasetId: support
+          renderItem: chartkit:rect
+          itemPayload:
+            bandWidth: 0.62
+            radius: 4
+          clip: true
+          encode:
+            x:
+              - note.Start
+              - note.End
+            y: note.Room
+            text: note.Team
+            tooltip:
+              - note.Start
+              - note.End
+        - type: custom
+          name: Research
+          datasetId: research
+          renderItem: chartkit:rect
+          itemPayload:
+            bandWidth: 0.62
+            radius: 4
+          clip: true
+          encode:
+            x:
+              - note.Start
+              - note.End
+            y: note.Room
+            text: note.Team
+            tooltip:
+              - note.Start
+              - note.End
+    filters:
+      and:
+        - file.folder == "gallery/room-bookings/notes"

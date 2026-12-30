@@ -234,6 +234,7 @@ Chart Kit adds these transforms, which use the property IDs of the Bases dataset
 | --- | --- | --- |
 | `chartkit:regression` | `x`, `y`, `method` (`linear`, `polynomial`, `exponential`, `logarithmic`), `order` (for `polynomial`, 2 by default) | The `x` and `y` properties, and `Formula` on the last row |
 | `chartkit:histogram` | `value`, `binWidth`, `min`, `max` | `Start`, `End`, `Middle`, `Range`, `Count` |
+| `chartkit:hexbin` | `x`, `y`, `width` and `height` (the size of one cell on each axis) | The `x` and `y` properties (the center of a cell), and `Count` |
 | `chartkit:clusters` | `values` (a list of properties), `count` | All the columns of the dataset, and `Cluster` (from 1) |
 | `chartkit:aggregate` | `groupBy`, `columns` (a list of `name`, `value`, and `method`) | The `groupBy` property and one column for each `name` |
 
@@ -261,6 +262,32 @@ series:
   - type: line
     datasetId: trend
     encode: { x: note.Distance, y: note.Duration }
+```
+
+### Custom series
+
+A `custom` series needs a `renderItem` function, and a view cannot contain a function.
+Chart Kit has these renderers, which you use by name:
+
+| `renderItem` | Shape | `encode` | `itemPayload` |
+| --- | --- | --- | --- |
+| `chartkit:errorBar` | A line with a cap at each end | Two properties for `y` or for `x` | `capWidth` |
+| `chartkit:rect` | A block from start to end, or in its category | One or two properties for `x` and for `y`, `text` for the label | `bandWidth` (0 to 1), `radius`, `opacity` |
+| `chartkit:ohlc` | A price bar | `x`, and open, close, lowest, highest for `y` | `tickWidth`, `upColor`, `downColor` |
+| `chartkit:sector` | A cell on polar category axes | `radius`, `angle` | `opacity` |
+| `chartkit:arrow` | An arrow (0 is up, 90 is to the right) | `x`, `y`, `angle` | `size`, `opacity` |
+| `chartkit:hexagon` | A cell of `chartkit:hexbin` | `x`, `y` | `width`, `height`, `opacity` |
+
+```yaml
+dataset:
+  id: bases
+xAxis:
+  type: category
+yAxis: {}
+series:
+  - type: custom
+    renderItem: chartkit:errorBar
+    encode: { x: note.Plot, y: [note.Low, note.High] }
 ```
 
 ## effectScatter

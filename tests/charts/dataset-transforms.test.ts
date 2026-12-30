@@ -189,6 +189,37 @@ describe('chartkit:histogram limits', () => {
   })
 })
 
+describe('chartkit:hexbin', () => {
+  test('counts each note in the cell that contains it', () => {
+    const size = { width: 2, height: 4 }
+    fc.assert(
+      fc.property(
+        fc.array(
+          fc.record({
+            'note.X': fc.integer({ min: -30, max: 30 }),
+            'note.Y': fc.integer({ min: -30, max: 30 }),
+          }),
+          { minLength: 1 },
+        ),
+        source => {
+          const cells = transformRows(source, 'chartkit:hexbin', { ...X_AND_Y, ...size })
+
+          expect(R.sumBy(cells, cell => Number(cell['Count']))).toBe(source.length)
+          source.forEach(note => {
+            const isInCell = toPoints(cells).some(([x, y]) => {
+              const dx = Math.abs(note['note.X'] - x) / size.width
+              const dy = Math.abs(note['note.Y'] - y) / size.height
+              return dx <= 0.5 + 1e-9 && dy <= 0.5 - dx / 2 + 1e-9
+            })
+            expect(isInCell).toBe(true)
+          })
+        },
+      ),
+      { numRuns: 50 },
+    )
+  })
+})
+
 describe('chartkit:clusters', () => {
   const source = [
     { 'note.X': 90, 'note.Y': 9000, '_file': 'a.md' },

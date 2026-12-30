@@ -1,0 +1,62 @@
+formulas:
+  Bottom: 'Depth + 0.94'
+views:
+  - type: echarts
+    name: Page load steps
+    echartsOption: |-
+      dataset:
+        - id: bases
+      tooltip:
+        trigger: item
+      grid:
+        top: 20
+        right: 30
+        bottom: 60
+        left: 30
+      xAxis:
+        type: value
+        name: Time (ms)
+        nameLocation: middle
+        nameGap: 28
+        max: 800
+      yAxis:
+        type: value
+        inverse: true
+        min: 0
+        max: 4
+        show: false
+      visualMap:
+        type: piecewise
+        show: false
+        dimension: note.Depth
+        pieces:
+          - value: 0
+            color: "#9c3d1f"
+          - value: 1
+            color: "#c2571f"
+          - value: 2
+            color: "#c97b1a"
+          - value: 3
+            color: "#a98a1e"
+      series:
+        - type: custom
+          name: Steps
+          datasetId: bases
+          renderItem: chartkit:rect
+          itemPayload:
+            radius: 2
+          encode:
+            x:
+              - note.Start
+              - note.End
+            y:
+              - note.Depth
+              - formula.Bottom
+            text: note.Step
+            itemName: note.Step
+            tooltip:
+              - note.Start
+              - note.End
+    filters:
+      and:
+        - file.folder == "gallery/page-load-steps/notes"

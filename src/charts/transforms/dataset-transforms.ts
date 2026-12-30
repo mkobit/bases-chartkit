@@ -3,8 +3,9 @@ import { z } from 'zod'
 import { isRecord, safeToString } from '../transformers/bases-values'
 import { aggregate, AGGREGATE_METHODS } from './aggregate'
 import { toClusters } from './clusters'
+import { toHexagons } from './hexbin'
 import { toHistogram } from './histogram'
-import { fitRegression, REGRESSION_METHODS } from './regression'
+import { fitRegression, REGRESSION_METHODS, type Point } from './regression'
 
 type DimensionKey = string | number
 type Row = Readonly<Record<string, unknown>>
@@ -63,6 +64,12 @@ function toResult(dimensions: readonly string[], rows: readonly (readonly Cell[]
   }
 }
 
+function toPoints(xValues: readonly unknown[], yValues: readonly unknown[]): readonly Point[] {
+  return R.zip(xValues, yValues).flatMap(([x, y]) =>
+    isFiniteNumber(x) && isFiniteNumber(y) ? [[x, y] as const] : [],
+  )
+}
+
 function regression({ upstream, config }: TransformParam) {
   const column = columnSchema(upstream)
   const { x, y, method, order } = z
@@ -73,13 +80,7 @@ function regression({ upstream, config }: TransformParam) {
       order: z.int().min(1).max(MAX_POLYNOMIAL_ORDER).default(2),
     })
     .parse(config)
-  const fit = fitRegression(
-    R.zip(x.values, y.values).flatMap(([xValue, yValue]) =>
-      isFiniteNumber(xValue) && isFiniteNumber(yValue) ? [[xValue, yValue] as const] : [],
-    ),
-    method,
-    order,
-  )
+  const fit = fitRegression(toPoints(x.values, y.values), method, order)
   const points = fit?.points ?? []
   return toResult(
     [x.name, y.name, FORMULA_COLUMN],
@@ -110,6 +111,17 @@ function histogram({ upstream, config }: TransformParam) {
       `${start}–${end}`,
       count,
     ]),
+  )
+}
+
+function hexbin({ upstream, config }: TransformParam) {
+  const column = columnSchema(upstream)
+  const { x, y, ...size } = z
+    .object({ x: column, y: column, width: z.number().positive(), height: z.number().positive() })
+    .parse(config)
+  return toResult(
+    [x.name, y.name, 'Count'],
+    toHexagons(toPoints(x.values, y.values), size).map(({ center, count }) => [...center, count]),
   )
 }
 
@@ -197,6 +209,7 @@ function aggregateRows({ upstream, config }: TransformParam) {
 export const DATASET_TRANSFORMS = [
   { type: 'chartkit:regression', transform: regression },
   { type: 'chartkit:histogram', transform: histogram },
+  { type: 'chartkit:hexbin', transform: hexbin },
   { type: 'chartkit:clusters', transform: clusters },
   { type: 'chartkit:aggregate', transform: aggregateRows },
 ]
