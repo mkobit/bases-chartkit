@@ -1,25 +1,15 @@
-import type { EChartsOption, LineSeriesOption, DatasetComponentOption } from 'echarts'
+import type { EChartsOption, LineSeriesOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
-import { extractRowMetadata, getNestedValue, safeToString } from './bases-values'
-import { asDatasetSource } from './echarts-casts'
 import { getLegendEntry } from './legend'
 import { getTitleOption } from './title'
 import { resolveCircularLayout } from './circular-layout'
-import * as R from 'remeda'
+import { buildSeriesRows } from './series-rows'
 
 export interface PolarLineTransformerOptions extends BaseTransformerOptions {
   readonly stack?: boolean
   readonly smooth?: boolean
   readonly areaStyle?: boolean
   readonly seriesProp?: string
-}
-
-interface PolarLineDataPoint {
-  readonly x: string
-  readonly y: number | null
-  readonly s: string
-  readonly rowIndex: number
-  readonly filePath?: string
 }
 
 export function createPolarLineChartOption(
@@ -35,63 +25,19 @@ export function createPolarLineChartOption(
   const xAxisLabel = options?.xAxisLabel ?? xProp
   const yAxisLabel = options?.yAxisLabel ?? yProp
 
-  const normalizedData: ReadonlyArray<PolarLineDataPoint> = R.map(
-    data,
-    (item, index): PolarLineDataPoint => {
-      const xValRaw = getNestedValue(item, xProp)
-      const yValRaw = Number(getNestedValue(item, yProp))
-      const sValRaw = seriesProp ? getNestedValue(item, seriesProp) : undefined
-      const meta = extractRowMetadata(item, index)
+  const {
+    categories: angleAxisData,
+    datasets,
+    series,
+  } = buildSeriesRows(data, xProp, yProp, { seriesProp, defaultSeriesName: yAxisLabel })
 
-      return {
-        x: xValRaw === undefined || xValRaw === null ? 'Unknown' : safeToString(xValRaw),
-        y: Number.isNaN(yValRaw) ? null : yValRaw,
-        s:
-          seriesProp && sValRaw !== undefined && sValRaw !== null
-            ? safeToString(sValRaw)
-            : yAxisLabel,
-        rowIndex: meta.rowIndex,
-        ...(meta.filePath !== undefined ? { filePath: meta.filePath } : {}),
-      }
-    },
-  )
-
-  const angleAxisData: readonly string[] = R.pipe(
-    normalizedData,
-    R.map(d => d.x),
-    R.unique(),
-  )
-
-  const seriesNames: readonly string[] = R.pipe(
-    normalizedData,
-    R.map(d => d.s),
-    R.unique(),
-  )
-
-  const sourceDataset: DatasetComponentOption = {
-    source: asDatasetSource(normalizedData),
-  }
-
-  const filterDatasets: ReadonlyArray<DatasetComponentOption> = seriesProp
-    ? seriesNames.map((name): DatasetComponentOption => ({
-        transform: {
-          type: 'filter',
-          config: { dimension: 's', value: name },
-        },
-      }))
-    : []
-
-  const datasets: ReadonlyArray<DatasetComponentOption> = [sourceDataset, ...filterDatasets]
-
-  const seriesOptions: ReadonlyArray<LineSeriesOption> = seriesNames.map(
-    (name, idx): LineSeriesOption => {
-      const datasetIndex = seriesProp ? idx + 1 : 0
-
+  const seriesOptions: ReadonlyArray<LineSeriesOption> = series.map(
+    ({ name, datasetIndex }): LineSeriesOption => {
       return {
         type: 'line',
-        name: name,
+        name,
         coordinateSystem: 'polar',
-        datasetIndex: datasetIndex,
+        datasetIndex,
         encode: { angle: 'x', radius: 'y' },
         smooth: isSmooth ?? false,
         ...(hasAreaStyle ? { areaStyle: {} } : {}),
