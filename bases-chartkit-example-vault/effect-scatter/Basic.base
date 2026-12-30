@@ -14,6 +14,9 @@ views:
     yAxisProp: note.LifeExpectancy
     seriesProp: note.Continent
     showLegend: true
+    xAxisLabel: "GDP per person (thousand USD)"
+    yAxisLabel: "Life expectancy (years)"
+    echartsOption: "{\"yAxis\":{\"min\":50}}"
     filters:
       and:
         - file.folder == "effect-scatter/notes"
@@ -23,6 +26,23 @@ views:
     yAxisProp: note.LifeExpectancy
     sizeProp: note.Population
     showLegend: true
+    xAxisLabel: "GDP per person (thousand USD)"
+    yAxisLabel: "Life expectancy (years)"
+    echartsOption: "{\"yAxis\":{\"min\":50}}"
+    filters:
+      and:
+        - file.folder == "effect-scatter/notes"
+  - type: effect-scatter-chart
+    name: GDP vs life expectancy (vintage theme)
+    xAxisProp: note.GDP
+    yAxisProp: note.LifeExpectancy
+    seriesProp: note.Continent
+    showLegend: true
+    xAxisLabel: "GDP per person (thousand USD)"
+    yAxisLabel: "Life expectancy (years)"
+    echartsOption: "{\"yAxis\":{\"min\":50}}"
+    theme: "Vintage"
+    legendPosition: "bottom"
     filters:
       and:
         - file.folder == "effect-scatter/notes"

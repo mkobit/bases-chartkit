@@ -1,14 +1,31 @@
 properties:
+  note.Hours:
+    displayName: Hours
   note.Path:
     displayName: Path
-  note.Value:
-    displayName: Value
 views:
   - type: sunburst-chart
     name: Project tasks sunburst
     xAxisProp: note.Path
-    valueProp: note.Value
+    valueProp: note.Hours
     showLegend: true
+    filters:
+      and:
+        - file.folder == "sunburst/notes"
+  - type: sunburst-chart
+    name: Project tasks sunburst (rings)
+    xAxisProp: note.Path
+    valueProp: note.Hours
+    title: "Hours for each project task"
+    echartsOption: "{\"series\":[{\"radius\":[\"14%\",\"80%\"],\"center\":[\"50%\",\"54%\"],\"itemStyle\":{\"borderRadius\":6,\"borderWidth\":3}}]}"
+    filters:
+      and:
+        - file.folder == "sunburst/notes"
+  - type: sunburst-chart
+    name: Project tasks sunburst (vintage theme)
+    xAxisProp: note.Path
+    valueProp: note.Hours
+    theme: "Vintage"
     filters:
       and:
         - file.folder == "sunburst/notes"

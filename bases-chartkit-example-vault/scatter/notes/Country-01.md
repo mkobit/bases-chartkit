@@ -1,5 +1,6 @@
 ---
-GDP: 30.9
-LifeExpectancy: 62.4
-Continent: "North America"
+GDP: 14.9
+LifeExpectancy: 71.9
+Continent: "Africa"
+Population: 792
 ---

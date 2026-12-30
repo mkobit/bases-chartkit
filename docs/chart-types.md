@@ -69,7 +69,7 @@ views:
 ```
 
 ## bubble
-![bubble example](images/chart-types/bubble-basic--weighted-point-cloud-bubble.webp)
+![bubble example](images/chart-types/bubble-basic--project-effort-and-value-bubble.webp)
 Displays three dimensions of data, where each entity with its triplet (v1, v2, v3) is plotted as a disk that expresses two of the values through the disk's xy location and the third through its size.
 ```yaml
 properties:
@@ -165,7 +165,7 @@ views:
 ```
 
 ## combo
-_Screenshot pending._
+![combo example](images/chart-types/gallery-monthly-costs--monthly-costs-and-budget-variance.webp)
 
 Shows a primary bar or line series (`primaryType`: `bar` or `line`, with optional `seriesProp` and `primaryStack`) together with an optional overlay series (`overlayProp`, with `overlayType`: `line`, `bar`, or `scatter`).
 Set `overlayDualAxis` to `true` (default) to plot the overlay on a secondary right Y-axis, and use `overlayYAxisLabel`, `overlayYAxisFormat`, `smooth`, or `showSymbol` to customize its appearance.
@@ -195,7 +195,7 @@ views:
 ```
 
 ## echarts
-_Screenshot pending._
+![echarts example](images/chart-types/gallery-sleep-and-exercise-matrix--sleep-and-exercise-matrix.webp)
 
 Renders a custom Apache ECharts option written as YAML in `echartsOption`.
 Include a `dataset` entry with `id: bases` so the plugin injects the active Bases query rows (`dimensions`, `source`, and per-row `_file` for note interactivity).
@@ -325,7 +325,7 @@ views:
 ```
 
 ## histogram
-![histogram example](images/chart-types/histogram-basic--score-distribution.webp)
+![histogram example](images/chart-types/histogram-basic--request-latency.webp)
 Displays the frequency distribution of continuous data by dividing the data into bins and counting the number of observations in each bin.
 ```yaml
 properties:
@@ -410,7 +410,7 @@ views:
 ```
 
 ## pareto
-![pareto example](images/chart-types/pareto-basic--product-sales-pareto.webp)
+![pareto example](images/chart-types/pareto-basic--support-ticket-causes-pareto.webp)
 Displays both individual values represented by bars in descending order, and the cumulative total represented by a line.
 ```yaml
 properties:

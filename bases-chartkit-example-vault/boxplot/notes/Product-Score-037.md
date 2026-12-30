@@ -1,5 +1,5 @@
 ---
 Product: "Matcha Latte"
 Channel: "Online"
-Score: 80
+Score: 60
 ---

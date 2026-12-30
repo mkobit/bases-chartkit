@@ -60,19 +60,6 @@ export const DEPARTMENTS = [
 export const FANTASY_CHARACTER_NAMES = ['Conan', 'Gandalf', 'Locke', 'Elowen', 'Draven', 'Tamsin']
 export const QUARTERS = ['Q1', 'Q2', 'Q3', 'Q4']
 export const REGIONS = ['North', 'South', 'East', 'West']
-export const CONTINENTS = ['Africa', 'Asia', 'Europe', 'North America', 'Oceania', 'South America']
-export const KPI_METRICS = [
-  'Revenue Growth',
-  'Customer Satisfaction',
-  'Uptime',
-  'Conversion Rate',
-  'Net Promoter Score',
-  'Customer Retention',
-  'Employee Engagement',
-  'Response Time',
-  'Order Fulfillment',
-  'Quality Score',
-]
 export const GANTT_PROJECTS = [
   'Website Redesign',
   'Mobile App Launch',
@@ -170,11 +157,4 @@ export const PROJECT_TASK_NAMES = [
  */
 export function themeSubset(theme: string[], minLength = 3) {
   return fc.subarray(theme, { minLength, maxLength: theme.length })
-}
-
-/**
- * Arbitrary that selects a single item from a theme.
- */
-export function themeItem(theme: string[]) {
-  return fc.constantFrom(...theme)
 }

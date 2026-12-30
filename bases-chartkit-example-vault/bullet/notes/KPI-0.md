@@ -1,8 +1,8 @@
 ---
-Metric: "Revenue Growth"
-Value: 170
-Target: 164
-RangeLow: 118
-RangeMid: 143
-RangeHigh: 167
+Metric: "Revenue"
+Value: 104
+Target: 100
+RangeLow: 60
+RangeMid: 85
+RangeHigh: 120
 ---

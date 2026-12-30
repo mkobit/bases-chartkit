@@ -1,5 +1,5 @@
 ---
 Product: "Matcha Latte"
 Channel: "In-Store"
-Score: 79
+Score: 66
 ---

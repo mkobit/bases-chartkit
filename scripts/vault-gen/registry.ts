@@ -687,7 +687,9 @@ const boxplotSpec = defineChartExampleSpec<BoxplotSample>({
         xAxisProp: 'note.Product',
         yAxisProp: 'note.Score',
       },
-      literalOptions: { showLegend: true },
+      literalOptions: {
+        showLegend: true,
+      },
     },
     {
       fileName: 'Basic.base',
@@ -698,7 +700,39 @@ const boxplotSpec = defineChartExampleSpec<BoxplotSample>({
         yAxisProp: 'note.Score',
         seriesProp: 'note.Channel',
       },
-      literalOptions: { showLegend: true },
+      literalOptions: {
+        showLegend: true,
+      },
+    },
+    {
+      fileName: 'Basic.base',
+      viewName: 'Product score distribution (titled)',
+      viewType: 'boxplot-chart',
+      propBindings: {
+        xAxisProp: 'note.Product',
+        yAxisProp: 'note.Score',
+        seriesProp: 'note.Channel',
+      },
+      literalOptions: {
+        showLegend: true,
+        legendPosition: 'bottom',
+        title: 'Taste test scores',
+        description: '24 scores for each product and sales channel',
+      },
+    },
+    {
+      fileName: 'Basic.base',
+      viewName: 'Product score distribution (vintage theme)',
+      viewType: 'boxplot-chart',
+      propBindings: {
+        xAxisProp: 'note.Product',
+        yAxisProp: 'note.Score',
+        seriesProp: 'note.Channel',
+      },
+      literalOptions: {
+        showLegend: true,
+        theme: 'Vintage',
+      },
     },
   ],
 })
@@ -710,20 +744,50 @@ interface HistogramSample {
 const histogramSpec = defineChartExampleSpec<HistogramSample>({
   chartType: 'histogram',
   echartsExampleUrl: echartsExample('bar-histogram'),
-  description: 'Score distribution -- demonstrates a histogram chart.',
+  description: 'Request latency, grouped in ranges -- demonstrates a histogram chart.',
   arbitrary: histogramChartArbitrary,
-  notePrefix: 'Score',
+  notePrefix: 'Request',
   toRows: sample =>
     sample.data.map(row => ({
-      Score: row.value,
+      LatencyMs: row.value,
     })),
   variants: [
     {
       fileName: 'Basic.base',
-      viewName: 'Score distribution',
+      viewName: 'Request latency',
       viewType: 'histogram-chart',
       propBindings: {
-        valueProp: 'note.Score',
+        valueProp: 'note.LatencyMs',
+      },
+      literalOptions: {
+        xAxisLabel: 'Latency (ms)',
+        yAxisLabel: 'Requests',
+      },
+    },
+    {
+      fileName: 'Basic.base',
+      viewName: 'Request latency (flipped axis)',
+      viewType: 'histogram-chart',
+      propBindings: {
+        valueProp: 'note.LatencyMs',
+      },
+      literalOptions: {
+        xAxisLabel: 'Latency (ms)',
+        yAxisLabel: 'Requests',
+        flipAxis: true,
+      },
+    },
+    {
+      fileName: 'Basic.base',
+      viewName: 'Request latency (vintage theme)',
+      viewType: 'histogram-chart',
+      propBindings: {
+        valueProp: 'note.LatencyMs',
+      },
+      literalOptions: {
+        xAxisLabel: 'Latency (ms)',
+        yAxisLabel: 'Requests',
+        theme: 'Vintage',
       },
     },
   ],
@@ -739,22 +803,54 @@ const paretoSpec = defineChartExampleSpec<ParetoSample>({
   // dual-axis bar+line combo this plugin composes itself) and the official
   // gallery (apache/echarts-examples) has no example titled/tagged "pareto"
   // -- confirmed against its full generated example list (bck-i9b.6).
-  description: 'Product sales, ranked -- demonstrates a pareto chart.',
+  description:
+    'Support tickets by cause, most frequent first, with the cumulative percentage -- demonstrates a pareto chart.',
   arbitrary: paretoChartArbitrary,
-  notePrefix: 'Product-Sales',
+  notePrefix: 'Ticket-Cause',
   toRows: sample =>
     sample.data.map(row => ({
-      Product: row.name,
-      Sales: row.value,
+      Cause: row.name,
+      Tickets: row.value,
     })),
   variants: [
     {
       fileName: 'Basic.base',
-      viewName: 'Product sales (pareto)',
+      viewName: 'Support ticket causes (pareto)',
       viewType: 'pareto-chart',
       propBindings: {
-        xAxisProp: 'note.Product',
-        yAxisProp: 'note.Sales',
+        xAxisProp: 'note.Cause',
+        yAxisProp: 'note.Tickets',
+      },
+      literalOptions: {
+        showLegend: true,
+      },
+    },
+    {
+      fileName: 'Basic.base',
+      viewName: 'Support ticket causes (titled)',
+      viewType: 'pareto-chart',
+      propBindings: {
+        xAxisProp: 'note.Cause',
+        yAxisProp: 'note.Tickets',
+      },
+      literalOptions: {
+        showLegend: true,
+        legendPosition: 'bottom',
+        title: 'Support tickets by cause',
+        description: 'The first three causes give most of the tickets',
+      },
+    },
+    {
+      fileName: 'Basic.base',
+      viewName: 'Support ticket causes (vintage theme)',
+      viewType: 'pareto-chart',
+      propBindings: {
+        xAxisProp: 'note.Cause',
+        yAxisProp: 'note.Tickets',
+      },
+      literalOptions: {
+        showLegend: true,
+        theme: 'Vintage',
       },
     },
   ],
@@ -794,6 +890,17 @@ const waterfallSpec = defineChartExampleSpec<WaterfallSample>({
     },
     {
       fileName: 'Basic.base',
+      viewName: 'Budget waterfall (flipped axis)',
+      viewType: 'waterfall-chart',
+      propBindings: {
+        xAxisProp: 'note.Step',
+        yAxisProp: 'note.Change',
+        totalProp: 'note.IsTotal',
+      },
+      literalOptions: { flipAxis: true },
+    },
+    {
+      fileName: 'Basic.base',
       viewName: 'Budget waterfall (vintage theme)',
       viewType: 'waterfall-chart',
       propBindings: {
@@ -829,7 +936,7 @@ interface SankeySample {
 const sankeySpec = defineChartExampleSpec<SankeySample>({
   chartType: 'sankey',
   echartsExampleUrl: echartsExample('sankey-simple'),
-  description: 'User funnel flow -- demonstrates a sankey chart.',
+  description: 'Website visits from source to result -- demonstrates a sankey chart.',
   arbitrary: sankeyChartArbitrary,
   notePrefix: 'Funnel-Step',
   toRows: sample =>
@@ -848,7 +955,37 @@ const sankeySpec = defineChartExampleSpec<SankeySample>({
         yAxisProp: 'note.Target',
         valueProp: 'note.Amount',
       },
-      literalOptions: { showLegend: true },
+      literalOptions: {
+        showLegend: true,
+      },
+    },
+    {
+      fileName: 'Basic.base',
+      viewName: 'User funnel flow (vertical)',
+      viewType: 'sankey-chart',
+      propBindings: {
+        xAxisProp: 'note.Source',
+        yAxisProp: 'note.Target',
+        valueProp: 'note.Amount',
+      },
+      literalOptions: {
+        echartsOption:
+          '{"series":[{"orient":"vertical","top":"8%","bottom":"12%","nodeGap":60,"label":{"position":"bottom"}}]}',
+      },
+    },
+    {
+      fileName: 'Basic.base',
+      viewName: 'User funnel flow (vintage theme)',
+      viewType: 'sankey-chart',
+      propBindings: {
+        xAxisProp: 'note.Source',
+        yAxisProp: 'note.Target',
+        valueProp: 'note.Amount',
+      },
+      literalOptions: {
+        theme: 'Vintage',
+        title: 'Website visits in one week',
+      },
     },
   ],
 })
@@ -1007,26 +1144,24 @@ interface LinesSample {
     readonly start_y: number
     readonly end_x: number
     readonly end_y: number
+    readonly vehicle: string
   }>
 }
 
 const linesSpec = defineChartExampleSpec<LinesSample>({
   chartType: 'lines',
   echartsExampleUrl: echartsExample('lines-airline'),
-  description: 'Route lines -- demonstrates a lines chart with start/end coordinate pairs.',
+  description:
+    'Delivery routes from two depots -- demonstrates a lines chart with start and end coordinates.',
   arbitrary: linesChartArbitrary,
   notePrefix: 'Route',
-  // linesChartArbitrary's data domain is pure coordinates -- no category
-  // field. Route type is derived here (not sampled) from each line's own
-  // direction, so it stays deterministic without adding new randomness:
-  // "Outbound" for a line moving rightward, "Return" otherwise.
   toRows: sample =>
     sample.data.map(row => ({
       StartX: row.start_x,
       StartY: row.start_y,
       EndX: row.end_x,
       EndY: row.end_y,
-      RouteType: row.end_x >= row.start_x ? 'Outbound' : 'Return',
+      Vehicle: row.vehicle,
     })),
   variants: [
     {
@@ -1038,28 +1173,71 @@ const linesSpec = defineChartExampleSpec<LinesSample>({
         yAxisProp: 'note.StartY',
         end_x_prop: 'note.EndX',
         end_y_prop: 'note.EndY',
-        seriesProp: 'note.RouteType',
+        seriesProp: 'note.Vehicle',
       },
-      literalOptions: { showLegend: true },
+      literalOptions: {
+        showLegend: true,
+        xAxisLabel: 'East (km)',
+        yAxisLabel: 'North (km)',
+      },
+    },
+    {
+      fileName: 'Basic.base',
+      viewName: 'Route lines (curved)',
+      viewType: 'lines-chart',
+      propBindings: {
+        xAxisProp: 'note.StartX',
+        yAxisProp: 'note.StartY',
+        end_x_prop: 'note.EndX',
+        end_y_prop: 'note.EndY',
+        seriesProp: 'note.Vehicle',
+      },
+      literalOptions: {
+        showLegend: true,
+        xAxisLabel: 'East (km)',
+        yAxisLabel: 'North (km)',
+        echartsOption:
+          '{"series":[{"lineStyle":{"curveness":0.25}},{"lineStyle":{"curveness":0.25}},{"lineStyle":{"curveness":0.25}}]}',
+      },
+    },
+    {
+      fileName: 'Basic.base',
+      viewName: 'Route lines (vintage theme)',
+      viewType: 'lines-chart',
+      propBindings: {
+        xAxisProp: 'note.StartX',
+        yAxisProp: 'note.StartY',
+        end_x_prop: 'note.EndX',
+        end_y_prop: 'note.EndY',
+        seriesProp: 'note.Vehicle',
+      },
+      literalOptions: {
+        showLegend: true,
+        xAxisLabel: 'East (km)',
+        yAxisLabel: 'North (km)',
+        theme: 'Vintage',
+        legendPosition: 'bottom',
+        title: 'Delivery routes from two depots',
+      },
     },
   ],
 })
 
 interface HierarchySample {
-  readonly data: ReadonlyArray<{ readonly path: string; readonly employees: number }>
+  readonly data: ReadonlyArray<{ readonly path: string; readonly value: number }>
 }
 
 const treeSpec = defineChartExampleSpec<HierarchySample>({
   chartType: 'tree',
   echartsExampleUrl: echartsExample('tree-basic'),
   description:
-    'Company org chart -- demonstrates a tree chart over hierarchical, slash-delimited path data.',
+    'Work breakdown of a website project -- demonstrates a tree chart with slash-delimited paths.',
   arbitrary: treeChartArbitrary,
-  notePrefix: 'Org-Node',
+  notePrefix: 'Task',
   toRows: sample =>
     sample.data.map(row => ({
       Path: row.path,
-      Value: row.employees,
+      Hours: row.value,
     })),
   variants: [
     {
@@ -1069,7 +1247,44 @@ const treeSpec = defineChartExampleSpec<HierarchySample>({
       propBindings: {
         xAxisProp: 'note.Path',
       },
-      literalOptions: { showLegend: true },
+      literalOptions: {
+        showLegend: true,
+      },
+    },
+    {
+      fileName: 'Basic.base',
+      viewName: 'Project tasks tree (top to bottom)',
+      viewType: 'tree-chart',
+      propBindings: {
+        xAxisProp: 'note.Path',
+      },
+      literalOptions: {
+        echartsOption:
+          '{"series":[{"orient":"TB","top":"12%","bottom":"24%","label":{"position":"top","align":"center","verticalAlign":"bottom"},"leaves":{"label":{"position":"bottom","rotate":-90,"align":"left","verticalAlign":"middle"}}}]}',
+      },
+    },
+    {
+      fileName: 'Basic.base',
+      viewName: 'Project tasks tree (radial)',
+      viewType: 'tree-chart',
+      propBindings: {
+        xAxisProp: 'note.Path',
+      },
+      literalOptions: {
+        echartsOption: '{"series":[{"layout":"radial","top":"16%","bottom":"16%"}]}',
+      },
+    },
+    {
+      fileName: 'Basic.base',
+      viewName: 'Project tasks tree (vintage theme)',
+      viewType: 'tree-chart',
+      propBindings: {
+        xAxisProp: 'note.Path',
+      },
+      literalOptions: {
+        theme: 'Vintage',
+        title: 'Website project tasks',
+      },
     },
   ],
 })
@@ -1078,13 +1293,13 @@ const sunburstSpec = defineChartExampleSpec<HierarchySample>({
   chartType: 'sunburst',
   echartsExampleUrl: echartsExample('sunburst-simple'),
   description:
-    'Company org chart -- demonstrates a sunburst chart over hierarchical, slash-delimited path data.',
+    'Hours for each task of a website project -- demonstrates a sunburst chart with slash-delimited paths.',
   arbitrary: sunburstChartArbitrary,
-  notePrefix: 'Org-Node',
+  notePrefix: 'Task',
   toRows: sample =>
     sample.data.map(row => ({
       Path: row.path,
-      Value: row.employees,
+      Hours: row.value,
     })),
   variants: [
     {
@@ -1093,9 +1308,37 @@ const sunburstSpec = defineChartExampleSpec<HierarchySample>({
       viewType: 'sunburst-chart',
       propBindings: {
         xAxisProp: 'note.Path',
-        valueProp: 'note.Value',
+        valueProp: 'note.Hours',
       },
-      literalOptions: { showLegend: true },
+      literalOptions: {
+        showLegend: true,
+      },
+    },
+    {
+      fileName: 'Basic.base',
+      viewName: 'Project tasks sunburst (rings)',
+      viewType: 'sunburst-chart',
+      propBindings: {
+        xAxisProp: 'note.Path',
+        valueProp: 'note.Hours',
+      },
+      literalOptions: {
+        title: 'Hours for each project task',
+        echartsOption:
+          '{"series":[{"radius":["14%","80%"],"center":["50%","54%"],"itemStyle":{"borderRadius":6,"borderWidth":3}}]}',
+      },
+    },
+    {
+      fileName: 'Basic.base',
+      viewName: 'Project tasks sunburst (vintage theme)',
+      viewType: 'sunburst-chart',
+      propBindings: {
+        xAxisProp: 'note.Path',
+        valueProp: 'note.Hours',
+      },
+      literalOptions: {
+        theme: 'Vintage',
+      },
     },
   ],
 })
@@ -1110,7 +1353,7 @@ const treemapSpec = defineChartExampleSpec<HierarchySample>({
   toRows: sample =>
     sample.data.map(row => ({
       Path: row.path,
-      Value: row.employees,
+      Value: row.value,
     })),
   variants: [
     {
@@ -1157,6 +1400,7 @@ const scatterSpec = defineChartExampleSpec<ScatterWithSeriesSample>({
       GDP: row.x,
       LifeExpectancy: row.y,
       Continent: row.continent,
+      Population: row.population,
     })),
   variants: [
     {
@@ -1168,57 +1412,138 @@ const scatterSpec = defineChartExampleSpec<ScatterWithSeriesSample>({
         yAxisProp: 'note.LifeExpectancy',
         seriesProp: 'note.Continent',
       },
-      literalOptions: { showLegend: true },
+      literalOptions: {
+        showLegend: true,
+        xAxisLabel: 'GDP per person (thousand USD)',
+        yAxisLabel: 'Life expectancy (years)',
+        echartsOption: '{"yAxis":{"min":50}}',
+      },
+    },
+    {
+      fileName: 'Basic.base',
+      viewName: 'GDP vs life expectancy sized by population',
+      viewType: 'scatter-chart',
+      propBindings: {
+        xAxisProp: 'note.GDP',
+        yAxisProp: 'note.LifeExpectancy',
+        seriesProp: 'note.Continent',
+        sizeProp: 'note.Population',
+      },
+      literalOptions: {
+        showLegend: true,
+        xAxisLabel: 'GDP per person (thousand USD)',
+        yAxisLabel: 'Life expectancy (years)',
+        echartsOption: '{"yAxis":{"min":50}}',
+        legendPosition: 'right',
+      },
+    },
+    {
+      fileName: 'Basic.base',
+      viewName: 'GDP vs life expectancy (vintage theme)',
+      viewType: 'scatter-chart',
+      propBindings: {
+        xAxisProp: 'note.GDP',
+        yAxisProp: 'note.LifeExpectancy',
+        seriesProp: 'note.Continent',
+      },
+      literalOptions: {
+        showLegend: true,
+        xAxisLabel: 'GDP per person (thousand USD)',
+        yAxisLabel: 'Life expectancy (years)',
+        echartsOption: '{"yAxis":{"min":50}}',
+        theme: 'Vintage',
+        title: 'Life expectancy and GDP per person',
+      },
     },
   ],
 })
 
-interface BubblePointSample {
-  readonly data: ReadonlyArray<{ readonly x: number; readonly y: number; readonly size: number }>
+interface ProjectSample {
+  readonly data: ReadonlyArray<{
+    readonly team: string
+    readonly effortWeeks: number
+    readonly valueScore: number
+    readonly budget: number
+  }>
 }
 
-const bubbleSpec = defineChartExampleSpec<BubblePointSample>({
+const bubbleSpec = defineChartExampleSpec<ProjectSample>({
   chartType: 'bubble',
   echartsExampleUrl: echartsExample('bubble-gradient'),
-  description: 'Weighted point cloud -- demonstrates a bubble chart with size-encoded points.',
+  description:
+    'Effort, value, and budget of projects -- demonstrates a bubble chart with size-encoded points.',
   arbitrary: bubbleChartArbitrary,
-  notePrefix: 'Point',
+  notePrefix: 'Project',
   toRows: sample =>
     sample.data.map(row => ({
-      PointX: row.x,
-      PointY: row.y,
-      Weight: row.size,
+      Team: row.team,
+      EffortWeeks: row.effortWeeks,
+      ValueScore: row.valueScore,
+      Budget: row.budget,
     })),
   variants: [
     {
       fileName: 'Basic.base',
-      viewName: 'Weighted point cloud (bubble)',
+      viewName: 'Project effort and value (bubble)',
       viewType: 'bubble-chart',
       propBindings: {
-        xAxisProp: 'note.PointX',
-        yAxisProp: 'note.PointY',
-        sizeProp: 'note.Weight',
+        xAxisProp: 'note.EffortWeeks',
+        yAxisProp: 'note.ValueScore',
+        sizeProp: 'note.Budget',
       },
-      literalOptions: { showLegend: true },
+      literalOptions: {
+        showLegend: true,
+        xAxisLabel: 'Effort (weeks)',
+        yAxisLabel: 'Value score',
+      },
+    },
+    {
+      fileName: 'Basic.base',
+      viewName: 'Project effort and value by team',
+      viewType: 'bubble-chart',
+      propBindings: {
+        xAxisProp: 'note.EffortWeeks',
+        yAxisProp: 'note.ValueScore',
+        sizeProp: 'note.Budget',
+        seriesProp: 'note.Team',
+      },
+      literalOptions: {
+        showLegend: true,
+        xAxisLabel: 'Effort (weeks)',
+        yAxisLabel: 'Value score',
+        legendPosition: 'right',
+      },
+    },
+    {
+      fileName: 'Basic.base',
+      viewName: 'Project effort and value (vintage theme)',
+      viewType: 'bubble-chart',
+      propBindings: {
+        xAxisProp: 'note.EffortWeeks',
+        yAxisProp: 'note.ValueScore',
+        sizeProp: 'note.Budget',
+        seriesProp: 'note.Team',
+      },
+      literalOptions: {
+        showLegend: true,
+        xAxisLabel: 'Effort (weeks)',
+        yAxisLabel: 'Value score',
+        theme: 'Vintage',
+        title: 'Projects by effort and value',
+        description: 'A larger bubble has a larger budget',
+      },
     },
   ],
 })
 
-// effect-scatter-chart-view.ts (see src/views/effect-scatter-chart-view.ts)
-// passes sizeProp's raw value straight through as pixel symbolSize, unlike
-// scatter.ts's bubble mode which normalizes via visualMap -- open bug
-// bck-ma9. This spec ships TWO variants sharing the same generated notes:
-// Basic.base (safe, no sizeProp -- the one to use in docs/screenshots) and
-// Sized-By-Population.base (sizeProp intentionally bound to a real-world-
-// scale field, which DOES trigger the bug -- this is the fixture
-// e2e/effect-scatter-chart-rendering.e2e.ts's test.fail()-annotated
-// regression test targets). Do not "fix" the Sized-By-Population variant to
-// render nicely -- that would defang the regression test bck-ma9 depends on.
+// effect-scatter-chart-view.ts gives the raw sizeProp value to ECharts as the
+// symbol size. The transformer must limit it. The "sized by population" view
+// has values up to 1400, and e2e/effect-scatter-chart-rendering.e2e.ts uses that
+// view as a regression test. Do not make the population values smaller.
 const effectScatterSpec = defineChartExampleSpec<ScatterWithSeriesSample>({
   chartType: 'effect-scatter',
   echartsExampleUrl: echartsExample('scatter-effect'),
-  description:
-    'GDP vs life expectancy by continent -- demonstrates an effect-scatter chart. Ships a second, intentionally-broken sizeProp variant preserving the bck-ma9 regression trigger.',
+  description: 'GDP vs life expectancy by continent -- demonstrates an effect-scatter chart.',
   arbitrary: demographicScatterArbitrary,
   notePrefix: 'Country',
   toRows: sample =>
@@ -1238,7 +1563,12 @@ const effectScatterSpec = defineChartExampleSpec<ScatterWithSeriesSample>({
         yAxisProp: 'note.LifeExpectancy',
         seriesProp: 'note.Continent',
       },
-      literalOptions: { showLegend: true },
+      literalOptions: {
+        showLegend: true,
+        xAxisLabel: 'GDP per person (thousand USD)',
+        yAxisLabel: 'Life expectancy (years)',
+        echartsOption: '{"yAxis":{"min":50}}',
+      },
     },
     {
       fileName: 'Basic.base',
@@ -1249,7 +1579,30 @@ const effectScatterSpec = defineChartExampleSpec<ScatterWithSeriesSample>({
         yAxisProp: 'note.LifeExpectancy',
         sizeProp: 'note.Population',
       },
-      literalOptions: { showLegend: true },
+      literalOptions: {
+        showLegend: true,
+        xAxisLabel: 'GDP per person (thousand USD)',
+        yAxisLabel: 'Life expectancy (years)',
+        echartsOption: '{"yAxis":{"min":50}}',
+      },
+    },
+    {
+      fileName: 'Basic.base',
+      viewName: 'GDP vs life expectancy (vintage theme)',
+      viewType: 'effect-scatter-chart',
+      propBindings: {
+        xAxisProp: 'note.GDP',
+        yAxisProp: 'note.LifeExpectancy',
+        seriesProp: 'note.Continent',
+      },
+      literalOptions: {
+        showLegend: true,
+        xAxisLabel: 'GDP per person (thousand USD)',
+        yAxisLabel: 'Life expectancy (years)',
+        echartsOption: '{"yAxis":{"min":50}}',
+        theme: 'Vintage',
+        legendPosition: 'bottom',
+      },
     },
   ],
 })
@@ -1282,7 +1635,38 @@ const polarScatterSpec = defineChartExampleSpec<ScatterWithSeriesSample>({
         seriesProp: 'note.Continent',
         sizeProp: 'note.Population',
       },
-      literalOptions: { showLegend: true },
+      literalOptions: {
+        showLegend: true,
+      },
+    },
+    {
+      fileName: 'Basic.base',
+      viewName: 'GDP vs life expectancy (equal sizes)',
+      viewType: 'polar-scatter-chart',
+      propBindings: {
+        xAxisProp: 'note.GDP',
+        yAxisProp: 'note.LifeExpectancy',
+        seriesProp: 'note.Continent',
+      },
+      literalOptions: {
+        showLegend: true,
+        legendPosition: 'bottom',
+      },
+    },
+    {
+      fileName: 'Basic.base',
+      viewName: 'GDP vs life expectancy (vintage theme)',
+      viewType: 'polar-scatter-chart',
+      propBindings: {
+        xAxisProp: 'note.GDP',
+        yAxisProp: 'note.LifeExpectancy',
+        seriesProp: 'note.Continent',
+        sizeProp: 'note.Population',
+      },
+      literalOptions: {
+        showLegend: true,
+        theme: 'Vintage',
+      },
     },
   ],
 })
@@ -1884,7 +2268,48 @@ const bulletSpec = defineChartExampleSpec<BulletSample>({
         rangeMidProp: 'note.RangeMid',
         rangeHighProp: 'note.RangeHigh',
       },
-      literalOptions: { showLegend: true },
+      literalOptions: {
+        showLegend: true,
+        yAxisLabel: 'Percent of goal',
+      },
+    },
+    {
+      fileName: 'Basic.base',
+      viewName: 'KPI bullet chart (flipped axis)',
+      viewType: 'bullet-chart',
+      propBindings: {
+        xAxisProp: 'note.Metric',
+        valueProp: 'note.Value',
+        targetProp: 'note.Target',
+        rangeLowProp: 'note.RangeLow',
+        rangeMidProp: 'note.RangeMid',
+        rangeHighProp: 'note.RangeHigh',
+      },
+      literalOptions: {
+        showLegend: true,
+        yAxisLabel: 'Percent of goal',
+        flipAxis: true,
+      },
+    },
+    {
+      fileName: 'Basic.base',
+      viewName: 'KPI bullet chart (vintage theme)',
+      viewType: 'bullet-chart',
+      propBindings: {
+        xAxisProp: 'note.Metric',
+        valueProp: 'note.Value',
+        targetProp: 'note.Target',
+        rangeLowProp: 'note.RangeLow',
+        rangeMidProp: 'note.RangeMid',
+        rangeHighProp: 'note.RangeHigh',
+      },
+      literalOptions: {
+        showLegend: true,
+        yAxisLabel: 'Percent of goal',
+        theme: 'Vintage',
+        legendPosition: 'bottom',
+        title: 'Results of the quarter',
+      },
     },
   ],
 })

@@ -177,12 +177,6 @@ test.describe('sankey chart rendering', () => {
       )
       .toBeGreaterThan(0)
 
-    // sankey.ts's `nodes` array is built via flatMap(source, target) +
-    // R.unique() over every link row, in Funnel-Step-0..7.md's alphabetical
-    // read order -- 'Homepage' (Funnel-Step-0's Source) is the very first
-    // name encountered, so it lands at dataIndex 0. Confirmed live rather
-    // than trusted by hand-derivation, since dedup order is exactly the
-    // kind of detail a transformer change could silently reorder.
     const option = asOptionLike<SankeyOptionLike>(await getChartOption(page))
     const nodeNames = option?.series?.[0]?.data?.map(node => node.name) ?? []
     const dataIndex = nodeNames.indexOf('Homepage')
@@ -191,11 +185,8 @@ test.describe('sankey chart rendering', () => {
     const tooltipText = await hoverChartDataPointAndGetTooltip(page, { seriesIndex: 0, dataIndex })
 
     expect(tooltipText).toContain('Homepage')
-    // 'Homepage' only appears as a link Source (Funnel-Step-00.md ->
-    // "Product Page": 6500, Funnel-Step-01.md -> "Blog": 3200), so
-    // SankeySeriesModel.formatTooltip's node value (the graph layout's
-    // summed flow) is 6500 + 3200 = 9700, comma-formatted by ECharts'
-    // default tooltip value formatter (see util/format.js's addCommas).
+    // The visits from the homepage: 6500 to the product page, 900 to the blog,
+    // and 2300 that leave the website.
     expect(tooltipText).toContain('9,700')
   })
 })

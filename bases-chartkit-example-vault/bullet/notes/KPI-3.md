@@ -1,8 +1,8 @@
 ---
-Metric: "Conversion Rate"
-Value: 82
-Target: 99
-RangeLow: 66
-RangeMid: 95
-RangeHigh: 133
+Metric: "Satisfaction"
+Value: 91
+Target: 85
+RangeLow: 55
+RangeMid: 75
+RangeHigh: 120
 ---

@@ -1,90 +1,74 @@
 import * as fc from 'fast-check'
 import * as R from 'remeda'
-import { CONTINENTS, themeItem } from './themes'
+import { bellCurveInteger } from './bell-curve'
 
-/**
- * Arbitrary for a basic Scatter chart dataset.
- * Generates X values and corresponding Noise values to combine them deterministically to form a correlated dataset.
- * `noNaN: true` on every fc.float() call below: fast-check's float arbitrary
- * can still draw NaN even with min/max bounds set (confirmed empirically --
- * without this, a deterministic sample at a real registry seed produced a
- * point with `y: NaN`, which would silently corrupt generated frontmatter
- * and break rendering for that point).
- *
- * Deduplicates by `x` alone (after rounding), not just the (x, y) pair:
- * fast-check's float arbitrary disproportionately re-samples boundary/corner
- * values (e.g. `x`'s own `min: 10`), so a fixed-seed run can land several
- * rows on the exact same rounded `x` even with different `y`. Every consumer
- * of this arbitrary (scatter/effect-scatter/polar-scatter) renders `x` on a
- * `type: 'category'` axis, so two rows sharing an `x` category share the
- * exact same category tick -- on a polar chart that's the same angle, so
- * their symbols can still visually overlap (and intercept each other's
- * hover hit-test) even at different radii once a `sizeProp`-driven symbol
- * size is applied. `demographicScatterArbitrary` below groups rows into one
- * series per continent, so a category collision often means two different
- * continents' symbols overlap on screen (confirmed via bck-44x:
- * effect-scatter's and polar-scatter's hover tests intermittently read back
- * a different continent's name than the one whose point was geometrically
- * targeted). Deduping by `x` alone removes the ambiguity at the source for
- * every chart type that shares this arbitrary, without touching the
- * realistic slope/noise ranges themselves.
- */
-export const scatterChartArbitrary = fc
-  .record({
-    count: fc.integer({ min: 35, max: 65 }),
-    slope: fc.float({ min: 0.5, max: 2.0, noNaN: true }),
-    intercept: fc.integer({ min: 10, max: 50 }),
-  })
-  .chain(config => {
-    return fc
-      .array(
-        fc.record({
-          x: fc.float({ min: 10, max: 180, noNaN: true }),
-          noise: fc.float({ min: -15, max: 15, noNaN: true }),
-        }),
-        { minLength: config.count, maxLength: config.count },
-      )
-      .map(points => {
-        const rawData = points.map(p => ({
-          x: parseFloat(p.x.toFixed(1)),
-          y: parseFloat((p.x * config.slope + config.intercept + p.noise).toFixed(1)),
-        }))
-        const data = R.uniqueBy(rawData, d => d.x)
-        return {
-          type: 'scatter',
-          data,
-        }
-      })
-  })
+interface ContinentProfile {
+  readonly continent: string
+  readonly countries: number
+  /** Range of the GDP per person, in thousands of US dollars. */
+  readonly gdpMin: number
+  readonly gdpMax: number
+}
 
-/**
- * Layers a categorical seriesProp (continent) and a real-world-scale
- * sizeProp (population, in millions) on top of scatterChartArbitrary's x/y
- * cloud -- shared by the scatter, effect-scatter, and polar-scatter example
- * specs (each samples this independently via its own chart-type sub-seed,
- * per this migration's one-directory-per-chart-type convention; a given
- * spec's toRows picks only the fields its variants actually bind).
- *
- * Population intentionally spans a realistic country-population range
- * (millions) -- this is the exact magnitude bck-ma9's effect-scatter
- * regression test needs to keep triggering the raw-symbolSize bug (see
- * e2e/effect-scatter-chart-rendering.e2e.ts and effect-scatter's
- * Sized-By-Population variant in vault-gen/registry.ts). Do not shrink this
- * range to "look nicer" -- that would silently defang the regression test.
- */
-export const demographicScatterArbitrary = scatterChartArbitrary.chain(scatter =>
-  fc
-    .array(fc.tuple(themeItem(CONTINENTS), fc.integer({ min: 5, max: 1400 })), {
-      minLength: scatter.data.length,
-      maxLength: scatter.data.length,
+// Synthetic ranges. They show the usual pattern (life expectancy rises quickly
+// at a low GDP and slowly at a high GDP) and are not statistics for real countries.
+const CONTINENT_PROFILES: readonly ContinentProfile[] = [
+  { continent: 'Africa', countries: 12, gdpMin: 1, gdpMax: 17 },
+  { continent: 'Asia', countries: 11, gdpMin: 3, gdpMax: 66 },
+  { continent: 'Europe', countries: 12, gdpMin: 14, gdpMax: 88 },
+  { continent: 'North America', countries: 6, gdpMin: 6, gdpMax: 74 },
+  { continent: 'Oceania', countries: 5, gdpMin: 4, gdpMax: 58 },
+  { continent: 'South America', countries: 7, gdpMin: 6, gdpMax: 27 },
+]
+
+const MIN_POPULATION_MILLIONS = 5
+const MAX_POPULATION_MILLIONS = 1400
+
+function countryArbitrary(profile: ContinentProfile) {
+  return fc
+    .record({
+      gdpTenths: fc.noBias(fc.integer({ min: profile.gdpMin * 10, max: profile.gdpMax * 10 })),
+      lifeExpectancyNoiseTenths: bellCurveInteger({ center: 0, spread: 60 }),
+      populationRoll: fc.noBias(fc.integer({ min: 0, max: 1000 })),
     })
-    .map(extras => ({
-      type: 'scatter',
-      data: R.zip(scatter.data, extras).map(([point, [continent, population]]) => ({
-        x: point.x,
-        y: point.y,
-        continent,
-        population,
-      })),
-    })),
-)
+    .map(({ gdpTenths, lifeExpectancyNoiseTenths, populationRoll }) => {
+      const gdp = gdpTenths / 10
+      const lifeExpectancy = 55 + 6.4 * Math.log(gdp) + lifeExpectancyNoiseTenths / 10
+      // Even steps on a logarithmic scale: many small countries, few large ones.
+      const population =
+        MIN_POPULATION_MILLIONS *
+        (MAX_POPULATION_MILLIONS / MIN_POPULATION_MILLIONS) ** (populationRoll / 1000)
+      return {
+        x: gdp,
+        y: Number(lifeExpectancy.toFixed(1)),
+        continent: profile.continent,
+        population: Math.round(population),
+      }
+    })
+}
+
+/**
+ * Countries with a GDP per person, a life expectancy, a continent, and a
+ * population in millions. The scatter, effect-scatter, and polar-scatter
+ * examples use it.
+ *
+ * Each `x` value occurs one time. On a polar chart, two rows with the same
+ * `x` have the same angle, and their symbols can cover each other.
+ *
+ * Keep the population range at 5 to 1400. The effect-scatter regression test in
+ * e2e/effect-scatter-chart-rendering.e2e.ts needs values that are much larger
+ * than a permitted symbol size.
+ */
+export const demographicScatterArbitrary = fc
+  .tuple(
+    ...CONTINENT_PROFILES.map(profile =>
+      fc.array(countryArbitrary(profile), {
+        minLength: profile.countries,
+        maxLength: profile.countries,
+      }),
+    ),
+  )
+  .map(continents => ({
+    type: 'scatter',
+    data: R.uniqueBy(continents.flat(), country => country.x),
+  }))

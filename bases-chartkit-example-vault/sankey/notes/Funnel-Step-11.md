@@ -1,5 +1,5 @@
 ---
-Source: "Checkout"
-Target: "Purchase"
-Amount: 4800
+Source: "Blog"
+Target: "Exit"
+Amount: 5360
 ---

@@ -1,7 +1,7 @@
 ---
-StartX: 47.6
-StartY: 64.3
-EndX: 91.3
-EndY: 38.1
-RouteType: "Outbound"
+StartX: 16
+StartY: 30
+EndX: 13
+EndY: 33
+Vehicle: "Bike"
 ---

@@ -1,5 +1,5 @@
 ---
-Source: "Product Page"
-Target: "Exit"
-Amount: 4500
+Source: "Ad Campaign"
+Target: "Product"
+Amount: 4800
 ---

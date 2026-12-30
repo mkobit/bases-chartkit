@@ -1,5 +1,5 @@
 ---
-Source: "Organic Search"
-Target: "Product Page"
-Amount: 2400
+Source: "Search"
+Target: "Blog"
+Amount: 5200
 ---

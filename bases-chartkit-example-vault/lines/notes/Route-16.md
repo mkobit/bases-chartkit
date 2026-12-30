@@ -1,7 +1,7 @@
 ---
-StartX: 99.4
-StartY: 13.6
-EndX: 0.7
-EndY: 99.6
-RouteType: "Return"
+StartX: 34
+StartY: 12
+EndX: 19
+EndY: 10
+Vehicle: "Van"
 ---

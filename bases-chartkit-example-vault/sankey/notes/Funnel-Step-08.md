@@ -1,5 +1,5 @@
 ---
-Source: "Blog"
-Target: "Exit"
-Amount: 4400
+Source: "Newsletter"
+Target: "Product"
+Amount: 350
 ---

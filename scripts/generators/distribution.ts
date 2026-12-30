@@ -1,95 +1,77 @@
 import * as fc from 'fast-check'
-import * as R from 'remeda'
-import { PRODUCT_NAMES, themeSubset } from './themes'
+import { bellCurveInteger } from './bell-curve'
+
+// Center and spread of the taste-test scores (0 to 100) for each product.
+const PRODUCT_SCORE_PROFILES = [
+  { product: 'Matcha Latte', inStore: 78, online: 70, spread: 26 },
+  { product: 'Milk Tea', inStore: 64, online: 68, spread: 38 },
+  { product: 'Walnut Brownie', inStore: 85, online: 61, spread: 18 },
+  { product: 'Espresso', inStore: 72, online: 55, spread: 30 },
+  { product: 'Fruit Tea', inStore: 48, online: 57, spread: 44 },
+  { product: 'Cold Brew', inStore: 69, online: 74, spread: 22 },
+]
 
 /**
- * Arbitrary for Boxplot data.
+ * Arbitrary for boxplot data: 24 scores for each product and sales channel.
  */
-export const boxplotChartArbitrary = themeSubset(PRODUCT_NAMES, 5)
-  .chain(categories => {
-    return fc.record({
-      categories: fc.constant(categories),
-      // Generate multiple points per category and channel to form a distribution with distinct category medians
-      values: fc.array(
-        fc.record({
-          inStore: fc.array(fc.integer({ min: 10, max: 90 }), { minLength: 15, maxLength: 30 }),
-          online: fc.array(fc.integer({ min: 10, max: 90 }), { minLength: 15, maxLength: 30 }),
-        }),
-        { minLength: categories.length, maxLength: categories.length },
+export const boxplotChartArbitrary = fc
+  .tuple(
+    ...PRODUCT_SCORE_PROFILES.flatMap(profile =>
+      [
+        { channel: 'In-Store', center: profile.inStore },
+        { channel: 'Online', center: profile.online },
+      ].map(({ channel, center }) =>
+        fc
+          .array(bellCurveInteger({ center, spread: profile.spread }), {
+            minLength: 24,
+            maxLength: 24,
+          })
+          .map(scores =>
+            scores.map(score => ({
+              category: profile.product,
+              channel,
+              value: Math.max(0, Math.min(100, score)),
+            })),
+          ),
       ),
-    })
-  })
-  .map(data => {
-    const flattenedData = data.categories.flatMap((cat, catIndex) => {
-      const channelVals = data.values[catIndex]
-      // Add a category offset so each product exhibits a distinct median & spread
-      const offset = (catIndex % 3) * 15 - 10
-      const inStoreRows = channelVals
-        ? channelVals.inStore.map(val => ({
-            category: cat,
-            channel: 'In-Store',
-            value: Math.max(0, val + offset),
-          }))
-        : []
-      const onlineRows = channelVals
-        ? channelVals.online.map(val => ({
-            category: cat,
-            channel: 'Online',
-            value: Math.max(0, val + offset + 5),
-          }))
-        : []
-      return [...inStoreRows, ...onlineRows]
-    })
-    return {
-      type: 'boxplot',
-      data: flattenedData,
-    }
-  })
+    ),
+  )
+  .map(groups => ({ type: 'boxplot', data: groups.flat() }))
 
 /**
- * Arbitrary for Histogram data.
- * Generates a list of numeric values with a multi-modal distribution forming clear peaks.
- * Uses fc.integer (scaled) rather than fc.float to avoid 0-boundary bias under numRuns: 1 sampling.
+ * Arbitrary for histogram data: request latency in milliseconds.
+ * Most requests come from the cache and are fast. Database requests are slower,
+ * and a small number of requests are very slow, which gives a long right tail.
  */
 export const histogramChartArbitrary = fc
-  .array(
-    fc.record({
-      base: fc.integer({ min: 10, max: 90 }),
-      peakSelect: fc.integer({ min: 0, max: 10 }),
-    }),
-    { minLength: 120, maxLength: 250 },
+  .tuple(
+    fc.array(bellCurveInteger({ center: 70, spread: 60 }), { minLength: 130, maxLength: 130 }),
+    fc.array(bellCurveInteger({ center: 190, spread: 110 }), { minLength: 75, maxLength: 75 }),
+    fc.array(bellCurveInteger({ center: 370, spread: 120 }), { minLength: 15, maxLength: 15 }),
   )
-  .map(items => ({
+  .map(requests => ({
     type: 'histogram',
-    data: items.map(item => {
-      // Combine base with a dual-peak distribution centered around 30 and 70
-      const center = item.peakSelect < 5 ? 30 : 70
-      const val = Math.max(5, Math.min(95, Math.round(center + (item.base - 50) * 0.5)))
-      return { value: parseFloat(val.toFixed(2)) }
-    }),
+    data: requests.flat().map(value => ({ value })),
   }))
 
 /**
- * Arbitrary for Pareto data.
- * Generates unsorted items with exponential-style decay to show a strong 80/20 curve.
+ * Data for the pareto chart: support tickets for each cause, in no special order.
+ * The first three causes give about 75% of the tickets.
  */
-export const paretoChartArbitrary = themeSubset(PRODUCT_NAMES, 8)
-  .chain(names => {
-    return fc.record({
-      names: fc.constant(names),
-      multipliers: fc.array(fc.integer({ min: 5, max: 20 }), {
-        minLength: names.length,
-        maxLength: names.length,
-      }),
-    })
-  })
-  .map(data => ({
-    type: 'pareto',
-    data: R.zip(data.names, data.multipliers).map(([name, mult], idx) => ({
-      name,
-      value: Math.round(5000 / (idx + 1) + mult * 20),
-    })),
-  }))
+export const paretoChartArbitrary = fc.constant({
+  type: 'pareto',
+  data: [
+    { name: 'Billing question', value: 96 },
+    { name: 'Login failure', value: 412 },
+    { name: 'Broken link', value: 21 },
+    { name: 'Slow page', value: 168 },
+    { name: 'Sync conflict', value: 287 },
+    { name: 'Missing email', value: 58 },
+    { name: 'Export error', value: 39 },
+    { name: 'Wrong language', value: 14 },
+    { name: 'Typing error', value: 9 },
+  ],
+})
 
 const WATERFALL_STEP_NAMES = [
   'Starting Balance',

@@ -44,7 +44,7 @@ test.describe('histogram chart rendering', () => {
           active: true,
         })
       },
-      { path: 'histogram/Basic.base', viewName: 'Score distribution' },
+      { path: 'histogram/Basic.base', viewName: 'Request latency' },
     )
 
     await expect

@@ -1,5 +1,5 @@
 ---
 Product: "Walnut Brownie"
 Channel: "In-Store"
-Score: 34
+Score: 91
 ---

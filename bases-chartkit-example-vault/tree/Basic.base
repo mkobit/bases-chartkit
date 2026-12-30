@@ -9,3 +9,25 @@ views:
     filters:
       and:
         - file.folder == "tree/notes"
+  - type: tree-chart
+    name: Project tasks tree (top to bottom)
+    xAxisProp: note.Path
+    echartsOption: "{\"series\":[{\"orient\":\"TB\",\"top\":\"12%\",\"bottom\":\"24%\",\"label\":{\"position\":\"top\",\"align\":\"center\",\"verticalAlign\":\"bottom\"},\"leaves\":{\"label\":{\"position\":\"bottom\",\"rotate\":-90,\"align\":\"left\",\"verticalAlign\":\"middle\"}}}]}"
+    filters:
+      and:
+        - file.folder == "tree/notes"
+  - type: tree-chart
+    name: Project tasks tree (radial)
+    xAxisProp: note.Path
+    echartsOption: "{\"series\":[{\"layout\":\"radial\",\"top\":\"16%\",\"bottom\":\"16%\"}]}"
+    filters:
+      and:
+        - file.folder == "tree/notes"
+  - type: tree-chart
+    name: Project tasks tree (vintage theme)
+    xAxisProp: note.Path
+    theme: "Vintage"
+    title: "Website project tasks"
+    filters:
+      and:
+        - file.folder == "tree/notes"

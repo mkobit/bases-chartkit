@@ -1,5 +1,5 @@
 ---
-Source: "Checkout"
-Target: "Exit"
-Amount: 800
+Source: "Product"
+Target: "Cart"
+Amount: 3100
 ---

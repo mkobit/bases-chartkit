@@ -1,6 +1,6 @@
 ---
-GDP: 125.9
-LifeExpectancy: 141.2
+GDP: 3.7
+LifeExpectancy: 64.1
 Continent: "Africa"
-Population: 1400
+Population: 24
 ---

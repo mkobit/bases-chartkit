@@ -1,6 +1,6 @@
 ---
-GDP: 15.7
-LifeExpectancy: 57
-Continent: "South America"
-Population: 1283
+GDP: 44
+LifeExpectancy: 78.4
+Continent: "Asia"
+Population: 92
 ---

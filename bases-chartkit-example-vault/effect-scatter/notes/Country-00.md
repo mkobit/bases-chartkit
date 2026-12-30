@@ -1,6 +1,6 @@
 ---
-GDP: 10
-LifeExpectancy: 53.1
-Continent: "Europe"
-Population: 1084
+GDP: 13
+LifeExpectancy: 73.8
+Continent: "Africa"
+Population: 917
 ---

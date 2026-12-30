@@ -112,8 +112,10 @@ test.describe('effect-scatter chart rendering', () => {
     // formatter-less tooltip hit the same object-row labeling gap. A custom
     // formatter now labels each value with its axis name.
     expect(tooltipText).toContain(target.row.s)
-    expect(tooltipText).toContain(`GDP: ${target.row.x}`)
-    expect(tooltipText).toContain(`Life Expectancy: ${target.row.y?.toLocaleString('en-US')}`)
+    expect(tooltipText).toContain(`GDP per person (thousand USD): ${target.row.x}`)
+    expect(tooltipText).toContain(
+      `Life expectancy (years): ${target.row.y?.toLocaleString('en-US')}`,
+    )
   })
   // Regression test: sizeProp must be normalized into a bounded pixel range
   // (matching scatter.ts's visualMap-based approach), not used directly as a

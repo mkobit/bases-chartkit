@@ -1,6 +1,6 @@
 ---
-GDP: 151.2
-LifeExpectancy: 160.5
-Continent: "Europe"
-Population: 90
+GDP: 55.5
+LifeExpectancy: 79.1
+Continent: "Asia"
+Population: 745
 ---

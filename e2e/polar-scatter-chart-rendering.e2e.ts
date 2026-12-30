@@ -104,7 +104,12 @@ test.describe('polar-scatter chart rendering', () => {
     if (option === null) {
       throw new Error('expected a non-null chart option')
     }
-    const target = findIsolatedScatterTarget(option.series, option.dataset[0]?.source ?? [])
+    const rows = option.dataset[0]?.source ?? []
+    const maxAngleValue = Math.max(...rows.map(row => Number(row.x)))
+    const target = findIsolatedScatterTarget(option.series, rows, ({ x, y }) => {
+      const angle = (2 * Math.PI * x) / maxAngleValue
+      return { x: y * Math.sin(angle), y: y * Math.cos(angle) }
+    })
     if (target.row.size === undefined) {
       throw new Error(`expected a resolved size for continent ${target.row.s}`)
     }

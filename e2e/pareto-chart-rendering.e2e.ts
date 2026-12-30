@@ -48,7 +48,7 @@ test.describe('pareto chart rendering', () => {
           active: true,
         })
       },
-      { path: 'pareto/Basic.base', viewName: 'Product sales (pareto)' },
+      { path: 'pareto/Basic.base', viewName: 'Support ticket causes (pareto)' },
     )
 
     await expect
@@ -83,7 +83,7 @@ test.describe('pareto chart rendering', () => {
     const tooltipText = await hoverChartDataPointAndGetTooltip(page, { seriesIndex, dataIndex })
 
     expect(tooltipText).toContain(row.name)
-    expect(tooltipText).toContain(barSeries?.name ?? 'Sales')
+    expect(tooltipText).toContain(barSeries?.name ?? 'Tickets')
     expect(tooltipText).toContain(row.value.toLocaleString('en-US'))
   })
 })

@@ -1,5 +1,5 @@
 ---
 Source: "Homepage"
-Target: "Product Page"
+Target: "Product"
 Amount: 6500
 ---

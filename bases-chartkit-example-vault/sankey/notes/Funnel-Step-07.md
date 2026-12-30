@@ -1,5 +1,5 @@
 ---
-Source: "Blog"
-Target: "Product Page"
-Amount: 2900
+Source: "Newsletter"
+Target: "Blog"
+Amount: 650
 ---

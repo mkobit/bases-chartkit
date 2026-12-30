@@ -1,6 +1,6 @@
 ---
-GDP: 15.9
-LifeExpectancy: 57.4
-Continent: "North America"
-Population: 1345
+GDP: 61.3
+LifeExpectancy: 82.8
+Continent: "Asia"
+Population: 13
 ---
