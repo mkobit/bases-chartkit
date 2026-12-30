@@ -23,6 +23,18 @@ export interface AxisLabelOverlapOptions {
   readonly hideOverlap: true
 }
 
+/** An axis that can be the x axis, or the y axis when the user flips the chart. */
+export type FlippableCategoryAxis = {
+  readonly type: 'category'
+  readonly data: string[]
+  readonly name?: string
+  readonly axisLabel: AxisLabelOverlapOptions
+  readonly axisTick?: { readonly alignWithLabel: boolean }
+  readonly splitLine?: { readonly show: boolean }
+}
+
+export type FlippableValueAxis = { readonly type: 'value'; readonly name: string }
+
 function estimateHorizontalLabelOverlap(
   categoryCount: number,
   labels: readonly string[] | undefined,

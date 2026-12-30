@@ -10,6 +10,7 @@ import * as fs from 'node:fs/promises'
 import * as net from 'node:net'
 import * as path from 'node:path'
 import { applyViewMode } from '../shared/appearance'
+import { writeExampleSettings } from './example-settings'
 import type { ViewMode } from '../shared/appearance'
 import { connectCdp, fetchCdpTargets, findPageTarget } from '../e2e/cdp/client'
 
@@ -635,6 +636,7 @@ export async function launchObsidianForSuite(
     copy: true,
     plugins: [rootDir],
   })
+  await writeExampleSettings(copiedVault)
 
   if (suite.theme !== undefined) {
     await applyViewMode(copiedVault, suite.theme)

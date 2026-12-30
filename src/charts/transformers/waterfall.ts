@@ -1,7 +1,11 @@
 import type { EChartsOption, BarSeriesOption } from 'echarts'
 import * as R from 'remeda'
 import type { BaseTransformerOptions, BasesData } from './base'
-import { getAxisLabelOverlapOptions } from './axis-labels'
+import {
+  getAxisLabelOverlapOptions,
+  type FlippableCategoryAxis,
+  type FlippableValueAxis,
+} from './axis-labels'
 import { getNestedValue, safeToString } from './bases-values'
 import { getCartesianGridOption } from './grid'
 import { getLegendEntry } from './legend'
@@ -46,6 +50,7 @@ export function createWaterfallChartOption(
   const xAxisLabel = options?.xAxisLabel ?? xProp
   const yAxisLabel = options?.yAxisLabel ?? yProp
   const totalProp = options?.totalProp
+  const flipAxis = options?.flipAxis ?? false
   const isDarkMode = options?.isDarkMode ?? false
   const hasCustomTheme =
     Boolean(options?.theme) &&
@@ -167,7 +172,11 @@ export function createWaterfallChartOption(
   >[number]
   const connectorData: ReadonlyArray<MutableConnectorPairOption> = sums
     .slice(0, -1)
-    .map((sum, i): MutableConnectorPairOption => [{ coord: [i, sum] }, { coord: [i + 1, sum] }])
+    .map((sum, i): MutableConnectorPairOption =>
+      flipAxis
+        ? [{ coord: [sum, i] }, { coord: [sum, i + 1] }]
+        : [{ coord: [i, sum] }, { coord: [i + 1, sum] }],
+    )
 
   const baseSeries: BarSeriesOption = {
     name: '_base',
@@ -207,7 +216,7 @@ export function createWaterfallChartOption(
     interval: xAxisInterval,
     rotate: xAxisRotate,
     hideOverlap: xAxisHideOverlap,
-  } = getAxisLabelOverlapOptions(xData.length, isCompact, options?.xAxisLabelRotate, false, {
+  } = getAxisLabelOverlapOptions(xData.length, isCompact, options?.xAxisLabelRotate, flipAxis, {
     labels: xData,
     containerWidth,
   })
@@ -268,6 +277,19 @@ export function createWaterfallChartOption(
     ...totalSeries,
   ]
 
+  const categoryAxis: FlippableCategoryAxis = {
+    type: 'category',
+    data: [...xData],
+    name: xAxisLabel,
+    axisLabel: {
+      rotate: xAxisRotate,
+      interval: xAxisInterval,
+      hideOverlap: xAxisHideOverlap,
+    },
+    splitLine: { show: false },
+  }
+  const valueAxis: FlippableValueAxis = { type: 'value', name: yAxisLabel }
+
   return {
     tooltip: {
       trigger: 'axis',
@@ -320,21 +342,10 @@ export function createWaterfallChartOption(
     },
     ...getLegendEntry(options),
     grid: getCartesianGridOption(options),
-    xAxis: {
-      type: 'category',
-      data: [...xData],
-      name: xAxisLabel,
-      axisLabel: {
-        rotate: xAxisRotate,
-        interval: xAxisInterval,
-        hideOverlap: xAxisHideOverlap,
-      },
-      splitLine: { show: false },
-    },
-    yAxis: {
-      type: 'value',
-      name: yAxisLabel,
-    },
+    ...(flipAxis
+      ? // The first step goes at the top, so that the steps read downward.
+        { xAxis: valueAxis, yAxis: { ...categoryAxis, inverse: true, nameLocation: 'start' } }
+      : { xAxis: categoryAxis, yAxis: valueAxis }),
     series: [...series],
   }
 }

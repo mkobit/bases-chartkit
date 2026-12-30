@@ -264,4 +264,20 @@ describe('createWaterfallChartOption', () => {
       expect(seriesNamed(series, 'Total').itemStyle?.color).toBe('#5470c6')
     })
   })
+
+  it('shows the steps from top to bottom when the axes are flipped', () => {
+    const option = createWaterfallChartOption(data, 'category', 'value', { flipAxis: true })
+
+    expect(option.yAxis).toMatchObject({
+      type: 'category',
+      data: ['A', 'B', 'C', 'D'],
+      inverse: true,
+    })
+    expect(option.xAxis).toMatchObject({ type: 'value' })
+    // The value is the first coordinate of each line between two bars.
+    expect(seriesNamed(waterfallSeries(option), '_base').markLine?.data?.[0]).toEqual([
+      { coord: [100, 0] },
+      { coord: [100, 1] },
+    ])
+  })
 })

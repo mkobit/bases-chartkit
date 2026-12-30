@@ -129,4 +129,14 @@ describe('createHistogramChartOption', () => {
     // @ts-expect-error - suppress strictNullChecks in tests
     expect(series.data).toEqual([1, 1])
   })
+
+  it('puts the ranges on the y axis when the axes are flipped', () => {
+    const rows = [{ v: 1 }, { v: 2 }, { v: 2 }, { v: 9 }]
+    const upright = createHistogramChartOption(rows, 'v', { xAxisLabel: 'Value' })
+    const flipped = createHistogramChartOption(rows, 'v', { xAxisLabel: 'Value', flipAxis: true })
+
+    expect(flipped.yAxis).toMatchObject({ type: 'category', name: 'Value' })
+    expect(flipped.xAxis).toMatchObject({ type: 'value', name: 'Frequency' })
+    expect(flipped.series).toEqual(upright.series)
+  })
 })

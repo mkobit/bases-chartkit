@@ -23,7 +23,7 @@ Available on most chart views (views that override options may omit `xAxisProp`,
 
 ## Axis view options (`BaseChartView.getAxisViewOptions`)
 
-Included on cartesian and selected axis-based views (some views like `scatter-chart`, `bubble-chart`, `effect-scatter-chart`, `candlestick-chart`, and `heatmap-chart` omit `flipAxis`):
+Included on cartesian and selected axis-based views (some views like `scatter-chart`, `bubble-chart`, `effect-scatter-chart`, `candlestick-chart`, `heatmap-chart`, `pareto-chart`, and `combo-chart` omit `flipAxis`):
 
 | Key | Type | Values / format | Notes |
 | :--- | :--- | :--- | :--- |

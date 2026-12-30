@@ -58,6 +58,9 @@ export function formatEChartsErrorMessage(err: unknown, fallback: string): strin
   return fallback
 }
 
+// Theme names that work without a custom theme in the plugin settings.
+const BUILT_IN_THEME_NAMES: readonly string[] = ['default', 'dark']
+
 export abstract class BaseChartView extends BasesView implements HoverParent {
   public hoverPopover: HoverPopover | null = null
   readonly scrollEl: HTMLElement
@@ -69,6 +72,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
   readonly truncationEl: HTMLElement
   readonly plugin: BarePlugin
   protected chart: echarts.ECharts | null = null
+  private appliedTheme: string | undefined
   private resizeController: ChartResizeController | null = null
   private visibilityObserver: IntersectionObserver | null = null
   private isVisible = true
@@ -416,7 +420,9 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
   }
 
   protected initChart(): echarts.ECharts {
-    const chart = echarts.init(this.chartEl, this.getTheme())
+    const theme = this.getTheme()
+    const chart = echarts.init(this.chartEl, theme)
+    this.appliedTheme = theme
     this.setupInteractivity(chart)
     return chart
   }
@@ -666,10 +672,13 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
   }
 
   protected ensureChart(): echarts.ECharts {
-    if (this.chart) {
+    // Bases keeps the same view when a user selects a different theme, or opens
+    // another view of the same type. ECharts reads the theme only at the start.
+    if (this.chart && this.appliedTheme === this.getTheme()) {
       this.chart.resize()
       return this.chart
     }
+    this.chart?.dispose()
     this.chart = this.initChart()
     return this.chart
   }
@@ -765,7 +774,9 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     const match = this.plugin.settings.customThemes?.find(
       ct => ct.name.toLowerCase() === name.toLowerCase(),
     )
-    return match ? match.name : name
+    // A deleted theme must not select the ECharts default colors, which do not
+    // agree with the Obsidian theme.
+    return match?.name ?? BUILT_IN_THEME_NAMES.find(builtIn => builtIn === name.toLowerCase())
   }
 
   private getThemeContext(): ResolvedThemeContext {

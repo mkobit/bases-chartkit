@@ -36,6 +36,9 @@ export class ParetoChartView extends BaseChartView {
       yOption.displayName = t('views.pareto.value_prop')
     }
 
-    return [...options, ...BaseChartView.getAxisViewOptions()]
+    return [
+      ...options,
+      ...BaseChartView.getAxisViewOptions().filter(opt => opt.key !== BaseChartView.FLIP_AXIS_KEY),
+    ]
   }
 }
