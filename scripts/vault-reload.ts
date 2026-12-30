@@ -1,8 +1,9 @@
 #!/usr/bin/env bun
 // Refresh the plugin in the running `vault:dev` Obsidian without restarting.
-// Copies the freshly-built main.js/manifest.json/styles.css into the live
-// vault's plugin directory, then reloads it via Obsidian's official CLI
-// (https://obsidian.md/help/cli) so Obsidian picks up the new bundle.
+// Asks Obsidian for the path of the open vault, because `vault:dev` opens a
+// temporary copy of the example vault. Copies the freshly-built
+// main.js/manifest.json/styles.css into that vault, then reloads the plugin via
+// Obsidian's official CLI (https://obsidian.md/help/cli).
 //
 // Iteration loop: `bun run dev` (esbuild watch) → edit → `bun run vault:reload`
 
@@ -13,34 +14,58 @@ import { runObsidianCli } from './obsidian-cli'
 const PLUGIN_ID = 'bases-chartkit'
 const PLUGIN_ARTIFACTS = ['main.js', 'manifest.json', 'styles.css'] as const
 const ROOT_DIR = path.resolve(import.meta.dirname, '..')
-const VAULT_PATH = path.join(ROOT_DIR, 'bases-chartkit-example-vault')
+const NOT_RUNNING_HINT = 'is `bun run vault:dev` running?'
 
-async function main(): Promise<void> {
-  // Copy fresh artifacts in
-  const pluginDir = path.join(VAULT_PATH, '.obsidian', 'plugins', PLUGIN_ID)
-  await fs.mkdir(pluginDir, { recursive: true })
-  await Promise.all(
-    PLUGIN_ARTIFACTS.map(async f => {
-      const src = path.join(ROOT_DIR, f)
-      try {
-        await fs.access(src)
-      } catch {
-        console.error(`Missing ${f} at repo root — run \`bun run build\` or \`bun run dev\` first`)
-        process.exit(1)
-      }
-      await fs.cp(src, path.join(pluginDir, f))
-    }),
-  )
-
-  const { stdout, stderr, exitCode } = await runObsidianCli(['plugin:reload', `id=${PLUGIN_ID}`])
-  if (exitCode !== 0) {
-    console.error(stderr || 'obsidian-cli plugin:reload failed — is `bun run vault:dev` running?')
-    process.exit(exitCode)
+/** Reads the vault path from the output of the CLI `eval` command, for example `=> /tmp/vault`. */
+export function parseVaultPath(evalOutput: string): string {
+  const vaultPath = evalOutput.trim().replace(/^=>\s*/, '')
+  if (!path.isAbsolute(vaultPath)) {
+    throw new Error(`Obsidian did not return a vault path, got: ${evalOutput}`)
   }
-  console.log(stdout || `Reloaded ${PLUGIN_ID}`)
+  return vaultPath
 }
 
-main().catch((err: unknown) => {
-  console.error('Fatal error in vault-reload:', err instanceof Error ? err.message : String(err))
-  process.exit(1)
-})
+/** Copies the built plugin into a vault that already has it. */
+export async function copyPluginArtifacts(rootDir: string, vaultPath: string): Promise<void> {
+  const pluginDir = path.join(vaultPath, '.obsidian', 'plugins', PLUGIN_ID)
+  await fs.access(pluginDir).catch(() => {
+    throw new Error(`The open vault does not have the plugin: ${pluginDir}`)
+  })
+  await Promise.all(
+    PLUGIN_ARTIFACTS.map(async file => {
+      const source = await fs.realpath(path.join(rootDir, file)).catch(() => {
+        throw new Error(`Missing ${file} at repo root. Run \`bun run build\` first.`)
+      })
+      const target = path.join(pluginDir, file)
+      const currentTarget = await fs.realpath(target).catch(() => target)
+      // A vault can link to the built files. Then there is nothing to copy.
+      if (currentTarget !== source) {
+        await fs.copyFile(source, target)
+      }
+    }),
+  )
+}
+
+async function runCliOrThrow(args: readonly string[]): Promise<string> {
+  const { stdout, stderr, exitCode } = await runObsidianCli(args)
+  if (exitCode !== 0) {
+    throw new Error(stderr || `obsidian-cli ${args[0] ?? ''} failed. ${NOT_RUNNING_HINT}`)
+  }
+  return stdout
+}
+
+async function main(): Promise<void> {
+  const vaultPath = parseVaultPath(
+    await runCliOrThrow(['eval', 'code=app.vault.adapter.getBasePath()']),
+  )
+  await copyPluginArtifacts(ROOT_DIR, vaultPath)
+  const output = await runCliOrThrow(['plugin:reload', `id=${PLUGIN_ID}`])
+  console.log(output || `Reloaded ${PLUGIN_ID} in ${vaultPath}`)
+}
+
+if (import.meta.main) {
+  main().catch((err: unknown) => {
+    console.error('Fatal error in vault-reload:', err instanceof Error ? err.message : String(err))
+    process.exit(1)
+  })
+}
