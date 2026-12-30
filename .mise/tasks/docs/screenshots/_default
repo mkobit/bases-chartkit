@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Capture documentation screenshots across chart view types"
+#MISE depends=["build"]
+set -Eeuo pipefail
+exec bun run docs:screenshots "$@"

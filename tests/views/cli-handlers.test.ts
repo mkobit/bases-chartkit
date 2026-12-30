@@ -26,9 +26,13 @@ let registerChartCliHandlers: typeof registerChartCliHandlersType
 let defaultSettings: BarePlugin['settings']
 
 beforeAll(async () => {
-  const settingsModule = await import('../../src/settings')
+  const [settingsModule, cliModule, i18nModule] = await Promise.all([
+    import('../../src/settings'),
+    import('../../src/views/cli-handlers'),
+    import('../../src/lang/i18n'),
+  ])
+  await i18nModule.initializeI18n()
   defaultSettings = settingsModule.DEFAULT_SETTINGS
-  const cliModule = await import('../../src/views/cli-handlers')
   registerChartCliHandlers = cliModule.registerChartCliHandlers
 })
 

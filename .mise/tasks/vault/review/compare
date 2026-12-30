@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+#MISE description="Compare PNGs from two chart review runs"
+set -Eeuo pipefail
+exec bun scripts/compare-screenshots.ts "$@"

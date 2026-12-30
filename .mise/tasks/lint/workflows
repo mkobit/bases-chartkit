@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Lint GitHub Actions workflows and Dependabot config with arbitre (offline)"
+#MISE sources=[".github/workflows/**/*", ".github/actions/**/*", ".github/dependabot.yml", ".github/dependabot.yaml"]
+set -Eeuo pipefail
+exec arbitre --no-hints --color=never "$@"

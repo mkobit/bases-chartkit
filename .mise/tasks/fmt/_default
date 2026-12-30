@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+#MISE description="Format source files with bun fmt"
+set -Eeuo pipefail
+exec bun run fmt "$@"

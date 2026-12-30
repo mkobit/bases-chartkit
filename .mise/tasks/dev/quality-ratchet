@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Check quality ratchet exemptions for stale entries"
+#MISE sources=["src/**/*", "tests/**/*", "e2e/**/*", "scripts/**/*", "shared/**/*", "quality-ratchet.yaml", "eslint.config.mts", "package.json", "bun.lock"]
+set -Eeuo pipefail
+exec bun run check:quality-ratchet "$@"

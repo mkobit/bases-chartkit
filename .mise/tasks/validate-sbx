@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+#MISE description="Validate the Docker Sandbox kit and environment files"
+#MISE sources=[".sbx/**/*"]
+set -Eeuo pipefail
+sbx kit validate .sbx/kit
+sbx env plan .sbx/sbxenv.yaml
+sbx env plan .sbx/sbxenv.agy.yaml
+sbx env plan .sbx/sbxenv.claude.yaml
+sbx env plan .sbx/sbxenv.visual-review.yaml

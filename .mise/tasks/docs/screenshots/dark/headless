@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Capture dark mode documentation screenshots headlessly with Virtual Framebuffer"
+#MISE depends=["build"]
+set -Eeuo pipefail
+exec bun run docs:screenshots:dark:headless "$@"

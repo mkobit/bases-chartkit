@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Launch sandboxed Obsidian against example vault"
+#MISE depends=["vault:install"]
+set -Eeuo pipefail
+exec bun run vault:dev "$@"

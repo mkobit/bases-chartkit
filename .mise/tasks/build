@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Build production artifact after passing type check"
+#MISE depends=["typecheck"]
+#MISE sources=["src/**/*", "tsconfig.json", "package.json", "bun.lock", "esbuild.config.mjs"]
+#MISE outputs=["main.js"]
+set -Eeuo pipefail
+exec bun run build:bundle "$@"
