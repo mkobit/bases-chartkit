@@ -2,7 +2,6 @@ views:
   - type: echarts
     name: Open tickets in office hours
     echartsOption: |-
-      useUTC: true
       dataset:
         - id: bases
       tooltip:
@@ -21,17 +20,17 @@ views:
             {HH}:{mm}
             {ee}
         breaks:
-          - start: 2025-05-05T17:00:00Z
-            end: 2025-05-06T09:00:00Z
+          - start: 2025-05-05T17:00:00
+            end: 2025-05-06T09:00:00
             gap: 2%
-          - start: 2025-05-06T17:00:00Z
-            end: 2025-05-07T09:00:00Z
+          - start: 2025-05-06T17:00:00
+            end: 2025-05-07T09:00:00
             gap: 2%
-          - start: 2025-05-07T17:00:00Z
-            end: 2025-05-08T09:00:00Z
+          - start: 2025-05-07T17:00:00
+            end: 2025-05-08T09:00:00
             gap: 2%
-          - start: 2025-05-08T17:00:00Z
-            end: 2025-05-09T09:00:00Z
+          - start: 2025-05-08T17:00:00
+            end: 2025-05-09T09:00:00
             gap: 2%
         breakArea:
           expandOnClick: false

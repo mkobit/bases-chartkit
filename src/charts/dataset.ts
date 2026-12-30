@@ -151,7 +151,7 @@ export function unwrapBasesValue(val: unknown): BasesDatasetValue {
             : isNumberValueLike(val)
               ? unwrapNumberString(safeValueToString(val))
               : isDateValueLike(val)
-                ? parseDateToEpochMs(safeValueToString(val))
+                ? parseDateToEpochMs(safeValueToString(val), Temporal.Now.timeZoneId())
                 : safeValueToString(val)
 }
 

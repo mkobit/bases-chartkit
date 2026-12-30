@@ -199,6 +199,7 @@ views:
 
 Renders a custom Apache ECharts option written as YAML in `echartsOption`.
 Include a `dataset` entry with `id: bases` so the plugin injects the active Bases query rows (`dimensions`, `source`, and per-row `_file` for note interactivity).
+Dates in the dataset are numbers (epoch milliseconds). A date without a time zone is local time, the same as date strings in `echartsOption`. Do not set `useUTC`.
 Also supports `theme` and `height`.
 ```yaml
 properties:
