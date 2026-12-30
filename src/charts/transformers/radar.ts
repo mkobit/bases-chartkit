@@ -80,6 +80,41 @@ export function createRadarChartOption(
     : createLongFormatRadarOption(data, indicatorProp, valueProp, options)
 }
 
+/** Draws one axis for each name. `value` in each series has one number for each axis. */
+function buildRadarOption(
+  axisNames: readonly string[],
+  seriesData: readonly RadarSeriesDatum[],
+  options?: RadarTransformerOptions,
+): EChartsOption {
+  const indicators: readonly RadarIndicator[] = axisNames.map((name, index): RadarIndicator => ({
+    name,
+    ...computeIndicatorRange(seriesData.map(d => d.value[index] ?? 0)),
+  }))
+  const areaStyle = getAreaStyleOption(options)
+  const circularLayout = resolveCircularLayout(options)
+  const legend = getLegendOption(options)
+
+  const seriesItem: RadarSeriesOption = {
+    type: 'radar',
+    data: seriesData.map((d): MutableRadarDataItemOption => ({ ...d, value: [...d.value] })),
+    ...(areaStyle !== undefined ? { areaStyle } : {}),
+  }
+
+  return {
+    radar: {
+      center: circularLayout.center,
+      radius: circularLayout.radius,
+      indicator: [...indicators],
+      ...(options?.shape ? { shape: options.shape } : {}),
+    },
+    series: [seriesItem],
+    tooltip: {
+      trigger: 'item',
+    },
+    ...(legend ? { legend: { data: seriesData.map(d => d.name), ...legend } } : {}),
+  }
+}
+
 // Wide format: one row per entity with a column per metric (e.g. one row per
 // character with Strength/Intelligence/Agility columns). nameProp identifies
 // each series (polygon); metricProps become the radar's indicators (axes).
@@ -99,45 +134,11 @@ function createWideFormatRadarOption(
     return { value: values, name, ...getItemNotes([item]) }
   })
 
-  const radarIndicators: readonly RadarIndicator[] = metricProps.map(
-    (prop, index): RadarIndicator => {
-      // `d.value` is built from this same `metricProps` array above, so it's
-      // always exactly as long -- `?? 0` only satisfies noUncheckedIndexedAccess,
-      // it's not covering a real out-of-range case.
-      const { min, max } = computeIndicatorRange(seriesData.map(d => d.value[index] ?? 0))
-      return { name: options?.metricLabels?.[prop] ?? prop, min, max }
-    },
+  return buildRadarOption(
+    metricProps.map(prop => options?.metricLabels?.[prop] ?? prop),
+    seriesData,
+    options,
   )
-
-  const areaStyle = getAreaStyleOption(options)
-  const circularLayout = resolveCircularLayout(options)
-
-  const seriesItem: RadarSeriesOption = {
-    type: 'radar',
-    data: seriesData.map((d): MutableRadarDataItemOption => ({ ...d, value: [...d.value] })),
-    ...(areaStyle !== undefined ? { areaStyle } : {}),
-  }
-
-  return {
-    radar: {
-      center: circularLayout.center,
-      radius: circularLayout.radius,
-      indicator: [...radarIndicators],
-      ...(options?.shape ? { shape: options.shape } : {}),
-    },
-    series: [seriesItem],
-    tooltip: {
-      trigger: 'item',
-    },
-    ...(getLegendOption(options)
-      ? {
-          legend: {
-            data: seriesData.map(d => d.name),
-            ...getLegendOption(options),
-          },
-        }
-      : {}),
-  }
 }
 
 // Long format: one row per (series, indicator, value) triple — indicators are
@@ -198,44 +199,5 @@ function createLongFormatRadarOption(
     }
   })
 
-  const radarIndicators: readonly RadarIndicator[] = indicatorsList.map(
-    (name, index): RadarIndicator => {
-      // Same as the wide-format builder above: `d.value` is always as long as
-      // `indicatorsList`, so `?? 0` is only here for noUncheckedIndexedAccess.
-      const { min, max } = computeIndicatorRange(seriesData.map(d => d.value[index] ?? 0))
-      return { name, min, max }
-    },
-  )
-
-  const areaStyle = getAreaStyleOption(options)
-  const circularLayout = resolveCircularLayout(options)
-
-  const seriesItem: RadarSeriesOption = {
-    type: 'radar',
-    data: seriesData.map((d): MutableRadarDataItemOption => ({ ...d, value: [...d.value] })),
-    ...(areaStyle !== undefined ? { areaStyle } : {}),
-  }
-
-  const opt: EChartsOption = {
-    radar: {
-      center: circularLayout.center,
-      radius: circularLayout.radius,
-      indicator: [...radarIndicators],
-      ...(options?.shape ? { shape: options.shape } : {}),
-    },
-    series: [seriesItem],
-    tooltip: {
-      trigger: 'item',
-    },
-    ...(getLegendOption(options)
-      ? {
-          legend: {
-            data: seriesData.map(d => d.name),
-            ...getLegendOption(options),
-          },
-        }
-      : {}),
-  }
-
-  return opt
+  return buildRadarOption(indicatorsList, seriesData, options)
 }
