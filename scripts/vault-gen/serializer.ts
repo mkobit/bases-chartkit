@@ -8,8 +8,8 @@ export const serializeFrontmatter = (fm: Readonly<Record<string, FrontmatterValu
 
   const lines = entries.flatMap(([key, value]) => {
     if (typeof value === 'string') {
-      const escapedValue = value.replace(/"/g, '\\"')
-      return [`${key}: "${escapedValue}"`]
+      // A JSON string is also a YAML string, with quotes, backslashes, and line breaks escaped.
+      return [`${key}: ${JSON.stringify(value)}`]
     }
     if (typeof value === 'number' || typeof value === 'boolean') {
       return [`${key}: ${value}`]
