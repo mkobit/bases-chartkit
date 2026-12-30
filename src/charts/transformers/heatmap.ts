@@ -150,8 +150,7 @@ export function createHeatmapChartOption(
     },
   }
 
-  const hasTitle = Boolean(options?.title)
-  const hasSubtitle = Boolean(options?.description)
+  const hasHeader = Boolean(options?.title) || Boolean(options?.description)
   const isBottomVisualMap =
     options?.visualMapTop === undefined &&
     (options?.visualMapOrient ?? 'horizontal') === 'horizontal'
@@ -183,7 +182,9 @@ export function createHeatmapChartOption(
       ),
     },
     grid: {
-      top: hasSubtitle ? 60 : hasTitle ? 42 : '8%',
+      // With a title, the header layout or the ECharts default sets the top, so
+      // that the y axis name does not touch the title or the subtitle.
+      ...(hasHeader ? {} : { top: '8%' }),
       bottom: isBottomVisualMap ? (xAxisRotate > 0 ? 124 : 108) : 40,
     },
     xAxis: {

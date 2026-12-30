@@ -25,6 +25,8 @@ views:
     seriesProp: note.Continent
     showLegend: true
     legendPosition: "bottom"
+    title: "Income and life expectancy"
+    description: "The angle shows GDP and the radius shows life expectancy."
     filters:
       and:
         - file.folder == "polar-scatter/notes"

@@ -86,6 +86,24 @@ function firstDatasetSource(option: EChartsOption): readonly HeatmapSourceItem[]
 }
 
 describe('Heatmap Transformer', () => {
+  it.each([
+    [{ title: 'Load' }],
+    [{ description: 'Hourly load' }],
+    [{ title: 'Load', description: 'Hourly load' }],
+  ])('keeps the same space below %j as a bar chart, for the y axis name', header => {
+    const rows = [{ hour: '01', server: 'a', load: 3 }]
+    const gridTop = (option: EChartsOption): unknown =>
+      Array.isArray(option.grid) ? undefined : option.grid?.top
+
+    const heatmap = transformDataToChartOption(rows, 'hour', 'server', 'heatmap', {
+      ...header,
+      valueProp: 'load',
+    })
+    expect(gridTop(heatmap)).toBe(
+      gridTop(transformDataToChartOption(rows, 'hour', 'load', 'bar', header)),
+    )
+  })
+
   it('should create a valid heatmap option', () => {
     const data = [
       { x: 'Mon', y: 'Morning', val: 5 },

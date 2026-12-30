@@ -30,7 +30,8 @@ views:
     xAxisProp: note.Time
     yAxisProp: note.Server
     valueProp: note.Load
-    showLegend: true
+    title: "Server load by hour"
+    description: "A darker cell has a higher load."
     visualMapColor: "#e5f5e0,#a1d99b,#41ab5d,#238b45,#005a32"
     filters:
       and:

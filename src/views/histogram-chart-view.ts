@@ -59,7 +59,8 @@ export class HistogramChartView extends BaseChartView {
         key: HistogramChartView.BIN_COUNT_KEY,
         placeholder: t('views.histogram.bin_count_placeholder'),
       },
-      ...BaseChartView.getCommonViewOptions(),
+      ...BaseChartView.getLegendViewOptions(),
+      ...BaseChartView.getStyleViewOptions(),
       ...BaseChartView.getAxisViewOptions(),
     ]
   }

@@ -17,7 +17,7 @@ All views below inherit common options (`theme`, `height`, `title`, `description
 | `pareto-chart` | `xAxisProp`, `yAxisProp` | (no `seriesProp`; auto-sorts descending + adds cumulative % line) | Axis options except `flipAxis` |
 | `histogram-chart` | `valueProp` | `binCount` (string, e.g. `"10"`) | All axis options |
 | `boxplot-chart` | `xAxisProp`, `yAxisProp` | `seriesProp` | None |
-| `candlestick-chart` | `xAxisProp`, `openProp`, `closeProp`, `lowProp`, `highProp` | `theme`, `height` only (no common `showLegend`/`title`/`echartsOption` in UI, though `BaseChartView` reads them if set) | Axis options except `flipAxis` |
+| `candlestick-chart` | `xAxisProp`, `openProp`, `closeProp`, `lowProp`, `highProp` | No legend options, no `valueFormat` | Axis options except `flipAxis` |
 | `pictorial-bar-chart` | `xAxisProp`, `yAxisProp` | `seriesProp`, `symbol` (`circle` \| `rect` \| `roundRect` \| `triangle` \| `diamond` \| `pin` \| `arrow` \| `none`), `symbolRepeat` (`false` \| `true` \| `fixed`), `symbolClip` (bool), `symbolSize` (string) | All axis options |
 | `bullet-chart` | `xAxisProp`, `valueProp` | `targetProp`, `rangeLowProp`, `rangeMidProp`, `rangeHighProp` (no `seriesProp`) | All axis options |
 

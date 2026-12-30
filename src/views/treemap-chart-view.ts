@@ -42,6 +42,7 @@ export class TreemapChartView extends BaseChartView {
         key: BaseChartView.VALUE_PROP_KEY,
         placeholder: t('views.treemap.value_prop_placeholder'),
       },
+      ...BaseChartView.getTextViewOptions(),
     ]
   }
 

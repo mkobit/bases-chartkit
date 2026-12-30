@@ -46,11 +46,10 @@ export class ThemeRiverChartView extends BaseChartView {
         key: BaseChartView.SERIES_PROP_KEY,
         placeholder: t('views.theme_river.theme_placeholder'),
       },
-      {
-        displayName: t('views.common.show_legend'),
-        type: 'toggle',
-        key: BaseChartView.LEGEND_KEY,
-      },
+      ...BaseChartView.getLegendViewOptions(),
+      ...BaseChartView.getAxisViewOptions().filter(opt => opt.key === BaseChartView.FLIP_AXIS_KEY),
+      ...BaseChartView.getHostViewOptions(),
+      ...BaseChartView.getTextViewOptions(),
     ]
   }
 

@@ -33,7 +33,8 @@ export class ChordChartView extends BaseChartView {
 
   static getViewOptions(): BasesOptions[] {
     return [
-      ...BaseChartView.getCommonViewOptions(),
+      ...BaseChartView.getLegendViewOptions(),
+      ...BaseChartView.getStyleViewOptions(),
       {
         key: SOURCE_PROP_KEY,
         displayName: t('views.chord.source_prop'),

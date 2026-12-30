@@ -42,7 +42,8 @@ views:
     closeProp: note.Close
     highProp: note.High
     lowProp: note.Low
-    showLegend: true
+    title: "AAPL daily prices"
+    description: "Each candle shows the open, high, low, and close price."
     filters:
       and:
         - file.folder == "candlestick/notes"

@@ -24,7 +24,8 @@ export class GraphChartView extends BaseChartView {
 
   static getViewOptions(): BasesOptions[] {
     return [
-      ...BaseChartView.getCommonViewOptions(),
+      ...BaseChartView.getLegendViewOptions(),
+      ...BaseChartView.getStyleViewOptions(),
       {
         key: 'sourceProp',
         displayName: t('views.graph.source_prop'),
