@@ -1,4 +1,4 @@
-import { Notice, Plugin } from 'obsidian'
+import { getLanguage, Notice, Plugin } from 'obsidian'
 import * as echarts from 'echarts'
 import type { BarePluginSettings } from './settings'
 import { DEFAULT_SETTINGS, SettingTab } from './settings'
@@ -35,7 +35,7 @@ export default class BarePlugin extends Plugin {
     await this.loadSettings()
     installTextMeasurement()
     this.applyTheme()
-    await initializeI18n()
+    await initializeI18n(getLanguage())
     this.registerHoverLinkSource('bases-chartkit', {
       display: this.manifest.name,
       defaultMod: true,

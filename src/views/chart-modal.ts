@@ -2,6 +2,7 @@ import type { App } from 'obsidian'
 import { Modal } from 'obsidian'
 import * as echarts from 'echarts'
 import type { EChartsOption } from 'echarts'
+import { getChartLocale } from '../lang/i18n'
 import { t } from '../lang/text'
 import {
   applyChartAccessibility,
@@ -55,7 +56,7 @@ export class ChartModal extends Modal {
       if (this.isClosed) {
         return
       }
-      this.chart = echarts.init(chartEl, this.theme)
+      this.chart = echarts.init(chartEl, this.theme, { locale: getChartLocale() })
       if (hasGraphSeries(this.option)) {
         new ForceLabelLayoutController(this.chart)
       }

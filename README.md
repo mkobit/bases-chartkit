@@ -149,6 +149,12 @@ The plugin provides user-configurable settings in **Settings → Bases Chart Kit
 - **Default global theme**: Sets the fallback ECharts theme for all charts unless overridden in a view.
 - **Custom themes**: Defines and manages custom JSON-based ECharts themes.
 
+### Language
+
+The plugin uses the language that you select in Obsidian. English and Simplified Chinese are available. All other languages show English text.
+Words that a chart itself makes, such as "Unknown" and "Increase", are in English only.
+To add a language, see [src/lang/AGENTS.md](src/lang/AGENTS.md).
+
 ### Chart themes and visual styling
 
 In this plugin, a **theme** is an Apache ECharts visual theme definition (color palettes, font styles, component backgrounds, and item styles).

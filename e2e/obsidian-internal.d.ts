@@ -17,7 +17,7 @@ declare module 'obsidian' {
   }
 
   interface BasesPluginInstance {
-    readonly registrations: Record<string, unknown>
+    readonly registrations: Record<string, { readonly name: string } | undefined>
   }
 
   interface BasesInternalPlugin {
@@ -31,6 +31,7 @@ declare module 'obsidian' {
   }
 
   interface CommandsManager {
+    readonly commands: Record<string, { readonly name: string } | undefined>
     readonly executeCommandById: (commandId: string) => boolean
   }
 
