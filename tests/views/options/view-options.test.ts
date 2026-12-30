@@ -88,6 +88,35 @@ describe('the published schema of the view options', () => {
   ])('rejects %s', (_problem, view) => {
     expect(readPublishedRules().get('bar-chart')?.safeParse(view).success).toBe(false)
   })
+
+  it.each([
+    [
+      'a transform with an unknown method',
+      { type: 'chartkit:regression', config: { x: 'note.A', y: 'note.B', method: 'cubic' } },
+      false,
+    ],
+    ['a transform without its settings', { type: 'chartkit:hexbin' }, false],
+    ['an unknown transform of the plugin', { type: 'chartkit:unknown' }, false],
+    [
+      'a transform with correct settings',
+      { type: 'chartkit:histogram', config: { value: 'note.A', binWidth: 5 } },
+      true,
+    ],
+    ['a transform of ECharts', { type: 'sort', config: { dimension: 'note.A' } }, true],
+  ])('examines %s', (_case, transform, isCorrect) => {
+    const view = { echartsOption: { dataset: [{ id: 'bases' }, { transform }] } }
+    expect(readPublishedRules().get('echarts')?.safeParse(view).success).toBe(isCorrect)
+  })
+
+  it.each([
+    [{ renderItem: 'chartkit:errorBar' }, true],
+    [{ renderItem: 'chartkit:hexagon' }, false],
+    [{ renderItem: 'chartkit:rect', itemPayload: { bandWidth: 3 } }, false],
+    [{ type: 'bar' }, true],
+  ])('examines the series %p', (series, isCorrect) => {
+    const view = { echartsOption: { series: [series] } }
+    expect(readPublishedRules().get('echarts')?.safeParse(view).success).toBe(isCorrect)
+  })
 })
 
 describe('makeViewControls', () => {

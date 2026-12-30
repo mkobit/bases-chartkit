@@ -18,18 +18,33 @@ const LABEL_PADDING = 6
 const MIN_LABEL_WIDTH = 24
 const LINE_WIDTH = 1.5
 
-const fillSettings = z.object({ opacity: z.number().min(0).max(1).default(1) })
-const errorBarSettings = z.object({ capWidth: z.number().min(0).default(12) })
+const fillSettings = z.object({
+  opacity: z.number().min(0).max(1).default(1).describe('The opacity of the shape, from 0 to 1.'),
+})
+const errorBarSettings = z.object({
+  capWidth: z.number().min(0).default(12).describe('The width of the caps, in pixels.'),
+})
 const bandSettings = z.object({
-  bandWidth: z.number().min(0).max(1).default(0.7),
-  radius: z.number().min(0).default(2),
+  bandWidth: z
+    .number()
+    .min(0)
+    .max(1)
+    .default(0.7)
+    .describe('The part of the category width that the block uses, from 0 to 1.'),
+  radius: z.number().min(0).default(2).describe('The radius of the corners, in pixels.'),
 })
 const ohlcSettings = z.object({
-  tickWidth: z.number().min(0).default(6),
+  tickWidth: z
+    .number()
+    .min(0)
+    .default(6)
+    .describe('The width of the open and close marks, in pixels.'),
   upColor: z.string().optional(),
   downColor: z.string().optional(),
 })
-const arrowSettings = z.object({ size: z.number().positive().default(20) })
+const arrowSettings = z.object({
+  size: z.number().positive().default(20).describe('The length of the arrow, in pixels.'),
+})
 const hexagonSettings = z.object({ width: z.number().positive(), height: z.number().positive() })
 
 const polarSchema = z.object({ cx: z.number(), cy: z.number() })
@@ -279,13 +294,25 @@ const hexagon: RenderItem = (params, api) => {
 /**
  * The renderers for `custom` series. A chart option in a view is text, so it
  * cannot contain a function, but ECharts also accepts a registered name in
- * `renderItem`.
+ * `renderItem`. The `settings` are the `itemPayload` of the series.
  */
 export const CUSTOM_SERIES = [
-  { name: 'chartkit:errorBar', renderItem: errorBar },
-  { name: 'chartkit:rect', renderItem: rect },
-  { name: 'chartkit:ohlc', renderItem: ohlc },
-  { name: 'chartkit:sector', renderItem: sector },
-  { name: 'chartkit:arrow', renderItem: arrow },
-  { name: 'chartkit:hexagon', renderItem: hexagon },
+  { name: 'chartkit:errorBar', renderItem: errorBar, settings: errorBarSettings },
+  {
+    name: 'chartkit:rect',
+    renderItem: rect,
+    settings: bandSettings.extend(fillSettings.shape),
+  },
+  { name: 'chartkit:ohlc', renderItem: ohlc, settings: ohlcSettings },
+  { name: 'chartkit:sector', renderItem: sector, settings: fillSettings },
+  {
+    name: 'chartkit:arrow',
+    renderItem: arrow,
+    settings: arrowSettings.extend(fillSettings.shape),
+  },
+  {
+    name: 'chartkit:hexagon',
+    renderItem: hexagon,
+    settings: hexagonSettings.extend(fillSettings.shape),
+  },
 ]

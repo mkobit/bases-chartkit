@@ -1,15 +1,89 @@
 import { z } from 'zod'
+import { CUSTOM_SERIES } from '../src/charts/custom-series/custom-series'
+import { TRANSFORM_SETTINGS } from '../src/charts/transforms/transform-settings'
 import type { ViewOption } from '../src/views/options/view-option'
 import { VIEW_OPTIONS } from '../src/views/options/view-options'
 
 type JsonSchema = Readonly<Record<string, unknown>>
 
-function describeOption(option: ViewOption): JsonSchema {
-  const { $schema: _dialect, ...schema } = z.toJSONSchema(option.schema, {
+function toJsonSchema(schema: z.ZodType): JsonSchema {
+  const { $schema: _dialect, ...jsonSchema } = z.toJSONSchema(schema, {
     io: 'input',
     target: 'draft-7',
     unrepresentable: 'any',
   })
+  return jsonSchema
+}
+
+const COLUMN = z
+  .union([z.string(), z.number()])
+  .meta({ description: 'The name or the position of a column in the dataset.' })
+
+/**
+ * Describes the names of this plugin, such as `chartkit:regression`, and the
+ * settings of each one. An object with another name has no rules.
+ */
+function describeNames(
+  nameKey: string,
+  settingsKey: string,
+  settings: Readonly<Record<string, z.ZodType>>,
+): JsonSchema {
+  return {
+    anyOf: [
+      ...Object.entries(settings).map(([name, schema]) => ({
+        type: 'object',
+        properties: { [nameKey]: { const: name }, [settingsKey]: toJsonSchema(schema) },
+        required: schema.safeParse({}).success ? [nameKey] : [nameKey, settingsKey],
+      })),
+      {
+        type: 'object',
+        properties: { [nameKey]: { type: 'string', pattern: '^(?!chartkit:)' } },
+      },
+    ],
+  }
+}
+
+function oneOrMore(schema: JsonSchema): JsonSchema {
+  return { anyOf: [{ type: 'array', items: schema }, schema] }
+}
+
+const ECHARTS_DEFINITIONS: JsonSchema = {
+  datasetTransform: describeNames(
+    'type',
+    'config',
+    Object.fromEntries(
+      Object.entries(TRANSFORM_SETTINGS).map(([type, makeSchema]) => [type, makeSchema(COLUMN)]),
+    ),
+  ),
+  series: describeNames(
+    'renderItem',
+    'itemPayload',
+    Object.fromEntries(CUSTOM_SERIES.map(({ name, settings }) => [name, settings])),
+  ),
+}
+
+/** Has rules only for the parts that use a transform or a renderer of this plugin. */
+const ECHARTS_OPTION: JsonSchema = {
+  anyOf: [
+    { type: 'string' },
+    {
+      type: 'object',
+      properties: {
+        dataset: oneOrMore({
+          type: 'object',
+          properties: { transform: oneOrMore({ $ref: '#/definitions/datasetTransform' }) },
+        }),
+        series: oneOrMore({ $ref: '#/definitions/series' }),
+      },
+    },
+  ],
+}
+
+function describeOption(option: ViewOption): JsonSchema {
+  const schema = {
+    ...toJsonSchema(option.schema),
+    ...(option.key === 'echartsOption' ? ECHARTS_OPTION : {}),
+  }
   // Zod drops the default value of a schema that converts its input.
   const { default: defaultValue } = option.schema.meta() ?? {}
   return defaultValue === undefined ? schema : { ...schema, default: defaultValue }
@@ -77,9 +151,12 @@ export function buildBaseSchema(): JsonSchema {
         },
       },
     },
-    definitions: Object.fromEntries(
-      Array.from(definitions, ([option, name]) => [name, describeOption(option)]),
-    ),
+    definitions: {
+      ...Object.fromEntries(
+        Array.from(definitions, ([option, name]) => [name, describeOption(option)]),
+      ),
+      ...ECHARTS_DEFINITIONS,
+    },
   }
 }
 

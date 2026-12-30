@@ -1,11 +1,12 @@
 import * as R from 'remeda'
 import { z } from 'zod'
 import { isRecord, safeToString } from '../transformers/bases-values'
-import { aggregate, AGGREGATE_METHODS } from './aggregate'
+import { aggregate } from './aggregate'
 import { toClusters } from './clusters'
 import { toHexagons } from './hexbin'
 import { toHistogram } from './histogram'
-import { fitRegression, REGRESSION_METHODS, type Point } from './regression'
+import { fitRegression, type Point } from './regression'
+import { TRANSFORM_SETTINGS } from './transform-settings'
 
 type DimensionKey = string | number
 type Row = Readonly<Record<string, unknown>>
@@ -30,7 +31,6 @@ interface TransformParam {
   readonly config: unknown
 }
 
-const MAX_POLYNOMIAL_ORDER = 8
 const FORMULA_COLUMN = 'Formula'
 const CLUSTER_COLUMN = 'Cluster'
 
@@ -71,15 +71,9 @@ function toPoints(xValues: readonly unknown[], yValues: readonly unknown[]): rea
 }
 
 function regression({ upstream, config }: TransformParam) {
-  const column = columnSchema(upstream)
-  const { x, y, method, order } = z
-    .object({
-      x: column,
-      y: column,
-      method: z.enum(REGRESSION_METHODS).default('linear'),
-      order: z.int().min(1).max(MAX_POLYNOMIAL_ORDER).default(2),
-    })
-    .parse(config)
+  const { x, y, method, order } = TRANSFORM_SETTINGS['chartkit:regression'](
+    columnSchema(upstream),
+  ).parse(config)
   const fit = fitRegression(toPoints(x.values, y.values), method, order)
   const points = fit?.points ?? []
   return toResult(
@@ -94,14 +88,9 @@ function regression({ upstream, config }: TransformParam) {
 }
 
 function histogram({ upstream, config }: TransformParam) {
-  const { value, ...layout } = z
-    .object({
-      value: columnSchema(upstream),
-      binWidth: z.number().positive().optional(),
-      min: z.number().optional(),
-      max: z.number().optional(),
-    })
-    .parse(config)
+  const { value, ...layout } = TRANSFORM_SETTINGS['chartkit:histogram'](
+    columnSchema(upstream),
+  ).parse(config)
   return toResult(
     ['Start', 'End', 'Middle', 'Range', 'Count'],
     toHistogram(value.values.filter(isFiniteNumber), layout).map(({ start, end, count }) => [
@@ -115,10 +104,9 @@ function histogram({ upstream, config }: TransformParam) {
 }
 
 function hexbin({ upstream, config }: TransformParam) {
-  const column = columnSchema(upstream)
-  const { x, y, ...size } = z
-    .object({ x: column, y: column, width: z.number().positive(), height: z.number().positive() })
-    .parse(config)
+  const { x, y, ...size } = TRANSFORM_SETTINGS['chartkit:hexbin'](columnSchema(upstream)).parse(
+    config,
+  )
   return toResult(
     [x.name, y.name, 'Count'],
     toHexagons(toPoints(x.values, y.values), size).map(({ center, count }) => [...center, count]),
@@ -143,9 +131,9 @@ function toRows(upstream: Upstream): readonly Row[] {
 }
 
 function clusters({ upstream, config }: TransformParam) {
-  const { values, count } = z
-    .object({ values: z.array(columnSchema(upstream)).min(1), count: z.int().min(2) })
-    .parse(config)
+  const { values, count } = TRANSFORM_SETTINGS['chartkit:clusters'](columnSchema(upstream)).parse(
+    config,
+  )
   const rows = toRows(upstream)
     .map((row, index) => ({ row, vector: values.map((column): unknown => column.values[index]) }))
     .flatMap(({ row, vector }) => (vector.every(isFiniteNumber) ? [{ row, vector }] : []))
@@ -166,21 +154,9 @@ function clusters({ upstream, config }: TransformParam) {
 }
 
 function aggregateRows({ upstream, config }: TransformParam) {
-  const column = columnSchema(upstream)
-  const { groupBy, columns } = z
-    .object({
-      groupBy: column,
-      columns: z
-        .array(
-          z.object({
-            name: z.string(),
-            value: column.optional(),
-            method: z.enum(AGGREGATE_METHODS),
-          }),
-        )
-        .min(1),
-    })
-    .parse(config)
+  const { groupBy, columns } = TRANSFORM_SETTINGS['chartkit:aggregate'](
+    columnSchema(upstream),
+  ).parse(config)
   const groups = R.pipe(
     groupBy.values,
     R.map((value, row) => ({ value: isFiniteNumber(value) ? value : safeToString(value), row })),
