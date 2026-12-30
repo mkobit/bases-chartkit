@@ -1,0 +1,55 @@
+views:
+  - type: echarts
+    name: Air quality sensors
+    echartsOption: |-
+      dataset:
+        - id: bases
+      tooltip:
+        trigger: item
+      geo:
+        map: gallery/air-quality-sensors/assets/floor-plan.svg
+        layoutCenter:
+          - 50%
+          - 45%
+        layoutSize: 125%
+        silent: true
+      visualMap:
+        type: piecewise
+        dimension: note.CO2
+        orient: horizontal
+        left: center
+        bottom: 6
+        pieces:
+          - lt: 800
+            label: Good (< 800 ppm)
+            color: "#2f8a52"
+          - gte: 800
+            lte: 1200
+            label: Medium
+            color: "#d99a2b"
+          - gt: 1200
+            label: Open a window (> 1200 ppm)
+            color: "#c8453b"
+      series:
+        - type: effectScatter
+          name: CO2
+          datasetId: bases
+          coordinateSystem: geo
+          symbolSize: 18
+          rippleEffect:
+            scale: 2.6
+          encode:
+            lng: note.X
+            lat: note.Y
+            tooltip: note.CO2
+            itemName: note.Room
+          label:
+            show: true
+            position: bottom
+            formatter: "{@note.CO2}"
+            color: "#1f2933"
+            textBorderColor: "#ffffff"
+            textBorderWidth: 3
+    filters:
+      and:
+        - file.folder == "gallery/air-quality-sensors/notes"

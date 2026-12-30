@@ -1,0 +1,77 @@
+views:
+  - type: echarts
+    name: Market stalls
+    echartsOption: |-
+      dataset:
+        - id: bases
+        - id: quarters
+          fromDatasetId: bases
+          transform:
+            type: chartkit:aggregate
+            config:
+              groupBy: note.Quarter
+              columns:
+                - name: Sales
+                  value: note.Sales
+                  method: sum
+      tooltip:
+        trigger: item
+      geo:
+        map: gallery/market-stalls/assets/quarters.geo.json
+        layoutCenter:
+          - 50%
+          - 45%
+        layoutSize: 82%
+        aspectScale: 1
+        itemStyle:
+          areaColor: "#d5d8dc"
+          borderColor: "#6b7280"
+      visualMap:
+        - type: continuous
+          seriesIndex: 0
+          min: 1200
+          max: 3600
+          orient: horizontal
+          left: center
+          bottom: 6
+          text:
+            - High sales
+            - Low
+          inRange:
+            color:
+              - "#e3eef9"
+              - "#8dbbe4"
+              - "#2f6fae"
+        - type: continuous
+          show: false
+          seriesIndex: 1
+          dimension: note.Sales
+          min: 300
+          max: 1500
+          inRange:
+            symbolSize:
+              - 6
+              - 26
+      series:
+        - type: map
+          name: Sales of the quarter
+          datasetId: quarters
+          geoIndex: 0
+          encode:
+            itemName: note.Quarter
+            value: Sales
+        - type: scatter
+          name: Sales of the stall
+          datasetId: bases
+          coordinateSystem: geo
+          itemStyle:
+            color: "#d9731f"
+            opacity: 0.85
+            borderColor: "#ffffff"
+          encode:
+            lng: note.X
+            lat: note.Y
+            tooltip: note.Sales
+    filters:
+      and:
+        - file.folder == "gallery/market-stalls/notes"

@@ -1,9 +1,7 @@
 import * as fc from 'fast-check'
 import * as R from 'remeda'
-import { deriveSubSeed } from '../../seed'
 import { defineGalleryRecipe } from '../recipe'
-
-type Point = readonly [x: number, y: number]
+import { toRegionMap } from '../region-map'
 
 const RECIPE_ID = 'library-visits'
 const REGION_FILE = 'districts.geo.json'
@@ -36,61 +34,6 @@ const DISTRICTS_WITH_NOTES: readonly DistrictVisits[] = [
   { name: 'Mobile library', typical: 1500 },
 ]
 
-// The shapes do not use the sampled data, so each seed gives the same map.
-function jitter(key: string, size: number): number {
-  return ((deriveSubSeed(1, key) % 2001) / 1000 - 1) * size
-}
-
-function round(value: number): number {
-  return Math.round(value * 1000) / 1000
-}
-
-function corner(column: number, row: number): Point {
-  return [
-    round(column + jitter(`corner-x:${column},${row}`, 0.22)),
-    round(DISTRICT_GRID.length - row + jitter(`corner-y:${column},${row}`, 0.2)),
-  ]
-}
-
-// Bends the line between two corners. Districts on both sides of a border call
-// this with the corners in the same order, so they share the same points.
-function border(from: Point, to: Point): readonly Point[] {
-  const key = `${from.join(',')}:${to.join(',')}`
-  const bends = R.range(1, 5).map((step): Point => {
-    const ratio = step / 5
-    return [
-      round(from[0] + (to[0] - from[0]) * ratio + jitter(`x:${key}:${step}`, 0.05)),
-      round(from[1] + (to[1] - from[1]) * ratio + jitter(`y:${key}:${step}`, 0.05)),
-    ]
-  })
-  return [from, ...bends, to]
-}
-
-// A closed ring in the counterclockwise order that GeoJSON uses.
-function districtRing(column: number, row: number): readonly Point[] {
-  const northWest = corner(column, row)
-  const northEast = corner(column + 1, row)
-  const southWest = corner(column, row + 1)
-  const southEast = corner(column + 1, row + 1)
-  return [
-    ...border(southWest, southEast).slice(0, -1),
-    ...border(northEast, southEast).toReversed().slice(0, -1),
-    ...border(northWest, northEast).toReversed().slice(0, -1),
-    ...border(northWest, southWest),
-  ]
-}
-
-const districtMap = {
-  type: 'FeatureCollection',
-  features: DISTRICT_GRID.flatMap((names, row) =>
-    names.map((name, column) => ({
-      type: 'Feature',
-      properties: { name },
-      geometry: { type: 'Polygon', coordinates: [districtRing(column, row)] },
-    })),
-  ),
-}
-
 // The series entry has no type, so it changes the generated map and keeps its data.
 const mapStyleOption = {
   series: [
@@ -112,7 +55,7 @@ export const libraryVisits = defineGalleryRecipe<readonly number[]>({
   description:
     'Library visits by district on a local region file, with one district that has no note.',
   notePrefix: 'District',
-  assets: { [REGION_FILE]: `${JSON.stringify(districtMap)}\n` },
+  assets: { [REGION_FILE]: toRegionMap(DISTRICT_GRID) },
   arbitrary: fc.array(fc.integer({ min: -45, max: 45 }), {
     minLength: DISTRICTS_WITH_NOTES.length,
     maxLength: DISTRICTS_WITH_NOTES.length,

@@ -5,10 +5,8 @@ import type { BasesPropertyId } from 'obsidian'
 import { DEFAULT_MAX_CHART_ROWS } from '../../src/constants'
 import type { BarChartView as BarChartViewType } from '../../src/views/bar-chart-view'
 import type { ChartModal as ChartModalType } from '../../src/views/chart-modal'
-import type {
-  MapChartView as MapChartViewType,
-  MAX_MAP_FILE_BYTES as MaxMapFileBytesType,
-} from '../../src/views/map-chart-view'
+import type { MapChartView as MapChartViewType } from '../../src/views/map-chart-view'
+import type { MAX_MAP_FILE_BYTES as MaxMapFileBytesType } from '../../src/views/map-files'
 
 interface MockDomElement {
   readonly className: string
@@ -200,7 +198,7 @@ describe('View runtime safeguards', () => {
     BarChartView = barModule.BarChartView
     ChartModal = modalModule.ChartModal
     MapChartView = mapModule.MapChartView
-    MAX_MAP_FILE_BYTES = mapModule.MAX_MAP_FILE_BYTES
+    MAX_MAP_FILE_BYTES = (await import('../../src/views/map-files')).MAX_MAP_FILE_BYTES
   })
 
   afterEach(() => {

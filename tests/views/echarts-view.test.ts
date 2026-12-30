@@ -279,6 +279,56 @@ series:
       expect(Reflect.get(view, 'getInteractivityData').call(view)).toBeUndefined()
     })
 
+    it('draws a map only after its file is loaded', async () => {
+      const mapFile = `Maps/${crypto.randomUUID()}.json`
+      const setOptionMock = mock(() => undefined)
+      const mockChart: any = {
+        setOption: setOptionMock,
+        clear: () => undefined,
+        dispose: () => undefined,
+        resize: () => undefined,
+        on: () => undefined,
+      }
+      initSpy = spyOn(echarts, 'init').mockReturnValue(mockChart)
+      const file = Promise.withResolvers<string>()
+      const adapter = {
+        exists: () => Promise.resolve(true),
+        stat: () => Promise.resolve({ size: 100 }),
+        read: () => file.promise,
+      }
+      const plugin = { ...makePluginStub(), app: { vault: { adapter } } }
+      const view: any = new EChartsView(makeControllerStub(), makeScrollElStub(), plugin)
+      view.setConfigGetter((key: string) =>
+        key === 'echartsOption' ? { dataset: { id: 'bases' }, geo: { map: mapFile } } : undefined,
+      )
+
+      view.onDataUpdated()
+      await Bun.sleep(0)
+      expect(setOptionMock).not.toHaveBeenCalled()
+
+      file.resolve('{ "type": "FeatureCollection", "features": [] }')
+      await Bun.sleep(0)
+      expect(setOptionMock).toHaveBeenCalledTimes(1)
+    })
+
+    it('shows a message when a map file is not in the vault', async () => {
+      const mapFile = `Maps/${crypto.randomUUID()}.json`
+      const adapter = { exists: () => Promise.resolve(false) }
+      const plugin = { ...makePluginStub(), app: { vault: { adapter } } }
+      const view: any = new EChartsView(makeControllerStub(), makeScrollElStub(), plugin)
+      view.setConfigGetter((key: string) =>
+        key === 'echartsOption'
+          ? { dataset: { id: 'bases' }, series: [{ type: 'map', map: mapFile }] }
+          : undefined,
+      )
+
+      view.onDataUpdated()
+      await Bun.sleep(0)
+
+      const statusEl: MockDomElement = Reflect.get(view, 'statusEl')
+      expect(statusEl.getText()).toContain(mapFile)
+    })
+
     it('shows prompt on empty echartsOption without initializing chart, then initializes after unhiding when ready', () => {
       let hiddenDuringSetOption = true
       const setOptionMock = mock(() => {

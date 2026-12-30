@@ -406,7 +406,7 @@
     "map": {
       "name": "地图",
       "map_file": "地图文件路径",
-      "map_file_placeholder": "GeoJSON 文件的路径（例如 Maps/USA.json）",
+      "map_file_placeholder": "GeoJSON 或 SVG 文件的路径（例如 Maps/USA.json）",
       "region_prop": "区域属性",
       "region_placeholder": "与地图区域匹配的属性",
       "value_prop": "数值属性",

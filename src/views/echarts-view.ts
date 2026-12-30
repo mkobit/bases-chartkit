@@ -13,6 +13,7 @@ import {
 import { t } from '../lang/text'
 import { BaseChartView } from './base-chart-view'
 import { formatErrorMessage } from './error-message'
+import { findMissingMapFiles, loadMapFile } from './map-files'
 
 export type EChartsViewState =
   | { readonly kind: 'empty' }
@@ -114,6 +115,8 @@ export function resolveEChartsOptionState(
 export class EChartsView extends BaseChartView {
   readonly type = 'echarts'
   private viewState: EChartsViewState = { kind: 'empty' }
+  private isUnloaded = false
+  private renderCount = 0
 
   constructor(
     controller: Readonly<QueryController>,
@@ -121,6 +124,52 @@ export class EChartsView extends BaseChartView {
     plugin: Readonly<BarePlugin>,
   ) {
     super(controller, scrollEl, plugin)
+  }
+
+  override onload(): void {
+    this.isUnloaded = false
+    super.onload()
+  }
+
+  override onunload(): void {
+    this.isUnloaded = true
+    super.onunload()
+  }
+
+  protected override renderChart(): void {
+    this.renderCount += 1
+    const { option } = resolveEChartsOptionState(this.getRawOption(), [], [])
+    const mapFiles = option ? findMissingMapFiles(option) : []
+    if (mapFiles.length === 0) {
+      super.renderChart()
+      return
+    }
+    void this.renderWithMaps(mapFiles)
+  }
+
+  private getRawOption(): unknown {
+    return this.config?.get(BaseChartView.ECHARTS_OPTION_KEY)
+  }
+
+  /** ECharts cannot draw a map before it is registered, so the first drawing waits for the files. */
+  private async renderWithMaps(mapFiles: readonly string[]): Promise<void> {
+    const renderCount = this.renderCount
+    const isCurrent = (): boolean => !this.isUnloaded && this.renderCount === renderCount
+    try {
+      const { adapter } = this.plugin.app.vault
+      await Promise.all(mapFiles.map(mapFile => loadMapFile(adapter, mapFile)))
+      if (isCurrent()) {
+        super.renderChart()
+      }
+    } catch (error: unknown) {
+      if (isCurrent()) {
+        this.showStatusError(
+          t('views.map.load_error', {
+            error: formatErrorMessage(error, t('views.echarts.error_unknown')),
+          }),
+        )
+      }
+    }
   }
 
   protected override getInteractivityData(): BasesData | undefined {
@@ -138,11 +187,7 @@ export class EChartsView extends BaseChartView {
     }
 
     const properties = mergeOrderedProperties(this.data.properties ?? [], this.allProperties ?? [])
-    const result = resolveEChartsOptionState(
-      this.config.get(BaseChartView.ECHARTS_OPTION_KEY),
-      this.data.data ?? [],
-      properties,
-    )
+    const result = resolveEChartsOptionState(this.getRawOption(), this.data.data ?? [], properties)
     this.viewState = result.state
     return result.option
   }

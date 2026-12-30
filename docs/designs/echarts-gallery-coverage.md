@@ -1,15 +1,15 @@
 # Example vault coverage from the Apache ECharts gallery
 
-The example vault has 86 gallery recipes that use 91 of the 329 gallery examples.
+The example vault has 91 gallery recipes that use 97 of the 329 gallery examples.
 Each recipe is an original Bases view with its own notes, and it shows a behavior that the other vault views do not show.
 
 ## Status of the 329 gallery examples
 
 | Status | Examples |
 | --- | --- |
-| Built as a recipe | 91 |
+| Built as a recipe | 97 |
 | The behavior is in a different vault view | 90 |
-| Needs a new plugin feature, or a version without JavaScript | 69 |
+| Needs a new plugin feature, or a version without JavaScript | 63 |
 | Low value for note data | 29 |
 | Needs the `echarts-gl` package (3D and WebGL) | 50 |
 
@@ -22,8 +22,8 @@ A test makes sure that two recipes do not use the same example.
 | --- | --- |
 | JavaScript callback, event handler, timer, or image | `dynamic-data2`, `line-fisheye-lens`, `line-pen`, `line-draggable`, `dataset-link`, `bar-gradient`, `bar-stack-borderRadius`, `bar-stack-normalization-and-variation`, `bar-brush`, `bar-animation-delay`, `bar-drilldown`, `bar-race`, `bar-multi-drilldown`, `bar-race-country`, `bar-rich-text`, `dynamic-data`, `watermark`, `bar-breaks-brush`, `pie-pattern`, `pie-labelLine-adjust`, `calendar-pie`, `scatter-aggregate-bar`, `scatter-label-align-right`, `scatter-symbol-morph`, `scatter-nutrients`, `scatter-nutrients-matrix`, `scatter-painter-choice`, `matrix-stock`, `radar-custom`, `graph-force-dynamic`, `graph-life-expectancy`, `treemap-sunburst-transition`, `treemap-obama`, `treemap-visual`, `sunburst-book`, `gauge-grade`, `pictorialBar-bar-transition`, `pictorialBar-body-fill`, `pictorialBar-forest`, `pictorialBar-spirit`, `pictorialBar-velocity`, `calendar-lunar`, `matrix-mbti` |
 | A `renderItem` function that Chart Kit does not have | `custom-calendar-icon`, `matrix-confusion`, `matrix-periodic-table`, `custom-bar-trend`, `custom-cartesian-polygon`, `cycle-plot`, `custom-gauge`, `geo-svg-custom-effect`, `pie-parliament-transition`, `circle-packing-with-d3`, `custom-spiral-race` |
-| SVG map file | `geo-beef-cuts`, `geo-organ`, `geo-seatmap-flight`, `geo-svg-lines`, `geo-svg-map`, `geo-svg-scatter-simple`, `geo-svg-traffic` |
-| Region map in a custom `echarts` view | `matrix-mini-bar-geo`, `map-iceland-pie`, `geo-choropleth-scatter`, `geo-graph`, `map-bar-morph`, `map-usa-projection` |
+| An event handler on an SVG map, or lines from note data | `geo-organ`, `geo-svg-lines`, `geo-svg-traffic` |
+| A graph, a small chart, or a projection function on a region map | `matrix-mini-bar-geo`, `geo-graph`, `map-bar-morph`, `map-usa-projection` |
 | Note data for a graph on a calendar or matrix | `calendar-graph`, `matrix-graph` |
 
 The group for callbacks, handlers, and timers includes examples that use a timer or a callback only for the demo.
