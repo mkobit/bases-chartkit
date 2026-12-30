@@ -76,6 +76,10 @@ export class PolarLineChartView extends BaseChartView {
       },
       ...BaseChartView.getLegendViewOptions(),
       ...BaseChartView.getStyleViewOptions(),
+      ...BaseChartView.getAxisViewOptions().filter(
+        ({ key }) =>
+          key === BaseChartView.X_AXIS_LABEL_KEY || key === BaseChartView.Y_AXIS_LABEL_KEY,
+      ),
     ]
   }
 }

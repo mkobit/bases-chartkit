@@ -16,7 +16,7 @@ Available on most chart views (views that override options may omit `xAxisProp`,
 | `showLegend` | boolean | `true` \| `false` | Show chart legend. |
 | `legendPosition` | enum | `top` \| `bottom` \| `left` \| `right` | Legend placement. |
 | `legendOrient` | enum | `horizontal` \| `vertical` | Legend item flow. |
-| `valueFormat` | string | See [Value & axis formatters](#value--axis-formatters) | Formats tooltip/label values. |
+| `valueFormat` | string | See [Value & axis formatters](#value--axis-formatters) | Formats numbers in tooltips. Also formats the value axis when `yAxisFormat` is not set. |
 | `title` | string | Plain text | Chart title and accessibility label. |
 | `description` | string | Plain text | Chart subtitle / screen-reader summary. |
 | `echartsOption` | string \| object | JSON string or YAML object | Deep-merged into generated `EChartsOption` via `R.mergeDeep`. |
@@ -30,7 +30,7 @@ Included on cartesian and selected axis-based views (some views like `scatter-ch
 | `xAxisLabel` | string | Plain text | Overrides X axis title (defaults to property `displayName`). |
 | `yAxisLabel` | string | Plain text | Overrides Y axis title (defaults to property `displayName`). |
 | `xAxisFormat` | string | See [Value & axis formatters](#value--axis-formatters) | Formats X axis tick labels. |
-| `yAxisFormat` | string | See [Value & axis formatters](#value--axis-formatters) | Formats Y axis tick labels. |
+| `yAxisFormat` | string | See [Value & axis formatters](#value--axis-formatters) | Formats Y axis tick labels, and tooltip numbers when `valueFormat` is not set. |
 | `xAxisLabelRotate` | number | Degrees, e.g. `45`, `-45` | Rotates X axis labels. |
 | `flipAxis` | boolean | `true` \| `false` | Swaps X and Y axes (horizontal bars, etc.). |
 

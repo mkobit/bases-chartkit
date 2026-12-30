@@ -164,6 +164,100 @@ function findThemeDropdown(
     : undefined
 }
 
+const OPTION_ROWS = Array.from({ length: 12 }, (_, i) => ({
+  note: {
+    category: `c${i % 4}`,
+    series: `s${i % 3}`,
+    path: `a/b${i % 3}/c${i}`,
+    source: `x${i % 3}`,
+    target: `y${i % 4}`,
+    date: `2024-01-${String(i + 1).padStart(2, '0')}`,
+    end: `2024-02-${String(i + 1).padStart(2, '0')}`,
+    amount: i * 1234 + 5,
+    size: i * 3 + 1,
+    other: 20 - i,
+    high: i + 30,
+    total: i === 11,
+  },
+}))
+
+const DEFAULT_PROPERTIES: Readonly<Record<string, string>> = {
+  xAxisProp: 'category',
+  yAxisProp: 'amount',
+  seriesProp: 'series',
+  valueProp: 'amount',
+  sizeProp: 'size',
+  totalProp: 'total',
+  overlayProp: 'size',
+  sourceProp: 'source',
+  targetProp: 'target',
+  categoryProp: 'series',
+  openProp: 'size',
+  closeProp: 'other',
+  lowProp: 'size',
+  highProp: 'high',
+  taskProp: 'category',
+  startProp: 'date',
+  endProp: 'end',
+}
+
+const CHART_PROPERTIES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  'sankey-chart': { xAxisProp: 'source', yAxisProp: 'target' },
+  'tree-chart': { xAxisProp: 'path' },
+  'treemap-chart': { xAxisProp: 'path' },
+  'sunburst-chart': { xAxisProp: 'path' },
+  'calendar-chart': { xAxisProp: 'date' },
+  'theme-river-chart': { xAxisProp: 'date' },
+  'lines-chart': {
+    xAxisProp: 'size',
+    yAxisProp: 'other',
+    end_x_prop: 'high',
+    end_y_prop: 'amount',
+  },
+  'bullet-chart': { targetProp: 'size' },
+}
+
+// An option can need a second option. For example, a legend position needs a legend.
+const OPTION_CONTEXTS: ReadonlyArray<Readonly<Record<string, unknown>>> = [
+  { showLegend: true },
+  { showLegend: true, legendPosition: 'right', areaStyle: true },
+  { showLegend: true, metricProps: 'note.size,note.other', xProp: 'note.size,note.other' },
+]
+
+const TEXT_OPTION_VALUES = [
+  '7',
+  '40%',
+  '{value} pts',
+  'compact',
+  'YYYY-MM',
+  'red,blue',
+  '0:red,50:blue',
+]
+
+// ECharts gives a tooltip or label function one of these, for each chart type.
+const FORMATTER_ARGUMENTS: readonly unknown[] = [
+  1234.5,
+  { value: 1234.5, name: 'n', percent: 5, seriesName: 's' },
+  { value: ['2024-01-01', 1234.5] },
+  { value: { x: 'c1', y: 1234.5, s: 's', value: 1234.5 } },
+  [{ name: 'n', seriesName: 's', data: { value: 1234.5, start: 0, end: 1 } }],
+]
+
+/** Makes chart options comparable: the text that a function gives replaces the function. */
+function serializeChartOption(option: unknown): string {
+  return JSON.stringify(option, (_key, value: unknown) =>
+    typeof value === 'function'
+      ? FORMATTER_ARGUMENTS.map(argument => {
+          try {
+            return String(value(argument))
+          } catch {
+            return 'not for this chart'
+          }
+        })
+      : value,
+  )
+}
+
 describe('Chart view registration and custom themes', () => {
   const hadActiveDocument = 'activeDocument' in globalThis
   const previousActiveDocument: unknown = Reflect.get(globalThis, 'activeDocument')
@@ -270,6 +364,84 @@ describe('Chart view registration and custom themes', () => {
       ).toEqual([])
       expect(new Set(keys).size, `repeated options in ${type}`).toBe(keys.length)
     })
+  })
+
+  it('lists only options that change the chart', () => {
+    const plugin = makePluginStub()
+    registerChartViews(plugin)
+    let drawn: unknown = null
+    const mockChart: any = {
+      setOption: (option: unknown) => {
+        drawn = option
+      },
+      resize: () => undefined,
+      clear: () => undefined,
+      dispose: () => undefined,
+      on: () => undefined,
+      off: () => undefined,
+    }
+    initSpy = spyOn(echarts, 'init').mockReturnValue(mockChart)
+
+    const entries: readonly (readonly [string, BasesViewRegistration])[] =
+      plugin.getRegisteredEntries()
+    const withoutEffect = entries
+      // The first has only one chart option, and the second needs a map file.
+      .filter(([type]) => type !== 'echarts' && type !== 'map-chart')
+      .flatMap(([type, registration]) => {
+        const render = (config: Readonly<Record<string, unknown>>): string => {
+          drawn = null
+          const view: any = registration.factory(makeControllerStub(), makeScrollElStub())
+          Reflect.set(view, 'config', {
+            get: (key: string) => config[key],
+            getAsPropertyId: (key: string) => config[key],
+            getDisplayName: (id: string) => id.replace(/^note\./, ''),
+          })
+          Reflect.set(view, 'data', { data: OPTION_ROWS, properties: [] })
+          view.onDataUpdated()
+          return serializeChartOption(drawn)
+        }
+
+        const options = (registration.options?.(makeViewConfigStub()) ?? []).filter(
+          option => 'key' in option,
+        )
+        const properties = { ...DEFAULT_PROPERTIES, ...CHART_PROPERTIES[type] }
+        const base = Object.fromEntries(
+          options.flatMap(({ key }) => {
+            const property = properties[key]
+            return property === undefined ? [] : [[key, `note.${property}`]]
+          }),
+        )
+        const contexts = [{}, ...OPTION_CONTEXTS].map(context => ({ ...base, ...context }))
+        expect(
+          contexts.some(context => render(context) !== 'null'),
+          `${type} draws a chart`,
+        ).toBe(true)
+
+        return (
+          options
+            // These two change the chart element and not the ECharts option.
+            .filter(({ key }) => key !== 'theme' && key !== 'height')
+            .filter(option => {
+              const values =
+                option.type === 'toggle'
+                  ? [true, false]
+                  : option.type === 'dropdown'
+                    ? Object.keys(option.options)
+                    : option.key === 'echartsOption'
+                      ? ['{"backgroundColor":"red"}']
+                      : option.key in base
+                        ? [undefined, 'note.other', 'note.series']
+                        : TEXT_OPTION_VALUES
+              return !contexts.some(context => {
+                const before = render(context)
+                return values.some(value => render({ ...context, [option.key]: value }) !== before)
+              })
+            })
+            .map(({ key }) => `${type}: ${key}`)
+        )
+      })
+
+    expect(withoutEffect).toEqual([])
   })
 
   it('reflects newly saved custom themes when view options are reopened after registration', () => {

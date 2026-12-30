@@ -11,6 +11,7 @@ import {
 } from './bases-values'
 import { asDatasetSource, asDimensionName } from './echarts-casts'
 import { asTooltipFormatter } from './tooltip'
+import { formatValue, getValueFormatter } from './formatters'
 import { formatCompactVisualMapLabel, getVisualMapVerticalPosition } from './visual-map'
 import * as R from 'remeda'
 
@@ -45,19 +46,18 @@ interface ScatterTooltipParam {
 // labels, also when the series declares `dimensions` with a `displayName`.
 function formatTooltip(
   param: ScatterTooltipParam,
-  xLabel: string,
-  yLabel: string,
-  sizeLabel?: string,
+  labels: { readonly x: string; readonly y: string; readonly size?: string | undefined },
+  options?: ScatterPointOptions,
 ): string {
   const row = isScatterDataPoint(param.value) ? param.value : null
   const header = param.seriesName ? `${param.marker ?? ''}<b>${param.seriesName}</b><br/>` : ''
-  const xText = String(row?.x ?? '-')
-  const yText = row?.y?.toLocaleString('en-US') ?? '-'
+  const xText = formatValue(row?.x ?? '-', options?.xAxisFormat)
+  const yText = typeof row?.y === 'number' ? getValueFormatter(options)(row.y) : '-'
   const sizeLine =
-    sizeLabel && row?.size !== undefined
-      ? `<br/>${sizeLabel}: ${row.size.toLocaleString('en-US')}`
+    labels.size && row?.size !== undefined
+      ? `<br/>${labels.size}: ${row.size.toLocaleString('en-US')}`
       : ''
-  return row ? `${header}${xLabel}: ${xText}<br/>${yLabel}: ${yText}${sizeLine}` : ''
+  return row ? `${header}${labels.x}: ${xText}<br/>${labels.y}: ${yText}${sizeLine}` : ''
 }
 
 /** The options that all scatter series have, for each coordinate system. */
@@ -196,9 +196,12 @@ export function buildScatterPointParts(
       formatter: asTooltipFormatter((param: ScatterTooltipParam) =>
         formatTooltip(
           param,
-          xAxisLabel,
-          yAxisLabel,
-          sizeProp ? (options?.sizeLabel ?? sizeProp) : undefined,
+          {
+            x: xAxisLabel,
+            y: yAxisLabel,
+            size: sizeProp ? (options?.sizeLabel ?? sizeProp) : undefined,
+          },
+          options,
         ),
       ),
     },

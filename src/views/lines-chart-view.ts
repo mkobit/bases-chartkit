@@ -77,6 +77,10 @@ export class LinesChartView extends BaseChartView {
       },
       ...BaseChartView.getLegendViewOptions(),
       ...BaseChartView.getStyleViewOptions(),
+      ...BaseChartView.getAxisViewOptions().filter(
+        ({ key }) =>
+          key !== BaseChartView.FLIP_AXIS_KEY && key !== BaseChartView.X_AXIS_LABEL_ROTATE_KEY,
+      ),
     ]
   }
 }

@@ -6,6 +6,7 @@ import type {
 } from 'echarts'
 import * as R from 'remeda'
 import type { BaseTransformerOptions, BasesData } from './base'
+import { formatValue } from './formatters'
 import { getNestedValue, safeToString } from './bases-values'
 import { formatCompactVisualMapLabel, getVisualMapVerticalPosition } from './visual-map'
 import { DEFAULT_SEQUENTIAL_COLOR_GRADIENT } from './palette'
@@ -154,7 +155,9 @@ export function createCalendarChartOption(
             formatter: (params: TooltipItem | readonly TooltipItem[]) => {
               const item: TooltipItem | undefined = isTooltipItemArray(params) ? params[0] : params
               const val: unknown = item?.value
-              return !val || !Array.isArray(val) ? '' : `${String(val[0])} : ${String(val[1])}`
+              return !val || !Array.isArray(val)
+                ? ''
+                : `${String(val[0])} : ${formatValue(val[1], options?.valueFormat)}`
             },
           },
           visualMap: visualMapOption,

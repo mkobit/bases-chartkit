@@ -2,7 +2,7 @@ import type { BasesOptions } from 'obsidian'
 import type { EChartsOption } from 'echarts'
 import { BaseChartView } from './base-chart-view'
 import type { BasesData } from '../charts/transformers/base'
-import { createHistogramChartOption } from '../charts/transformers/histogram'
+import { transformDataToChartOption } from '../charts/transformer'
 import { t } from '../lang/text'
 
 export class HistogramChartView extends BaseChartView {
@@ -42,7 +42,7 @@ export class HistogramChartView extends BaseChartView {
         valueProp,
     }
 
-    return createHistogramChartOption(data, valueProp, options)
+    return transformDataToChartOption(data, '', valueProp, 'histogram', options)
   }
 
   static getViewOptions(): BasesOptions[] {

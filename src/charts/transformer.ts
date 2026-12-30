@@ -2,6 +2,7 @@ import type { EChartsOption } from 'echarts'
 import { isRecord } from './transformers/bases-values'
 import { getHeaderLayout } from './transformers/legend'
 import { getTitleOption } from './transformers/title'
+import { applyValueFormats } from './value-formats'
 
 import type { PieTransformerOptions } from './transformers/pie'
 import { createPieChartOption } from './transformers/pie'
@@ -276,7 +277,7 @@ export function transformDataToChartOption(
 
   const titleOpt = getTitleOption(options)
   const optionWithTitle: EChartsOption = applyTitleOption(rawOption, titleOpt)
-  return applyHeaderGridOffset(optionWithTitle, options)
+  return applyValueFormats(applyHeaderGridOffset(optionWithTitle, options), chartType, options)
 }
 
 export {

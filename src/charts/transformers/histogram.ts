@@ -1,6 +1,7 @@
 import type { EChartsOption, BarSeriesOption } from 'echarts'
 import * as R from 'remeda'
 import type { BasesData, BaseTransformerOptions } from './base'
+import { formatValue } from './formatters'
 import {
   getAxisLabelOverlapOptions,
   type FlippableCategoryAxis,
@@ -64,9 +65,9 @@ function resolveBinLayout(
       : roundLayout(max === min ? 1 : roundStep(range / Math.ceil(Math.log2(valueCount) + 1)))
 }
 
-function formatBinLimit(value: number, binWidth: number): string {
+function formatBinLimit(value: number, binWidth: number, pattern?: string): string {
   const decimals = Math.min(100, Math.max(0, Math.ceil(-Math.log10(binWidth)) + 2))
-  return String(Number(value.toFixed(decimals)))
+  return formatValue(Number(value.toFixed(decimals)), pattern)
 }
 
 export function createHistogramChartOption(
@@ -107,8 +108,9 @@ export function createHistogramChartOption(
   const bins: ReadonlyArray<HistogramBin> = R.pipe(
     R.range(0, layout.count),
     R.map((i): HistogramBin => {
-      const from = formatBinLimit(layout.start + i * layout.width, layout.width)
-      const to = formatBinLimit(layout.start + (i + 1) * layout.width, layout.width)
+      const [from, to] = [i, i + 1].map(step =>
+        formatBinLimit(layout.start + step * layout.width, layout.width, options?.xAxisFormat),
+      )
       return { label: `${from} - ${to}`, count: binCounts[i] ?? 0 }
     }),
   )

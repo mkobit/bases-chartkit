@@ -9,6 +9,7 @@ import { getAxisLabelOverlapOptions } from './axis-labels'
 import { extractRowMetadata, getNestedValue, isRecord, minMax, safeToString } from './bases-values'
 import { getLegendEntry } from './legend'
 import { asTooltipFormatter } from './tooltip'
+import { formatValue, getValueFormatter } from './formatters'
 import { formatCompactVisualMapLabel, getVisualMapVerticalPosition } from './visual-map'
 import { DEFAULT_SEQUENTIAL_COLOR_GRADIENT } from './palette'
 import { COLOR_TOKENS, STYLE_TOKENS } from './tokens'
@@ -49,13 +50,14 @@ function formatTooltip(
   xLabel: string,
   yLabel: string,
   valueLabel: string,
+  formatNumber: (value: number) => string,
 ): string {
   const row = isHeatmapCell(param.value) ? param.value : null
   if (!row) {
     return ''
   }
   const marker = param.marker ?? ''
-  return `${marker}${xLabel}: ${row.x}<br/>${yLabel}: ${row.y}<br/>${valueLabel}: ${row.value.toLocaleString('en-US')}`
+  return `${marker}${xLabel}: ${row.x}<br/>${yLabel}: ${row.y}<br/>${valueLabel}: ${formatNumber(row.value)}`
 }
 
 export function createHeatmapChartOption(
@@ -145,7 +147,7 @@ export function createHeatmapChartOption(
       textBorderWidth: STYLE_TOKENS.strokeWidth.medium,
       formatter: (params: Readonly<{ readonly value?: unknown }>) => {
         const val = isHeatmapCell(params.value) ? params.value.value : undefined
-        return val === undefined || Number.isNaN(val) ? '' : safeToString(val)
+        return val === undefined || Number.isNaN(val) ? '' : formatValue(val, options?.valueFormat)
       },
     },
   }
@@ -177,7 +179,14 @@ export function createHeatmapChartOption(
     tooltip: {
       position: 'top',
       formatter: asTooltipFormatter((param: HeatmapTooltipParam) =>
-        formatTooltip(param, xAxisLabel, yAxisLabel, options?.valueLabel ?? valueProp ?? 'Value'),
+        formatTooltip(
+          param,
+          xAxisLabel,
+          yAxisLabel,
+          options?.valueLabel ?? valueProp ?? 'Value',
+          // The y axis has categories, so its format is not for the cell value.
+          getValueFormatter({ valueFormat: options?.valueFormat }),
+        ),
       ),
     },
     grid: {

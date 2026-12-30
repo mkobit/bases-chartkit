@@ -14,7 +14,7 @@ See [shared-options-and-overrides.md](shared-options-and-overrides.md) for commo
 | `graph-chart` | `sourceProp`, `targetProp` | `valueProp` (edge weight), `categoryProp` (node group), common options | No |
 | `sankey-chart` | `xAxisProp` (source), `yAxisProp` (target) | `valueProp` (flow weight, defaults to `1`), common options (no `seriesProp` or legend options) | No |
 | `chord-chart` | `sourceProp`, `targetProp` | `valueProp` (flow size, defaults to `1`), common options | No |
-| `lines-chart` | `xAxisProp` (start X), `yAxisProp` (start Y), `end_x_prop` (end X), `end_y_prop` (end Y) | `seriesProp`, common options | No |
+| `lines-chart` | `xAxisProp` (start X), `yAxisProp` (start Y), `end_x_prop` (end X), `end_y_prop` (end Y) | `seriesProp`, common options, axis options except `flipAxis` and `xAxisLabelRotate` | No |
 | `gantt-chart` | `taskProp`, `startProp`, `endProp` | `seriesProp` (group/swimlane), `xAxisFormat` (time axis), common options (no `xAxisProp`/`yAxisProp`) | No |
 | `calendar-chart` | `xAxisProp` (date) | `valueProp`, common options (no `yAxisProp`, `seriesProp`, or legend options) | Yes |
 | `theme-river-chart` | `xAxisProp` (date), `valueProp` | `seriesProp` (category/theme), `flipAxis` (time from top to bottom), common options (no `yAxisProp` or `valueFormat`) | No |

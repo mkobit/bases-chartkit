@@ -13,7 +13,10 @@ views:
   - type: histogram-chart
     name: Request latency (flipped axis)
     valueProp: note.LatencyMs
-    xAxisLabel: "Latency (ms)"
+    title: "Request latency"
+    description: "Most requests are in one of two groups: fast or slow."
+    xAxisLabel: "Latency"
+    xAxisFormat: "{value} ms"
     yAxisLabel: "Requests"
     flipAxis: true
     filters:

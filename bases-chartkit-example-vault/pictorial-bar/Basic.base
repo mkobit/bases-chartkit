@@ -21,6 +21,7 @@ views:
     showLegend: true
     symbol: "roundRect"
     symbolClip: true
+    yAxisFormat: "compact"
     filters:
       and:
         - file.folder == "pictorial-bar/notes"

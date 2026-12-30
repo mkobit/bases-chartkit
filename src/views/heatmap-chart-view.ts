@@ -18,7 +18,6 @@ export class HeatmapChartView extends BaseChartView {
   readonly type = 'heatmap-chart'
   static getViewOptions(plugin?: BarePlugin): BasesOptions[] {
     return [
-      ...BaseChartView.getHostViewOptions(plugin),
       {
         displayName: t('views.common.x_axis_prop'),
         type: 'property',
@@ -37,7 +36,7 @@ export class HeatmapChartView extends BaseChartView {
         key: BaseChartView.VALUE_PROP_KEY,
         placeholder: t('views.heatmap.value_prop_placeholder'),
       },
-      ...BaseChartView.getTextViewOptions(),
+      ...BaseChartView.getStyleViewOptions(plugin),
       ...BaseChartView.getAxisViewOptions().filter(opt => opt.key !== BaseChartView.FLIP_AXIS_KEY),
       ...BaseChartView.getVisualMapViewOptions(),
     ]

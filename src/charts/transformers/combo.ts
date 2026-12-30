@@ -43,9 +43,12 @@ interface NormalizedRow {
   readonly filePath: string | undefined
 }
 
-function formatTooltipValue(value: unknown): string {
+function formatTooltipValue(value: unknown, pattern?: string): string {
   if (value === null || value === undefined) {
     return '-'
+  }
+  if (pattern) {
+    return formatValue(value, pattern)
   }
   if (typeof value === 'number') {
     return value.toLocaleString('en-US')
@@ -60,6 +63,7 @@ function escapeTooltipText(value: string): string {
 function formatComboTooltip(
   params: ComboTooltipParam | ReadonlyArray<ComboTooltipParam>,
   xAxisLabel: string,
+  getPattern: (seriesName: string | undefined) => string | undefined,
 ): string {
   const list: ReadonlyArray<ComboTooltipParam> = Array.isArray(params) ? params : [params]
   const first = list[0]
@@ -72,7 +76,9 @@ function formatComboTooltip(
     .map(param => {
       const marker = param.marker ?? ''
       const seriesName = escapeTooltipText(param.seriesName ?? '')
-      const valText = escapeTooltipText(formatTooltipValue(param.value))
+      const valText = escapeTooltipText(
+        formatTooltipValue(param.value, getPattern(param.seriesName)),
+      )
       return `${marker}${seriesName}: ${valText}`
     })
     .join('<br/>')
@@ -201,6 +207,7 @@ export function createComboChartOption(
 
   const yAxisFormat = options?.yAxisFormat ?? options?.valueFormat
   const overlayYAxisFormat = options?.overlayYAxisFormat
+  const tooltipFormat = options?.valueFormat ?? options?.yAxisFormat
 
   const yAxes: ReadonlyArray<YAXisComponentOption> =
     overlayProp && overlayDualAxis
@@ -278,7 +285,11 @@ export function createComboChartOption(
       },
       formatter: asTooltipFormatter(
         (params: ComboTooltipParam | ReadonlyArray<ComboTooltipParam>) =>
-          formatComboTooltip(params, xAxisLabel),
+          formatComboTooltip(params, xAxisLabel, name =>
+            overlayProp && name === overlayYAxisLabel
+              ? (overlayYAxisFormat ?? (overlayDualAxis ? undefined : tooltipFormat))
+              : tooltipFormat,
+          ),
       ),
     },
     grid: getCartesianGridOption(options, { hasDataZoomSlider: isCompact }),

@@ -124,9 +124,6 @@ export function createParetoChartOption(
         axisLine: {
           show: true,
         },
-        axisLabel: {
-          formatter: '{value}',
-        },
       },
       {
         type: 'value',

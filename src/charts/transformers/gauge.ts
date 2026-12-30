@@ -1,5 +1,6 @@
 import type { EChartsOption, GaugeSeriesOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
+import { formatValue } from './formatters'
 import { getNestedValue, minMax } from './bases-values'
 import * as R from 'remeda'
 
@@ -128,7 +129,9 @@ export function createGaugeChartOption(
     },
     detail: {
       valueAnimation: true,
-      formatter: '{value}',
+      formatter: options?.valueFormat
+        ? (value: number) => formatValue(value, options.valueFormat)
+        : '{value}',
     },
     data: [
       {
@@ -141,7 +144,7 @@ export function createGaugeChartOption(
   return {
     series: [seriesItem],
     tooltip: {
-      formatter: '{a} <br/>{b} : {c}',
+      formatter: `{a} <br/>{b} : ${options?.valueFormat ? formatValue(total, options.valueFormat) : '{c}'}`,
     },
   }
 }

@@ -850,9 +850,9 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
   }
 
   /** The common options without the data properties and the legend. */
-  static getStyleViewOptions(): BasesOptions[] {
+  static getStyleViewOptions(plugin?: BarePlugin): BasesOptions[] {
     return [
-      ...BaseChartView.getHostViewOptions(),
+      ...BaseChartView.getHostViewOptions(plugin),
       {
         displayName: t('views.common.value_format'),
         type: 'text',

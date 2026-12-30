@@ -27,7 +27,8 @@ views:
     seriesProp: note.Continent
     sizeProp: note.Population
     showLegend: true
-    xAxisLabel: "GDP per person (thousand USD)"
+    xAxisLabel: "GDP per person (USD)"
+    xAxisFormat: "{value}K"
     yAxisLabel: "Life expectancy (years)"
     echartsOption: "{\"yAxis\":{\"min\":50}}"
     legendPosition: "right"

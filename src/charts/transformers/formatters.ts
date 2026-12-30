@@ -1,3 +1,4 @@
+import type { BaseTransformerOptions } from './base'
 import { safeToString } from './bases-values'
 import { parseDateToEpochMs } from './dates'
 
@@ -158,4 +159,15 @@ export function formatValue(val: unknown, formatPattern?: string): string {
   }
 
   return safeToString(val)
+}
+
+/**
+ * Makes the function that shows a number in a tooltip. Without a format option,
+ * it adds thousands separators.
+ */
+export function getValueFormatter(
+  options?: Pick<BaseTransformerOptions, 'valueFormat' | 'yAxisFormat'>,
+): (value: number) => string {
+  const pattern = options?.valueFormat || options?.yAxisFormat
+  return value => (pattern ? formatValue(value, pattern) : value.toLocaleString('en-US'))
 }

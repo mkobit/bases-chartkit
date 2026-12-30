@@ -44,6 +44,7 @@ views:
     lowProp: note.Low
     title: "AAPL daily prices"
     description: "Each candle shows the open, high, low, and close price."
+    yAxisFormat: "currency:USD"
     filters:
       and:
         - file.folder == "candlestick/notes"

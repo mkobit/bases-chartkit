@@ -14,7 +14,7 @@ import { getCartesianGridOption } from './grid'
 import { getLegendEntry } from './legend'
 import { asDatasetSource } from './echarts-casts'
 import { asTooltipFormatter } from './tooltip'
-import { formatValue } from './formatters'
+import { formatValue, getValueFormatter } from './formatters'
 import * as R from 'remeda'
 
 export interface CartesianTransformerOptions extends BaseTransformerOptions {
@@ -58,6 +58,7 @@ interface CartesianTooltipRow {
 function formatTooltip(
   params: CartesianTooltipParam | ReadonlyArray<CartesianTooltipParam>,
   xAxisLabel: string,
+  formatNumber: (value: number) => string,
 ): string {
   const list: ReadonlyArray<CartesianTooltipParam> = Array.isArray(params) ? params : [params]
   const validRows: ReadonlyArray<CartesianTooltipRow> = list
@@ -72,7 +73,7 @@ function formatTooltip(
   const lines = validRows
     .map(({ param, row }) => {
       const marker = param.marker ?? ''
-      const yText = row.y === null ? '-' : row.y.toLocaleString('en-US')
+      const yText = row.y === null ? '-' : formatNumber(row.y)
       return `${marker}${row.s}: ${yText}`
     })
     .join('<br/>')
@@ -258,7 +259,7 @@ export function createCartesianChartOption(
       trigger: 'axis',
       formatter: asTooltipFormatter(
         (params: CartesianTooltipParam | ReadonlyArray<CartesianTooltipParam>) =>
-          formatTooltip(params, xAxisLabel),
+          formatTooltip(params, xAxisLabel, getValueFormatter(options)),
       ),
     },
     grid: getCartesianGridOption(options, { hasDataZoomSlider: isCompact && !flipAxis }),
