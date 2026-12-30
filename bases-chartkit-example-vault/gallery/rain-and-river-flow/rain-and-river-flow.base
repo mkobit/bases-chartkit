@@ -30,8 +30,8 @@ views:
           {
             "type": "value",
             "name": "River flow (m³/s)",
-            "max": 160,
-            "interval": 40
+            "max": 200,
+            "interval": 50
           },
           {
             "type": "value",

@@ -28,7 +28,7 @@ const GOAL_RINGS_OPTION = toYamlOption({
     z: 10,
     axisLine: { show: false },
     axisTick: { show: false },
-    axisLabel: { interval: 0 },
+    axisLabel: { interval: 0, margin: 16 },
   },
   series: [
     {

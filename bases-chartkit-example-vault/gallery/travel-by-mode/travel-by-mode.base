@@ -12,12 +12,12 @@ views:
       {
         "series": {
           "radius": [
-            "30%",
-            "58%"
+            "26%",
+            "48%"
           ],
           "labelLine": {
-            "length": 18,
-            "length2": 14
+            "length": 14,
+            "length2": 8
           },
           "label": {
             "show": true,

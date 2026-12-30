@@ -17,13 +17,16 @@ views:
     echartsOption: |-
       {
         "xAxis": {
-          "scale": true
+          "scale": true,
+          "nameLocation": "middle",
+          "nameGap": 30
         },
         "yAxis": {
           "scale": true
         },
         "toolbox": {
-          "right": 12,
+          "right": 72,
+          "top": 28,
           "feature": {
             "brush": {
               "type": [

@@ -24,6 +24,16 @@ views:
           "endAngle": 360,
           "itemStyle": {
             "borderRadius": 4
+          },
+          "label": {
+            "position": "inner",
+            "formatter": "{@value}",
+            "color": "#ffffff",
+            "textBorderColor": "#1c1c1c",
+            "textBorderWidth": 2
+          },
+          "labelLine": {
+            "show": false
           }
         }
       }

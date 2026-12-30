@@ -19,8 +19,8 @@ const CIRCULAR_OPTION = {
   // The entry has no `type`, so it changes the series and keeps the data.
   series: {
     layout: 'circular',
-    top: 100,
-    bottom: 64,
+    top: 124,
+    bottom: 92,
     circular: { rotateLabel: true },
     lineStyle: { color: 'source', curveness: 0.3, opacity: 0.7 },
     emphasis: { focus: 'adjacency', lineStyle: { width: 6 } },

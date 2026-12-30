@@ -16,8 +16,8 @@ const SHARE_OPTION = toYamlOption({
   dataset: [{ id: 'bases' }],
   legend: { top: 8 },
   tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-  grid: { left: 64, right: 24, top: 56, bottom: 36 },
-  xAxis: { type: 'category' },
+  grid: { left: 64, right: 24, top: 56, bottom: 64 },
+  xAxis: { type: 'category', axisLabel: { interval: 0, rotate: 35 } },
   yAxis: { type: 'value', max: 100, axisLabel: { formatter: '{value}%' } },
   series: PARTS.map(part => ({
     type: 'bar',

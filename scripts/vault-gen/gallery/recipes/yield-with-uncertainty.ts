@@ -17,8 +17,8 @@ const OPTION = toYamlOption({
   dataset: [{ id: 'bases' }],
   legend: { bottom: 4 },
   tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-  grid: { top: 40, right: 30, bottom: 70, left: 56 },
-  xAxis: { type: 'category' },
+  grid: { top: 40, right: 30, bottom: 92, left: 56 },
+  xAxis: { type: 'category', axisLabel: { interval: 0, rotate: 35 } },
   yAxis: { type: 'value', name: 'Harvest (kg)' },
   series: [
     {

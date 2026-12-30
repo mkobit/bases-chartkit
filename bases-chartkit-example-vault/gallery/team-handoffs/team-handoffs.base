@@ -19,8 +19,8 @@ views:
       {
         "series": {
           "layout": "circular",
-          "top": 100,
-          "bottom": 64,
+          "top": 124,
+          "bottom": 92,
           "circular": {
             "rotateLabel": true
           },

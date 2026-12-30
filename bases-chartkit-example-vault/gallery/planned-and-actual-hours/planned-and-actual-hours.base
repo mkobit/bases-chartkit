@@ -66,6 +66,8 @@ views:
                   =: Test
       legend:
         top: 8
+        left: 12
+        width: 76%
       tooltip:
         trigger: axis
         axisPointer:
@@ -73,7 +75,7 @@ views:
       grid:
         left: 60
         right: 24
-        top: 76
+        top: 88
         bottom: 40
       xAxis:
         type: category

@@ -14,8 +14,8 @@ const MODES = [
 // contrast in light and dark mode because the label has its own background.
 const RICH_LABEL_OPTION = {
   series: {
-    radius: ['30%', '58%'],
-    labelLine: { length: 18, length2: 14 },
+    radius: ['26%', '48%'],
+    labelLine: { length: 14, length2: 8 },
     label: {
       show: true,
       formatter: '{name|{b}}\n{line|}\n{trips|{@value} trips}  {share|{d}%}',

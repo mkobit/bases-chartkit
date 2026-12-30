@@ -8,12 +8,13 @@ views:
         - id: bases
       legend:
         top: 8
+        left: 56
       tooltip:
         trigger: axis
         axisPointer:
           type: cross
       toolbox:
-        right: 12
+        right: 72
         feature:
           brush:
             type:

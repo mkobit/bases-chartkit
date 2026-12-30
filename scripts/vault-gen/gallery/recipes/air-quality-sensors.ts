@@ -19,7 +19,7 @@ const OPTION = toYamlOption({
   geo: {
     map: `gallery/${RECIPE_ID}/assets/${PLAN_FILE}`,
     layoutCenter: ['50%', '45%'],
-    layoutSize: '125%',
+    layoutSize: '96%',
     silent: true,
   },
   visualMap: {

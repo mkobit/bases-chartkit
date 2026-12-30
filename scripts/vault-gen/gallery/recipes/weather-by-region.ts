@@ -27,7 +27,7 @@ const WEATHER_OPTION = toYamlOption({
   ),
   tooltip: { trigger: 'axis' },
   matrix: {
-    top: 16,
+    top: 48,
     bottom: 56,
     left: 16,
     right: 16,

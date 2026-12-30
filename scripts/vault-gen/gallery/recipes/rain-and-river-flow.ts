@@ -13,7 +13,7 @@ interface RiverDay {
 const RIVER_OPTION = {
   grid: { left: 70, right: 70, top: 64, bottom: 52 },
   yAxis: [
-    { type: 'value', name: 'River flow (m³/s)', max: 160, interval: 40 },
+    { type: 'value', name: 'River flow (m³/s)', max: 200, interval: 50 },
     // The rain bars hang from the top, so they do not cover the flow area.
     {
       type: 'value',

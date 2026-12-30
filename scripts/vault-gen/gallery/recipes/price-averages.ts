@@ -20,9 +20,9 @@ const SESSION_DATES = R.pipe(
 // A formula cannot read other notes, so each note holds its moving averages.
 const PRICE_AVERAGES_OPTION = toYamlOption({
   dataset: [{ id: 'bases' }],
-  legend: { top: 8 },
+  legend: { top: 8, left: 56 },
   tooltip: { trigger: 'axis', axisPointer: { type: 'cross' } },
-  toolbox: { right: 12, feature: { brush: { type: ['lineX', 'clear'] } } },
+  toolbox: { right: 72, feature: { brush: { type: ['lineX', 'clear'] } } },
   brush: { xAxisIndex: 'all', outOfBrush: { colorAlpha: 0.15 } },
   grid: { left: 64, right: 64, top: 64, bottom: 80 },
   xAxis: { type: 'category', axisLabel: { hideOverlap: true } },

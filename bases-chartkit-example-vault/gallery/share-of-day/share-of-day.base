@@ -19,9 +19,12 @@ views:
         left: 64
         right: 24
         top: 56
-        bottom: 36
+        bottom: 64
       xAxis:
         type: category
+        axisLabel:
+          interval: 0
+          rotate: 35
       yAxis:
         type: value
         max: 100
