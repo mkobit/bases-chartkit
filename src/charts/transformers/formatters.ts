@@ -113,7 +113,8 @@ export function formatNumericValue(val: number, pattern: string): string {
     }).format(val)
   }
   if (pattern.includes('{value}')) {
-    return pattern.replace('{value}', String(val))
+    // The largest limit that all engines accept, so that no decimals are lost.
+    return pattern.replace('{value}', val.toLocaleString('en-US', { maximumFractionDigits: 20 }))
   }
   return String(val)
 }

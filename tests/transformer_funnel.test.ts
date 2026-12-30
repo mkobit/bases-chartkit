@@ -295,7 +295,7 @@ describe('Transformer: Funnel', () => {
           value: 1500,
         },
       ])
-      expect(result).toBe('Step 1 : 1500 users')
+      expect(result).toBe('Step 1 : 1,500 users')
     }
   })
 })

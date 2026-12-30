@@ -70,7 +70,7 @@ describe('value formats', () => {
   it('formats the limits of a histogram bin one time', () => {
     const { xAxis } = chart('histogram', { binCount: 2, xAxisFormat: '{value} ms' })
     const axis: unknown = Array.isArray(xAxis) ? xAxis[0] : xAxis
-    expect(isRecord(axis) && axis['data']).toEqual(['1500 ms - 2000 ms', '2000 ms - 2500 ms'])
+    expect(isRecord(axis) && axis['data']).toEqual(['1,500 ms - 2,000 ms', '2,000 ms - 2,500 ms'])
     expect(axisText(xAxis, '1500 ms - 2000 ms')).toBeUndefined()
   })
 })
