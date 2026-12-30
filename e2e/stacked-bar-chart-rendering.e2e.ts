@@ -130,7 +130,7 @@ test.describe('stacked-bar chart rendering', () => {
           active: true,
         })
       },
-      { path: 'stacked-bar/FlippedAxis.base', viewName: 'Revenue by quarter (flipped axis)' },
+      { path: 'stacked-bar/Basic.base', viewName: 'Revenue by quarter (flipped axis)' },
     )
 
     await expect
@@ -172,7 +172,7 @@ test.describe('stacked-bar chart rendering', () => {
           active: true,
         })
       },
-      { path: 'stacked-bar/RotatedLabels.base', viewName: 'Revenue by quarter (rotated labels)' },
+      { path: 'stacked-bar/Basic.base', viewName: 'Revenue by quarter (rotated labels)' },
     )
 
     await expect

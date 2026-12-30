@@ -155,7 +155,7 @@ test.describe('candlestick chart rendering', () => {
           active: true,
         })
       },
-      { path: 'candlestick/Formula.base', viewName: 'AAPL stock analysis (formatted dates)' },
+      { path: 'candlestick/Basic.base', viewName: 'AAPL stock analysis (formatted dates)' },
     )
 
     await expect

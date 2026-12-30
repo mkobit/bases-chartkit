@@ -15,3 +15,23 @@ views:
     filters:
       and:
         - file.folder == "heatmap/notes"
+  - type: heatmap-chart
+    name: Server load heatmap (vintage theme)
+    xAxisProp: note.Time
+    yAxisProp: note.Server
+    valueProp: note.Load
+    showLegend: true
+    theme: "Vintage"
+    filters:
+      and:
+        - file.folder == "heatmap/notes"
+  - type: heatmap-chart
+    name: Server load heatmap (green ramp)
+    xAxisProp: note.Time
+    yAxisProp: note.Server
+    valueProp: note.Load
+    showLegend: true
+    visualMapColor: "#e5f5e0,#a1d99b,#41ab5d,#238b45,#005a32"
+    filters:
+      and:
+        - file.folder == "heatmap/notes"

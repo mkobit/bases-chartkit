@@ -85,7 +85,7 @@ test.describe('bar chart rendering', () => {
           active: true,
         })
       },
-      { path: 'bar/FlippedAxis.base', viewName: 'Department spend (flipped axis)' },
+      { path: 'bar/Basic.base', viewName: 'Department spend (flipped axis)' },
     )
 
     await expect
@@ -136,7 +136,7 @@ test.describe('bar chart rendering', () => {
           active: true,
         })
       },
-      { path: 'bar/RotatedLabels.base', viewName: 'Department spend (rotated labels)' },
+      { path: 'bar/Basic.base', viewName: 'Department spend (rotated labels)' },
     )
 
     await expect

@@ -15,3 +15,33 @@ views:
     filters:
       and:
         - file.folder == "stacked-bar/notes"
+  - type: stacked-bar-chart
+    name: Revenue by quarter (vintage theme)
+    xAxisProp: note.Quarter
+    yAxisProp: note.Revenue
+    seriesProp: note.Region
+    showLegend: true
+    theme: "Vintage"
+    filters:
+      and:
+        - file.folder == "stacked-bar/notes"
+  - type: stacked-bar-chart
+    name: Revenue by quarter (flipped axis)
+    xAxisProp: note.Quarter
+    yAxisProp: note.Revenue
+    seriesProp: note.Region
+    showLegend: true
+    flipAxis: true
+    filters:
+      and:
+        - file.folder == "stacked-bar/notes"
+  - type: stacked-bar-chart
+    name: Revenue by quarter (rotated labels)
+    xAxisProp: note.Quarter
+    yAxisProp: note.Revenue
+    seriesProp: note.Region
+    showLegend: true
+    xAxisLabelRotate: 45
+    filters:
+      and:
+        - file.folder == "stacked-bar/notes"

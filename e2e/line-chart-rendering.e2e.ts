@@ -92,7 +92,7 @@ test.describe('line chart rendering', () => {
           active: true,
         })
       },
-      { path: 'line/Formula.base', viewName: 'Revenue trend (formatted dates)' },
+      { path: 'line/Basic.base', viewName: 'Revenue trend (formatted dates)' },
     )
 
     await expect

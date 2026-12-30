@@ -12,3 +12,21 @@ views:
     filters:
       and:
         - file.folder == "funnel/notes"
+  - type: funnel-chart
+    name: User journey funnel (flipped axis)
+    xAxisProp: note.FunnelStage
+    yAxisProp: note.Population
+    showLegend: true
+    flipAxis: true
+    filters:
+      and:
+        - file.folder == "funnel/notes"
+  - type: funnel-chart
+    name: User journey funnel (vintage theme)
+    xAxisProp: note.FunnelStage
+    yAxisProp: note.Population
+    showLegend: true
+    theme: "Vintage"
+    filters:
+      and:
+        - file.folder == "funnel/notes"

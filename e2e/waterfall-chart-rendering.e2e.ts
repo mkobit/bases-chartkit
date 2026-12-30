@@ -172,7 +172,7 @@ test.describe('waterfall chart rendering', () => {
           active: true,
         })
       },
-      { path: 'waterfall/DeltasOnly.base', viewName: 'Budget waterfall (deltas only)' },
+      { path: 'waterfall/Basic.base', viewName: 'Budget waterfall (deltas only)' },
     )
 
     await expect
