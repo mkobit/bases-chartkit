@@ -1250,11 +1250,16 @@ export interface ScatterTarget<TRow extends ScatterDatasetRowLike = ScatterDatas
  * Picks the dataset row whose normalized `(x, y)` coordinates are farthest from
  * every other row, along with its `(seriesIndex, dataIndex)` in the ECharts
  * filter-transformed series. Avoids hovering a point occluded by a neighbor
- * drawn on top at the same pixel on continuous value axes.
+ * drawn on top at the same pixel on continuous value axes. Give `toPosition` when
+ * the chart does not draw `(x, y)` on straight axes, for example a polar chart.
  */
 export function findIsolatedScatterTarget<TRow extends ScatterDatasetRowLike>(
   series: readonly { readonly name?: string }[],
   sourceRows: readonly TRow[],
+  toPosition: (row: { readonly x: number; readonly y: number }) => {
+    readonly x: number
+    readonly y: number
+  } = row => row,
 ): ScatterTarget<TRow> {
   const numericRows = sourceRows.filter(
     (row): row is TRow & { readonly x: number; readonly y: number } =>
@@ -1263,18 +1268,19 @@ export function findIsolatedScatterTarget<TRow extends ScatterDatasetRowLike>(
   if (numericRows.length === 0) {
     throw new Error('expected at least one numeric scatter row')
   }
-  const xs = numericRows.map(r => r.x)
-  const ys = numericRows.map(r => r.y)
+  const points = numericRows.map(row => ({ row, position: toPosition(row) }))
+  const xs = points.map(({ position }) => position.x)
+  const ys = points.map(({ position }) => position.y)
   const xSpan = Math.max(...xs) - Math.min(...xs) || 1
   const ySpan = Math.max(...ys) - Math.min(...ys) || 1
 
-  const candidates = numericRows.map(row => {
-    const minSqDist = numericRows.reduce((best, other) => {
-      if (other === row) {
+  const candidates = points.map(({ row, position }) => {
+    const minSqDist = points.reduce((best, other) => {
+      if (other.row === row) {
         return best
       }
-      const dx = (row.x - other.x) / xSpan
-      const dy = (row.y - other.y) / ySpan
+      const dx = (position.x - other.position.x) / xSpan
+      const dy = (position.y - other.position.y) / ySpan
       return Math.min(best, dx * dx + dy * dy)
     }, Number.POSITIVE_INFINITY)
     return { row, minSqDist }
