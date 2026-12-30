@@ -172,6 +172,8 @@ export interface ObsidianEChartsTheme {
     readonly textStyle: {
       readonly color: string
     }
+    readonly contentColor?: string
+    readonly inactiveColor: string
   }
   readonly treemap: {
     readonly breadcrumb: {
@@ -461,6 +463,9 @@ export function buildEChartsThemeFromObsidian(tokens: ObsidianCssTokens): Obsidi
       textStyle: {
         color: textMuted,
       },
+      // A visual map without a color range, such as a bubble size scale, uses this color.
+      ...(palette[0] !== undefined ? { contentColor: palette[0] } : {}),
+      inactiveColor: backgroundModifierBorder,
     },
     treemap: {
       breadcrumb: {

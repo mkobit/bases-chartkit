@@ -269,6 +269,13 @@ describe('obsidian-theme', () => {
       expect(styles.map(({ fill }) => fill)).toContain(tokens.backgroundSecondary)
       expect(styles.find(({ text }) => text === 'Speed')?.fill).toBe(tokens.textMuted)
     })
+
+    it('draws a bubble size scale in the first palette color', () => {
+      const fills = renderStyles({
+        visualMap: { type: 'piecewise', min: 0, max: 10, inRange: { symbolSize: [4, 20] } },
+      }).map(({ fill }) => fill)
+      expect(fills).toContain(tokens.palette[0] ?? 'no palette')
+    })
   })
 
   describe('resolveTheme', () => {

@@ -5,7 +5,7 @@ import { getAxisLabelOverlapOptions } from './axis-labels'
 import { getNestedValue } from './bases-values'
 import { getCartesianGridOption } from './grid'
 import { getLegendEntry } from './legend'
-import { COLOR_TOKENS, STYLE_TOKENS } from './tokens'
+import { STYLE_TOKENS } from './tokens'
 
 export const MAX_HISTOGRAM_BINS = 500
 
@@ -18,6 +18,62 @@ type HistogramBin = Readonly<{
   label: string
   count: number
 }>
+
+type BinLayout = Readonly<{
+  start: number
+  width: number
+  count: number
+}>
+
+const ROUND_FACTORS = [1, 2, 5, 10] as const
+// Division can give 2.9999999999999996 for a value on the limit of a bin.
+const FLOAT_TOLERANCE = 1e-9
+
+/** Finds the nearest width of the form 1, 2, or 5 times a power of ten. */
+function roundBinWidth(width: number): number {
+  const magnitude = 10 ** Math.floor(Math.log10(width))
+  const factor =
+    R.firstBy(ROUND_FACTORS, candidate =>
+      Math.abs(Math.log(candidate) - Math.log(width / magnitude)),
+    ) ?? 1
+  return factor * magnitude
+}
+
+/**
+ * Selects the bins. An explicit `binWidth` or `binCount` starts at the smallest value.
+ * Without them, the bins have round limits, and Sturges' rule sets the approximate count.
+ */
+function resolveBinLayout(
+  min: number,
+  max: number,
+  valueCount: number,
+  options?: HistogramTransformerOptions,
+): BinLayout {
+  const range = max - min || 1
+  const { binWidth, binCount } = options ?? {}
+
+  const exactLayout = (requestedCount: number, width: number): BinLayout => {
+    const count = Math.min(MAX_HISTOGRAM_BINS, Math.max(1, requestedCount))
+    // Wider bins keep all values inside when the count is limited.
+    return { start: min, width: requestedCount > count ? range / count : width, count }
+  }
+
+  const roundLayout = (width: number): BinLayout => {
+    const start = Math.floor(min / width + FLOAT_TOLERANCE) * width
+    return { start, width, count: Math.floor((max - start) / width + FLOAT_TOLERANCE) + 1 }
+  }
+
+  return binWidth !== undefined && binWidth > 0
+    ? exactLayout(Math.ceil(range / binWidth), binWidth)
+    : binCount !== undefined
+      ? exactLayout(binCount, range / Math.max(1, binCount))
+      : roundLayout(max === min ? 1 : roundBinWidth(range / Math.ceil(Math.log2(valueCount) + 1)))
+}
+
+function formatBinLimit(value: number, binWidth: number): string {
+  const decimals = Math.min(100, Math.max(0, Math.ceil(-Math.log10(binWidth)) + 2))
+  return String(Number(value.toFixed(decimals)))
+}
 
 export function createHistogramChartOption(
   data: BasesData,
@@ -42,45 +98,24 @@ export function createHistogramChartOption(
   const sortedValues: readonly number[] = R.sortBy(values, v => v)
   const min = R.first(sortedValues) ?? 0
   const max = R.last(sortedValues) ?? 0
-  const rangeVal = max - min
-  const safeRange = rangeVal === 0 ? 1 : rangeVal
-
-  // Precedence: binWidth > binCount > Sturges (clamped to MAX_HISTOGRAM_BINS)
-  const sturges = Math.ceil(Math.log2(n) + 1)
-  const defaultBinCount = Math.min(MAX_HISTOGRAM_BINS, Math.max(1, options?.binCount ?? sturges))
-
-  const hasBinWidth = (options?.binWidth ?? 0) > 0
-  const requestedBinWidth = options?.binWidth ?? 1
-  const rawBinCountFromWidth = hasBinWidth
-    ? Math.max(1, Math.ceil(safeRange / requestedBinWidth))
-    : defaultBinCount
-  const binCountFromWidth = Math.min(MAX_HISTOGRAM_BINS, rawBinCountFromWidth)
-
-  // If binWidth was clamped to MAX_HISTOGRAM_BINS, widen bins so all values
-  // stay within [0, binCountFromWidth - 1].
-  const finalBinWidth = hasBinWidth
-    ? rawBinCountFromWidth > MAX_HISTOGRAM_BINS
-      ? safeRange / binCountFromWidth
-      : requestedBinWidth
-    : safeRange / defaultBinCount
+  const layout = resolveBinLayout(min, max, n, options)
 
   const binCounts: Readonly<Record<number, number>> = R.pipe(
     values,
     R.map(v => {
-      const rawIndex = Math.floor((v - min) / finalBinWidth)
-      return Math.min(binCountFromWidth - 1, Math.max(0, rawIndex))
+      const rawIndex = Math.floor((v - layout.start) / layout.width + FLOAT_TOLERANCE)
+      return Math.min(layout.count - 1, Math.max(0, rawIndex))
     }),
     R.groupBy(idx => idx),
     R.mapValues((group: readonly number[]) => group.length),
   )
 
   const bins: ReadonlyArray<HistogramBin> = R.pipe(
-    R.range(0, binCountFromWidth),
+    R.range(0, layout.count),
     R.map((i): HistogramBin => {
-      const binMin = min + i * finalBinWidth
-      const binMax = min + (i + 1) * finalBinWidth
-      const label = `${binMin.toFixed(2)} - ${binMax.toFixed(2)}`
-      return { label, count: binCounts[i] ?? 0 }
+      const from = formatBinLimit(layout.start + i * layout.width, layout.width)
+      const to = formatBinLimit(layout.start + (i + 1) * layout.width, layout.width)
+      return { label: `${from} - ${to}`, count: binCounts[i] ?? 0 }
     }),
   )
 
@@ -105,9 +140,6 @@ export function createHistogramChartOption(
     barCategoryGap: STYLE_TOKENS.gap.histogramCategory,
     large: true,
     data: [...seriesData],
-    itemStyle: {
-      color: COLOR_TOKENS.palettes.categorical[0],
-    },
   }
 
   const chartOption: EChartsOption = {
