@@ -7,6 +7,16 @@ import type BarePlugin from '../main'
 import { t } from '../lang/text'
 
 export class CandlestickChartView extends BaseChartView {
+  protected override getRequiredChartOptions(): Readonly<Record<string, string>> {
+    return {
+      [BaseChartView.X_AXIS_PROP_KEY]: t('views.candlestick.x_axis_prop'),
+      [CandlestickChartView.OPEN_PROP_KEY]: t('views.candlestick.open_prop'),
+      [CandlestickChartView.CLOSE_PROP_KEY]: t('views.candlestick.close_prop'),
+      [CandlestickChartView.LOW_PROP_KEY]: t('views.candlestick.low_prop'),
+      [CandlestickChartView.HIGH_PROP_KEY]: t('views.candlestick.high_prop'),
+    }
+  }
+
   public static readonly OPEN_PROP_KEY = 'openProp'
   public static readonly CLOSE_PROP_KEY = 'closeProp'
   public static readonly LOW_PROP_KEY = 'lowProp'

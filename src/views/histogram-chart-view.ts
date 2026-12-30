@@ -6,6 +6,12 @@ import { createHistogramChartOption } from '../charts/transformers/histogram'
 import { t } from '../lang/text'
 
 export class HistogramChartView extends BaseChartView {
+  protected override getRequiredChartOptions(): Readonly<Record<string, string>> {
+    return {
+      [BaseChartView.VALUE_PROP_KEY]: t('views.histogram.value_prop'),
+    }
+  }
+
   type = 'histogram'
 
   public static readonly BIN_COUNT_KEY = 'binCount'

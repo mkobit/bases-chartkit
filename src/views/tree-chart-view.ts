@@ -6,6 +6,12 @@ import type { BasesData } from '../charts/transformers/base'
 import { t } from '../lang/text'
 
 export class TreeChartView extends BaseChartView {
+  protected override getRequiredChartOptions(): Readonly<Record<string, string>> {
+    return {
+      [BaseChartView.X_AXIS_PROP_KEY]: t('views.tree.path_prop'),
+    }
+  }
+
   readonly type = 'tree-chart'
   getViewType(): string {
     return 'tree-chart'

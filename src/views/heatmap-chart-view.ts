@@ -7,6 +7,14 @@ import type BarePlugin from '../main'
 import { t } from '../lang/text'
 
 export class HeatmapChartView extends BaseChartView {
+  protected override getRequiredChartOptions(): Readonly<Record<string, string>> {
+    return {
+      [BaseChartView.X_AXIS_PROP_KEY]: t('views.common.x_axis_prop'),
+      [BaseChartView.Y_AXIS_PROP_KEY]: t('views.common.y_axis_prop'),
+      [BaseChartView.VALUE_PROP_KEY]: t('views.heatmap.value_prop'),
+    }
+  }
+
   readonly type = 'heatmap-chart'
   static getViewOptions(plugin?: BarePlugin): BasesOptions[] {
     return [

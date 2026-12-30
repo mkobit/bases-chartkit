@@ -6,6 +6,12 @@ import type { BasesData } from '../charts/transformers/base'
 import { t } from '../lang/text'
 
 export class CalendarChartView extends BaseChartView {
+  protected override getRequiredChartOptions(): Readonly<Record<string, string>> {
+    return {
+      [BaseChartView.X_AXIS_PROP_KEY]: t('views.calendar.date_prop'),
+    }
+  }
+
   readonly type = 'calendar-chart'
 
   static getViewOptions(): BasesOptions[] {

@@ -49,6 +49,16 @@ function isUserEvent(value: unknown): value is UserEvent {
   return typeof value === 'object' && value !== null
 }
 
+export function formatEChartsErrorMessage(err: unknown, fallback: string): string {
+  if (err instanceof Error && err.message.trim().length > 0) {
+    return err.message
+  }
+  if (typeof err === 'string' && err.trim().length > 0) {
+    return err
+  }
+  return fallback
+}
+
 export abstract class BaseChartView extends BasesView implements HoverParent {
   public hoverPopover: HoverPopover | null = null
   readonly scrollEl: HTMLElement
@@ -565,9 +575,10 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
       return
     }
     const option = preserveChartInteractionState(this.chart, rawOption)
-    this.applyResolvedChartOption(option)
-    this.lastRenderedWidth = currentWidth
-    this.updateChartAccessibility(data, option)
+    const rendered = this.applyResolvedChartOption(option)
+    this.updateTruncationNotice(rendered)
+    this.lastRenderedWidth = rendered ? currentWidth : null
+    this.updateChartAccessibility(data, rendered ? option : null)
   }
 
   protected executeRender(): void {
@@ -578,10 +589,10 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     const data = this.getBasesData()
     const statusMessage = this.getEmptyOrMissingConfigMessage(data)
     const option = statusMessage === null && data ? this.resolveChartOption(data) : null
-    this.applyResolvedChartOption(option, statusMessage)
-    this.updateTruncationNotice(option !== null)
-    this.lastRenderedWidth = option ? this.getContainerWidth() : null
-    this.updateChartAccessibility(data, option)
+    const rendered = this.applyResolvedChartOption(option, statusMessage)
+    this.updateTruncationNotice(rendered)
+    this.lastRenderedWidth = rendered ? this.getContainerWidth() : null
+    this.updateChartAccessibility(data, rendered ? option : null)
   }
 
   private updateTruncationNotice(hasChart: boolean): void {
@@ -600,8 +611,21 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     this.truncationEl.setText('')
   }
 
-  protected getEmptyOrMissingConfigMessage(_data: BasesData | undefined): string | null {
-    return null
+  protected getRequiredChartOptions(): Readonly<Record<string, string>> {
+    return {
+      [BaseChartView.X_AXIS_PROP_KEY]: t('views.common.x_axis_prop'),
+      [BaseChartView.Y_AXIS_PROP_KEY]: t('views.common.y_axis_prop'),
+    }
+  }
+
+  protected getEmptyOrMissingConfigMessage(data: BasesData | undefined): string | null {
+    const missing = Object.entries(this.getRequiredChartOptions())
+      .filter(([key]) => !this.getStringOption(key)?.trim())
+      .map(([, label]) => label)
+    if (missing.length > 0) {
+      return t('views.common.missing_config_prompt', { options: missing.join(', ') })
+    }
+    return data?.length ? null : t('views.common.empty_data_prompt')
   }
 
   protected getChartDisplayName(): string {
@@ -648,18 +672,28 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
   protected applyResolvedChartOption(
     option: EChartsOption | null,
     statusMessage: string | null = null,
-  ): void {
+  ): boolean {
     if (option) {
       this.clearStatus()
-      this.ensureChart().setOption(option, true)
-      return
+      try {
+        this.ensureChart().setOption(option, true)
+        return true
+      } catch (error: unknown) {
+        this.showStatusError(
+          t('views.echarts.error_render', {
+            error: formatEChartsErrorMessage(error, t('views.echarts.error_unknown')),
+          }),
+        )
+        return false
+      }
     }
     this.chart?.clear()
     if (statusMessage !== null) {
       this.showStatusPrompt(statusMessage)
-      return
+      return false
     }
     this.clearStatus()
+    return false
   }
 
   protected clearStatus(): void {
@@ -678,6 +712,9 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
   }
 
   protected showStatusError(message: string): void {
+    this.chart?.dispose()
+    this.chart = null
+    this.updateTruncationNotice(false)
     this.chartEl.classList.add('bases-echarts-hidden')
     this.statusEl.classList.remove('bases-echarts-hidden', 'bases-echarts-prompt')
     this.statusEl.classList.add('bases-echarts-error')

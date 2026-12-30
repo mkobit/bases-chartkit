@@ -332,6 +332,38 @@ describe('BarChartView empty and missing configuration states', () => {
     expect(view.chartEl.classList.contains('bases-echarts-hidden')).toBe(false)
   })
 
+  it('reports a render failure inline and renders again after the options are corrected', () => {
+    const failure = mock(() => {
+      throw new Error('Invalid axis index')
+    })
+    const render = mock(() => undefined)
+    const failedChart: any = { setOption: failure, dispose: () => undefined, on: () => undefined }
+    const recoveredChart: any = { setOption: render, dispose: () => undefined, on: () => undefined }
+    initSpy = spyOn(echarts, 'init')
+      .mockReturnValueOnce(failedChart)
+      .mockReturnValueOnce(recoveredChart)
+
+    const view: any = new BarChartView(makeControllerStub(), makeScrollElStub(), makePluginStub())
+    const statusEl: MockDomElement = view.statusEl
+    const config = { xAxisProp: 'note.category', yAxisProp: 'note.count' }
+    const data = {
+      data: [{ note: { category: 'Alpha', count: 10 } }],
+      properties: ['note.category', 'note.count'],
+    } satisfies Parameters<typeof configureBarView>[2]
+
+    configureBarView(view, { ...config, echartsOption: { yAxis: [] } }, data)
+    view.onDataUpdated()
+    expect(statusEl.getText()).toBe('Failed to render ECharts option: Invalid axis index')
+    expect(statusEl.classList.contains('bases-echarts-error')).toBe(true)
+    expect(view.chartEl.classList.contains('bases-echarts-hidden')).toBe(true)
+
+    configureBarView(view, config, data)
+    view.onDataUpdated()
+    expect(render).toHaveBeenCalledTimes(1)
+    expect(statusEl.classList.contains('bases-echarts-hidden')).toBe(true)
+    expect(view.chartEl.classList.contains('bases-echarts-hidden')).toBe(false)
+  })
+
   it('surfaces a non-blocking warning notice for malformed or non-object echartsOption without blocking render', () => {
     const setOptionMock = mock(() => undefined)
     const mockChart: any = {

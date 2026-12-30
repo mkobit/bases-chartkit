@@ -6,6 +6,13 @@ import type { BasesData } from '../charts/transformers/base'
 import { t } from '../lang/text'
 
 export class PolarLineChartView extends BaseChartView {
+  protected override getRequiredChartOptions(): Readonly<Record<string, string>> {
+    return {
+      [BaseChartView.X_AXIS_PROP_KEY]: t('views.polar.angle_prop'),
+      [BaseChartView.VALUE_PROP_KEY]: t('views.polar.radius_prop'),
+    }
+  }
+
   readonly type = 'polar-line-chart'
 
   protected getChartOption(data: BasesData): EChartsOption | null {

@@ -6,6 +6,12 @@ import type { BasesData } from '../charts/transformers/base'
 import { t } from '../lang/text'
 
 export class SunburstChartView extends BaseChartView {
+  protected override getRequiredChartOptions(): Readonly<Record<string, string>> {
+    return {
+      [BaseChartView.X_AXIS_PROP_KEY]: t('views.sunburst.path_prop'),
+    }
+  }
+
   readonly type = 'sunburst-chart'
   getViewType(): string {
     return 'sunburst-chart'

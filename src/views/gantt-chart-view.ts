@@ -6,6 +6,14 @@ import type { BasesData } from '../charts/transformers/base'
 import { t } from '../lang/text'
 
 export class GanttChartView extends BaseChartView {
+  protected override getRequiredChartOptions(): Readonly<Record<string, string>> {
+    return {
+      [GanttChartView.TASK_PROP_KEY]: t('views.gantt.task_prop'),
+      [GanttChartView.START_PROP_KEY]: t('views.gantt.start_prop'),
+      [GanttChartView.END_PROP_KEY]: t('views.gantt.end_prop'),
+    }
+  }
+
   readonly type = 'gantt-chart'
 
   static readonly TASK_PROP_KEY = 'taskProp'
