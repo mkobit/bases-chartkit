@@ -5,6 +5,7 @@ import { DEFAULT_SETTINGS, SettingTab } from './settings'
 import { initializeI18n } from './lang/i18n'
 import { t } from './lang/text'
 import { partitionCustomThemes } from './charts/obsidian-theme'
+import { DATASET_TRANSFORMS } from './charts/transforms/dataset-transforms'
 import type { BaseChartView } from './views/base-chart-view'
 import { registerChartCliHandlers } from './views/cli-handlers'
 import { ActiveChartRegistry, registerChartCommands } from './views/chart-commands'
@@ -34,6 +35,9 @@ export default class BarePlugin extends Plugin {
   override async onload() {
     await this.loadSettings()
     installTextMeasurement()
+    DATASET_TRANSFORMS.forEach(transform => {
+      echarts.registerTransform(transform)
+    })
     this.applyTheme()
     await initializeI18n(getLanguage())
     this.registerHoverLinkSource('bases-chartkit', {

@@ -11,7 +11,8 @@ import {
   type BasesDatasetEntryLike,
 } from '../charts/dataset'
 import { t } from '../lang/text'
-import { BaseChartView, formatEChartsErrorMessage } from './base-chart-view'
+import { BaseChartView } from './base-chart-view'
+import { formatErrorMessage } from './error-message'
 
 export type EChartsViewState =
   | { readonly kind: 'empty' }
@@ -47,7 +48,7 @@ function parseRawOption(
     return {
       ok: false,
       error: t('views.echarts.error_yaml_parse', {
-        error: formatEChartsErrorMessage(err, t('views.echarts.error_unknown')),
+        error: formatErrorMessage(err, t('views.echarts.error_unknown')),
       }),
     }
   }

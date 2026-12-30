@@ -1,0 +1,69 @@
+views:
+  - type: echarts
+    name: Practice and typing speed
+    echartsOption: |-
+      dataset:
+        - id: bases
+        - id: trend
+          fromDatasetId: bases
+          transform:
+            type: chartkit:regression
+            config:
+              x: note.Hours
+              y: note.Speed
+              method: logarithmic
+      legend:
+        bottom: 4
+      tooltip:
+        trigger: item
+      grid:
+        top: 40
+        right: 40
+        bottom: 80
+        left: 64
+      xAxis:
+        type: value
+        name: Hours of practice
+        nameLocation: middle
+        nameGap: 28
+        scale: true
+      yAxis:
+        type: value
+        name: Speed (words per minute)
+        nameLocation: middle
+        nameGap: 44
+        scale: true
+      series:
+        - type: scatter
+          name: Notes
+          datasetId: bases
+          symbolSize: 9
+          itemStyle:
+            opacity: 0.65
+          encode:
+            x: note.Hours
+            y: note.Speed
+        - type: line
+          name: Trend
+          datasetId: trend
+          smooth: true
+          symbolSize: 0.1
+          itemStyle:
+            color: "#c0392b"
+          lineStyle:
+            width: 3
+          encode:
+            x: note.Hours
+            y: note.Speed
+          label:
+            show: true
+            formatter: "{@Formula}"
+            color: "#c0392b"
+            fontSize: 14
+          labelLayout:
+            x: 64
+            y: 14
+            align: left
+    filters:
+      and:
+        - file.folder == "gallery/practice-and-typing-speed/notes"

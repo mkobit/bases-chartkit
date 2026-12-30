@@ -1,0 +1,116 @@
+views:
+  - type: echarts
+    name: Plant size distribution
+    echartsOption: |-
+      dataset:
+        - id: bases
+        - id: heights
+          fromDatasetId: bases
+          transform:
+            type: chartkit:histogram
+            config:
+              value: note.Height
+              binWidth: 10
+              min: 20
+              max: 140
+        - id: widths
+          fromDatasetId: bases
+          transform:
+            type: chartkit:histogram
+            config:
+              value: note.Width
+              binWidth: 5
+              min: 10
+              max: 60
+      tooltip:
+        trigger: item
+      grid:
+        - top: 32%
+          right: 30%
+          bottom: 56
+          left: 64
+        - top: 16
+          right: 30%
+          bottom: 71%
+          left: 64
+        - top: 32%
+          right: 24
+          bottom: 56
+          left: 73%
+      xAxis:
+        - type: value
+          name: Height (cm)
+          nameLocation: middle
+          nameGap: 28
+          min: 20
+          max: 140
+        - type: category
+          gridIndex: 1
+          axisLabel:
+            show: false
+          axisTick:
+            show: false
+        - type: value
+          gridIndex: 2
+          name: Plants
+          nameLocation: middle
+          nameGap: 28
+      yAxis:
+        - type: value
+          name: Width (cm)
+          nameLocation: middle
+          nameGap: 40
+          min: 10
+          max: 60
+        - type: value
+          gridIndex: 1
+          name: Plants
+          nameLocation: middle
+          nameGap: 40
+        - type: category
+          gridIndex: 2
+          axisLabel:
+            show: false
+          axisTick:
+            show: false
+      series:
+        - type: scatter
+          name: Plants
+          datasetId: bases
+          symbolSize: 8
+          itemStyle:
+            opacity: 0.65
+          encode:
+            x: note.Height
+            y: note.Width
+        - type: bar
+          name: Heights
+          datasetId: heights
+          xAxisIndex: 1
+          yAxisIndex: 1
+          barWidth: 98%
+          itemStyle:
+            color: "#2f8a52"
+          encode:
+            x: Range
+            y: Count
+            tooltip:
+              - Range
+              - Count
+        - type: bar
+          name: Widths
+          datasetId: widths
+          xAxisIndex: 2
+          yAxisIndex: 2
+          barWidth: 98%
+          itemStyle:
+            color: "#8a6d1f"
+          encode:
+            x: Count
+            y: Range
+            tooltip:
+              - Range
+              - Count
+    filters:
+      and:
+        - file.folder == "gallery/plant-size-distribution/notes"

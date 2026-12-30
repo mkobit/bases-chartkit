@@ -17,6 +17,7 @@ import type {
 } from '../charts/transformers/base'
 import { isRecord } from '../charts/transformers/bases-values'
 import { openChartFullscreenModal } from './chart-modal'
+import { formatErrorMessage } from './error-message'
 import {
   applyChartAccessibility,
   buildDefaultChartAccessibilityText,
@@ -54,16 +55,6 @@ function isUserEvent(value: unknown): value is UserEvent {
 // `instanceof` is false for the events and elements of a popout window.
 function isMouseEvent(event: UserEvent): event is MouseEvent {
   return event.instanceOf(MouseEvent)
-}
-
-export function formatEChartsErrorMessage(err: unknown, fallback: string): string {
-  if (err instanceof Error && err.message.trim().length > 0) {
-    return err.message
-  }
-  if (typeof err === 'string' && err.trim().length > 0) {
-    return err
-  }
-  return fallback
 }
 
 // Theme names that work without a custom theme in the plugin settings.
@@ -708,7 +699,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
       } catch (error: unknown) {
         this.showStatusError(
           t('views.echarts.error_render', {
-            error: formatEChartsErrorMessage(error, t('views.echarts.error_unknown')),
+            error: formatErrorMessage(error, t('views.echarts.error_unknown')),
           }),
         )
         return false

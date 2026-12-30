@@ -1,0 +1,69 @@
+views:
+  - type: echarts
+    name: Ride distance and time
+    echartsOption: |-
+      dataset:
+        - id: bases
+        - id: trend
+          fromDatasetId: bases
+          transform:
+            type: chartkit:regression
+            config:
+              x: note.Distance
+              y: note.Duration
+              method: linear
+      legend:
+        bottom: 4
+      tooltip:
+        trigger: item
+      grid:
+        top: 40
+        right: 40
+        bottom: 80
+        left: 64
+      xAxis:
+        type: value
+        name: Distance (km)
+        nameLocation: middle
+        nameGap: 28
+        scale: true
+      yAxis:
+        type: value
+        name: Duration (min)
+        nameLocation: middle
+        nameGap: 44
+        scale: true
+      series:
+        - type: scatter
+          name: Notes
+          datasetId: bases
+          symbolSize: 9
+          itemStyle:
+            opacity: 0.65
+          encode:
+            x: note.Distance
+            y: note.Duration
+        - type: line
+          name: Trend
+          datasetId: trend
+          smooth: true
+          symbolSize: 0.1
+          itemStyle:
+            color: "#c05a1c"
+          lineStyle:
+            width: 3
+          encode:
+            x: note.Distance
+            y: note.Duration
+          label:
+            show: true
+            formatter: "{@Formula}"
+            color: "#c05a1c"
+            fontSize: 14
+          labelLayout:
+            x: 64
+            y: 14
+            align: left
+    filters:
+      and:
+        - file.folder == "gallery/ride-distance-and-time/notes"

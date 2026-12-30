@@ -1,0 +1,69 @@
+views:
+  - type: echarts
+    name: Fuel use by speed
+    echartsOption: |-
+      dataset:
+        - id: bases
+        - id: trend
+          fromDatasetId: bases
+          transform:
+            type: chartkit:regression
+            config:
+              x: note.Speed
+              y: note.Fuel
+              method: polynomial
+      legend:
+        bottom: 4
+      tooltip:
+        trigger: item
+      grid:
+        top: 40
+        right: 40
+        bottom: 80
+        left: 64
+      xAxis:
+        type: value
+        name: Average speed (km/h)
+        nameLocation: middle
+        nameGap: 28
+        scale: true
+      yAxis:
+        type: value
+        name: Fuel use (l/100 km)
+        nameLocation: middle
+        nameGap: 44
+        scale: true
+      series:
+        - type: scatter
+          name: Notes
+          datasetId: bases
+          symbolSize: 9
+          itemStyle:
+            opacity: 0.65
+          encode:
+            x: note.Speed
+            y: note.Fuel
+        - type: line
+          name: Trend
+          datasetId: trend
+          smooth: true
+          symbolSize: 0.1
+          itemStyle:
+            color: "#a55fc0"
+          lineStyle:
+            width: 3
+          encode:
+            x: note.Speed
+            y: note.Fuel
+          label:
+            show: true
+            formatter: "{@Formula}"
+            color: "#a55fc0"
+            fontSize: 14
+          labelLayout:
+            x: 64
+            y: 14
+            align: left
+    filters:
+      and:
+        - file.folder == "gallery/fuel-use-by-speed/notes"

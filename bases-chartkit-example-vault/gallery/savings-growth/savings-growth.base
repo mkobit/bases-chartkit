@@ -1,0 +1,69 @@
+views:
+  - type: echarts
+    name: Savings growth
+    echartsOption: |-
+      dataset:
+        - id: bases
+        - id: trend
+          fromDatasetId: bases
+          transform:
+            type: chartkit:regression
+            config:
+              x: note.Month
+              y: note.Balance
+              method: exponential
+      legend:
+        bottom: 4
+      tooltip:
+        trigger: item
+      grid:
+        top: 40
+        right: 40
+        bottom: 80
+        left: 64
+      xAxis:
+        type: value
+        name: Months since the start
+        nameLocation: middle
+        nameGap: 28
+        scale: true
+      yAxis:
+        type: value
+        name: Balance ($)
+        nameLocation: middle
+        nameGap: 44
+        scale: true
+      series:
+        - type: scatter
+          name: Notes
+          datasetId: bases
+          symbolSize: 9
+          itemStyle:
+            opacity: 0.65
+          encode:
+            x: note.Month
+            y: note.Balance
+        - type: line
+          name: Trend
+          datasetId: trend
+          smooth: true
+          symbolSize: 0.1
+          itemStyle:
+            color: "#2f8a52"
+          lineStyle:
+            width: 3
+          encode:
+            x: note.Month
+            y: note.Balance
+          label:
+            show: true
+            formatter: "{@Formula}"
+            color: "#2f8a52"
+            fontSize: 14
+          labelLayout:
+            x: 64
+            y: 14
+            align: left
+    filters:
+      and:
+        - file.folder == "gallery/savings-growth/notes"
