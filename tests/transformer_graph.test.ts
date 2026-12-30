@@ -40,7 +40,7 @@ function graphNodes(option: EChartsOption): readonly GraphNode[] {
 
 function optionTheme(option: EChartsOption): unknown {
   return typeof option === 'object' && option !== null && 'theme' in option
-    ? option.theme
+    ? option['theme']
     : undefined
 }
 

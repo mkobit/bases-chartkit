@@ -220,7 +220,7 @@ function createTrackedChart(width = 800) {
 
 function getXAxisRotate(chart: echarts.ECharts): unknown {
   const option = chart.getOption()
-  const xAxis = Array.isArray(option.xAxis) ? option.xAxis[0] : option.xAxis
+  const xAxis = Array.isArray(option['xAxis']) ? option['xAxis'][0] : option['xAxis']
   return xAxis?.axisLabel?.rotate
 }
 
@@ -294,21 +294,21 @@ describe('BaseChartView pane resize recalculation', () => {
     view.onDataUpdated()
 
     expect(getXAxisRotate(tracked.chart)).toBe(0)
-    expect(tracked.chart.getOption().dataZoom).toEqual([])
+    expect(tracked.chart.getOption()['dataZoom']).toEqual([])
 
     containerEl.setWidth(400)
     view.onResize()
     await waitMs(130)
 
     expect(getXAxisRotate(tracked.chart)).toBe(45)
-    expect(tracked.chart.getOption().dataZoom).toHaveLength(2)
+    expect(tracked.chart.getOption()['dataZoom']).toHaveLength(2)
 
     containerEl.setWidth(800)
     view.onResize()
     await waitMs(130)
 
     expect(getXAxisRotate(tracked.chart)).toBe(0)
-    expect(tracked.chart.getOption().dataZoom).toEqual([])
+    expect(tracked.chart.getOption()['dataZoom']).toEqual([])
 
     view.onunload()
   })
@@ -400,14 +400,14 @@ describe('BaseChartView pane resize recalculation', () => {
     await waitMs(130)
 
     const afterNarrowResize = tracked.chart.getOption()
-    const legendList = Array.isArray(afterNarrowResize.legend)
-      ? afterNarrowResize.legend
-      : [afterNarrowResize.legend]
+    const legendList = Array.isArray(afterNarrowResize['legend'])
+      ? afterNarrowResize['legend']
+      : [afterNarrowResize['legend']]
     expect(legendList[0]?.selected).toEqual({ SeriesA: false, SeriesB: true })
 
-    const dzList = Array.isArray(afterNarrowResize.dataZoom)
-      ? afterNarrowResize.dataZoom
-      : [afterNarrowResize.dataZoom]
+    const dzList = Array.isArray(afterNarrowResize['dataZoom'])
+      ? afterNarrowResize['dataZoom']
+      : [afterNarrowResize['dataZoom']]
     expect(dzList[0]?.start).toBe(25)
     expect(dzList[0]?.end).toBe(75)
 
@@ -416,9 +416,9 @@ describe('BaseChartView pane resize recalculation', () => {
     await waitMs(130)
 
     const afterWideResize = tracked.chart.getOption()
-    const wideLegendList = Array.isArray(afterWideResize.legend)
-      ? afterWideResize.legend
-      : [afterWideResize.legend]
+    const wideLegendList = Array.isArray(afterWideResize['legend'])
+      ? afterWideResize['legend']
+      : [afterWideResize['legend']]
     expect(wideLegendList[0]?.selected).toEqual({ SeriesA: false, SeriesB: true })
 
     view.onunload()

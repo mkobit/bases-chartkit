@@ -47,8 +47,8 @@ function getValueStaticType(val: Record<string, unknown>): string | undefined {
   const ctor: unknown = val.constructor
   return (typeof ctor === 'function' || isRecord(ctor)) &&
     'type' in ctor &&
-    typeof ctor.type === 'string'
-    ? ctor.type
+    typeof ctor['type'] === 'string'
+    ? ctor['type']
     : undefined
 }
 
@@ -56,7 +56,7 @@ function isErrorValueLike(val: Record<string, unknown>): boolean {
   return (
     val.constructor.name === 'ErrorValue' ||
     getValueStaticType(val) === 'error' ||
-    ('error' in val && val.error !== undefined)
+    ('error' in val && val['error'] !== undefined)
   )
 }
 
@@ -75,13 +75,13 @@ function isNullValueLike(val: Record<string, unknown>): boolean {
     : safeValueToString(val) === 'null' &&
         !('data' in val) &&
         !('date' in val) &&
-        typeof val.length !== 'function' &&
+        typeof val['length'] !== 'function' &&
         staticType !== 'string' &&
         val.constructor.name !== 'StringValue'
 }
 
 function isTruthyValueLike(val: Record<string, unknown>): val is Record<string, unknown> & Value {
-  return typeof val.isTruthy === 'function'
+  return typeof val['isTruthy'] === 'function'
 }
 
 interface ListValueLike {
@@ -92,14 +92,14 @@ interface ListValueLike {
 function isListValueLike(
   val: Record<string, unknown>,
 ): val is Record<string, unknown> & ListValueLike {
-  return typeof val.length === 'function' && typeof val.get === 'function'
+  return typeof val['length'] === 'function' && typeof val['get'] === 'function'
 }
 
 function isBooleanValueLike(val: Record<string, unknown>): boolean {
   return (
     val.constructor.name === 'BooleanValue' ||
     getValueStaticType(val) === 'boolean' ||
-    typeof val.data === 'boolean'
+    typeof val['data'] === 'boolean'
   )
 }
 
@@ -107,7 +107,7 @@ function isNumberValueLike(val: Record<string, unknown>): boolean {
   return (
     val.constructor.name === 'NumberValue' ||
     getValueStaticType(val) === 'number' ||
-    typeof val.data === 'number'
+    typeof val['data'] === 'number'
   )
 }
 
@@ -116,7 +116,7 @@ function isDateValueLike(val: Record<string, unknown>): boolean {
     val.constructor.name === 'DateValue' ||
     val.constructor.name === 'RelativeDateValue' ||
     getValueStaticType(val) === 'date' ||
-    typeof val.dateOnly === 'function' ||
+    typeof val['dateOnly'] === 'function' ||
     'date' in val
   )
 }
@@ -147,7 +147,7 @@ export function unwrapBasesValue(val: unknown): BasesDatasetValue {
           : isBooleanValueLike(val)
             ? isTruthyValueLike(val)
               ? val.isTruthy()
-              : Boolean(val.data)
+              : Boolean(val['data'])
             : isNumberValueLike(val)
               ? unwrapNumberString(safeValueToString(val))
               : isDateValueLike(val)
@@ -193,7 +193,7 @@ function buildInjectedDatasetEntry(
   userEntry: Record<string, unknown>,
   basesDataset: BasesDataset,
 ): Record<string, unknown> {
-  const dimensions = userEntry.dimensions ?? basesDataset.dimensions
+  const dimensions = userEntry['dimensions'] ?? basesDataset.dimensions
   return {
     ...userEntry,
     id: 'bases',
@@ -208,7 +208,7 @@ function validateAndInjectEntries(
   isArrayDataset: boolean,
   basesDataset: BasesDataset,
 ): InjectBasesDatasetResult {
-  const matchingEntries = entries.filter((entry): boolean => entry.id === 'bases')
+  const matchingEntries = entries.filter((entry): boolean => entry['id'] === 'bases')
   const basesEntry = matchingEntries[0]
   const conflictingKey = basesEntry
     ? FORBIDDEN_BASES_DATASET_KEYS.find(
@@ -228,7 +228,9 @@ function validateAndInjectEntries(
               ...userOption,
               dataset: isArrayDataset
                 ? entries.map(entry =>
-                    entry.id === 'bases' ? buildInjectedDatasetEntry(entry, basesDataset) : entry,
+                    entry['id'] === 'bases'
+                      ? buildInjectedDatasetEntry(entry, basesDataset)
+                      : entry,
                   )
                 : buildInjectedDatasetEntry(basesEntry, basesDataset),
             },
@@ -243,7 +245,7 @@ export function injectBasesDataset(
   userOption: Record<string, unknown>,
   basesDataset: BasesDataset,
 ): InjectBasesDatasetResult {
-  const rawDataset = userOption.dataset
+  const rawDataset = userOption['dataset']
   return rawDataset === undefined || rawDataset === null
     ? { ok: false, error: 'Option must define a "dataset" with id: "bases".' }
     : Array.isArray(rawDataset)

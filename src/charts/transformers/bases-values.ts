@@ -8,7 +8,7 @@ import type { Value } from 'obsidian'
 // correctly formatted display text — unlike JSON.stringify, which dumps the
 // wrapper's internal shape verbatim.
 function isRenderableValue(o: unknown): o is Value {
-  return isRecord(o) && typeof o.renderTo === 'function'
+  return isRecord(o) && typeof o['renderTo'] === 'function'
 }
 
 export function safeToString(val: unknown): string {
@@ -44,7 +44,7 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
 function isRecordWithGetAccessor(
   o: Record<string, unknown>,
 ): o is Record<string, unknown> & { readonly get: (key: string) => unknown } {
-  return typeof o.get === 'function'
+  return typeof o['get'] === 'function'
 }
 
 // A Bases data row (BasesEntry) resolves any property id -- note.*, file.*,
@@ -52,7 +52,7 @@ function isRecordWithGetAccessor(
 function isRecordWithGetValueAccessor(
   o: Record<string, unknown>,
 ): o is Record<string, unknown> & { readonly getValue: (id: string) => unknown } {
-  return typeof o.getValue === 'function'
+  return typeof o['getValue'] === 'function'
 }
 
 function resolveSingleKey(o: Readonly<Record<string, unknown>>, key: string): unknown {
@@ -117,20 +117,24 @@ export function extractFilePath(item: unknown): string | undefined {
   if (!isRecord(item)) {
     return undefined
   }
-  if (typeof item._file === 'string' && item._file.length > 0) {
-    return item._file
+  if (typeof item['_file'] === 'string' && item['_file'].length > 0) {
+    return item['_file']
   }
-  if (typeof item.filePath === 'string' && item.filePath.length > 0) {
-    return item.filePath
+  if (typeof item['filePath'] === 'string' && item['filePath'].length > 0) {
+    return item['filePath']
   }
-  if (isRecord(item.file) && typeof item.file.path === 'string' && item.file.path.length > 0) {
-    return item.file.path
+  if (
+    isRecord(item['file']) &&
+    typeof item['file']['path'] === 'string' &&
+    item['file']['path'].length > 0
+  ) {
+    return item['file']['path']
   }
   if (typeof item['file.path'] === 'string' && item['file.path'].length > 0) {
     return item['file.path']
   }
-  if (typeof item.file === 'string' && item.file.length > 0) {
-    return item.file
+  if (typeof item['file'] === 'string' && item['file'].length > 0) {
+    return item['file']
   }
   if (isRecordWithGetValueAccessor(item)) {
     const val = item.getValue('file.path')
@@ -152,7 +156,7 @@ export interface RowMetadata {
 }
 
 export function extractRowMetadata(item: unknown, index: number): RowMetadata {
-  const rowIndex = isRecord(item) && typeof item.rowIndex === 'number' ? item.rowIndex : index
+  const rowIndex = isRecord(item) && typeof item['rowIndex'] === 'number' ? item['rowIndex'] : index
   const filePath = extractFilePath(item)
   return filePath !== undefined ? { rowIndex, filePath } : { rowIndex }
 }
