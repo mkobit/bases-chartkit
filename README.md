@@ -146,7 +146,7 @@ Each chart view includes a toolbar and registers two Obsidian commands for the a
 
 The plugin provides user-configurable settings in **Settings → Bases Chart Kit**:
 
-- **Default chart height**: Sets the default height for rendered charts (default: `100%`; accepts CSS lengths such as `500px` or `50vh`). Inside a note, a percentage has no effect, and the chart is 400 px high.
+- **Default chart height**: Sets the default height for rendered charts (default: `100%`; accepts CSS lengths such as `500px` or `50vh`). Inside a note, a percentage has no effect, and the chart is 400 px high. In a panel with a fixed height, such as a Canvas card or a dashboard panel, one chart fills the panel.
 - **Positive value color**: Sets the color for upward trends or positive values (for example, in candlestick charts).
 - **Negative value color**: Sets the color for downward trends or negative values.
 - **Default global theme**: Sets the fallback ECharts theme for all charts unless overridden in a view.
