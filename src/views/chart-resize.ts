@@ -171,6 +171,7 @@ export class ChartResizeController {
   private readonly onResize: () => void
   private readonly delayMs: number
   private resizeTimeout: ReturnType<typeof setTimeout> | null = null
+  private panelEl: HTMLElement | null = null
 
   constructor(targetEl: HTMLElement, onResize: () => void, delayMs = 100) {
     this.onResize = onResize
@@ -182,6 +183,20 @@ export class ChartResizeController {
           })
         : null
     this.observer?.observe(targetEl)
+  }
+
+  /** Also observes the panel that the chart fills, because the chart does not change with it. */
+  public observePanel(panelEl: HTMLElement | null): void {
+    if (panelEl === this.panelEl) {
+      return
+    }
+    if (this.panelEl) {
+      this.observer?.unobserve(this.panelEl)
+    }
+    this.panelEl = panelEl
+    if (panelEl) {
+      this.observer?.observe(panelEl)
+    }
   }
 
   public trigger(): void {

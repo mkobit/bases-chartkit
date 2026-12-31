@@ -47,7 +47,8 @@ import {
 import { respectMotionPreference } from '../charts/reduced-motion'
 import { copyChartAsPng, resolveExportBackgroundColor } from '../charts/export-png'
 import * as R from 'remeda'
-import { DEFAULT_CHART_HEIGHT_IN_NOTE, DEFAULT_MAX_CHART_ROWS } from '../constants'
+import { DEFAULT_MAX_CHART_ROWS } from '../constants'
+import { fitChartInPanel } from './chart-height'
 import {
   extractTargetFilePaths,
   extractRawMouseEvent,
@@ -84,6 +85,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
   protected chart: echarts.ECharts | null = null
   private appliedTheme: string | undefined
   private resizeController: ChartResizeController | null = null
+  private panelEl: HTMLElement | null = null
   private visibilityObserver: IntersectionObserver | null = null
   private isVisible = true
   private isDirty = false
@@ -197,6 +199,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     this.plugin.unregisterChartView(this)
     this.resizeController?.disconnect()
     this.resizeController = null
+    this.panelEl = null
     this.visibilityObserver?.disconnect()
     this.visibilityObserver = null
     this.isVisible = true
@@ -556,6 +559,9 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     if (!this.chart) {
       return
     }
+    if (this.panelEl) {
+      this.applyChartHeight()
+    }
     const currentWidth = this.getContainerWidth()
     if (!shouldRecalculateLayoutOnResize(this.lastRenderedWidth, currentWidth)) {
       this.resizeChart(this.chart)
@@ -589,12 +595,12 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
   }
 
   private applyChartHeight(): void {
+    // An incorrect height does not replace the earlier one, so clear that first.
+    this.chartEl.style.height = ''
     this.chartEl.style.height =
       this.getStringOption(BaseChartView.HEIGHT_KEY) || this.plugin.settings.defaultHeight
-    // A base inside a note has no height of its own, so a percentage gives 0 px.
-    if (this.chartEl.clientHeight === 0) {
-      this.chartEl.style.height = DEFAULT_CHART_HEIGHT_IN_NOTE
-    }
+    this.panelEl = this.chartEl.clientHeight === 0 ? fitChartInPanel(this.chartEl) : null
+    this.resizeController?.observePanel(this.panelEl)
   }
 
   private getNotices(): readonly string[] {
