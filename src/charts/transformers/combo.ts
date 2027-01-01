@@ -11,7 +11,7 @@ import { getAxisLabelOverlapOptions } from './axis-labels'
 import { extractFilePath, getNestedValue, safeToString, toFiniteNumber } from './bases-values'
 import { getCartesianGridOption } from './grid'
 import { getLegendEntry } from './legend'
-import { asTooltipFormatter } from './tooltip'
+import { asTooltipFormatter, escapeTooltipText } from './tooltip'
 import { formatValue } from './formatters'
 import * as R from 'remeda'
 
@@ -54,10 +54,6 @@ function formatTooltipValue(value: unknown, pattern?: string): string {
     return value.toLocaleString('en-US')
   }
   return safeToString(value)
-}
-
-function escapeTooltipText(value: string): string {
-  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 }
 
 function formatComboTooltip(

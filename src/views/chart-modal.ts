@@ -1,3 +1,4 @@
+import * as obsidian from 'obsidian'
 import type { App } from 'obsidian'
 import { Modal } from 'obsidian'
 import * as echarts from 'echarts'
@@ -10,6 +11,7 @@ import {
   type ChartAccessibilityText,
 } from './chart-accessibility'
 import { respectMotionPreference } from '../charts/reduced-motion'
+import { cleanTooltipMarkup, prepareChartOption } from '../charts/safe-option'
 import { ForceLabelLayoutController, hasGraphSeries } from './force-label-layout'
 
 export class ChartModal extends Modal {
@@ -60,7 +62,14 @@ export class ChartModal extends Modal {
       if (hasGraphSeries(this.option)) {
         new ForceLabelLayoutController(this.chart)
       }
-      this.chart.setOption(respectMotionPreference(this.option, chartEl))
+      this.chart.setOption(
+        prepareChartOption(
+          respectMotionPreference(this.option, chartEl),
+          this.chart,
+          markup => cleanTooltipMarkup(markup, chartEl.ownerDocument),
+          obsidian.sanitizeHTMLToDom,
+        ),
+      )
 
       activeWindow.addEventListener('resize', this.handleResize)
     })

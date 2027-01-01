@@ -5,7 +5,7 @@ import { LARGE_SERIES_OPTIONS, PROGRESSIVE_SERIES_OPTIONS } from './base'
 import { getAxisLabelOverlapOptions } from './axis-labels'
 import { getCartesianGridOption } from './grid'
 import { getLegendEntry } from './legend'
-import { asTooltipFormatter } from './tooltip'
+import { asTooltipFormatter, escapeTooltipText } from './tooltip'
 import { formatValue, getValueFormatter } from './formatters'
 import { buildSeriesRows, isSeriesRow } from './series-rows'
 import type { SeriesRow } from './series-rows'
@@ -55,10 +55,10 @@ function formatTooltip(
     .map(({ param, row }) => {
       const marker = param.marker ?? ''
       const yText = row.y === null ? '-' : formatNumber(row.y)
-      return `${marker}${row.s}: ${yText}`
+      return `${marker}${escapeTooltipText(row.s)}: ${escapeTooltipText(yText)}`
     })
     .join('<br/>')
-  return `<b>${xAxisLabel}: ${first.row.x}</b><br/>${lines}`
+  return `<b>${escapeTooltipText(xAxisLabel)}: ${escapeTooltipText(first.row.x)}</b><br/>${lines}`
 }
 
 export function createCartesianChartOption(

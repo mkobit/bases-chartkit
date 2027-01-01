@@ -234,7 +234,7 @@ describe('Graph Transformer', () => {
 
     expect(
       formatGraphTooltip({ name: 'Edge Router > WAF Gateway', value: 450 }, '{value} Gbps'),
-    ).toBe('Edge Router > WAF Gateway : 450 Gbps')
+    ).toBe('Edge Router &gt; WAF Gateway : 450 Gbps')
     expect(formatGraphTooltip({ name: 'Edge Router', value: { value: 320 } }, '{value} Gbps')).toBe(
       'Edge Router : 320 Gbps',
     )

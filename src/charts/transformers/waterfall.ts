@@ -1,3 +1,4 @@
+import { escapeTooltipText } from './tooltip'
 import type { EChartsOption, BarSeriesOption } from 'echarts'
 import * as R from 'remeda'
 import type { BaseTransformerOptions, BasesData } from './base'
@@ -338,7 +339,7 @@ export function createWaterfallChartOption(
           const totalColor = hasCustomTheme
             ? (totalParam.color ?? totalBarColor(isDarkMode))
             : totalBarColor(isDarkMode)
-          return `${name}<br/>Total: <span style="color:${totalColor}">${formatNumber(Number(totalParam.value))}</span>`
+          return `${escapeTooltipText(name)}<br/>Total: <span style="color:${escapeTooltipText(totalColor)}">${escapeTooltipText(formatNumber(Number(totalParam.value)))}</span>`
         }
 
         const riseParam = pList.find(p => p.seriesName === 'Increase')
@@ -360,7 +361,7 @@ export function createWaterfallChartOption(
         const color = hasCustomTheme ? (activeParam?.color ?? defaultColor) : defaultColor
         const displayValue = isRising ? value : -Math.abs(value)
 
-        return `${name}<br/>${type}: <span style="color:${color}">${formatNumber(displayValue)}</span>`
+        return `${escapeTooltipText(name)}<br/>${type}: <span style="color:${escapeTooltipText(color)}">${escapeTooltipText(formatNumber(displayValue))}</span>`
       },
     },
     ...getLegendEntry(options),

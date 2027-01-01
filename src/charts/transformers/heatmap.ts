@@ -9,7 +9,7 @@ import { isSmallChart } from '../compact-layout'
 import { getAxisLabelOverlapOptions } from './axis-labels'
 import { extractRowMetadata, getNestedValue, isRecord, minMax, safeToString } from './bases-values'
 import { getLegendEntry } from './legend'
-import { asTooltipFormatter } from './tooltip'
+import { asTooltipFormatter, escapeTooltipText } from './tooltip'
 import { formatValue, getValueFormatter } from './formatters'
 import { formatCompactVisualMapLabel, getVisualMapVerticalPosition } from './visual-map'
 import { DEFAULT_SEQUENTIAL_COLOR_GRADIENT } from './palette'
@@ -58,7 +58,7 @@ function formatTooltip(
     return ''
   }
   const marker = param.marker ?? ''
-  return `${marker}${xLabel}: ${row.x}<br/>${yLabel}: ${row.y}<br/>${valueLabel}: ${formatNumber(row.value)}`
+  return `${marker}${escapeTooltipText(xLabel)}: ${escapeTooltipText(row.x)}<br/>${escapeTooltipText(yLabel)}: ${escapeTooltipText(row.y)}<br/>${escapeTooltipText(valueLabel)}: ${escapeTooltipText(formatNumber(row.value))}`
 }
 
 /** The space for a value of about three digits. */

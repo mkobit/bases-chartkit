@@ -10,7 +10,7 @@ import {
   toFiniteNumber,
 } from './bases-values'
 import { asDatasetSource, asDimensionName } from './echarts-casts'
-import { asTooltipFormatter } from './tooltip'
+import { asTooltipFormatter, escapeTooltipText } from './tooltip'
 import { formatValue, getValueFormatter } from './formatters'
 import { formatCompactVisualMapLabel, getVisualMapVerticalPosition } from './visual-map'
 import * as R from 'remeda'
@@ -50,14 +50,18 @@ function formatTooltip(
   options?: ScatterPointOptions,
 ): string {
   const row = isScatterDataPoint(param.value) ? param.value : null
-  const header = param.seriesName ? `${param.marker ?? ''}<b>${param.seriesName}</b><br/>` : ''
+  const header = param.seriesName
+    ? `${param.marker ?? ''}<b>${escapeTooltipText(param.seriesName)}</b><br/>`
+    : ''
   const xText = formatValue(row?.x ?? '-', options?.xAxisFormat)
   const yText = typeof row?.y === 'number' ? getValueFormatter(options)(row.y) : '-'
   const sizeLine =
     labels.size && row?.size !== undefined
-      ? `<br/>${labels.size}: ${row.size.toLocaleString('en-US')}`
+      ? `<br/>${escapeTooltipText(labels.size)}: ${escapeTooltipText(row.size.toLocaleString('en-US'))}`
       : ''
-  return row ? `${header}${labels.x}: ${xText}<br/>${labels.y}: ${yText}${sizeLine}` : ''
+  return row
+    ? `${header}${escapeTooltipText(labels.x)}: ${escapeTooltipText(xText)}<br/>${escapeTooltipText(labels.y)}: ${escapeTooltipText(yText)}${sizeLine}`
+    : ''
 }
 
 /** The options that all scatter series have, for each coordinate system. */

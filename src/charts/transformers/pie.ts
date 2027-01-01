@@ -9,7 +9,7 @@ import {
 } from './legend'
 import { resolveCircularLayout } from './circular-layout'
 import { getItemNotes, type ItemNotes } from './item-notes'
-import { asTooltipFormatter } from './tooltip'
+import { asTooltipFormatter, escapeTooltipText } from './tooltip'
 import { formatValue } from './formatters'
 import { COLOR_TOKENS, STYLE_TOKENS } from './tokens'
 import * as R from 'remeda'
@@ -66,7 +66,7 @@ export function formatTooltip(param: PieTooltipParam, valueFormat?: string): str
   const rawValue = isPieDataRow(param.value) ? param.value.value : 0
   const value = valueFormat ? formatValue(rawValue, valueFormat) : rawValue.toLocaleString('en-US')
   const percentSuffix = typeof param.percent === 'number' ? ` (${param.percent}%)` : ''
-  return `${marker}${param.name}: ${value}${percentSuffix}`
+  return `${marker}${escapeTooltipText(param.name)}: ${escapeTooltipText(value)}${percentSuffix}`
 }
 
 function resolveRadius(

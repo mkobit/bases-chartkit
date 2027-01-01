@@ -1,3 +1,4 @@
+import { escapeTooltipText } from './tooltip'
 import type {
   EChartsOption,
   CalendarComponentOption,
@@ -160,7 +161,7 @@ export function createCalendarChartOption(
               const val: unknown = item?.value
               return !val || !Array.isArray(val)
                 ? ''
-                : `${String(val[0])} : ${formatValue(val[1], options?.valueFormat)}`
+                : `${escapeTooltipText(String(val[0]))} : ${escapeTooltipText(formatValue(val[1], options?.valueFormat))}`
             },
           },
           visualMap: visualMapOption,

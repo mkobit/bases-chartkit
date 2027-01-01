@@ -2,6 +2,7 @@ import type { EChartsOption, GaugeSeriesOption } from 'echarts'
 import { isSmallChart } from '../compact-layout'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { formatValue } from './formatters'
+import { asTooltipFormatter, escapeTooltipText } from './tooltip'
 import { getNestedValue, minMax } from './bases-values'
 import { getItemNotes } from './item-notes'
 import * as R from 'remeda'
@@ -185,7 +186,17 @@ export function createGaugeChartOption(
   return {
     series: [seriesItem],
     tooltip: {
-      formatter: `{a} <br/>{b} : ${options?.valueFormat ? formatValue(total, options.valueFormat) : '{c}'}`,
+      formatter: asTooltipFormatter(
+        (param: {
+          readonly seriesName?: string
+          readonly name?: string
+          readonly value?: string | number
+        }) => {
+          const value = param.value ?? total
+          const formatted = options?.valueFormat ? formatValue(value, options.valueFormat) : value
+          return `${escapeTooltipText(param.seriesName ?? '')} <br/>${escapeTooltipText(param.name ?? '')} : ${escapeTooltipText(formatted)}`
+        },
+      ),
     },
   }
 }
