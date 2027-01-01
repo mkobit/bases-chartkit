@@ -38,6 +38,7 @@ import {
 } from './chart-resize'
 import { getChartLocale } from '../lang/i18n'
 import { t } from '../lang/text'
+import { isLowChart } from '../charts/compact-layout'
 import { applyOptionOverride, type OptionOverrideError } from '../charts/option-override'
 import {
   resolveThemeContext,
@@ -86,6 +87,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
   private appliedTheme: string | undefined
   private resizeController: ChartResizeController | null = null
   private panelEl: HTMLElement | null = null
+  private wasLow = false
   private visibilityObserver: IntersectionObserver | null = null
   private isVisible = true
   private isDirty = false
@@ -327,6 +329,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
       xAxisLabelRotate: this.getNumberOption(BaseChartView.X_AXIS_LABEL_ROTATE_KEY),
       isMobile: Platform.isMobile,
       containerWidth: this.getContainerWidth(),
+      containerHeight: this.chartEl.clientHeight,
       upColor: this.plugin.settings.upColor,
       downColor: this.plugin.settings.downColor,
       // Tied to getTheme()'s actual resolved theme (not the raw OS-level
@@ -342,6 +345,7 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
         ...options,
         isMobile: false,
         containerWidth: activeWindow.innerWidth,
+        containerHeight: activeWindow.innerHeight,
       }
     }
 
@@ -529,6 +533,10 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
     return this.containerEl ? this.containerEl.clientWidth : 0
   }
 
+  private isLow(): boolean {
+    return isLowChart({ containerHeight: this.chartEl.clientHeight })
+  }
+
   private isContainerHidden(): boolean {
     if (!this.isVisible) {
       return true
@@ -563,7 +571,10 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
       this.applyChartHeight()
     }
     const currentWidth = this.getContainerWidth()
-    if (!shouldRecalculateLayoutOnResize(this.lastRenderedWidth, currentWidth)) {
+    if (
+      !shouldRecalculateLayoutOnResize(this.lastRenderedWidth, currentWidth) &&
+      this.isLow() === this.wasLow
+    ) {
       this.resizeChart(this.chart)
       return
     }
@@ -587,6 +598,11 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
   protected executeRender(): void {
     const data = this.getBasesData()
     const statusMessage = this.getEmptyOrMissingConfigMessage(data)
+    if (statusMessage === null) {
+      // The options depend on the height, so the chart must be visible and have its height first.
+      this.clearStatus()
+      this.applyChartHeight()
+    }
     const option = statusMessage === null && data ? this.resolveChartOption(data) : null
     const rendered = this.applyResolvedChartOption(option, statusMessage)
     this.updateNotice(rendered)
@@ -704,8 +720,8 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
   ): boolean {
     if (option) {
       this.clearStatus()
-      this.applyChartHeight()
       try {
+        this.wasLow = this.isLow()
         this.ensureChart().setOption(respectMotionPreference(option, this.chartEl), true)
         return true
       } catch (error: unknown) {

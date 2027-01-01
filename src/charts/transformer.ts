@@ -1,3 +1,11 @@
+import {
+  hasRedundantLegend,
+  isLowChart,
+  isNarrowChart,
+  isSmallChart,
+  moveXAxisNameBelow,
+  raisePlot,
+} from './compact-layout'
 import type { EChartsOption } from 'echarts'
 import { isRecord } from './transformers/bases-values'
 import { getHeaderLayout } from './transformers/legend'
@@ -259,14 +267,11 @@ function applyHeaderGridOffset(
   return option
 }
 
-/**
- * Transforms Bases data into an ECharts option object.
- */
-export function transformDataToChartOption(
+function buildChartOption(
   data: BasesData,
   xProp: string,
   yProp: string,
-  chartType: ChartType = 'bar',
+  chartType: ChartType,
   options?: ChartTransformerOptions,
 ): EChartsOption {
   const transformer = transformerMap[chartType]
@@ -278,6 +283,35 @@ export function transformDataToChartOption(
   const titleOpt = getTitleOption(options)
   const optionWithTitle: EChartsOption = applyTitleOption(rawOption, titleOpt)
   return applyValueFormats(applyHeaderGridOffset(optionWithTitle, options), chartType, options)
+}
+
+/**
+ * Transforms Bases data into an ECharts option object. The size of the chart
+ * in the options sets how much space the parts around the plot can use.
+ */
+export function transformDataToChartOption(
+  data: BasesData,
+  xProp: string,
+  yProp: string,
+  chartType: ChartType = 'bar',
+  options?: ChartTransformerOptions,
+): EChartsOption {
+  const layoutOptions = isLowChart(options) ? { ...options, description: undefined } : options
+  const option: Readonly<EChartsOption> = buildChartOption(
+    data,
+    xProp,
+    yProp,
+    chartType,
+    layoutOptions,
+  )
+  const compactOption: Readonly<EChartsOption> =
+    isSmallChart(options) && hasRedundantLegend(option)
+      ? buildChartOption(data, xProp, yProp, chartType, { ...layoutOptions, legend: false })
+      : option
+  const raisedOption: Readonly<EChartsOption> = isLowChart(options)
+    ? raisePlot(compactOption)
+    : compactOption
+  return isNarrowChart(options) ? moveXAxisNameBelow(raisedOption) : raisedOption
 }
 
 export {

@@ -1,10 +1,5 @@
-import type {
-  EChartsOption,
-  SeriesOption,
-  LineSeriesOption,
-  BarSeriesOption,
-  DataZoomComponentOption,
-} from 'echarts'
+import type { EChartsOption, SeriesOption, LineSeriesOption, BarSeriesOption } from 'echarts'
+import { getCategoryZoom, isLowChart } from '../compact-layout'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { LARGE_SERIES_OPTIONS, PROGRESSIVE_SERIES_OPTIONS } from './base'
 import { getAxisLabelOverlapOptions } from './axis-labels'
@@ -142,22 +137,8 @@ export function createCartesianChartOption(
     },
   )
 
-  const dataZoomOptions: ReadonlyArray<DataZoomComponentOption> =
-    isCompact && !flipAxis
-      ? [
-          {
-            type: 'slider',
-            show: true,
-            xAxisIndex: [0],
-            bottom: 10,
-            height: 20,
-          },
-          {
-            type: 'inside',
-            xAxisIndex: [0],
-          },
-        ]
-      : []
+  const hasZoom = isCompact && !flipAxis
+  const hasDataZoomSlider = hasZoom && !isLowChart(options)
 
   const opt: EChartsOption = {
     dataset: [...datasets],
@@ -206,9 +187,9 @@ export function createCartesianChartOption(
           formatTooltip(params, xAxisLabel, getValueFormatter(options)),
       ),
     },
-    grid: getCartesianGridOption(options, { hasDataZoomSlider: isCompact && !flipAxis }),
+    grid: getCartesianGridOption(options, { hasDataZoomSlider }),
     ...getLegendEntry(options),
-    ...(dataZoomOptions.length > 0 ? { dataZoom: [...dataZoomOptions] } : {}),
+    ...(hasZoom ? { dataZoom: [...getCategoryZoom(hasDataZoomSlider)] } : {}),
   }
 
   return opt

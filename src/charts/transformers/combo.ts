@@ -3,9 +3,9 @@ import type {
   SeriesOption,
   LineSeriesOption,
   BarSeriesOption,
-  DataZoomComponentOption,
   YAXisComponentOption,
 } from 'echarts'
+import { getCategoryZoom, isLowChart } from '../compact-layout'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { getAxisLabelOverlapOptions } from './axis-labels'
 import { extractFilePath, getNestedValue, safeToString, toFiniteNumber } from './bases-values'
@@ -242,21 +242,7 @@ export function createComboChartOption(
           },
         ]
 
-  const dataZoomOptions: ReadonlyArray<DataZoomComponentOption> = isCompact
-    ? [
-        {
-          type: 'slider',
-          show: true,
-          xAxisIndex: [0],
-          bottom: 10,
-          height: 20,
-        },
-        {
-          type: 'inside',
-          xAxisIndex: [0],
-        },
-      ]
-    : []
+  const hasDataZoomSlider = isCompact && !isLowChart(options)
 
   const opt: EChartsOption = {
     xAxis: {
@@ -292,9 +278,9 @@ export function createComboChartOption(
           ),
       ),
     },
-    grid: getCartesianGridOption(options, { hasDataZoomSlider: isCompact }),
+    grid: getCartesianGridOption(options, { hasDataZoomSlider }),
     ...getLegendEntry(options),
-    ...(dataZoomOptions.length > 0 ? { dataZoom: [...dataZoomOptions] } : {}),
+    ...(isCompact ? { dataZoom: [...getCategoryZoom(hasDataZoomSlider)] } : {}),
   }
 
   return opt
