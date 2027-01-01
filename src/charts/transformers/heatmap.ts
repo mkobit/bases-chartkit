@@ -5,6 +5,7 @@ import type {
   VisualMapComponentOption,
 } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
+import { isSmallChart } from '../compact-layout'
 import { getAxisLabelOverlapOptions } from './axis-labels'
 import { extractRowMetadata, getNestedValue, isRecord, minMax, safeToString } from './bases-values'
 import { getLegendEntry } from './legend'
@@ -60,6 +61,9 @@ function formatTooltip(
   return `${marker}${xLabel}: ${row.x}<br/>${yLabel}: ${row.y}<br/>${valueLabel}: ${formatNumber(row.value)}`
 }
 
+/** The space for a value of about three digits. */
+const MIN_LABELED_CELL_WIDTH_PX = 30
+
 export function createHeatmapChartOption(
   data: BasesData,
   xProp: string,
@@ -100,6 +104,10 @@ export function createHeatmapChartOption(
     R.unique(),
   )
 
+  // The values in adjacent cells are on top of each other when the cells are narrow. The color and the tooltip still show them.
+  const hasNarrowCells =
+    isSmallChart(options) && containerWidth / xAxisData.length < MIN_LABELED_CELL_WIDTH_PX
+
   // A time-of-day heatmap can carry 24 hourly x categories; at 0deg every
   // label collides. Thin/rotate them with the same shared helper the cartesian
   // charts use (flipAxis:false -- heatmap has no axis-swap mode), honoring an
@@ -135,7 +143,7 @@ export function createHeatmapChartOption(
       tooltip: ['x', 'y', 'value'],
     },
     label: {
-      show: true,
+      show: !hasNarrowCells,
       // Cells span the full light->dark ramp, so no single ink color stays
       // readable on every background. A light halo (textBorderColor) outlines
       // dark ink so the value reads on both the pale low cells and the deep

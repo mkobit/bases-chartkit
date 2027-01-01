@@ -1,4 +1,5 @@
 import type { EChartsOption, GaugeSeriesOption } from 'echarts'
+import { isSmallChart } from '../compact-layout'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { formatValue } from './formatters'
 import { getNestedValue, minMax } from './bases-values'
@@ -45,6 +46,14 @@ export function parseColorBands(raw: unknown): ReadonlyArray<GaugeColorBand> | u
     .filter((band): band is GaugeColorBand => band !== null)
 
   return bands.length > 0 ? bands : undefined
+}
+
+// The default text of ECharts is for a gauge of about 400 px. In a small gauge, the
+// scale labels, the name, and the value are on top of each other.
+const SMALL_GAUGE_LAYOUT: Readonly<GaugeSeriesOption> = {
+  splitNumber: 4,
+  axisLabel: { fontSize: 10, distance: 14 },
+  title: { fontSize: 12, offsetCenter: [0, '28%'] },
 }
 
 export interface GaugeTransformerOptions extends BaseTransformerOptions {
@@ -144,6 +153,7 @@ export function createGaugeChartOption(
         )
       : undefined
 
+  const isSmall = isSmallChart(options)
   const seriesItem: GaugeSeriesOption = {
     type: 'gauge',
     min: min,
@@ -155,7 +165,9 @@ export function createGaugeChartOption(
     progress: {
       show: !axisLineColor,
     },
+    ...(isSmall ? SMALL_GAUGE_LAYOUT : {}),
     detail: {
+      ...(isSmall ? { fontSize: 20, offsetCenter: [0, '75%'] } : {}),
       valueAnimation: true,
       formatter: options?.valueFormat
         ? (value: number) => formatValue(value, options.valueFormat)

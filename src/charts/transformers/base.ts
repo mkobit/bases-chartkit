@@ -59,6 +59,7 @@ export interface BaseTransformerOptions extends VisualMapOptions {
   readonly flipAxis?: boolean | undefined
   readonly isMobile?: boolean | undefined
   readonly containerWidth?: number | undefined
+  readonly containerHeight?: number | undefined
   readonly upColor?: string | undefined
   readonly downColor?: string | undefined
   readonly isDarkMode?: boolean | undefined

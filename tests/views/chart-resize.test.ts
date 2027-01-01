@@ -386,6 +386,40 @@ describe('BaseChartView pane resize recalculation', () => {
     view.onunload()
   })
 
+  it('removes the zoom slider in a low chart and shows it again in a higher one', async () => {
+    const tracked = createTrackedChart(500)
+    initSpy = spyOn(echarts, 'init').mockReturnValue(tracked.chart)
+    const view: any = new BarChartView(
+      makeControllerStub(),
+      makeScrollElStub(500),
+      makePluginStub(),
+    )
+    const chartEl: MockDomElement = view.chartEl
+    const getZoomTypes = (): readonly unknown[] => {
+      const zooms: unknown = tracked.chart.getOption()['dataZoom']
+      return Array.isArray(zooms) ? zooms.map((zoom: { readonly type: unknown }) => zoom.type) : []
+    }
+
+    view.setConfigGetter(makeConfigMap())
+    view.setData({ data: SAMPLE_DATA, properties: [] })
+    prepareViewForLifecycle(view)
+    view.onload()
+    view.onDataUpdated()
+    expect(getZoomTypes()).toEqual(['slider', 'inside'])
+
+    chartEl.setHeight(319)
+    view.onResize()
+    await waitMs(130)
+    expect(getZoomTypes()).toEqual(['inside'])
+
+    chartEl.setHeight(320)
+    view.onResize()
+    await waitMs(130)
+    expect(getZoomTypes()).toEqual(['slider', 'inside'])
+
+    view.onunload()
+  })
+
   it('preserves legend selection and dataZoom state across resize recalculation', async () => {
     const tracked = createTrackedChart(500)
     initSpy = spyOn(echarts, 'init').mockReturnValue(tracked.chart)

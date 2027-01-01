@@ -1,4 +1,5 @@
 import type { EChartsOption, CandlestickSeriesOption } from 'echarts'
+import { isLowChart } from '../compact-layout'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { getAxisLabelOverlapOptions } from './axis-labels'
 import { extractRowMetadata, getNestedValue, isRecord, safeToString } from './bases-values'
@@ -235,13 +236,9 @@ export function createCandlestickChartOption(
         start: 50,
         end: 100,
       },
-      {
-        show: true,
-        type: 'slider',
-        top: '90%',
-        start: 50,
-        end: 100,
-      },
+      ...(isLowChart(options)
+        ? []
+        : [{ show: true, type: 'slider' as const, top: '90%', start: 50, end: 100 }]),
     ],
     series: [seriesItem],
   }

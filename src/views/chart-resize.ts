@@ -1,4 +1,5 @@
 import type { ECharts, EChartsOption } from 'echarts'
+import { NARROW_CHART_WIDTH_PX } from '../charts/compact-layout'
 import { isRecord } from '../charts/transformers/bases-values'
 
 export const COMPACT_WIDTH_BREAKPOINT_PX = 600
@@ -13,7 +14,7 @@ interface DataZoomWindow {
 
 /**
  * Returns true when a container width change is large enough (or crosses the
- * compact/wide breakpoint) to warrant recalculating chart options and label
+ * width limit of a layout) to warrant recalculating chart options and label
  * layout instead of only resizing the canvas.
  */
 export function shouldRecalculateLayoutOnResize(
@@ -26,9 +27,11 @@ export function shouldRecalculateLayoutOnResize(
   if (currentWidth <= 0 || previousWidth === currentWidth) {
     return false
   }
-  const wasCompact = previousWidth < COMPACT_WIDTH_BREAKPOINT_PX
-  const isCompact = currentWidth < COMPACT_WIDTH_BREAKPOINT_PX
-  if (wasCompact !== isCompact) {
+  if (
+    [COMPACT_WIDTH_BREAKPOINT_PX, NARROW_CHART_WIDTH_PX].some(
+      limit => previousWidth < limit !== currentWidth < limit,
+    )
+  ) {
     return true
   }
   return Math.abs(currentWidth - previousWidth) >= RESIZE_RECALC_WIDTH_DELTA_PX
