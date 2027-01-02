@@ -1,0 +1,70 @@
+views:
+  - type: echarts
+    name: Hydration bottle fill
+    echartsOption: |-
+      dataset:
+        - id: bases
+      tooltip:
+        trigger: axis
+        axisPointer:
+          type: none
+      grid:
+        left: 48
+        right: 24
+        top: 36
+        bottom: 40
+      xAxis:
+        type: category
+        axisTick:
+          show: false
+        axisLine:
+          show: false
+      yAxis:
+        type: value
+        min: 0
+        max: 100
+        axisLabel:
+          formatter: "{value}%"
+        splitLine:
+          lineStyle:
+            type: dashed
+      series:
+        - name: Goal
+          type: pictorialBar
+          datasetId: bases
+          symbol: path://M40,0 L60,0 L60,12 L64,16 L76,30 L78,38 L78,94 Q78,100 72,100 L28,100 Q22,100 22,94 L22,38 L24,30 L36,16 L40,12 Z
+          symbolSize:
+            - 62%
+            - 100%
+          symbolBoundingData: 100
+          silent: true
+          z: 5
+          itemStyle:
+            color: rgba(140, 155, 175, 0.22)
+          encode:
+            x: note.Day
+            y: note.Percent
+        - name: Hydration
+          type: pictorialBar
+          datasetId: bases
+          symbol: path://M40,0 L60,0 L60,12 L64,16 L76,30 L78,38 L78,94 Q78,100 72,100 L28,100 Q22,100 22,94 L22,38 L24,30 L36,16 L40,12 Z
+          symbolSize:
+            - 62%
+            - 100%
+          symbolClip: true
+          symbolBoundingData: 100
+          z: 10
+          itemStyle:
+            color: "#2b8cc4"
+          label:
+            show: true
+            position: top
+            formatter: "{@note.Percent}%"
+            distance: 6
+          encode:
+            x: note.Day
+            y: note.Percent
+            tooltip: note.Percent
+    filters:
+      and:
+        - file.folder == "gallery/body-fill/notes"
