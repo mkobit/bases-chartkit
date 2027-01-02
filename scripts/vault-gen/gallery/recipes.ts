@@ -4,6 +4,7 @@ import { airQualityByCity } from './recipes/air-quality-by-city'
 import { airQualitySensors } from './recipes/air-quality-sensors'
 import { applicationsByYear } from './recipes/applications-by-year'
 import { bikeComparison } from './recipes/bike-comparison'
+import { bodyFill } from './recipes/body-fill'
 import { budgetLines } from './recipes/budget-lines'
 import { coffeePriceBars } from './recipes/coffee-price-bars'
 import { coffeeTastings } from './recipes/coffee-tastings'
@@ -99,6 +100,7 @@ export const galleryRecipes: readonly GalleryRecipe[] = [
   airQualitySensors,
   applicationsByYear,
   bikeComparison,
+  bodyFill,
   budgetLines,
   coffeePriceBars,
   coffeeTastings,
