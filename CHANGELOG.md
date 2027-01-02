@@ -1,5 +1,21 @@
 # Changelog
 
+## [2027.1.2-beta.2](https://github.com/mkobit/bases-chartkit/compare/2027.1.2-beta.1...2027.1.2-beta.2) (2027-01-02)
+
+
+### Features
+
+* add body-fill gallery recipe ([#684](https://github.com/mkobit/bases-chartkit/issues/684)) ([a0c4ce3](https://github.com/mkobit/bases-chartkit/commit/a0c4ce35f3e89a7220162abc51be4c876b0ce3f3))
+* add grade-gauge gallery recipe ([#683](https://github.com/mkobit/bases-chartkit/issues/683)) ([0d2231f](https://github.com/mkobit/bases-chartkit/commit/0d2231fc299900d44a44f1f161217332c8f0ea04))
+* add gradient-bars gallery recipe ([#681](https://github.com/mkobit/bases-chartkit/issues/681)) ([ca80ff4](https://github.com/mkobit/bases-chartkit/commit/ca80ff4d4cf709badb00e360d58d71b31c44d4a4))
+* add repeated-icons gallery recipe ([#686](https://github.com/mkobit/bases-chartkit/issues/686)) ([be8a36a](https://github.com/mkobit/bases-chartkit/commit/be8a36ac04aef58bd59d1bffe63f325c7e6c6796))
+* add travel-speed gallery recipe ([#685](https://github.com/mkobit/bases-chartkit/issues/685)) ([9950868](https://github.com/mkobit/bases-chartkit/commit/995086844366e448f0e13138912fd52d697e7952))
+
+
+### Bug fixes
+
+* hide slice labels in small pie, rose, and funnel charts with a legend ([#680](https://github.com/mkobit/bases-chartkit/issues/680)) ([923e46a](https://github.com/mkobit/bases-chartkit/commit/923e46a697f194a0bd92446ed890e54d8fa32830))
+
 ## [2027.1.2-beta.1](https://github.com/mkobit/bases-chartkit/compare/0.4.0...2027.1.2-beta.1) (2027-01-02)
 
 
