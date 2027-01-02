@@ -21,6 +21,7 @@ import { freeTimeByYear } from './recipes/free-time-by-year'
 import { fuelUseBySpeed } from './recipes/fuel-use-by-speed'
 import { gardenPlan } from './recipes/garden-plan'
 import { goalRings } from './recipes/goal-rings'
+import { gradientBars } from './recipes/gradient-bars'
 import { greenhouseClimate } from './recipes/greenhouse-climate'
 import { habitCorrelation } from './recipes/habit-correlation'
 import { habitRings } from './recipes/habit-rings'
@@ -114,6 +115,7 @@ export const galleryRecipes: readonly GalleryRecipe[] = [
   fuelUseBySpeed,
   gardenPlan,
   goalRings,
+  gradientBars,
   greenhouseClimate,
   habitCorrelation,
   habitRings,
