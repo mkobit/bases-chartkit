@@ -53,6 +53,7 @@ import { readingByFormat } from './recipes/reading-by-format'
 import { readingGoal } from './recipes/reading-goal'
 import { releaseConfidence } from './recipes/release-confidence'
 import { rentRangeByDistrict } from './recipes/rent-range-by-district'
+import { repeatedIcons } from './recipes/repeated-icons'
 import { rideDistanceAndTime } from './recipes/ride-distance-and-time'
 import { roomBookings } from './recipes/room-bookings'
 import { roomTemperatureLimits } from './recipes/room-temperature-limits'
@@ -150,6 +151,7 @@ export const galleryRecipes: readonly GalleryRecipe[] = [
   readingGoal,
   releaseConfidence,
   rentRangeByDistrict,
+  repeatedIcons,
   rideDistanceAndTime,
   roomBookings,
   roomTemperatureLimits,
