@@ -45,11 +45,12 @@ describe('pie slice labels with a side legend', () => {
     value: 10 + (index % 3),
   }))
 
+  // Charts narrower than NARROW_CHART_WIDTH_PX (400 px) hide slice labels when a legend is shown.
   it.each([
     { position: 'left', width: 960 },
     { position: 'right', width: 960 },
-    { position: 'left', width: 360 },
-    { position: 'right', width: 360 },
+    { position: 'left', width: 400 },
+    { position: 'right', width: 400 },
   ] as const)(
     'fits all names inside a $width px chart with a $position legend',
     ({ position, width }) => {

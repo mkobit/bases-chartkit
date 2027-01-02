@@ -2,6 +2,7 @@ import type { EChartsOption, FunnelSeriesOption } from 'echarts'
 import type { BaseTransformerOptions, BasesData } from './base'
 import { getNestedValue, isRecord, safeToString } from './bases-values'
 import { getItemNotes, type ItemNotes } from './item-notes'
+import { isSmallChart } from '../compact-layout'
 import { getLegendEntry } from './legend'
 import { asTooltipFormatter, escapeTooltipText } from './tooltip'
 import { formatValue } from './formatters'
@@ -79,6 +80,9 @@ export function createFunnelChartOption(
       ? aggregatedData
       : R.sortBy(aggregatedData, [x => x.value, effectiveSort === 'ascending' ? 'asc' : 'desc'])
 
+  const legendEntry = getLegendEntry(options)
+  const hideLabels = isSmallChart(options) && legendEntry.legend !== undefined
+
   const seriesItem: FunnelSeriesOption = {
     type: 'funnel',
     // Prevent the smallest funnel segment from tapering to a 0%-width tip
@@ -95,10 +99,7 @@ export function createFunnelChartOption(
           },
         }
       : {}),
-    label: {
-      show: true,
-      position: 'inside',
-    },
+    label: hideLabels ? { show: false } : { show: true, position: 'inside' },
   }
 
   const valueFormat = options?.valueFormat
@@ -112,7 +113,7 @@ export function createFunnelChartOption(
           ? asTooltipFormatter((param: FunnelTooltipParam) => formatTooltip(param, valueFormat))
           : '{b} : {c}%',
     },
-    ...getLegendEntry(options),
+    ...legendEntry,
     ...(options?.theme ? { theme: options.theme } : {}),
   }
 
