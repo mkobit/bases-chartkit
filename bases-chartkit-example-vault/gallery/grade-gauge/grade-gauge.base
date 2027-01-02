@@ -1,0 +1,72 @@
+properties:
+  note.Score:
+    displayName: Score
+views:
+  - type: gauge-chart
+    name: Grade gauge
+    yAxisProp: note.Score
+    aggregation: "avg"
+    minVal: 0
+    maxVal: 100
+    echartsOption: |-
+      title:
+        text: Course quality score
+        subtext: "Bands: D (0–25) · C (25–50) · B (50–75) · A (75–100)"
+        left: center
+        bottom: 8
+        textStyle:
+          fontSize: 15
+        subtextStyle:
+          fontSize: 11
+      series:
+        startAngle: 180
+        endAngle: 0
+        center:
+          - 50%
+          - 72%
+        radius: 92%
+        splitNumber: 4
+        axisLine:
+          lineStyle:
+            width: 12
+            color:
+              - - 0.25
+                - "#d1495b"
+              - - 0.5
+                - "#edae49"
+              - - 0.75
+                - "#4c956c"
+              - - 1
+                - "#2f6db5"
+        pointer:
+          length: 55%
+          width: 5
+          offsetCenter:
+            - 0
+            - -12%
+          itemStyle:
+            color: auto
+        axisTick:
+          length: 6
+          lineStyle:
+            color: auto
+            width: 1.5
+        splitLine:
+          length: 12
+          lineStyle:
+            color: auto
+            width: 3
+        axisLabel:
+          distance: -36
+          fontSize: 12
+        detail:
+          fontSize: 28
+          offsetCenter:
+            - 0
+            - -20%
+          valueAnimation: true
+          formatter: "{value}"
+          color: inherit
+    filters:
+      and:
+        - file.folder == "gallery/grade-gauge/notes"
