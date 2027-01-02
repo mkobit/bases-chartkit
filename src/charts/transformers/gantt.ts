@@ -4,7 +4,7 @@ import type { BaseTransformerOptions, BasesData } from './base'
 import { extractRowMetadata, getNestedValue, minMax, safeToString } from './bases-values'
 import { parseDateToEpochMs } from './dates'
 import { getLegendOption } from './legend'
-import { asTooltipFormatter } from './tooltip'
+import { asTooltipFormatter, escapeTooltipText } from './tooltip'
 import { formatDateValue, formatDurationMs, formatValue } from './formatters'
 import { COLOR_TOKENS } from './tokens'
 
@@ -69,11 +69,11 @@ function formatTooltip(
               ? formatValue(data.value, valueFormat)
               : formatDurationMs(data.value)
 
-            return `<div>${marker} <b>${seriesName}</b> <br/>Start: ${startStr}<br/>End: ${endStr}<br/>Duration: ${durationStr}</div>`
+            return `<div>${marker} <b>${escapeTooltipText(seriesName)}</b> <br/>Start: ${escapeTooltipText(startStr)}<br/>End: ${escapeTooltipText(endStr)}<br/>Duration: ${escapeTooltipText(durationStr)}</div>`
           })
           .join('')
 
-        return `<div><b>${category}</b></div>${itemsHtml}`
+        return `<div><b>${escapeTooltipText(category)}</b></div>${itemsHtml}`
       })()
 }
 

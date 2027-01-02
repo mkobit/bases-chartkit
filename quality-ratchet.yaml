@@ -10,6 +10,7 @@ eslint-comments/no-use:
   - e2e/helpers/evaluate.ts
   - e2e/helpers/poll.ts
   - eslint.config.mts
+  - src/charts/safe-option.ts
   - src/charts/transformer.ts
   - src/charts/transformers/echarts-casts.ts
   - src/charts/transformers/parallel.ts

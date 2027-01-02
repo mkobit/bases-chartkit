@@ -1,3 +1,4 @@
+import * as obsidian from 'obsidian'
 import type {
   BasesPropertyId,
   QueryController,
@@ -46,6 +47,7 @@ import {
   type ResolvedThemeContext,
 } from '../charts/obsidian-theme'
 import { respectMotionPreference } from '../charts/reduced-motion'
+import { cleanTooltipMarkup, prepareChartOption } from '../charts/safe-option'
 import { copyChartAsPng, resolveExportBackgroundColor } from '../charts/export-png'
 import * as R from 'remeda'
 import { DEFAULT_MAX_CHART_ROWS } from '../constants'
@@ -722,7 +724,16 @@ export abstract class BaseChartView extends BasesView implements HoverParent {
       this.clearStatus()
       try {
         this.wasLow = this.isLow()
-        this.ensureChart().setOption(respectMotionPreference(option, this.chartEl), true)
+        const chart = this.ensureChart()
+        chart.setOption(
+          prepareChartOption(
+            respectMotionPreference(option, this.chartEl),
+            chart,
+            markup => cleanTooltipMarkup(markup, this.chartEl.ownerDocument),
+            obsidian.sanitizeHTMLToDom,
+          ),
+          true,
+        )
         return true
       } catch (error: unknown) {
         this.showStatusError(

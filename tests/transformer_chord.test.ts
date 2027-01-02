@@ -99,6 +99,6 @@ describe('chord transformer', () => {
       { name: 'North > South', value: 12 },
       '',
     ])
-    expect(text).toBe('North > South : 12 visits')
+    expect(text).toBe('North &gt; South : 12 visits')
   })
 })

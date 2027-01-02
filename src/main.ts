@@ -6,6 +6,7 @@ import { initializeI18n } from './lang/i18n'
 import { t } from './lang/text'
 import { CUSTOM_SERIES } from './charts/custom-series/custom-series'
 import { partitionCustomThemes } from './charts/obsidian-theme'
+import { cleanTooltipMarkup, prepareChartTheme } from './charts/safe-option'
 import { DATASET_TRANSFORMS } from './charts/transforms/dataset-transforms'
 import type { BaseChartView } from './views/base-chart-view'
 import { registerChartCliHandlers } from './views/cli-handlers'
@@ -73,7 +74,10 @@ export default class BarePlugin extends Plugin {
   applyTheme() {
     const { valid, invalidNames } = partitionCustomThemes(this.settings.customThemes)
     valid.forEach(({ name, theme }) => {
-      echarts.registerTheme(name, theme)
+      echarts.registerTheme(
+        name,
+        prepareChartTheme(theme, markup => cleanTooltipMarkup(markup, activeDocument)),
+      )
     })
     invalidNames.forEach(name => {
       new Notice(t('settings.custom_themes.parse_error', { name }))

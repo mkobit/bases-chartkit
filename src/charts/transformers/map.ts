@@ -5,7 +5,7 @@ import { formatValue } from './formatters'
 import { getItemNotes, type ItemNotes } from './item-notes'
 import { getLegendEntry } from './legend'
 import { getTitleOption } from './title'
-import { asTooltipFormatter } from './tooltip'
+import { asTooltipFormatter, escapeTooltipText } from './tooltip'
 import {
   formatCompactVisualMapLabel,
   formatPiecewiseVisualMapLabel,
@@ -41,8 +41,8 @@ export function formatMapTooltip(param: MapTooltipParam, valueFormat: string): s
   const rawValue =
     isRecord(param.value) && 'value' in param.value ? param.value['value'] : param.value
   return rawValue !== undefined && rawValue !== null && !Number.isNaN(Number(rawValue))
-    ? `${param.name} : ${formatValue(rawValue, valueFormat)}`
-    : param.name
+    ? `${escapeTooltipText(param.name)} : ${escapeTooltipText(formatValue(rawValue, valueFormat))}`
+    : escapeTooltipText(param.name)
 }
 
 interface MapRegionValue extends ItemNotes {

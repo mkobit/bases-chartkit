@@ -1,4 +1,8 @@
-import type { EChartsOption } from 'echarts'
+import { format, type EChartsOption } from 'echarts'
+
+export function escapeTooltipText(value: string | number): string {
+  return format.encodeHTML(String(value))
+}
 
 export type TooltipFormatterFn =
   NonNullable<EChartsOption['tooltip']> extends { formatter?: infer F } ? F : never

@@ -1,6 +1,7 @@
 import { describe, it, expect, mock, spyOn, beforeAll, afterAll, afterEach } from 'bun:test'
 import { parse as parseYaml } from 'yaml'
 import * as echarts from 'echarts'
+import * as safeOption from '../../src/charts/safe-option'
 import type { BasesAllOptions, BasesViewRegistration } from 'obsidian'
 import type {
   CHART_VIEW_REGISTRATIONS as ChartViewRegistrationsType,
@@ -269,6 +270,7 @@ describe('Chart view registration and custom themes', () => {
   let registerChartViews: typeof registerChartViewsType
   let chartViewRegistrations: typeof ChartViewRegistrationsType
   let initSpy: { mockRestore: () => void } | null = null
+  let tooltipMarkupSpy: { mockRestore: () => void } | null = null
 
   beforeAll(async () => {
     if (!hadWindow) {
@@ -301,6 +303,8 @@ describe('Chart view registration and custom themes', () => {
 
   afterEach(() => {
     initSpy?.mockRestore()
+    tooltipMarkupSpy?.mockRestore()
+    tooltipMarkupSpy = null
     initSpy = null
   })
 
@@ -367,6 +371,8 @@ describe('Chart view registration and custom themes', () => {
   })
 
   it('lists only options that change the chart', () => {
+    // The mock chart has no browser DOM. Compare formatter text before DOM rendering.
+    tooltipMarkupSpy = spyOn(safeOption, 'cleanTooltipMarkup').mockImplementation(markup => markup)
     const plugin = makePluginStub()
     registerChartViews(plugin)
     let drawn: unknown = null

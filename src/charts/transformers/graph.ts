@@ -5,7 +5,7 @@ import { formatValue } from './formatters'
 import { getLegendOption, getSideLegendInset, resolveLegendPosition } from './legend'
 import { getNodeFilePaths } from './link-notes'
 import { getCategoricalColor } from './palette'
-import { asTooltipFormatter } from './tooltip'
+import { asTooltipFormatter, escapeTooltipText } from './tooltip'
 import * as R from 'remeda'
 
 export interface GraphTransformerOptions extends BaseTransformerOptions {
@@ -23,8 +23,8 @@ export function formatGraphTooltip(param: GraphTooltipParam, valueFormat: string
   const rawValue =
     isRecord(param.value) && 'value' in param.value ? param.value['value'] : param.value
   return rawValue !== undefined && rawValue !== null && !Number.isNaN(Number(rawValue))
-    ? `${param.name} : ${formatValue(rawValue, valueFormat)}`
-    : param.name
+    ? `${escapeTooltipText(param.name)} : ${escapeTooltipText(formatValue(rawValue, valueFormat))}`
+    : escapeTooltipText(param.name)
 }
 
 const DEFAULT_NODE_SYMBOL_SIZE = 20

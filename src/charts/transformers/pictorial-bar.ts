@@ -3,7 +3,7 @@ import type { BaseTransformerOptions, BasesData } from './base'
 import { getAxisLabelOverlapOptions } from './axis-labels'
 import { getCartesianGridOption } from './grid'
 import { getLegendEntry } from './legend'
-import { asTooltipFormatter } from './tooltip'
+import { asTooltipFormatter, escapeTooltipText } from './tooltip'
 import { getValueFormatter } from './formatters'
 import { buildSeriesRows, isSeriesRow } from './series-rows'
 import type { SeriesRow } from './series-rows'
@@ -52,10 +52,10 @@ export function formatTooltip(
       const marker = param.marker ?? ''
       const seriesLabel = param.seriesName || row.s
       const yText = row.y === null ? '-' : formatNumber(row.y)
-      return `${marker}${seriesLabel ? `${seriesLabel}: ` : ''}${yText}`
+      return `${marker}${seriesLabel ? `${escapeTooltipText(seriesLabel)}: ` : ''}${escapeTooltipText(yText)}`
     })
     .join('<br/>')
-  return `<b>${first.row.x}</b><br/>${lines}`
+  return `<b>${escapeTooltipText(first.row.x)}</b><br/>${lines}`
 }
 
 export function createPictorialBarChartOption(

@@ -3,7 +3,7 @@ import type { BaseTransformerOptions, BasesData } from './base'
 import { getNestedValue, isRecord, safeToString } from './bases-values'
 import { getItemNotes, type ItemNotes } from './item-notes'
 import { getLegendEntry } from './legend'
-import { asTooltipFormatter } from './tooltip'
+import { asTooltipFormatter, escapeTooltipText } from './tooltip'
 import { formatValue } from './formatters'
 import * as R from 'remeda'
 
@@ -34,7 +34,7 @@ export function formatTooltip(param: FunnelTooltipParam, valueFormat: string): s
   const rawValue =
     isRecord(param.value) && 'value' in param.value ? param.value['value'] : param.value
   const formatted = formatValue(rawValue, valueFormat)
-  return `${param.name} : ${formatted}`
+  return `${escapeTooltipText(param.name)} : ${escapeTooltipText(formatted)}`
 }
 
 export function createFunnelChartOption(

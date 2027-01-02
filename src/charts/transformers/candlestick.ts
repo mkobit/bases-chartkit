@@ -4,7 +4,7 @@ import type { BaseTransformerOptions, BasesData } from './base'
 import { getAxisLabelOverlapOptions } from './axis-labels'
 import { extractRowMetadata, getNestedValue, isRecord, safeToString } from './bases-values'
 import { asDatasetSource } from './echarts-casts'
-import { asTooltipFormatter } from './tooltip'
+import { asTooltipFormatter, escapeTooltipText } from './tooltip'
 import { getValueFormatter } from './formatters'
 import { COLOR_TOKENS } from './tokens'
 import * as R from 'remeda'
@@ -60,7 +60,7 @@ function formatChangeLine(open: number, close: number, upColor: string, downColo
   const color = up ? upColor : downColor
   const changeStr = `${up ? '+' : '-'}${Math.abs(change).toLocaleString('en-US', { maximumFractionDigits: 2 })}`
   const pctStr = `${up ? '+' : '-'}${Math.abs(pct).toFixed(2)}%`
-  return `Change: <span style="color:${color}">${arrow} ${changeStr} (${pctStr})</span>`
+  return `Change: <span style="color:${escapeTooltipText(color)}">${arrow} ${changeStr} (${pctStr})</span>`
 }
 
 function formatTooltip(
@@ -79,11 +79,11 @@ function formatTooltip(
   // Conventional Open/High/Low/Close reading order (the "OHLC" acronym), rather
   // than the dataset's own open/close/low/high key order.
   return (
-    `${marker}<b>${row.x}</b><br/>` +
-    `Open: ${formatNumber(row.open)}<br/>` +
-    `High: ${formatNumber(row.high)}<br/>` +
-    `Low: ${formatNumber(row.low)}<br/>` +
-    `Close: ${formatNumber(row.close)}<br/>` +
+    `${marker}<b>${escapeTooltipText(row.x)}</b><br/>` +
+    `Open: ${escapeTooltipText(formatNumber(row.open))}<br/>` +
+    `High: ${escapeTooltipText(formatNumber(row.high))}<br/>` +
+    `Low: ${escapeTooltipText(formatNumber(row.low))}<br/>` +
+    `Close: ${escapeTooltipText(formatNumber(row.close))}<br/>` +
     formatChangeLine(row.open, row.close, upColor, downColor)
   )
 }
