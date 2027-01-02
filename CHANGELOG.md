@@ -1,5 +1,90 @@
 # Changelog
 
+## [2027.1.2-beta.1](https://github.com/mkobit/bases-chartkit/compare/0.4.0...2027.1.2-beta.1) (2027-01-02)
+
+
+### Features
+
+* add --shards option to split standard e2e suite ([#575](https://github.com/mkobit/bases-chartkit/issues/575)) ([3ce6830](https://github.com/mkobit/bases-chartkit/commit/3ce6830d430148ae6b95cb5997fd5cfcb63eb6c3))
+* add 46 examples from the ECharts gallery ([#664](https://github.com/mkobit/bases-chartkit/issues/664)) ([1c01f2f](https://github.com/mkobit/bases-chartkit/commit/1c01f2fea4f35c2448ccffd5b5e1016d00416b6a))
+* add a chord chart ([#637](https://github.com/mkobit/bases-chartkit/issues/637)) ([4b02a6a](https://github.com/mkobit/bases-chartkit/commit/4b02a6a9ad11ae8cc3e52ee2ec0ec2ac3609886f))
+* add a collection by genre gallery example ([#626](https://github.com/mkobit/bases-chartkit/issues/626)) ([253497a](https://github.com/mkobit/bases-chartkit/commit/253497a55dafafbda6adce630913098175402f32))
+* add a library visits map gallery example ([#623](https://github.com/mkobit/bases-chartkit/issues/623)) ([9b4b0f8](https://github.com/mkobit/bases-chartkit/commit/9b4b0f83243e1981e524c5b80d4741d35ccdb692))
+* add a project and topic links gallery example ([#633](https://github.com/mkobit/bases-chartkit/issues/633)) ([63b4980](https://github.com/mkobit/bases-chartkit/commit/63b49809712f24dad1277b7a10e974e60e015fa0))
+* add a visits between districts gallery example ([#639](https://github.com/mkobit/bases-chartkit/issues/639)) ([631c09f](https://github.com/mkobit/bases-chartkit/commit/631c09f0c0287d30199ef436302468a539c5b71e))
+* add built-in renderers for custom series ([#667](https://github.com/mkobit/bases-chartkit/issues/667)) ([1e776a1](https://github.com/mkobit/bases-chartkit/commit/1e776a1c813b38c6c139223529b354b6dd64c6f8))
+* add habit correlation and storage by folder gallery examples ([#631](https://github.com/mkobit/bases-chartkit/issues/631)) ([8ee57ee](https://github.com/mkobit/bases-chartkit/commit/8ee57eebef41da915f2b95881241800bf1464fbc))
+* Add headless visual review tasks ([#561](https://github.com/mkobit/bases-chartkit/issues/561)) ([539b6b0](https://github.com/mkobit/bases-chartkit/commit/539b6b03d226a1250edf932b8cee701f2c93e6fb))
+* add opt-in load-test vault generator for large chart examples ([#598](https://github.com/mkobit/bases-chartkit/issues/598)) ([ea91484](https://github.com/mkobit/bases-chartkit/commit/ea91484f71f533a9cbce4e79d9bec1e1368da21c))
+* Add pointer actions to visual review ([#565](https://github.com/mkobit/bases-chartkit/issues/565)) ([5d6f3c2](https://github.com/mkobit/bases-chartkit/commit/5d6f3c2eeff30ef14c6f811518231d7f3e4bcba2))
+* add runtime memory safeguards and large-vault bounds ([#608](https://github.com/mkobit/bases-chartkit/issues/608)) ([bf08573](https://github.com/mkobit/bases-chartkit/commit/bf08573cc915b55f6319737966d1b788583f26f9))
+* add scheduled hours and price and volume gallery examples ([#621](https://github.com/mkobit/bases-chartkit/issues/621)) ([91e7cb1](https://github.com/mkobit/bases-chartkit/commit/91e7cb10c17f7e3b8663535a9bfc23bb4612028e))
+* add six more gallery examples to the example vault ([#624](https://github.com/mkobit/bases-chartkit/issues/624)) ([ec10d2e](https://github.com/mkobit/bases-chartkit/commit/ec10d2e727783a3311f2a85e7bc6efd65f58a404))
+* add static versions of seven animated gallery examples ([b4885e4](https://github.com/mkobit/bases-chartkit/commit/b4885e42bae19bdd7389c822b8607c182c232286))
+* add static versions of seven gallery examples ([#665](https://github.com/mkobit/bases-chartkit/issues/665)) ([b4885e4](https://github.com/mkobit/bases-chartkit/commit/b4885e42bae19bdd7389c822b8607c182c232286))
+* add trend, histogram, cluster, and aggregate transforms ([#666](https://github.com/mkobit/bases-chartkit/issues/666)) ([c03865a](https://github.com/mkobit/bases-chartkit/commit/c03865acd2710826cddcf9191ff168700303a599))
+* add visibility-gated rendering, progressive series, and perf tests ([#609](https://github.com/mkobit/bases-chartkit/issues/609)) ([5ac47cc](https://github.com/mkobit/bases-chartkit/commit/5ac47cce7ab94bc2291cf28a1104db9e9be9dc22))
+* align load-test vault layout with embedded notes and multi-view bases ([#599](https://github.com/mkobit/bases-chartkit/issues/599)) ([f296bef](https://github.com/mkobit/bases-chartkit/commit/f296befa94b4b9e9a53f90ea01b2182c2051a34c))
+* apply the value and axis formats in every chart that lists them ([#653](https://github.com/mkobit/bases-chartkit/issues/653)) ([f0c5456](https://github.com/mkobit/bases-chartkit/commit/f0c5456357dce717dc66ec537c7b0221d25975da))
+* describe dataset transforms and custom renderers in the JSON Schema ([#674](https://github.com/mkobit/bases-chartkit/issues/674)) ([62129a4](https://github.com/mkobit/bases-chartkit/commit/62129a4d6a622a39c36ba300957c7c5d51936401))
+* generate vault views from ECharts gallery recipes ([#614](https://github.com/mkobit/bases-chartkit/issues/614)) ([361d568](https://github.com/mkobit/bases-chartkit/commit/361d56848d6ac78dcbe38b807f969d1d36ed2124))
+* publish a schema for the chart options of base files ([#654](https://github.com/mkobit/bases-chartkit/issues/654)) ([413eb5d](https://github.com/mkobit/bases-chartkit/commit/413eb5dd5abad3b1e220aa3cc1ca8feffde9ce06))
+* read GeoJSON and SVG map files in custom views ([#668](https://github.com/mkobit/bases-chartkit/issues/668)) ([23bc72a](https://github.com/mkobit/bases-chartkit/commit/23bc72a50286b3333e1e3735c8a5241f6f0d0d65))
+* register read-only Obsidian CLI handlers for view discovery ([#601](https://github.com/mkobit/bases-chartkit/issues/601)) ([8d269a4](https://github.com/mkobit/bases-chartkit/commit/8d269a4dc72fadd57cee6fc21322fd6d75a0d4d3))
+* respect the system setting to reduce motion ([#646](https://github.com/mkobit/bases-chartkit/issues/646)) ([08e3aef](https://github.com/mkobit/bases-chartkit/commit/08e3aeff7a907d77c76511d21b98afa1ce3e3f61))
+* show a message for option values that a chart cannot read ([#672](https://github.com/mkobit/bases-chartkit/issues/672)) ([4290831](https://github.com/mkobit/bases-chartkit/commit/4290831fbf868ab6cf7288e1a4911a67135a767d))
+* show only the options that a chart uses, and add the missing ones ([#652](https://github.com/mkobit/bases-chartkit/issues/652)) ([0ad5df0](https://github.com/mkobit/bases-chartkit/commit/0ad5df0fe05cfe643fdd6615534c5fb0bf237cf3))
+* show the plugin in Simplified Chinese ([#656](https://github.com/mkobit/bases-chartkit/issues/656)) ([d964ba1](https://github.com/mkobit/bases-chartkit/commit/d964ba1d1c3265a14810966ba1b0710dc16d8f01))
+* skip chart animations when the system reduces motion ([08e3aef](https://github.com/mkobit/bases-chartkit/commit/08e3aeff7a907d77c76511d21b98afa1ce3e3f61))
+* use a compact layout in small charts ([#678](https://github.com/mkobit/bases-chartkit/issues/678)) ([9004099](https://github.com/mkobit/bases-chartkit/commit/90040995c6f644fd88e5a7b4ecbd744350e2d38c))
+* use realistic data and more views in the chart examples ([#650](https://github.com/mkobit/bases-chartkit/issues/650)) ([f344993](https://github.com/mkobit/bases-chartkit/commit/f344993ba4f193f026bb508a55e28d6e26af7d77))
+* use round bin limits and theme colors in histograms ([#638](https://github.com/mkobit/bases-chartkit/issues/638)) ([a63e73e](https://github.com/mkobit/bases-chartkit/commit/a63e73e9a2402d0363bc254cf2831d9a1c4ecca1))
+* **views:** explain missing bar chart configuration and empty results ([#555](https://github.com/mkobit/bases-chartkit/issues/555)) ([a236fda](https://github.com/mkobit/bases-chartkit/commit/a236fdad3e04828dab2e38fabb2338877ac9b331))
+
+
+### Bug fixes
+
+* apply theme and flip axis options in more charts ([#640](https://github.com/mkobit/bases-chartkit/issues/640)) ([ec3c2b1](https://github.com/mkobit/bases-chartkit/commit/ec3c2b14f431a8f7fb4c483332350f89be65b09a))
+* **charts:** support literal dotted keys in property lookup ([#554](https://github.com/mkobit/bases-chartkit/issues/554)) ([2429b74](https://github.com/mkobit/bases-chartkit/commit/2429b7459e91e4ef2a566e7b7a5025f2b8cd4085))
+* Correct combo chart values and source note links ([#582](https://github.com/mkobit/bases-chartkit/issues/582)) ([e2385da](https://github.com/mkobit/bases-chartkit/commit/e2385daf88ed5caeae003e4a81fd30fe3585ad99))
+* correct cut labels and overlaps in the gallery examples ([#676](https://github.com/mkobit/bases-chartkit/issues/676)) ([a2038a0](https://github.com/mkobit/bases-chartkit/commit/a2038a025b3244e7687147ce746edfe0f989ec2e))
+* draw axis breaks in the Obsidian colors ([#662](https://github.com/mkobit/bases-chartkit/issues/662)) ([0d19b10](https://github.com/mkobit/bases-chartkit/commit/0d19b107253a3d22b395c8ed8276cdec6944f734))
+* draw gauges in the Obsidian colors ([#663](https://github.com/mkobit/bases-chartkit/issues/663)) ([f4b2829](https://github.com/mkobit/bases-chartkit/commit/f4b2829a46baad54289b0ceafd185207bdf9cdab))
+* draw the same chart each time and wait for charts to finish ([#617](https://github.com/mkobit/bases-chartkit/issues/617)) ([eaece42](https://github.com/mkobit/bases-chartkit/commit/eaece422df965386b0075eb3982ec71ac36c5fe2))
+* explain chart configuration and render errors ([#610](https://github.com/mkobit/bases-chartkit/issues/610)) ([0a7522d](https://github.com/mkobit/bases-chartkit/commit/0a7522d371cbec7c9bbdc3b45efcb47844a6146c))
+* fill the height of dashboard panels with an embedded chart ([#677](https://github.com/mkobit/bases-chartkit/issues/677)) ([1aef1a1](https://github.com/mkobit/bases-chartkit/commit/1aef1a19e75d483211ee984826e2d21b3b7b9940))
+* give charts inside notes a readable height ([#649](https://github.com/mkobit/bases-chartkit/issues/649)) ([1acf7fc](https://github.com/mkobit/bases-chartkit/commit/1acf7fcc9a208692144a4e4c98e2b304bbb75c6e))
+* improve dark mode contrast of bands, radar, and parallel lines ([#628](https://github.com/mkobit/bases-chartkit/issues/628)) ([0421587](https://github.com/mkobit/bases-chartkit/commit/042158794643b5b284c177e0c2ebcdfe9b7fd35b))
+* keep chart data when an option override styles a series ([#615](https://github.com/mkobit/bases-chartkit/issues/615)) ([1039cce](https://github.com/mkobit/bases-chartkit/commit/1039cce4630c3018e5cfe97668154b173bc62e9c))
+* keep chart titles, legends, and labels clear of each other ([#641](https://github.com/mkobit/bases-chartkit/issues/641)) ([e9574ef](https://github.com/mkobit/bases-chartkit/commit/e9574ef0c1f9cfe219d269372d602de5991dbc17))
+* keep legends clear of the toolbar buttons and graph nodes ([#634](https://github.com/mkobit/bases-chartkit/issues/634)) ([0dedb0f](https://github.com/mkobit/bases-chartkit/commit/0dedb0f5d1638a5b5eb5dbf701a918807ca045fa))
+* keep long tree names inside the chart ([#647](https://github.com/mkobit/bases-chartkit/issues/647)) ([1980332](https://github.com/mkobit/bases-chartkit/commit/198033268ba0edb7993c267919af72ce59bd69eb))
+* keep pie labels and side legends apart ([#625](https://github.com/mkobit/bases-chartkit/issues/625)) ([1c1c431](https://github.com/mkobit/bases-chartkit/commit/1c1c431a041f6229cb9e37bd50526d1162bc7596))
+* keep treemap labels readable on bright tiles ([#630](https://github.com/mkobit/bases-chartkit/issues/630)) ([e954f5e](https://github.com/mkobit/bases-chartkit/commit/e954f5e51d7687c74258b66ec166ef8d50a6676f))
+* label the treemap root in the breadcrumb ([#629](https://github.com/mkobit/bases-chartkit/issues/629)) ([c51acf3](https://github.com/mkobit/bases-chartkit/commit/c51acf39b8ea6b7d1bcd06586dc5c714d1e6bf27))
+* migrate SBX kit to schema version 3 ([#602](https://github.com/mkobit/bases-chartkit/issues/602)) ([13e67fd](https://github.com/mkobit/bases-chartkit/commit/13e67fddae9fb275129365389b1433722eb693f5))
+* open the correct note from each chart item ([#659](https://github.com/mkobit/bases-chartkit/issues/659)) ([a3b8947](https://github.com/mkobit/bases-chartkit/commit/a3b8947f2cd73b778916c494a350c4c7f13529ce))
+* open the matching note from graph and sankey charts ([#632](https://github.com/mkobit/bases-chartkit/issues/632)) ([6c284fd](https://github.com/mkobit/bases-chartkit/commit/6c284fdf920dec73d764da4c1b93428b8c807a77))
+* open the note menu of a chart in a popout window ([#657](https://github.com/mkobit/bases-chartkit/issues/657)) ([46b0978](https://github.com/mkobit/bases-chartkit/commit/46b0978898fe556ce5deb49b72f1e413b89df709))
+* Preserve chart text ([#679](https://github.com/mkobit/bases-chartkit/issues/679)) ([e3e75c8](https://github.com/mkobit/bases-chartkit/commit/e3e75c86cb0ff9ecbfcd6c3f5cae37ee87a42596))
+* **sbx:** stop copying the host AGY login into the guest ([#586](https://github.com/mkobit/bases-chartkit/issues/586)) ([50a98c0](https://github.com/mkobit/bases-chartkit/commit/50a98c0ee1b29357947e927bf1f924a0c279e6ca))
+* show Sankey cycle errors inside the view ([#616](https://github.com/mkobit/bases-chartkit/issues/616)) ([fe1a767](https://github.com/mkobit/bases-chartkit/commit/fe1a767d1ff01b071b351505472d894e7707fabb))
+* show the time of day from the notes in custom views ([#673](https://github.com/mkobit/bases-chartkit/issues/673)) ([6b0fa56](https://github.com/mkobit/bases-chartkit/commit/6b0fa56c72c3f9578a91040723bcb02a186392df))
+* use Obsidian theme colors for matrix headers ([#627](https://github.com/mkobit/bases-chartkit/issues/627)) ([79c0db3](https://github.com/mkobit/bases-chartkit/commit/79c0db3b928db28f12404ad476a9a4ef12b0d6f5))
+* use theme colors for sunburst borders, tree lines, and size scales ([#645](https://github.com/mkobit/bases-chartkit/issues/645)) ([ddd175b](https://github.com/mkobit/bases-chartkit/commit/ddd175bd7d2213251775e3e3bd943f6801fda3dd))
+* **views:** recalculate cartesian label layout on pane resize ([#557](https://github.com/mkobit/bases-chartkit/issues/557)) ([796bcda](https://github.com/mkobit/bases-chartkit/commit/796bcda226e2b4375c77c5e75b4d8e849ee2c55b))
+* **views:** replace deprecated instanceOf with instanceof ([#585](https://github.com/mkobit/bases-chartkit/issues/585)) ([bb3b03c](https://github.com/mkobit/bases-chartkit/commit/bb3b03c4df70c0902f6e738620c584dbb3d9f6ca))
+
+
+### Documentation
+
+* audit and streamline in-repo agent context files ([#559](https://github.com/mkobit/bases-chartkit/issues/559)) ([8c0c331](https://github.com/mkobit/bases-chartkit/commit/8c0c331fd08143bbcfd84bdbc7a2a1bfcb00b915))
+* clean up README and tighten agent context files ([#587](https://github.com/mkobit/bases-chartkit/issues/587)) ([06fb4d9](https://github.com/mkobit/bases-chartkit/commit/06fb4d92cf253aa583154dcaa7a30d2d2701ee75))
+* prepare README, chart reference, and design doc for release ([#571](https://github.com/mkobit/bases-chartkit/issues/571)) ([543089a](https://github.com/mkobit/bases-chartkit/commit/543089a082ae7e9d89e914356bacb3d7dcd0f34f))
+* **skills:** add user-facing bases-chartkit AI skill ([#553](https://github.com/mkobit/bases-chartkit/issues/553)) ([f6f9026](https://github.com/mkobit/bases-chartkit/commit/f6f9026dd2a5cc274c64bedf409ba62f734abe49))
+* switch docs chart screenshots to WebP and isolate survey output ([#600](https://github.com/mkobit/bases-chartkit/issues/600)) ([364bf9d](https://github.com/mkobit/bases-chartkit/commit/364bf9dea004ae0d4a212f23e44df089478bf91a))
+* tell agents to merge when CI passes ([#620](https://github.com/mkobit/bases-chartkit/issues/620)) ([09be8ec](https://github.com/mkobit/bases-chartkit/commit/09be8ecabb7348fbf54c53c5ddb8de1330a00dd4))
+
 ## [0.4.0](https://github.com/mkobit/bases-chartkit/compare/0.3.0...0.4.0) (2026-12-14)
 
 
