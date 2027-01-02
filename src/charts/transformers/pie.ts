@@ -8,6 +8,7 @@ import {
   resolveLegendPosition,
 } from './legend'
 import { resolveCircularLayout } from './circular-layout'
+import { isSmallChart } from '../compact-layout'
 import { getItemNotes, type ItemNotes } from './item-notes'
 import { asTooltipFormatter, escapeTooltipText } from './tooltip'
 import { formatValue } from './formatters'
@@ -167,6 +168,7 @@ export function createPieChartOption(
   const pageControlsWidth = isHorizontalLegend ? 48 + 8 * pageLabelLength : 0
 
   const resolvedRadius = resolveRadius(options, circularLayout.radius)
+  const hideLabels = isSmallChart(options) && legend !== undefined
 
   const seriesItem: PieSeriesOption = {
     type: 'pie',
@@ -186,6 +188,7 @@ export function createPieChartOption(
       : hasChrome
         ? { center: circularLayout.center }
         : {}),
+    ...(hideLabels ? { label: { show: false }, labelLine: { show: false } } : {}),
     radius:
       typeof resolvedRadius === 'string' || typeof resolvedRadius === 'number'
         ? resolvedRadius

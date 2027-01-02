@@ -87,4 +87,44 @@ describe('compact chart layout', () => {
     expect(chart('bar', { ...options, containerHeight: 0 }).title).toHaveProperty('subtext')
     expect(chart('bar', options).legend).toBeDefined()
   })
+
+  it.each([
+    ['pie', 'panel', PANEL],
+    ['pie', 'narrow', NARROW],
+    ['pie', 'low', LOW],
+    ['rose', 'panel', PANEL],
+    ['rose', 'narrow', NARROW],
+    ['rose', 'low', LOW],
+  ] as const)('hides labels on a %s chart at %s size when a legend is shown', (type, _, size) => {
+    const result = chart(type, { ...size, legend: true })
+    expect(result.series).toMatchObject([{ label: { show: false }, labelLine: { show: false } }])
+  })
+
+  it.each(['pie', 'rose'] as const)(
+    'keeps labels on a small %s chart without a legend and on a large chart with a legend',
+    type => {
+      const smallNoLegend = chart(type, { ...PANEL, legend: false })
+      const largeWithLegend = chart(type, { ...LARGE, legend: true })
+      expect(smallNoLegend.series).not.toMatchObject([{ label: { show: false } }])
+      expect(largeWithLegend.series).not.toMatchObject([{ label: { show: false } }])
+    },
+  )
+
+  it('hides labels on a small funnel chart only when a legend is shown', () => {
+    expect(chart('funnel', { ...PANEL, legend: true }).series).toMatchObject([
+      { label: { show: false } },
+    ])
+    expect(chart('funnel', { ...PANEL, legend: false }).series).toMatchObject([
+      { label: { show: true, position: 'inside' } },
+    ])
+    expect(chart('funnel', { ...LARGE, legend: true }).series).toMatchObject([
+      { label: { show: true, position: 'inside' } },
+    ])
+  })
+
+  it('keeps labels on a small sunburst chart because it has no legend', () => {
+    const result = chart('sunburst', { ...PANEL, legend: true })
+    expect(result.legend).toBeUndefined()
+    expect(result.series).toMatchObject([{ label: { rotate: 'radial', overflow: 'truncate' } }])
+  })
 })
