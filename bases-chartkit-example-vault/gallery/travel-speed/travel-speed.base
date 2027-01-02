@@ -1,0 +1,74 @@
+views:
+  - type: echarts
+    name: Travel speed peaks
+    echartsOption: |-
+      dataset:
+        - id: bases
+      tooltip:
+        trigger: axis
+        axisPointer:
+          type: none
+      grid:
+        left: 48
+        right: 24
+        top: 44
+        bottom: 52
+      xAxis:
+        type: category
+        axisTick:
+          show: false
+        axisLine:
+          show: false
+        axisLabel:
+          interval: 0
+          rotate: 20
+      yAxis:
+        type: value
+        name: km/h
+        splitLine:
+          lineStyle:
+            type: dashed
+      color:
+        - "#e06a4e"
+      series:
+        - name: Speed peak
+          type: pictorialBar
+          datasetId: bases
+          barCategoryGap: -60%
+          symbol: path://M0,10 C0,10 5.5,10 10,0 C14.5,10 20,10 20,10 Z
+          itemStyle:
+            opacity: 0.6
+          emphasis:
+            itemStyle:
+              opacity: 1
+          encode:
+            x: note.Mode
+            y: note.SpeedKmh
+            tooltip: note.SpeedKmh
+          z: 10
+        - name: Marker
+          type: pictorialBar
+          datasetId: bases
+          symbol: path://M12,2 L20,10 L15,10 L15,20 L9,20 L9,10 L4,10 Z
+          symbolPosition: end
+          symbolSize:
+            - 14
+            - 14
+          symbolOffset:
+            - 0
+            - -10
+          silent: true
+          itemStyle:
+            color: "#2b6cb0"
+          label:
+            show: true
+            position: top
+            distance: 12
+            formatter: "{@note.SpeedKmh}"
+          encode:
+            x: note.Mode
+            y: note.SpeedKmh
+          z: 12
+    filters:
+      and:
+        - file.folder == "gallery/travel-speed/notes"

@@ -84,6 +84,7 @@ import { topRideSpeed } from './recipes/top-ride-speed'
 import { topicRanking } from './recipes/topic-ranking'
 import { townGrowthTimeline } from './recipes/town-growth-timeline'
 import { travelByMode } from './recipes/travel-by-mode'
+import { travelSpeed } from './recipes/travel-speed'
 import { treeHeightAndTrunk } from './recipes/tree-height-and-trunk'
 import { visitorsByChannel } from './recipes/visitors-by-channel'
 import { visitsBetweenDistricts } from './recipes/visits-between-districts'
@@ -180,6 +181,7 @@ export const galleryRecipes: readonly GalleryRecipe[] = [
   topicRanking,
   townGrowthTimeline,
   travelByMode,
+  travelSpeed,
   treeHeightAndTrunk,
   visitorsByChannel,
   visitsBetweenDistricts,
